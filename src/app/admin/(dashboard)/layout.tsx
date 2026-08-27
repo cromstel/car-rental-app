@@ -1,6 +1,20 @@
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { requireStaffSession } from '@/lib/auth/require-staff-session';
+
+/**
+ * Nav is deliberately flat and unfiltered by role here — every link's own
+ * page/route re-checks role/branch scope server-side (IMPLEMENT.md §12,
+ * CVE-2025-29927 note), so showing a link a viewer can't act on is a
+ * no-op, not a security gap. Grows as more of TODO-CHECKLIST.md §13 gets
+ * built (Bookings, Customers, Corporate, Tax, Support, Users, Reports).
+ */
+const NAV_LINKS = [
+  { href: '/admin/branches', label: 'Branches' },
+  { href: '/admin/fleet', label: 'Fleet' },
+  { href: '/admin/fleet/types', label: 'Vehicle Types' },
+];
 
 /**
  * Protected admin shell — every route under admin/(dashboard)/* requires a
@@ -23,6 +37,17 @@ const AdminDashboardLayout = async ({ children }: { children: ReactNode }) => {
           {staff.fullName} · {staff.role.replaceAll('_', ' ')}
         </span>
       </header>
+      <nav className="flex gap-4 border-b border-border bg-card px-6 py-2">
+        {NAV_LINKS.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {link.label}
+          </Link>
+        ))}
+      </nav>
       <main className="flex-1 p-6">{children}</main>
     </div>
   );
