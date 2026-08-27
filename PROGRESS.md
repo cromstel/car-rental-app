@@ -170,14 +170,38 @@ sdk` call wired up, with escalation guardrails checked _before_ the
   model call and scoped-to-own-customer-id context — but untested end to
   end since it depends on the Prisma client).
 
-**Not started** — everything in `TODO-CHECKLIST.md` §3 (Vehicle/Fleet UI)
-onward except the schema/lib pieces listed above: Pricing & Tax admin
-screen, Search & Booking flow, Payments UI + webhook route, Cancellation/
-Refund automation, GPS dashboard + SOS button, Handover & Return
-checklists, Loyalty & Rewards UI, Fleet Marketplace layer, the Android app
-screens (folder scaffold only), most of the Admin dashboard (only Branches
-built), Notifications' actual send implementations, the AI Support
-`ChatWidget.tsx`, and the full Non-Functional/QA + Launch Readiness passes.
+**Also built, hand-reviewed, but not executable in this sandbox** (same
+§2 blocker — added in the §3 Vehicle & Fleet Management pass):
+
+- Vehicle CRUD (API + admin UI): make/model/year/plate/VIN/transmission/
+  fuel/seating, status changes (Available/Booked/Maintenance/Out of
+  Service) from the fleet table, GPS device ID + provider fields,
+  per-vehicle daily-rate override.
+- VehicleType CRUD (API + admin UI): name, base daily rate, deposit,
+  weekend/holiday multipliers — the same record covers part of §4's
+  pricing fields too (see TODO-CHECKLIST.md §4's note); discount tiers
+  (7+ day, etc.) are not built yet, a separate model/screen.
+- Maintenance/service history log (API + admin UI) per vehicle.
+- Branch-scoped access control (TODO-CHECKLIST.md §2's still-unchecked
+  item) implemented in `GET /api/vehicles`: a Staff/Branch Manager
+  session is pinned to its own branch regardless of query params; Fleet
+  Manager/Finance Admin/Admin can filter freely. No automated test yet —
+  same reason §1/§2's authz-touching code stayed unchecked.
+- Vehicle photo upload route (`POST /api/vehicles/[id]/photos`) wired to
+  the real Sharp pipeline (validate → optimize → thumbnail+full-size) —
+  but responds `501` past validation, honestly, since no object storage
+  bucket is configured anywhere this was built (`IMAGE_STORAGE_BUCKET_URL`
+  unset — same gap `src/lib/image/index.ts` already flagged in §0).
+
+**Not started** — everything in `TODO-CHECKLIST.md` §4 (Pricing & Tax admin
+screen; the calculator itself and its tests are already done, see §4 of
+the checklist) onward: Search & Booking flow, Payments UI + webhook route,
+Cancellation/Refund automation, GPS dashboard + SOS button, Handover &
+Return checklists, Loyalty & Rewards UI, Fleet Marketplace layer, the
+Android app screens (folder scaffold only), most of the Admin dashboard
+(only Branches and Fleet built), Notifications' actual send
+implementations, the AI Support `ChatWidget.tsx`, and the full
+Non-Functional/QA + Launch Readiness passes.
 
 ## 5. Known-unverified items to check first in a networked session
 
@@ -300,8 +324,14 @@ TOutput>`'s three-generic form, with new `*FormInput` (`z.input<...>`)
 
 ## 6. Next session should resume at
 
-`TODO-CHECKLIST.md` §3 (Vehicle & Fleet Management, PRD §6.3) — §0
-(Foundations), §1 (Accounts/Auth/KYC), and §2 (Branch Management) are
-built per `AGENT.md`'s "in order" rule. Read `TODO-CHECKLIST.md`'s current
-checked state in the Claude Project (not this file) as the source of
-truth for what's actually checked off, per `AGENT.md` §4.
+`TODO-CHECKLIST.md` §4 (Pricing & Tax, PRD §6.4/§6.4a) — §0 (Foundations),
+§1 (Accounts/Auth/KYC), §2 (Branch Management), and §3 (Vehicle & Fleet
+Management) are built per `AGENT.md`'s "in order" rule. Most of §4's
+schema/calculator work is already done (`TaxRule` model, seed data, the
+tested tax calculator, and — via VehicleType — daily rate/deposit/weekend-
+holiday multiplier fields); what's left is the admin tax-configuration
+screen (`app/(admin)/tax/`), the audit trail on rule changes, discount
+tiers, extra-fee logic, and invoice line-item rendering. Read
+`TODO-CHECKLIST.md`'s current checked state in the Claude Project (not
+this file) as the source of truth for what's actually checked off, per
+`AGENT.md` §4.
