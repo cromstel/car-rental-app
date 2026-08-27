@@ -363,6 +363,59 @@ model TaxRule {
   updatedAt     DateTime @updatedAt
 }
 
+/**
+ * Configurable extra fees — PRD §6.4's "Extra fees: late return, excess
+ * mileage, cleaning, fuel shortfall, one-way branch-transfer fee."
+ *
+ * Modelled as rows rather than columns for the same reason TaxRule is: the
+ * PRD treats these as figures the business maintains itself, and a new fee
+ * type should not need a schema change and redeploy. `code` is the stable
+ * key application code looks up by (see src/lib/pricing's ExtraFeeRates);
+ * `label` is what staff and customers actually read on an invoice.
+ */
+model FeeRule {
+  id          String   @id @default(cuid())
+  code        String   @unique // LATE_RETURN_PER_HOUR | EXCESS_MILEAGE_PER_KM | INCLUDED_KM_PER_DAY | LATE_RETURN_GRACE_HOURS | CLEANING | FUEL_SHORTFALL_PER_LITRE | ONE_WAY_TRANSFER
+  label       String
+  amountGhs   Decimal
+  // PER_HOUR | PER_KM | PER_LITRE | FLAT | KM_PER_DAY | HOURS — the unit
+  // `amountGhs` is expressed in. Not every row is money: the mileage
+  // allowance and the late-return grace window are thresholds configured
+  // alongside the fees they gate, so they stay in one screen.
+  unit        String
+  active      Boolean  @default(true)
+  updatedById String?
+  updatedBy   User?    @relation(fields: [updatedById], references: [id])
+  updatedAt   DateTime @updatedAt
+}
+
+/**
+ * Full price history / audit trail — PRD §6.4's last bullet, and the
+ * TODO-CHECKLIST.md §4 requirement that "every rule change writes
+ * declaredById + declaredAt — audit trail, not silent."
+ *
+ * TaxRule/FeeRule each carry who-last-changed-it, but that only answers
+ * "who set the current value." This table answers "what was it before, and
+ * who changed it when" for every pricing-affecting field across tax rules,
+ * fee rules, vehicle-type rates and per-vehicle overrides — one append-only
+ * log rather than four per-table history tables.
+ */
+model PricingAuditLog {
+  id          String   @id @default(cuid())
+  entity      String   // TAX_RULE | FEE_RULE | VEHICLE_TYPE | VEHICLE | DISCOUNT_TIER
+  entityId    String
+  entityLabel String   // human-readable at time of change, e.g. "VAT" or "SUV"
+  field       String
+  oldValue    String
+  newValue    String
+  changedById String
+  changedBy   User     @relation(fields: [changedById], references: [id])
+  changedAt   DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([changedAt])
+}
+
 model Booking {
   id              String   @id @default(cuid())
   customerId      String
@@ -568,6 +621,8 @@ model User {
   lockedUntil         DateTime?
   active              Boolean   @default(true)
   taxRulesDeclared    TaxRule[]
+  feeRulesUpdated     FeeRule[]
+  pricingChanges      PricingAuditLog[]
   supportConversations SupportConversation[]
   sessions            StaffSession[]
   accounts            StaffAccount[]

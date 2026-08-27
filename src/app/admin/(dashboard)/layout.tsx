@@ -14,6 +14,8 @@ const NAV_LINKS = [
   { href: '/admin/branches', label: 'Branches' },
   { href: '/admin/fleet', label: 'Fleet' },
   { href: '/admin/fleet/types', label: 'Vehicle Types' },
+  { href: '/admin/pricing', label: 'Pricing' },
+  { href: '/admin/tax', label: 'Tax' },
 ];
 
 /**
