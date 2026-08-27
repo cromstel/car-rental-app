@@ -32,6 +32,20 @@ export type TaxCalculationResult = {
 const round2 = (value: number): number => Math.round(value * 100) / 100;
 
 /**
+ * ROUNDING, deliberately: each levy is rounded to pesewas on its OWN line
+ * and the total is the sum of those rounded lines — not the taxable value
+ * times a combined rate. On a GRA-format invoice the per-levy lines are
+ * what's displayed and what's remitted for each levy, so the total a
+ * customer is charged has to equal the sum of the lines they can read.
+ *
+ * This is visible at rates that land on a half-pesewa: GHS 2025 at
+ * 15 + 2.5 + 2.5 gives 303.75 + 50.63 + 50.63 = 405.01, where a flat 20%
+ * would give 405.00. 405.01 is correct; an invoice whose lines don't add
+ * up to its own total is the bug. Pinned by an invariant test in
+ * tests/unit/pricing-calculator.test.ts.
+ */
+
+/**
  * @param baseAmountGhs the taxable value — the rental charge before tax
  *   (PRD §6.4a: all rules apply to the same taxable value, not compounded)
  * @param activeRules only rules with `active = true`; pass an empty array

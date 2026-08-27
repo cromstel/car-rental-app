@@ -121,6 +121,70 @@ const seedTaxRules = async () => {
   console.log(`Seeded ${rules.length} tax rules (all inactive, PRD §6.4a)`);
 };
 
+const seedFeeRules = async () => {
+  // PRD §6.4's extra fees, plus the two thresholds that gate them. Seeded
+  // ACTIVE (unlike tax rules) because these aren't a legal declaration —
+  // they're operational settings the business always has some value for,
+  // and src/lib/pricing/config.ts deliberately refuses to assess return
+  // charges while any of them is missing or inactive rather than silently
+  // charging GHS 0.
+  //
+  // The amounts below are starting points for CIT to review in the admin
+  // Pricing screen, NOT figures confirmed by the PRD — it names the fee
+  // types but not their values. Same for the vehicle-type rates above.
+  const rules = [
+    {
+      code: 'LATE_RETURN_PER_HOUR',
+      label: 'Late return',
+      amountGhs: 40,
+      unit: 'PER_HOUR',
+    },
+    {
+      code: 'LATE_RETURN_GRACE_HOURS',
+      label: 'Late return grace window',
+      amountGhs: 1,
+      unit: 'HOURS',
+    },
+    {
+      code: 'EXCESS_MILEAGE_PER_KM',
+      label: 'Excess mileage',
+      amountGhs: 2.5,
+      unit: 'PER_KM',
+    },
+    {
+      code: 'INCLUDED_KM_PER_DAY',
+      label: 'Mileage included per day',
+      amountGhs: 200,
+      unit: 'KM_PER_DAY',
+    },
+    { code: 'CLEANING', label: 'Cleaning', amountGhs: 120, unit: 'FLAT' },
+    {
+      code: 'FUEL_SHORTFALL_PER_LITRE',
+      label: 'Refuelling',
+      amountGhs: 15,
+      unit: 'PER_LITRE',
+    },
+    {
+      code: 'ONE_WAY_TRANSFER',
+      label: 'One-way branch transfer',
+      amountGhs: 250,
+      unit: 'FLAT',
+    },
+  ];
+
+  // eslint-disable-next-line no-restricted-syntax -- sequential upserts, order doesn't matter but simplicity does
+  for (const rule of rules) {
+    // eslint-disable-next-line no-await-in-loop
+    await prisma.feeRule.upsert({
+      where: { code: rule.code },
+      update: {}, // never overwrite a value CIT has since tuned in the admin screen
+      create: { ...rule, active: true },
+    });
+  }
+  // eslint-disable-next-line no-console
+  console.log(`Seeded ${rules.length} fee rules (starting values — review in Admin → Pricing)`);
+};
+
 const seedFirstAdministrator = async () => {
   const email = process.env.SEED_ADMIN_EMAIL ?? 'admin@cit-car-rentals.example';
   const existing = await prisma.user.findUnique({ where: { email } });
@@ -162,6 +226,7 @@ const main = async () => {
   await seedBranches();
   await seedVehicleTypes();
   await seedTaxRules();
+  await seedFeeRules();
   await seedFirstAdministrator();
 };
 
