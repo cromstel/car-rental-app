@@ -1,26 +1,156 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+@import 'tw-animate-css';
 
+/*
+ * Brand tokens — BRANDING.md §3 (palette) and §4 (type). Defined as CSS
+ * variables so shadcn/ui components inherit the brand automatically
+ * (IMPLEMENT.md §15) instead of every usage hardcoding a hex value.
+ * Font variables (--font-display, --font-sans) are set by next/font/google
+ * in src/app/layout.tsx.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  --radius: 0.625rem;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Raw brand hues (BRANDING.md §3) — also exposed directly below as
+     bg-ink / text-gold / border-route / etc. utility classes. */
+  --color-ink: #12233f;
+  --color-gold: #e8a33d;
+  --color-route: #1fa97e;
+  --color-alert: #d97706;
+  --color-signal: #dc2626;
+  --color-cloud: #f7f7f5;
+  --color-slate: #64748b;
+
+  /* shadcn/ui semantic tokens, mapped onto the brand palette */
+  --background: var(--color-cloud);
+  --foreground: var(--color-ink);
+  --card: #ffffff;
+  --card-foreground: var(--color-ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-ink);
+  --primary-foreground: #ffffff;
+  --secondary: #eef0f3;
+  --secondary-foreground: var(--color-ink);
+  --muted: #eef0f3;
+  --muted-foreground: var(--color-slate);
+  --accent: var(--color-gold);
+  --accent-foreground: var(--color-ink);
+  --destructive: var(--color-signal);
+  --destructive-foreground: #ffffff;
+  --success: var(--color-route);
+  --success-foreground: #ffffff;
+  --warning: var(--color-alert);
+  --warning-foreground: #ffffff;
+  --border: #e2e4e9;
+  --input: #e2e4e9;
+  --ring: var(--color-gold);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0b1526;
+    --foreground: var(--color-cloud);
+    --card: #16233b;
+    --card-foreground: var(--color-cloud);
+    --popover: #16233b;
+    --popover-foreground: var(--color-cloud);
+    --primary: var(--color-gold);
+    --primary-foreground: var(--color-ink);
+    --secondary: #1e2a44;
+    --secondary-foreground: var(--color-cloud);
+    --muted: #1b2740;
+    --muted-foreground: #9aa5b8;
+    --accent: var(--color-gold);
+    --accent-foreground: var(--color-ink);
+    --destructive: #ef4444;
+    --destructive-foreground: #ffffff;
+    --success: #34d399;
+    --success-foreground: var(--color-ink);
+    --warning: var(--color-alert);
+    --warning-foreground: var(--color-ink);
+    --border: #263252;
+    --input: #263252;
+    --ring: var(--color-gold);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Direct brand utility classes: bg-ink, text-gold, border-route, etc. */
+  --color-ink: var(--color-ink);
+  --color-gold: var(--color-gold);
+  --color-route: var(--color-route);
+  --color-alert: var(--color-alert);
+  --color-signal: var(--color-signal);
+  --color-cloud: var(--color-cloud);
+  --color-slate: var(--color-slate);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-display;
+  }
+
+  /* BRANDING.md §7 — visible keyboard focus states, WCAG 2.1 AA */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* BRANDING.md §7 — respect prefers-reduced-motion */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }

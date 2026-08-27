@@ -1,0 +1,35 @@
+import type { Metadata } from 'next';
+
+import { getStaffSession } from '@/lib/auth/require-staff-session';
+import { redirect } from 'next/navigation';
+import { MfaEnrollmentForm } from '@/components/auth/MfaEnrollmentForm';
+
+export const metadata: Metadata = { title: 'Set up multi-factor authentication' };
+
+/**
+ * Mandatory, non-skippable MFA enrollment — IMPLEMENT.md §12, GUIDE.md §2:
+ * "you'll be asked to enroll an authenticator app on first login. This
+ * isn't optional for any internal role." A signed-in staff session lands
+ * here and only here until `twoFactorEnabled` is true (see
+ * requireStaffSession in lib/auth/require-staff-session.ts, which is what
+ * actually enforces this for every other admin route).
+ */
+const MfaSetupPage = async () => {
+  const staff = await getStaffSession();
+  if (!staff) redirect('/admin/login');
+  if (staff.twoFactorEnabled) redirect('/admin');
+
+  return (
+    <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-4">
+      <h1 className="font-display mb-2 text-center text-2xl font-semibold text-foreground">
+        Set up multi-factor authentication
+      </h1>
+      <p className="mb-8 text-center text-sm text-muted-foreground">
+        Required for every staff account before you can continue (IMPLEMENT.md §12).
+      </p>
+      <MfaEnrollmentForm />
+    </main>
+  );
+};
+
+export default MfaSetupPage;

@@ -1,0 +1,163 @@
+import { betterAuth } from 'better-auth';
+import { prismaAdapter } from 'better-auth/adapters/prisma';
+import { createAuthMiddleware, APIError } from 'better-auth/api';
+import { nextCookies } from 'better-auth/next-js';
+import { emailOTP, twoFactor } from 'better-auth/plugins';
+
+import { prisma } from '@/lib/db/prisma';
+import { assertNotLockedOut, recordLoginAttempt } from '@/lib/auth/account-lockout';
+import { sendEmail } from '@/lib/notifications/email';
+import { sendSms } from '@/lib/notifications/sms';
+
+const findCustomerLockState = (email: string) =>
+  prisma.customer.findUnique({
+    where: { email },
+    select: { id: true, failedLoginAttempts: true, lockedUntil: true },
+  });
+
+const updateCustomerLockState = (
+  id: string,
+  data: { failedLoginAttempts: number; lockedUntil: Date | null },
+) => prisma.customer.update({ where: { id }, data });
+
+/**
+ * Better Auth instance for the CUSTOMER realm — PRD §6.1. Individual and
+ * Corporate customers both authenticate through this instance; mounted at
+ * /api/auth/customer/* (see src/app/api/auth/customer/[...all]/route.ts).
+ *
+ * Architecture note (flagged, see prisma/schema.prisma header and
+ * PROGRESS.md): Better Auth normally owns one generic "user" table. This
+ * system has two structurally different account universes (public
+ * customers vs. internal staff), so we run two Better Auth instances, each
+ * pointed at its own existing domain table via `user.modelName`/`fields`
+ * rather than a third shadow identity table.
+ *
+ * UNVERIFIED IN THIS SESSION: this file could not be executed — the sandbox
+ * this was written in has no network path to Prisma's engine CDN, so
+ * `prisma generate` never ran and `@prisma/client` has no generated types
+ * yet (see PROGRESS.md). Run `npm run db:generate && npm run db:migrate`
+ * on a machine with normal internet access, then exercise register → OTP
+ * verify → login end-to-end before trusting this config in production.
+ */
+export const customerAuth = betterAuth({
+  appName: 'CIT Car Rentals',
+  basePath: '/api/auth/customer',
+  database: prismaAdapter(prisma, { provider: 'sqlite' }),
+
+  user: {
+    modelName: 'customer',
+    fields: {
+      email: 'email',
+      emailVerified: 'emailVerified',
+      name: 'fullName',
+      // twoFactor plugin's flag lives directly on Customer.mfaEnabled —
+      // one column, no duplicate "is MFA on" state (see schema.prisma).
+      twoFactorEnabled: 'mfaEnabled',
+    },
+    additionalFields: {
+      accountType: { type: 'string', input: false },
+      verificationStatus: { type: 'string', input: false },
+      // Declared so Better Auth's own generated `user` type carries `phone`
+      // — the `twoFactor` plugin's SMS `sendOTP` hook below reads it
+      // straight off `user` rather than a separate Prisma lookup.
+      phone: { type: 'string', input: false },
+    },
+  },
+  session: {
+    modelName: 'customerSession',
+    fields: { userId: 'customerId' },
+  },
+  account: {
+    modelName: 'customerAccount',
+    fields: { userId: 'customerId' },
+  },
+  verification: {
+    modelName: 'customerVerificationToken',
+  },
+
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 12, // PRD §6.1 — enforced again server-side beyond the Zod client check
+    requireEmailVerification: true,
+    sendResetPassword: async ({ user, url }) => {
+      // Time-limited, single-use link sent only to the verified email on
+      // file (PRD §6.1) — Better Auth generates the token; we just deliver it.
+      await sendEmail({
+        to: user.email,
+        template: 'password-reset',
+        data: { resetUrl: url },
+      });
+    },
+    resetPasswordTokenExpiresIn: 15 * 60, // 15 minutes, PRD §6.1
+  },
+
+  emailVerification: {
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendEmail({
+        to: user.email,
+        template: 'verify-email',
+        data: { verifyUrl: url },
+      });
+    },
+  },
+
+  plugins: [
+    // Passwordless OTP login for customers only (PRD §6.1) — never wired
+    // into lib/auth/staff.ts, which always requires password + MFA.
+    emailOTP({
+      async sendVerificationOTP({ email, otp, type }) {
+        if (type === 'sign-in') {
+          await sendEmail({ to: email, template: 'otp-sign-in', data: { otp } });
+        } else if (type === 'email-verification') {
+          await sendEmail({ to: email, template: 'otp-verify-email', data: { otp } });
+        } else {
+          await sendEmail({ to: email, template: 'otp-password-reset', data: { otp } });
+        }
+      },
+    }),
+    // Optional for customers (PRD §6.1, §12) — TOTP compatible with
+    // standard authenticator apps, satisfying IMPLEMENT.md §12's "otplib
+    // or equivalent" via Better Auth's own built-in mechanism rather than
+    // a second, hand-rolled TOTP implementation living beside it.
+    twoFactor({
+      issuer: 'CIT Car Rentals',
+      schema: { twoFactor: { modelName: 'customerTwoFactor', fields: { userId: 'customerId' } } },
+      otpOptions: {
+        async sendOTP({ user, otp }) {
+          // Better Auth's `twoFactor` plugin types this callback's `user`
+          // as its own fixed `UserWithTwoFactor` shape, which doesn't pick
+          // up this config's `additionalFields` (declared above purely so
+          // OTHER call sites — e.g. `getStaffSession`'s staff equivalent —
+          // get a typed `phone`); the field is real on the underlying
+          // Customer row regardless, so read it via an explicit cast here.
+          const { phone } = user as unknown as { phone: string };
+          await sendSms({ to: phone, template: 'mfa-otp', data: { otp } });
+        },
+      },
+    }),
+    nextCookies(), // must stay last, per Better Auth's own docs
+  ],
+
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== '/sign-in/email') return;
+      const email = ctx.body?.email as string | undefined;
+      if (!email) return;
+      try {
+        await assertNotLockedOut(findCustomerLockState, email);
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AccountLockedError') {
+          throw new APIError('TOO_MANY_REQUESTS', { message: err.message });
+        }
+        throw err;
+      }
+    }),
+    after: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== '/sign-in/email') return;
+      const email = ctx.body?.email as string | undefined;
+      if (!email) return;
+      const succeeded = Boolean(ctx.context.newSession);
+      await recordLoginAttempt(findCustomerLockState, updateCustomerLockState, email, succeeded);
+    }),
+  },
+});

@@ -1,0 +1,176 @@
+/**
+ * Database seed script — TODO-CHECKLIST.md §0 and §16 ("Seed staging
+ * environment with sample branches/fleet/pricing"). Run via `npm run
+ * db:seed`. Idempotent: safe to re-run (uses upsert / existence checks
+ * throughout) rather than accumulating duplicate rows on every run.
+ *
+ * UNVERIFIED IN THIS SESSION — see PROGRESS.md: this could not be
+ * executed here because `prisma generate` never ran (no network path to
+ * Prisma's engine CDN in the sandbox this was scaffolded in). Run
+ * `npm run db:generate && npm run db:migrate` first on a machine with
+ * normal internet access, then `npm run db:seed`.
+ */
+import { prisma } from '../src/lib/db/prisma';
+import { staffAuth } from '../src/lib/auth/staff';
+
+const seedBranches = async () => {
+  // Recommended launch branches — PRD §6.2. Confirmed as a starting
+  // recommendation, not a limit: Branch CRUD supports adding more at any
+  // time (admin/(dashboard)/branches).
+  const branches = [
+    {
+      name: 'Accra – Kotoka International Airport',
+      city: 'Accra',
+      address: 'Kotoka International Airport, Accra',
+      ghanaPostGpsCode: 'GA-100-0100',
+      operatingHours: '06:00–22:00 daily',
+    },
+    {
+      name: 'Accra – City Centre',
+      city: 'Accra',
+      address: 'Airport City, Accra',
+      ghanaPostGpsCode: 'GA-183-9092',
+      operatingHours: '07:00–20:00 daily',
+    },
+    {
+      name: 'Kumasi',
+      city: 'Kumasi',
+      address: 'Adum, Kumasi',
+      ghanaPostGpsCode: 'AK-020-5030',
+      operatingHours: '07:00–19:00 daily',
+    },
+  ];
+
+  // eslint-disable-next-line no-restricted-syntax -- sequential upserts, order doesn't matter but simplicity does
+  for (const branch of branches) {
+    // eslint-disable-next-line no-await-in-loop
+    const existing = await prisma.branch.findFirst({ where: { name: branch.name } });
+    // eslint-disable-next-line no-await-in-loop
+    if (!existing) await prisma.branch.create({ data: branch });
+  }
+  // eslint-disable-next-line no-console
+  console.log(`Seeded ${branches.length} branches`);
+};
+
+const seedVehicleTypes = async () => {
+  // Vehicle types at launch — PRD §6.3/§6.4: Salon, SUV. Rates are
+  // placeholder starting figures (PRD §12 — recommended, pending sign-off
+  // once real fleet pricing is finalized), not a business confirmation.
+  const types = [
+    {
+      name: 'Salon',
+      baseDailyRateGhs: 350,
+      depositGhs: 1000,
+      weekendMultiplier: 1.1,
+      holidayMultiplier: 1.25,
+      discountTiers: [{ minDays: 7, discountPct: 10 }],
+    },
+    {
+      name: 'SUV',
+      baseDailyRateGhs: 600,
+      depositGhs: 2000,
+      weekendMultiplier: 1.1,
+      holidayMultiplier: 1.25,
+      discountTiers: [{ minDays: 7, discountPct: 10 }],
+    },
+  ];
+
+  // eslint-disable-next-line no-restricted-syntax -- sequential upserts, order doesn't matter but simplicity does
+  for (const type of types) {
+    // eslint-disable-next-line no-await-in-loop
+    const existing = await prisma.vehicleType.findUnique({ where: { name: type.name } });
+    if (!existing) {
+      // eslint-disable-next-line no-await-in-loop
+      await prisma.vehicleType.create({
+        data: {
+          name: type.name,
+          baseDailyRateGhs: type.baseDailyRateGhs,
+          depositGhs: type.depositGhs,
+          weekendMultiplier: type.weekendMultiplier,
+          holidayMultiplier: type.holidayMultiplier,
+          discountTiers: { create: type.discountTiers },
+        },
+      });
+    }
+  }
+  // eslint-disable-next-line no-console
+  console.log(`Seeded ${types.length} vehicle types`);
+};
+
+const seedTaxRules = async () => {
+  // PRD §6.4a — all three seeded INACTIVE: CIT's turnover is below the
+  // GHS 750,000 VAT registration threshold. Never flip these active here
+  // or anywhere else in code — activation is a Finance/Billing Admin
+  // action in the app (IMPLEMENT.md §11, §14), not a seed/migration step.
+  const rules = [
+    { name: 'VAT', ratePct: 15 },
+    { name: 'NHIL', ratePct: 2.5 },
+    { name: 'GETFund', ratePct: 2.5 },
+  ];
+
+  // eslint-disable-next-line no-restricted-syntax -- sequential upserts, order doesn't matter but simplicity does
+  for (const rule of rules) {
+    // eslint-disable-next-line no-await-in-loop
+    await prisma.taxRule.upsert({
+      where: { name: rule.name },
+      update: {},
+      create: { name: rule.name, ratePct: rule.ratePct, active: false },
+    });
+  }
+  // eslint-disable-next-line no-console
+  console.log(`Seeded ${rules.length} tax rules (all inactive, PRD §6.4a)`);
+};
+
+const seedFirstAdministrator = async () => {
+  const email = process.env.SEED_ADMIN_EMAIL ?? 'admin@cit-car-rentals.example';
+  const existing = await prisma.user.findUnique({ where: { email } });
+  if (existing) {
+    // eslint-disable-next-line no-console
+    console.log(`Administrator ${email} already exists — skipping`);
+    return;
+  }
+
+  const password = process.env.SEED_ADMIN_PASSWORD;
+  if (!password) {
+    // eslint-disable-next-line no-console
+    console.warn(
+      'SEED_ADMIN_PASSWORD not set — skipping first-Administrator seed. Set it in .env to bootstrap a login (dev/staging only; never commit a real value).',
+    );
+    return;
+  }
+
+  // Uses Better Auth's server API directly (not the /sign-up/email HTTP
+  // route, which lib/auth/staff.ts disables for staff — PRD §5, staff
+  // accounts are never self-service). This is the one deliberate exception,
+  // for bootstrapping the very first account only.
+  const result = await staffAuth.api.signUpEmail({
+    body: { email, password, name: 'System Administrator' },
+  });
+
+  await prisma.user.update({
+    where: { id: result.user.id },
+    data: { role: 'ADMIN', department: 'EXECUTIVE', emailVerified: true },
+  });
+
+  // eslint-disable-next-line no-console
+  console.log(
+    `Seeded first Administrator: ${email} — enroll MFA on first login (mandatory, IMPLEMENT.md §12)`,
+  );
+};
+
+const main = async () => {
+  await seedBranches();
+  await seedVehicleTypes();
+  await seedTaxRules();
+  await seedFirstAdministrator();
+};
+
+main()
+  .catch((error) => {
+    // eslint-disable-next-line no-console
+    console.error(error);
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

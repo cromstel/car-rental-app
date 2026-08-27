@@ -1,0 +1,110 @@
+import { z } from 'zod';
+import {
+  dateOfBirthSchema,
+  ghanaPhoneSchema,
+  ghanaPostGpsCodeSchema,
+  idTypeSchema,
+  passwordSchema,
+} from './common';
+
+const licenseNotExpired = <T extends { licenseExpiry: Date }>(data: T) =>
+  data.licenseExpiry > new Date();
+const licenseNotExpiredIssue = {
+  message: "Your driver's license must not be expired",
+  // Zod's `.refine()` second argument wants a mutable `PropertyKey[]` — `as
+  // const` here would make it `readonly ["licenseExpiry"]`, which doesn't
+  // satisfy that type even though the array is never actually mutated.
+  path: ['licenseExpiry'],
+};
+
+// Fields shared by both account types (PRD §6.1) — a plain object schema
+// (no refinements) so it can still be used as a discriminatedUnion member
+// below; z.discriminatedUnion needs each branch to be a bare ZodObject to
+// read the discriminant key, so the licenseExpiry refine is applied
+// afterward at the union level instead of on each branch.
+const baseRegistrationFields = z.object({
+  fullName: z.string().min(2, 'Enter your full legal name'),
+  dateOfBirth: dateOfBirthSchema,
+  gender: z.enum(['MALE', 'FEMALE', 'PREFER_NOT_TO_SAY']).optional(),
+  nationality: z.string().optional(),
+  phone: ghanaPhoneSchema,
+  secondaryPhone: ghanaPhoneSchema.optional(),
+  email: z.string().email('Enter a valid email address'),
+  residentialAddress: z.string().min(5, 'Enter your residential address'),
+  city: z.string().optional(),
+  region: z.string().optional(),
+  ghanaPostGpsCode: ghanaPostGpsCodeSchema,
+  idType: idTypeSchema,
+  idNumber: z.string().min(4, 'Enter your ID number'),
+  licenseNumber: z.string().min(3, "Enter your driver's license number"),
+  licenseIssuingAuthority: z.string().optional(),
+  licenseExpiry: z.coerce.date(),
+  emergencyContactName: z.string().min(2, 'Enter an emergency contact name'),
+  emergencyContactPhone: ghanaPhoneSchema,
+  emergencyContactRelation: z.string().min(2, 'Enter the relationship, e.g. Spouse'),
+  password: passwordSchema,
+  turnstileToken: z.string().min(1, 'Complete the verification challenge'),
+});
+
+/** Individual customer registration fields — PRD §6.1 (plain object; see
+ * `individualRegistrationSchema` below for the refined, form-ready version). */
+export const individualRegistrationFields = baseRegistrationFields.extend({
+  accountType: z.literal('INDIVIDUAL'),
+});
+export const individualRegistrationSchema = individualRegistrationFields.refine(
+  licenseNotExpired,
+  licenseNotExpiredIssue,
+);
+export type IndividualRegistrationInput = z.infer<typeof individualRegistrationSchema>;
+// `dateOfBirth`/`licenseExpiry` use `z.coerce.date()`, so the schema's input
+// shape (what a form's raw, pre-submit field values look like — `unknown`
+// for those two fields) differs from its output shape (`Date`, guaranteed
+// after coercion — `IndividualRegistrationInput` above). `useForm`'s
+// field-values generic needs the input shape; see RegistrationForm.tsx.
+export type IndividualRegistrationFormInput = z.input<typeof individualRegistrationFields>;
+
+/** Corporate customer registration fields — PRD §6.1, §6.6. The company
+ * itself is verified via TIN/Finance approval; the driver named here still
+ * completes full individual KYC — the company is verified separately, not
+ * instead. */
+export const corporateRegistrationFields = baseRegistrationFields.extend({
+  accountType: z.literal('CORPORATE'),
+  companyName: z.string().min(2, 'Enter the company name'),
+  tin: z.string().min(6, "Enter the company's GRA Tax Identification Number"),
+  billingContactName: z.string().min(2, 'Enter a billing contact name'),
+  billingContactPhone: ghanaPhoneSchema,
+});
+export const corporateRegistrationSchema = corporateRegistrationFields.refine(
+  licenseNotExpired,
+  licenseNotExpiredIssue,
+);
+export type CorporateRegistrationInput = z.infer<typeof corporateRegistrationSchema>;
+// See IndividualRegistrationFormInput's comment above — same input/output
+// split, same reason.
+export type CorporateRegistrationFormInput = z.input<typeof corporateRegistrationFields>;
+
+export const registrationSchema = z
+  .discriminatedUnion('accountType', [individualRegistrationFields, corporateRegistrationFields])
+  .refine(licenseNotExpired, licenseNotExpiredIssue);
+export type RegistrationInput = z.infer<typeof registrationSchema>;
+
+export const loginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(1, 'Enter your password'),
+  turnstileToken: z.string().min(1).optional(), // required only after repeated failed logins, §12
+});
+export type LoginInput = z.infer<typeof loginSchema>;
+
+export const passwordlessOtpRequestSchema = z.object({
+  emailOrPhone: z.string().min(3),
+});
+export type PasswordlessOtpRequestInput = z.infer<typeof passwordlessOtpRequestSchema>;
+
+export const passwordlessOtpVerifySchema = z.object({
+  emailOrPhone: z.string().min(3),
+  code: z.string().length(6, 'Enter the 6-digit code'),
+});
+export type PasswordlessOtpVerifyInput = z.infer<typeof passwordlessOtpVerifySchema>;
+
+export const verificationStatusSchema = z.enum(['PENDING', 'VERIFIED', 'REJECTED']);
+export type VerificationStatus = z.infer<typeof verificationStatusSchema>;
