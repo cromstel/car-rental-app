@@ -1,0 +1,123 @@
+import { betterAuth } from 'better-auth';
+import { prismaAdapter } from 'better-auth/adapters/prisma';
+import { createAuthMiddleware, APIError } from 'better-auth/api';
+import { nextCookies } from 'better-auth/next-js';
+import { twoFactor } from 'better-auth/plugins';
+
+import { prisma } from '@/lib/db/prisma';
+import { assertNotLockedOut, recordLoginAttempt } from '@/lib/auth/account-lockout';
+import { sendEmail } from '@/lib/notifications/email';
+
+/**
+ * Better Auth instance for the STAFF/ADMIN realm — PRD §5, §6.1. Every
+ * internal role (Staff through Administrator) authenticates through this
+ * instance; mounted at /api/auth/staff/*. Deliberately separate from
+ * lib/auth/customer.ts — different rules apply (password + MFA always,
+ * no passwordless OTP, no self-registration).
+ *
+ * MFA is "mandatory, non-skippable" per IMPLEMENT.md §12 — Better Auth's
+ * twoFactor plugin only knows "enabled/disabled," not "mandatory," so the
+ * mandate is enforced at the application layer: every (admin) Server
+ * Component / route handler must independently confirm
+ * `session.user.twoFactorEnabled === true` before rendering/acting (same
+ * "never rely on one gate alone" principle as CVE-2025-29927, IMPLEMENT.md
+ * §12) — see lib/auth/require-staff-session.ts. A staff account with MFA
+ * not yet enrolled can authenticate but is redirected straight to
+ * enrollment and nowhere else.
+ *
+ * UNVERIFIED IN THIS SESSION — same caveat as customer.ts: `prisma
+ * generate` never ran here (no network path to Prisma's engine CDN in
+ * this sandbox), so this has not been exercised end-to-end. See
+ * PROGRESS.md.
+ */
+const findStaffLockState = (email: string) =>
+  prisma.user.findUnique({
+    where: { email },
+    select: { id: true, failedLoginAttempts: true, lockedUntil: true },
+  });
+
+const updateStaffLockState = (
+  id: string,
+  data: { failedLoginAttempts: number; lockedUntil: Date | null },
+) => prisma.user.update({ where: { id }, data });
+
+export const staffAuth = betterAuth({
+  appName: 'CIT Car Rentals — Staff',
+  basePath: '/api/auth/staff',
+  database: prismaAdapter(prisma, { provider: 'sqlite' }),
+
+  user: {
+    modelName: 'user',
+    fields: {
+      email: 'email',
+      emailVerified: 'emailVerified',
+      name: 'fullName',
+      twoFactorEnabled: 'mfaEnabled', // see schema.prisma — single source of truth
+    },
+    additionalFields: {
+      role: { type: 'string', input: false },
+      department: { type: 'string', input: false },
+      branchId: { type: 'string', required: false, input: false },
+    },
+  },
+  session: {
+    modelName: 'staffSession',
+    fields: { userId: 'userId' },
+  },
+  account: {
+    modelName: 'staffAccount',
+    fields: { userId: 'userId' },
+  },
+  verification: {
+    modelName: 'staffVerificationToken',
+  },
+
+  emailAndPassword: {
+    enabled: true,
+    disableSignUp: true, // staff accounts are provisioned by an Administrator only — PRD §5, never self-service
+    minPasswordLength: 12,
+    requireEmailVerification: false, // internal accounts are provisioned pre-verified (User.emailVerified defaults true)
+    sendResetPassword: async ({ user, url }) => {
+      await sendEmail({
+        to: user.email,
+        template: 'password-reset-staff',
+        data: { resetUrl: url },
+      });
+    },
+    resetPasswordTokenExpiresIn: 15 * 60,
+  },
+
+  plugins: [
+    twoFactor({
+      issuer: 'CIT Car Rentals',
+      schema: { twoFactor: { modelName: 'staffTwoFactor', fields: { userId: 'userId' } } },
+      // No otpOptions here — staff MFA is TOTP-only (an authenticator app),
+      // never email/SMS OTP, since it must not be skippable via a channel
+      // an attacker who already compromised the mailbox could also read.
+    }),
+    nextCookies(),
+  ],
+
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== '/sign-in/email') return;
+      const email = ctx.body?.email as string | undefined;
+      if (!email) return;
+      try {
+        await assertNotLockedOut(findStaffLockState, email);
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AccountLockedError') {
+          throw new APIError('TOO_MANY_REQUESTS', { message: err.message });
+        }
+        throw err;
+      }
+    }),
+    after: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== '/sign-in/email') return;
+      const email = ctx.body?.email as string | undefined;
+      if (!email) return;
+      const succeeded = Boolean(ctx.context.newSession);
+      await recordLoginAttempt(findStaffLockState, updateStaffLockState, email, succeeded);
+    }),
+  },
+});

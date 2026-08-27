@@ -1,0 +1,80 @@
+'use client';
+
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'next/navigation';
+import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
+
+import { Button } from '@/components/ui/button';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { useCustomerLogin, useStaffLogin } from '@/hooks/useLogin';
+import { loginSchema, type LoginInput } from '@/types/customer';
+
+/** Login — PRD §6.1. Shared between the customer and staff realms; only
+ * which mutation/redirect it uses differs, since both are plain
+ * email+password against their own Better Auth instance. */
+export const LoginForm = ({ realm }: { realm: 'customer' | 'staff' }) => {
+  const router = useRouter();
+  const customerLogin = useCustomerLogin();
+  const staffLogin = useStaffLogin();
+  const mutation = realm === 'customer' ? customerLogin : staffLogin;
+
+  const form = useForm<LoginInput>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: '', password: '' },
+  });
+
+  const onSubmit = form.handleSubmit(async (values) => {
+    try {
+      await mutation.mutateAsync(values);
+      router.push(realm === 'customer' ? '/search' : '/admin');
+      router.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Login failed');
+    }
+  });
+
+  return (
+    <Form {...form}>
+      <form onSubmit={onSubmit} className="flex w-full max-w-sm flex-col gap-4">
+        <FormField
+          control={form.control}
+          name="email"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Email</FormLabel>
+              <FormControl>
+                <Input type="email" autoComplete="email" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="password"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Password</FormLabel>
+              <FormControl>
+                <Input type="password" autoComplete="current-password" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <Button type="submit" size="lg" disabled={mutation.isPending}>
+          {mutation.isPending ? 'Signing in…' : 'Sign in'}
+        </Button>
+      </form>
+    </Form>
+  );
+};

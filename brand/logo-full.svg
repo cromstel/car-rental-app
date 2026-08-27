@@ -1,0 +1,10 @@
+<svg width="220" height="64" viewBox="0 0 220 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CIT Car Rentals">
+  <circle cx="32" cy="32" r="24" stroke="#12233F" stroke-width="7" fill="none" stroke-dasharray="128 22" stroke-dashoffset="-6" stroke-linecap="round"/>
+  <path d="M14 46 L50 18" stroke="#E8A33D" stroke-width="7" stroke-linecap="round"/>
+  <!-- Wordmark set in the brand display face (BRANDING.md §4). font-family
+       here is a graceful-degradation hint for non-web contexts; on the
+       website itself the tokens in globals.css / next/font drive the same
+       Space Grotesk face (IMPLEMENT.md §15). -->
+  <text x="68" y="30" font-family="'Space Grotesk', ui-sans-serif, sans-serif" font-weight="700" font-size="22" fill="#12233F">CIT</text>
+  <text x="68" y="50" font-family="Inter, ui-sans-serif, sans-serif" font-weight="500" font-size="13" letter-spacing="1.5" fill="#64748B">CAR RENTALS</text>
+</svg>

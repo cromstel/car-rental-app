@@ -1,0 +1,623 @@
+// prisma/schema.prisma — CIT Car Rentals data model
+// Source of truth for models. IMPLEMENT.md §3 is a starting scaffold, not
+// exhaustive; models below extend it per its own instruction ("extend
+// fields as needed without renaming or removing what's here").
+//
+// Dev datasource: SQLite (this file). Production datasource: MySQL, in the
+// generated `schema.mysql.prisma` sibling — kept in sync automatically by
+// `scripts/sync-prisma-schemas.mjs` (run via `npm run db:generate`, see
+// package.json). Do not hand-edit schema.mysql.prisma.
+//
+// Auth architecture note (flagged per AGENT-INSTRUCTIONS.md §7 — IMPLEMENT.md
+// assumed Better Auth would own a single generic "user" table, but this
+// system has two structurally different account universes: public
+// Customers and internal Staff/Admin Users, with different rules
+// (mandatory MFA for staff only, passwordless OTP for customers only,
+// different session scoping). Better Auth supports pointing its "user"
+// model at an existing app table via `user.modelName`/`user.fields`
+// (confirmed against Better Auth's own docs), so we run two Better Auth
+// instances — one mapped onto Customer, one mapped onto User — each with
+// its own Session/Account/Verification tables below, rather than
+// maintaining a third shadow identity table. See lib/auth/customer.ts and
+// lib/auth/staff.ts.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Better Auth — Customer realm (maps onto Customer below via lib/auth/customer.ts)
+// ---------------------------------------------------------------------------
+
+model CustomerSession {
+  id        String   @id @default(cuid())
+  customerId String
+  customer  Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([customerId])
+}
+
+model CustomerAccount {
+  id                    String    @id @default(cuid())
+  customerId            String
+  customer              Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  providerId            String    // "credential" | "email-otp" | future OAuth providers
+  accountId             String
+  password              String?
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@unique([providerId, accountId])
+  @@index([customerId])
+}
+
+model CustomerVerificationToken {
+  id         String   @id @default(cuid())
+  identifier String   // email or phone being verified/reset
+  value      String   // OTP code / reset token (hashed at rest by Better Auth)
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+// Better Auth's twoFactor plugin (lib/auth/customer.ts) — optional for
+// customers, PRD §6.1/§12. Kept as its own table (rather than squeezed onto
+// Customer.mfaSecret) because it needs to track backupCodes, enrollment
+// verification, and its own failed-attempt lockout counter, not just a
+// secret. `twoFactorEnabled` is remapped in the plugin's schema option to
+// write directly into Customer.mfaEnabled — one source of truth for "is
+// MFA on," no duplicated boolean.
+model CustomerTwoFactor {
+  id                      String    @id @default(cuid())
+  customerId              String
+  customer                Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  secret                  String
+  backupCodes             String
+  verified                Boolean   @default(true)
+  failedVerificationCount Int       @default(0)
+  lockedUntil             DateTime?
+
+  @@index([customerId])
+}
+
+// ---------------------------------------------------------------------------
+// Better Auth — Staff realm (maps onto User below via lib/auth/staff.ts)
+// ---------------------------------------------------------------------------
+
+model StaffSession {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model StaffAccount {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  providerId String   // "credential" only — staff never use passwordless login
+  accountId  String
+  password   String?
+  idToken    String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+
+model StaffVerificationToken {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+// Better Auth's twoFactor plugin (lib/auth/staff.ts) — MANDATORY for every
+// internal role, enforced at the application layer (a staff session with
+// `mfaEnabled = false` is redirected to enrollment before it can reach any
+// (admin) route — see IMPLEMENT.md §12; Better Auth itself doesn't know
+// "mandatory," only "enabled/disabled"). Same shape as CustomerTwoFactor.
+model StaffTwoFactor {
+  id                      String    @id @default(cuid())
+  userId                  String
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  secret                  String
+  backupCodes             String
+  verified                Boolean   @default(true)
+  failedVerificationCount Int       @default(0)
+  lockedUntil             DateTime?
+
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Core domain — PRD §9 Core Data Entities / IMPLEMENT.md §3
+// ---------------------------------------------------------------------------
+
+model Customer {
+  id                 String   @id @default(cuid())
+  accountType         AccountType @default(INDIVIDUAL)
+  fullName            String
+  dateOfBirth         DateTime
+  gender              String?
+  nationality         String?
+  phone               String
+  secondaryPhone      String?
+  email               String   @unique
+  residentialAddress  String
+  city                String?
+  region              String?
+  ghanaPostGpsCode    String
+  idType              String   // Ghana Card | Passport | Voter's ID
+  idNumber            String
+  licenseNumber       String
+  licenseIssuingAuthority String?
+  licenseExpiry       DateTime
+  licenseDocumentUrl  String?
+  verificationStatus  VerificationStatus @default(PENDING)
+  blacklisted         Boolean  @default(false)
+  blacklistReason     String?
+
+  // --- Emergency / secondary contact (PRD §6.1) ---
+  emergencyContactName    String?
+  emergencyContactPhone   String?
+  emergencyContactRelation String?
+
+  // --- Account authentication & security (PRD §6.1, distinct from KYC above) ---
+  emailVerified       Boolean   @default(false)
+  phoneVerified       Boolean   @default(false)
+  // MFA enrollment lives in the CustomerTwoFactor table (Better Auth's
+  // twoFactor plugin, lib/auth/customer.ts) — mfaEnabled is mapped as that
+  // plugin's `twoFactorEnabled` field so this column stays the single
+  // source of truth instead of duplicating it. Optional for customers, §12.
+  mfaEnabled          Boolean   @default(false)
+  failedLoginAttempts Int       @default(0)
+  lockedUntil         DateTime?
+  // --- end auth fields ---
+
+  corporateProfile    CorporateProfile?
+  loyaltyAccount      LoyaltyAccount?
+  bookings            Booking[]
+  verificationRecords VerificationRecord[]
+  supportConversations SupportConversation[]
+  cancellationsFiled  CancellationRecord[]
+  sessions            CustomerSession[]
+  accounts            CustomerAccount[]
+  twoFactor           CustomerTwoFactor[]
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([verificationStatus])
+  @@index([accountType])
+}
+
+model CorporateProfile {
+  id                  String   @id @default(cuid())
+  customerId          String   @unique
+  customer            Customer @relation(fields: [customerId], references: [id])
+  companyName         String
+  tin                 String
+  billingContactName  String?
+  billingContactPhone String?
+  creditLimitGhs      Decimal  @default(20000)
+  paymentTermsDays    Int      @default(5) // business days
+  approvalStatus      String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  onTimePaymentStreak Int      @default(0)
+  invoiceSuspended    Boolean  @default(false)
+  lastReviewedAt      DateTime?
+  invoices            Invoice[]
+
+  @@index([approvalStatus])
+}
+
+model VerificationRecord {
+  id           String   @id @default(cuid())
+  customerId   String
+  customer     Customer @relation(fields: [customerId], references: [id])
+  documentType String
+  provider     String   @default("SMILE_ID")
+  result       String
+  status       VerificationStatus
+  reviewedById String?  // User.id if a staff manual review resolved this
+  createdAt    DateTime @default(now())
+
+  @@index([customerId])
+}
+
+model Branch {
+  id               String   @id @default(cuid())
+  name             String
+  city             String
+  address          String
+  ghanaPostGpsCode String
+  contactPhone     String?
+  operatingHours   String
+  active           Boolean  @default(true)
+  vehicles         Vehicle[]
+  staff            User[]
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([active])
+}
+
+model Vehicle {
+  id             String   @id @default(cuid())
+  branchId       String
+  branch         Branch   @relation(fields: [branchId], references: [id])
+  vehicleTypeId  String
+  vehicleType    VehicleType @relation(fields: [vehicleTypeId], references: [id])
+  make           String
+  model          String
+  year           Int
+  color          String?
+  plateNumber    String   @unique
+  vin            String   @unique
+  transmission   String?  // AUTOMATIC | MANUAL
+  fuelType       String?
+  seatingCapacity Int?
+  status         VehicleStatus @default(AVAILABLE)
+  gpsDeviceId    String?
+  gpsProvider    GpsProvider @default(CARTRACK)
+  mileage        Int      @default(0)
+  insurancePolicyRef String?
+  insuranceExpiry DateTime?
+  dailyRateOverrideGhs Decimal?
+  // JSON array of optimized/thumbnail URLs (§9). Prisma scalar lists
+  // (`String[]`) only work on Postgres/CockroachDB — neither of this
+  // project's two targets (SQLite dev, MySQL prod) support them, so an
+  // array is stored as Json here instead; lib/image wraps read/write so
+  // callers still deal in string[].
+  photos         Json     @default("[]")
+  maintenanceLogs MaintenanceLog[]
+  bookings       Booking[]
+  inspectionReports InspectionReport[]
+  gpsTrackingLogs GPSTrackingLog[]
+  incidents      Incident[]
+  marketplaceListings MarketplaceListing[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([branchId])
+  @@index([status])
+  @@index([vehicleTypeId])
+}
+
+model MaintenanceLog {
+  id          String   @id @default(cuid())
+  vehicleId   String
+  vehicle     Vehicle  @relation(fields: [vehicleId], references: [id])
+  description String
+  odometerAtService Int?
+  cost        Decimal?
+  performedAt DateTime @default(now())
+
+  @@index([vehicleId])
+}
+
+model VehicleType {
+  id               String   @id @default(cuid())
+  name             String   @unique // "Salon" | "SUV"
+  baseDailyRateGhs Decimal
+  depositGhs       Decimal
+  weekendMultiplier Decimal @default(1.0)
+  holidayMultiplier Decimal @default(1.0)
+  vehicles         Vehicle[]
+  discountTiers    DiscountTier[]
+}
+
+model DiscountTier {
+  id            String   @id @default(cuid())
+  vehicleTypeId String
+  vehicleType   VehicleType @relation(fields: [vehicleTypeId], references: [id])
+  minDays       Int      // e.g. 7+ days
+  discountPct   Decimal  // e.g. 10%
+
+  @@index([vehicleTypeId])
+}
+
+model TaxRule {
+  id            String   @id @default(cuid())
+  name          String   @unique // "VAT" | "NHIL" | "GETFund" | future types
+  ratePct       Decimal
+  active        Boolean  @default(false)
+  declaredById  String?
+  declaredBy    User?    @relation(fields: [declaredById], references: [id])
+  declaredAt    DateTime?
+  updatedAt     DateTime @updatedAt
+}
+
+model Booking {
+  id              String   @id @default(cuid())
+  customerId      String
+  customer        Customer @relation(fields: [customerId], references: [id])
+  vehicleId       String
+  vehicle         Vehicle  @relation(fields: [vehicleId], references: [id])
+  pickupBranchId  String
+  dropoffBranchId String
+  startDate       DateTime
+  endDate         DateTime
+  status          BookingStatus @default(PENDING)
+  addOns          String?  // JSON-encoded: child seat, additional driver, insurance upgrade
+  baseAmountGhs   Decimal
+  discountGhs     Decimal  @default(0)
+  depositGhs      Decimal  @default(0)
+  oneWayFeeGhs    Decimal  @default(0)
+  vatGhs          Decimal  @default(0)
+  nhilGhs         Decimal  @default(0)
+  getfundGhs      Decimal  @default(0)
+  totalGhs        Decimal
+  sourceChannel   String   @default("DIRECT") // DIRECT | MARKETPLACE
+  gpsConsentAcceptedAt DateTime?
+  payments        Payment[]
+  inspectionReports InspectionReport[]
+  cancellationRecord CancellationRecord?
+  incidents       Incident[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([customerId])
+  @@index([vehicleId])
+  @@index([status])
+  @@index([startDate, endDate])
+}
+
+model Payment {
+  id           String   @id @default(cuid())
+  bookingId    String
+  booking      Booking  @relation(fields: [bookingId], references: [id])
+  method       PaymentMethod
+  momoProvider String?  // MTN | AIRTELTIGO | TELECEL
+  amountGhs    Decimal
+  status       String   // PENDING | PAID | FAILED | REFUNDED
+  paystackReference String?
+  createdAt    DateTime @default(now())
+
+  @@index([bookingId])
+}
+
+model Invoice {
+  id                 String   @id @default(cuid())
+  corporateProfileId String
+  corporateProfile   CorporateProfile @relation(fields: [corporateProfileId], references: [id])
+  amountGhs          Decimal
+  dueDate            DateTime
+  status             String   @default("ISSUED") // ISSUED | PAID | OVERDUE
+  whtCertificateRef  String?  // withholding tax certificate reference, PRD §6.4a
+  createdAt          DateTime @default(now())
+
+  @@index([corporateProfileId])
+  @@index([status])
+}
+
+model InspectionReport {
+  id        String   @id @default(cuid())
+  bookingId String
+  booking   Booking  @relation(fields: [bookingId], references: [id])
+  vehicleId String
+  vehicle   Vehicle  @relation(fields: [vehicleId], references: [id])
+  stage     String   // PICKUP | RETURN
+  fuelLevel String?
+  mileage   Int?
+  notes     String
+  discrepancyFlagged Boolean @default(false)
+  // Same Json-array-of-URLs pattern as Vehicle.photos above, and for the
+  // same reason (no native scalar-list support on SQLite/MySQL).
+  photos    Json     @default("[]")
+  inspectedById String? // User.id
+  createdAt DateTime @default(now())
+
+  @@index([bookingId])
+}
+
+model GPSTrackingLog {
+  id             String   @id @default(cuid())
+  vehicleId      String
+  vehicle        Vehicle  @relation(fields: [vehicleId], references: [id])
+  timestamp      DateTime
+  lat            Float
+  lng            Float
+  speedKph       Float?
+  geofenceBreach Boolean  @default(false)
+
+  @@index([vehicleId, timestamp])
+}
+
+model CancellationRecord {
+  id         String   @id @default(cuid())
+  bookingId  String   @unique
+  booking    Booking  @relation(fields: [bookingId], references: [id])
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id])
+  reason     String   // e.g. "NO_SHOW" | "LATE_CANCELLATION" | "CUSTOMER_REQUEST" | "CIT_UNAVAILABLE"
+  refundGhs  Decimal
+  policyTier String   // FREE_24H | FEE_5PCT
+  createdAt  DateTime @default(now())
+
+  @@index([customerId])
+}
+
+model LoyaltyAccount {
+  id            String   @id @default(cuid())
+  customerId    String   @unique
+  customer      Customer @relation(fields: [customerId], references: [id])
+  pointsBalance Int      @default(0)
+  tier          String   @default("BRONZE") // BRONZE | SILVER | GOLD
+  history       LoyaltyLedgerEntry[]
+}
+
+model LoyaltyLedgerEntry {
+  id               String   @id @default(cuid())
+  loyaltyAccountId String
+  loyaltyAccount   LoyaltyAccount @relation(fields: [loyaltyAccountId], references: [id])
+  points           Int      // positive = earned, negative = redeemed
+  reason           String
+  createdAt        DateTime @default(now())
+
+  @@index([loyaltyAccountId])
+}
+
+model Incident {
+  id          String   @id @default(cuid())
+  type        String   // THEFT | GEOFENCE | SOS
+  bookingId   String?
+  booking     Booking? @relation(fields: [bookingId], references: [id])
+  vehicleId   String?
+  vehicle     Vehicle? @relation(fields: [vehicleId], references: [id])
+  lat         Float?
+  lng         Float?
+  status      String   @default("OPEN") // OPEN | RESOLVED
+  resolutionNotes String?
+  policeNotified Boolean @default(false)
+  createdAt   DateTime @default(now())
+  resolvedAt  DateTime?
+
+  @@index([status])
+  @@index([vehicleId])
+}
+
+model MarketplaceListing {
+  id               String   @id @default(cuid())
+  vehicleId        String
+  vehicle          Vehicle  @relation(fields: [vehicleId], references: [id])
+  externalPlatform String
+  syncStatus       String   @default("PENDING")
+  createdAt        DateTime @default(now())
+
+  @@index([vehicleId])
+}
+
+model SupportConversation {
+  id              String   @id @default(cuid())
+  customerId      String
+  customer        Customer @relation(fields: [customerId], references: [id])
+  status          String   @default("OPEN") // OPEN | ESCALATED | RESOLVED | CLOSED
+  assignedStaffId String?
+  assignedStaff   User?    @relation(fields: [assignedStaffId], references: [id])
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  messages        SupportMessage[]
+
+  @@index([customerId])
+  @@index([status])
+}
+
+model SupportMessage {
+  id             String   @id @default(cuid())
+  conversationId String
+  conversation   SupportConversation @relation(fields: [conversationId], references: [id])
+  sender         String   // CUSTOMER | AI_AGENT | STAFF
+  content        String
+  createdAt      DateTime @default(now())
+
+  @@index([conversationId])
+}
+
+model User {
+  id         String   @id @default(cuid())
+  fullName   String
+  role       String   // STAFF | BRANCH_MANAGER | FLEET_MANAGER | FINANCE_ADMIN | ADMIN
+  department Department
+  branchId   String?
+  branch     Branch?  @relation(fields: [branchId], references: [id])
+  email      String   @unique
+  // --- Account authentication & security (PRD §6.1) ---
+  emailVerified       Boolean   @default(true) // internal accounts are provisioned pre-verified by an Administrator
+  // MANDATORY for every internal role — never disable. Enrollment secret
+  // lives in StaffTwoFactor (Better Auth's twoFactor plugin,
+  // lib/auth/staff.ts); this column is that plugin's `twoFactorEnabled`
+  // field remapped here, so it's the one place code checks "is MFA on."
+  mfaEnabled          Boolean   @default(true)
+  failedLoginAttempts Int       @default(0)
+  lockedUntil         DateTime?
+  active              Boolean   @default(true)
+  taxRulesDeclared    TaxRule[]
+  supportConversations SupportConversation[]
+  sessions            StaffSession[]
+  accounts            StaffAccount[]
+  twoFactor           StaffTwoFactor[]
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([role])
+  @@index([branchId])
+}
+
+enum Department {
+  OPERATIONS
+  FLEET_MAINTENANCE
+  FINANCE_BILLING
+  CUSTOMER_SUPPORT
+  IT_ENGINEERING
+  EXECUTIVE
+}
+
+enum AccountType {
+  INDIVIDUAL
+  CORPORATE
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum VehicleStatus {
+  AVAILABLE
+  BOOKED
+  MAINTENANCE
+  OUT_OF_SERVICE
+}
+
+enum GpsProvider {
+  CARTRACK
+  TRAMIGO
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum PaymentMethod {
+  CARD
+  CASH
+  MOMO
+  INVOICE
+}
