@@ -10,12 +10,21 @@ export const vehicleTypeSchema = z.object({
   holidayMultiplier: z.coerce.number().positive().default(1),
 });
 export type VehicleTypeInput = z.infer<typeof vehicleTypeSchema>;
+// `weekendMultiplier`/`holidayMultiplier` use `.default(1)` and every
+// numeric field uses `z.coerce.number()` (form inputs arrive as strings) —
+// both mean this schema's input shape (pre-parse, what a form's raw field
+// values look like) differs from its output shape (`VehicleTypeInput`
+// above, guaranteed numbers/defaults applied). `useForm`'s field-values
+// generic needs the input shape; see VehicleTypeForm.tsx and
+// BranchForm.tsx's identical comment for the general pattern.
+export type VehicleTypeFormInput = z.input<typeof vehicleTypeSchema>;
 
 export const discountTierSchema = z.object({
   minDays: z.coerce.number().int().positive(),
   discountPct: z.coerce.number().min(0).max(100),
 });
 export type DiscountTierInput = z.infer<typeof discountTierSchema>;
+export type DiscountTierFormInput = z.input<typeof discountTierSchema>;
 
 export const vehicleStatusSchema = z.enum(['AVAILABLE', 'BOOKED', 'MAINTENANCE', 'OUT_OF_SERVICE']);
 export type VehicleStatus = z.infer<typeof vehicleStatusSchema>;
@@ -44,6 +53,10 @@ export const vehicleSchema = z.object({
   dailyRateOverrideGhs: z.coerce.number().positive().optional(),
 });
 export type VehicleInput = z.infer<typeof vehicleSchema>;
+// Same input/output split as VehicleTypeFormInput above — `year`,
+// `seatingCapacity`, `dailyRateOverrideGhs` are `z.coerce.number()` and
+// `gpsProvider` has a `.default()`. See VehicleForm.tsx.
+export type VehicleFormInput = z.input<typeof vehicleSchema>;
 
 export const maintenanceLogSchema = z.object({
   vehicleId: z.string().min(1),
@@ -52,3 +65,4 @@ export const maintenanceLogSchema = z.object({
   cost: z.coerce.number().nonnegative().optional(),
 });
 export type MaintenanceLogInput = z.infer<typeof maintenanceLogSchema>;
+export type MaintenanceLogFormInput = z.input<typeof maintenanceLogSchema>;
