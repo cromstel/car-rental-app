@@ -142,6 +142,16 @@ that could actually be tested here.
 - Tax calculator (`src/lib/tax/index.ts`) — 5 Vitest unit tests passing,
   covering all-inactive (current real state), all-active, partial-active,
   negative-input rejection, rounding.
+- Pricing calculator (`src/lib/pricing/`) — per-day rates with weekend/
+  holiday multipliers, multi-day discount tiers, one-way fee, refundable
+  deposit, at-return extra charges (§6.10) and deposit settlement, plus
+  the per-vehicle-rate-override resolver. Pure, no Prisma import, so it is
+  genuinely tested rather than hand-reviewed.
+- Ghana public-holiday utility (`src/lib/holidays/ghana.ts`) — fixed and
+  computed holidays (Easter via Meeus/Jones/Butcher, checked against the
+  real 2024–2027 dates; Farmers' Day as the first Friday of December),
+  plus `addWorkingDays` for §6's "5 working days" invoice terms.
+- **Test suite: 65 passing across 4 files** (was 5 in one file).
 - `scripts/sync-prisma-schemas.mjs` — regenerates the MySQL schema
   correctly from the SQLite one.
 - Prettier formatting — `npx prettier --check .` is clean across the
@@ -193,15 +203,80 @@ sdk` call wired up, with escalation guardrails checked _before_ the
   bucket is configured anywhere this was built (`IMAGE_STORAGE_BUCKET_URL`
   unset — same gap `src/lib/image/index.ts` already flagged in §0).
 
-**Not started** — everything in `TODO-CHECKLIST.md` §4 (Pricing & Tax admin
-screen; the calculator itself and its tests are already done, see §4 of
-the checklist) onward: Search & Booking flow, Payments UI + webhook route,
-Cancellation/Refund automation, GPS dashboard + SOS button, Handover &
-Return checklists, Loyalty & Rewards UI, Fleet Marketplace layer, the
-Android app screens (folder scaffold only), most of the Admin dashboard
-(only Branches and Fleet built), Notifications' actual send
-implementations, the AI Support `ChatWidget.tsx`, and the full
-Non-Functional/QA + Launch Readiness passes.
+**Also built in the §4 Pricing & Tax pass, but not runtime-verified**
+(same §2 Prisma blocker):
+
+- Tax configuration screen (`/admin/tax`), Finance/Billing Admin only.
+  Activation is a confirmed two-step action carrying GUIDE.md §5's warning
+  about activating before GRA registration; deactivating is one click, so
+  stopping an incorrect charge is never slowed down.
+- Pricing screen (`/admin/pricing`) for the extra-fee rules, and a
+  read-only price-history panel (PRD §6.4's "full price history/audit
+  trail").
+- New `FeeRule` and `PricingAuditLog` models. Audit rows are written in the
+  SAME transaction as the change they record — GUIDE.md §5 promises admins
+  their change is recorded against their account, so the record must not be
+  able to fail independently of the change.
+- Both admin pages are Server Components that re-check the role themselves,
+  not only in the API route behind them (IMPLEMENT.md §12, CVE-2025-29927).
+
+**Not started** — `TODO-CHECKLIST.md` §5 (Search & Booking) onward, plus
+the §4 leftovers listed in that section's note (discount-tier admin CRUD,
+invoice line-item rendering): Payments UI + webhook route, Cancellation/
+Refund automation, GPS dashboard + SOS button, Handover & Return
+checklists, Loyalty & Rewards UI, Fleet Marketplace layer, the Android app
+screens (folder scaffold only), the rest of the Admin dashboard (Branches,
+Fleet, Pricing and Tax built), Notifications' actual send implementations,
+the AI Support `ChatWidget.tsx`, and the full Non-Functional/QA + Launch
+Readiness passes.
+
+### Decisions made in §4 that the PRD leaves open — flagged per AGENT.md §7
+
+1. **A day that is both a weekend and a public holiday takes the HIGHER of
+   the two multipliers; they never compound.** Compounding would make
+   Boxing Day 2026 (a Saturday) cost `1.25 × 1.5 = 1.875×` base, which
+   reads as a billing bug to a customer even when intentional. Pinned by a
+   test. If CIT wants compounding, it is a one-line change in
+   `dayMultiplier` plus that test.
+2. **A partial day bills as a full rental day** (rounded up), standard
+   car-rental practice, and a rental is never zero days.
+3. **The security deposit is never taxed and is not part of `totalGhs`** —
+   it is refundable, so it is held rather than earned. It is returned
+   separately and added into `totalDueAtBookingGhs`.
+4. **Per-levy tax rounding, not a combined rate.** A test caught this: at
+   GHS 2025 the three levies round to 303.75 + 50.63 + 50.63 = **405.01**,
+   where a flat 20% gives 405.00. Per-line rounding is correct because an
+   invoice's visible lines must sum to its visible total; documented in
+   `lib/tax` and pinned by an invariant test across awkward amounts.
+5. **A stored per-vehicle rate override of `0` is treated as "no override"**,
+   falling back to the vehicle type's base rate — far likelier to be an
+   empty form field than a deliberate free rental.
+6. **Seeded fee amounts are starting points, not confirmed figures.** The
+   PRD names the fee _types_ (late return, excess mileage, cleaning, fuel
+   shortfall, one-way transfer) but no values, so `scripts/seed.ts` seeds
+   placeholder amounts for CIT to review in Admin → Pricing. Same caveat
+   already applied to the seeded vehicle-type rates.
+7. **A missing or inactive extra-fee rule is an error, not a zero.**
+   `lib/pricing/config.ts` refuses to assess return charges rather than
+   silently charging GHS 0, because an unconfigured fee and a deliberate
+   zero fee are indistinguishable downstream. To charge nothing, set the
+   amount to 0 and leave the rule active.
+8. **The tax screen lives at `app/admin/(dashboard)/tax/`, not
+   `app/(admin)/tax/` as IMPLEMENT.md §14 writes it** — matching the route
+   structure actually built in §0/§2 (a real `/admin` URL segment, with
+   `(dashboard)` as a layout-only group). Same screen, same restriction.
+
+### Ghana public holidays need annual maintenance
+
+Eid al-Fitr and Eid al-Adha follow the Islamic lunar calendar and are
+confirmed annually by the Government of Ghana — they cannot be computed.
+`DECLARED_LUNAR_HOLIDAYS` in `src/lib/holidays/ghana.ts` currently covers
+**2026 and 2027 only**, and those dates should be re-confirmed against the
+official gazette before each year begins. A year with no entry still
+returns its other 11 holidays, so the failure mode is a silently short
+list; `hasLunarHolidayData(year)` exists to detect that, and a test pins
+the behaviour. Worth surfacing on an admin screen or a startup check
+before this goes live — not built yet.
 
 ## 5. Known-unverified items to check first in a networked session
 
@@ -324,14 +399,21 @@ TOutput>`'s three-generic form, with new `*FormInput` (`z.input<...>`)
 
 ## 6. Next session should resume at
 
-`TODO-CHECKLIST.md` §4 (Pricing & Tax, PRD §6.4/§6.4a) — §0 (Foundations),
-§1 (Accounts/Auth/KYC), §2 (Branch Management), and §3 (Vehicle & Fleet
-Management) are built per `AGENT.md`'s "in order" rule. Most of §4's
-schema/calculator work is already done (`TaxRule` model, seed data, the
-tested tax calculator, and — via VehicleType — daily rate/deposit/weekend-
-holiday multiplier fields); what's left is the admin tax-configuration
-screen (`app/(admin)/tax/`), the audit trail on rule changes, discount
-tiers, extra-fee logic, and invoice line-item rendering. Read
-`TODO-CHECKLIST.md`'s current checked state in the Claude Project (not
+`TODO-CHECKLIST.md` §5 (Search & Booking, PRD §6.5) — §0 (Foundations),
+§1 (Accounts/Auth/KYC), §2 (Branch Management), §3 (Vehicle & Fleet
+Management) and §4 (Pricing & Tax) are built per `AGENT.md`'s "in order"
+rule.
+
+§5 is now well-supported: `quoteRental` + `toVehicleRates` give the "price
+breakdown preview before confirmation" item its whole implementation, so
+that screen is mostly wiring rather than new business logic. The
+availability/double-booking check is the genuinely new piece.
+
+Two §4 items were deliberately left for later and are NOT forgotten:
+discount-tier admin CRUD (the tiers are seeded and the calculator applies
+them with tests, but there's no screen to edit them yet) and invoice
+line-item rendering (which needs §6 Payments to exist first).
+
+Read `TODO-CHECKLIST.md`'s current checked state in the Claude Project (not
 this file) as the source of truth for what's actually checked off, per
 `AGENT.md` §4.
