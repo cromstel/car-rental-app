@@ -65,9 +65,21 @@ export const initializeTransaction = async (
   };
 };
 
-/** Verify a Paystack webhook's signature — IMPLEMENT.md §6: "never trust
+/**
+ * Verify a Paystack webhook's signature — IMPLEMENT.md §6: "never trust
  * client-side confirmation alone." Call this before acting on any webhook
- * payload in app/api/payments/paystack/webhook/route.ts. */
+ * payload in app/api/payments/paystack/webhook/route.ts.
+ *
+ * The length check before `timingSafeEqual` is not defensive padding:
+ * `crypto.timingSafeEqual` THROWS a RangeError when the two buffers differ
+ * in length. Comparing straight against an attacker-controlled header meant
+ * any forged signature of the wrong length raised an unhandled exception
+ * instead of returning `false` — turning a rejected forgery into a 500, and
+ * making "this signature is invalid" indistinguishable from "the payment
+ * service is broken" in the logs. Length is not a secret (an HMAC-SHA512
+ * hex digest is always 128 characters), so comparing it up front leaks
+ * nothing while keeping the actual digest comparison constant-time.
+ */
 export const verifyPaystackWebhookSignature = (
   rawBody: string,
   signatureHeader: string | null,
@@ -78,7 +90,10 @@ export const verifyPaystackWebhookSignature = (
     throw new Error('PAYSTACK_WEBHOOK_SECRET is not set (.env.example, IMPLEMENT.md §4)');
   }
   const expected = crypto.createHmac('sha512', webhookSecret).update(rawBody).digest('hex');
-  return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(signatureHeader));
+  const expectedBuffer = Buffer.from(expected, 'utf8');
+  const providedBuffer = Buffer.from(signatureHeader, 'utf8');
+  if (expectedBuffer.length !== providedBuffer.length) return false;
+  return crypto.timingSafeEqual(expectedBuffer, providedBuffer);
 };
 
 /** Verify a transaction's status directly with Paystack (belt-and-braces
