@@ -245,6 +245,12 @@ that could actually be tested here.
   deposit, at-return extra charges (§6.10) and deposit settlement, plus
   the per-vehicle-rate-override resolver. Pure, no Prisma import, so it is
   genuinely tested rather than hand-reviewed.
+- Invoice lifecycle (`src/lib/payments/invoice.ts`) — working-day due
+  dates, overdue detection, the on-time payment streak and credit-review
+  flag, and overdue escalation. Pure, no Prisma import.
+- Paystack webhook signature verification — now length-safe (see the
+  security note in §2a) and tested against missing, short, over-long,
+  wrong-secret and valid signatures.
 - Booking availability + eligibility (`src/lib/booking/`) — half-open
   overlap detection, blocking-vs-released booking statuses, per-day
   availability calendar, verification/licence eligibility, and the
@@ -253,7 +259,7 @@ that could actually be tested here.
   computed holidays (Easter via Meeus/Jones/Butcher, checked against the
   real 2024–2027 dates; Farmers' Day as the first Friday of December),
   plus `addWorkingDays` for §6's "5 working days" invoice terms.
-- **Test suite: 99 passing across 6 files** (was 5 in one file).
+- **Test suite: 130 passing across 8 files** (was 5 in one file).
 - `scripts/sync-prisma-schemas.mjs` — regenerates the MySQL schema
   correctly from the SQLite one.
 - Prettier formatting — `npx prettier --check .` is clean across the
@@ -521,50 +527,61 @@ TOutput>`'s three-generic form, with new `*FormInput` (`z.input<...>`)
 
 ## 6. Next session should resume at
 
-`TODO-CHECKLIST.md` §6 (Payments, PRD §6.6) — §0 through §5 are built per
-`AGENT.md`'s "in order" rule.
+`TODO-CHECKLIST.md` §7 (Cancellation & Refunds, PRD §6.7) — §0 through §6
+are built per `AGENT.md`'s "in order" rule.
 
-§6 is unusually well-prepared: `addWorkingDays` (invoice terms) and the
-corporate credit check are already built and tested, `lib/paystack` has
-real initialize/verify/webhook-signature code, and `POST /api/bookings`
-already creates bookings in `PENDING` awaiting payment. The new work is the
-Paystack round-trip, the webhook that flips `PENDING` -> `CONFIRMED`, and
-invoice issuance.
+§7 is well-prepared: `BLOCKING_BOOKING_STATUSES` already treats `CANCELLED`
+and `NO_SHOW` as releasing the vehicle (tested), so "auto-release on
+no-show" is a status change rather than a change to availability logic. The
+new work is the cancellation fee tiers (free 24h+ before pickup, 5% under),
+no-show detection with its 2-hour grace window, the repeat-no-show flag,
+and refund routing per payment method.
 
-Still outstanding from earlier sections and NOT forgotten: discount-tier
-admin CRUD (§4), invoice line-item rendering (§4, needs §6), and the
-authorization tests (§15) that are holding a lot of finished code
-unchecked.
+### Working agreement on git (Aug 28)
 
-### §5 design notes worth carrying forward
+The remote is `https://github.com/cromstel/car-rental-app`. **Neither the
+cloud sandbox nor the Linux shell on the user's machine has GitHub
+credentials** — the device shell cannot see Windows Credential Manager, and
+both prompt for a username. By the user's choice, the workflow is:
 
-- **The half-open overlap rule** (`[start, end)`) is the single most
-  consequential line in `lib/booking/availability.ts`: a vehicle returned
-  at 10:00 is available again at 10:00. Making that comparison inclusive
-  would roughly halve fleet utilisation. It has its own test.
-- **Turnaround buffer**: `bookingBlocksPeriod` accepts `turnaroundMinutes`,
-  defaulting to 0. PRD §6.10 describes a return inspection but sets no
-  duration, so the default preserves current behaviour. If CIT wants a gap
-  between rentals, set it there — do not make the overlap comparison
-  inclusive to fake it.
-- **Double-booking is race-sensitive and the others are not.** Eligibility
-  and credit can be checked up front; availability cannot, because another
-  customer can book the same vehicle in the gap. It is therefore re-checked
-  inside a Serializable transaction in `POST /api/bookings`.
-  **Residual risk, flagged:** the real fix is a database-level exclusion
-  constraint on `(vehicleId, period)`, which Postgres supports and neither
-  MySQL nor SQLite does. Serializable + in-transaction re-check is the
-  strongest guarantee available on this stack; a losing writer gets a 409
-  it can retry. Worth revisiting if the datastore ever changes.
-- **Corporate outstanding balance** counts unpaid invoices _plus_
-  committed-but-uninvoiced bookings. Counting invoices alone would let a
-  company book faster than it is billed and pass the credit limit.
-- **Search is public by design.** Prices and availability are visible
-  without an account; nothing customer-specific is in the response.
-  Authentication and verification are enforced at booking time.
+1. Work is committed locally and synced into the connected folder.
+2. The user runs `git push` themselves from their own terminal.
+3. Every handover says explicitly whether there is anything unpushed.
 
-### A live bug fixed in passing
+Do not assume `origin/main` is current: it is a local cache that only
+updates on fetch or push.
 
-The homepage's primary call to action, "Find a car", linked to `/search` —
-a route that did not exist. It 404'd for every visitor until this section
-was built.
+### Syncing to the connected folder — use a git bundle, not a bare tar
+
+The Windows mount blocks file deletion, so `tar -xzf` fails with "File
+exists" on every file it would replace, and even `--overwrite` cannot
+rewrite git's read-only object files. What works:
+
+1. `tar` the working tree (history will not transfer).
+2. `git bundle create <file> <lastSyncedSha>..main` — bundles only ADD
+   objects, so nothing needs overwriting.
+3. On the device: `git fetch <bundle> main:refs/remotes/sync/main`, then
+   `git reset --mixed <sha>`, then `git checkout -- <any stale files>`.
+
+Deletion permission has to be re-requested when it lapses, and a stale
+`.git/index.lock` left behind by a blocked unlink will jam every later git
+command until it is removed.
+
+### §6 design notes worth carrying forward
+
+- **The webhook is the only thing that confirms a card/MoMo booking.** The
+  browser redirect back from Paystack is a hint, never proof.
+- **A valid signature is not a valid amount.** The route compares the
+  charged pesewas against the recorded payment; without that, a GHS 1
+  charge could confirm a GHS 1,000 rental.
+- **Webhooks must be idempotent and answer 200 for anything handled** —
+  Paystack retries until it gets a 2xx, so a 4xx on an event we simply
+  ignore means retrying forever.
+- **Amounts always come from the booking, never the request body.**
+- **Suspension clears only by admin action**, even after payment.
+
+### Still not built in §6
+
+Invoice reminders and the quarterly corporate review are scheduled jobs
+with no scheduler wired yet (they belong with §14 Notifications). Refunds
+are §7.
