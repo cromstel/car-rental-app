@@ -25,9 +25,14 @@ generator client {
   provider = "prisma-client-js"
 }
 
+// Prisma 7 removed `url` from the datasource block: the connection string
+// for Migrate now lives in prisma.config.ts, and the runtime connection is
+// supplied by a driver adapter passed to `new PrismaClient({ adapter })`
+// (see src/lib/db/prisma.ts). The provider still has to be declared here
+// because the SQL dialect must be known when the schema is parsed — which
+// is the whole reason for the dual-schema-file setup described above.
 datasource db {
   provider = "sqlite"
-  url      = env("DATABASE_URL")
 }
 
 // ---------------------------------------------------------------------------

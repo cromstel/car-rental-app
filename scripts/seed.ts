@@ -4,12 +4,17 @@
  * db:seed`. Idempotent: safe to re-run (uses upsert / existence checks
  * throughout) rather than accumulating duplicate rows on every run.
  *
- * UNVERIFIED IN THIS SESSION — see PROGRESS.md: this could not be
- * executed here because `prisma generate` never ran (no network path to
- * Prisma's engine CDN in the sandbox this was scaffolded in). Run
- * `npm run db:generate && npm run db:migrate` first on a machine with
- * normal internet access, then `npm run db:seed`.
+ * Run `npm run db:generate && npm run db:migrate` before the first seed,
+ * so the client exists and the tables have been created.
  */
+
+// MUST come before any import that reads process.env. Next.js loads .env
+// automatically, but this script runs under plain `tsx`, which does not —
+// without this, `src/lib/db/prisma` sees an undefined DATABASE_URL and
+// `npm run db:seed` dies before touching the database. (prisma.config.ts
+// does the same thing for the same reason.)
+import 'dotenv/config';
+
 import { prisma } from '../src/lib/db/prisma';
 import { staffAuth } from '../src/lib/auth/staff';
 

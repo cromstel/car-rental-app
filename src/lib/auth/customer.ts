@@ -44,6 +44,14 @@ export const customerAuth = betterAuth({
   basePath: '/api/auth/customer',
   database: prismaAdapter(prisma, { provider: 'sqlite' }),
 
+  advanced: {
+    // Distinct from the staff realm's `cit-staff` prefix — see the long
+    // note in lib/auth/staff.ts for why sharing Better Auth's default
+    // `better-auth` prefix across two instances on one domain is a real
+    // session-clobbering bug rather than a cosmetic detail.
+    cookiePrefix: 'cit-customer',
+  },
+
   user: {
     modelName: 'customer',
     fields: {
