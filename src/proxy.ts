@@ -17,7 +17,29 @@ import { NextResponse, type NextRequest } from 'next/server';
  */
 
 const ADMIN_PREFIX = '/admin';
-const CUSTOMER_AUTH_COOKIE_HINT = 'better-auth.session_token';
+
+// The STAFF realm's session cookie specifically — `cit-staff` is the
+// `advanced.cookiePrefix` set in lib/auth/staff.ts. It must not be the
+// customer realm's cookie: gating /admin/* on a customer session would let
+// any signed-in customer past this filter (harmless on its own, since the
+// real check re-runs server-side, but it makes this filter meaningless),
+// and before the two realms were given distinct prefixes both wrote the
+// same `better-auth.session_token` name, so this check could not tell them
+// apart at all.
+const STAFF_SESSION_COOKIE = 'cit-staff.session_token';
+
+// Reachable without an existing staff session — these are the pages the
+// server-side gates REDIRECT TO. `admin/(dashboard)/layout.tsx` keeps them
+// as siblings of the protected group for the same reason; if this filter
+// bounced them, `requireRole` sending a wrong-role user to
+// /admin/unauthorized would land them back on /admin/login instead of the
+// explanation, and a staff user who still needs to enrol MFA could never
+// reach /admin/mfa-setup.
+const PUBLIC_ADMIN_PATHS = new Set([
+  `${ADMIN_PREFIX}/login`,
+  `${ADMIN_PREFIX}/mfa-setup`,
+  `${ADMIN_PREFIX}/unauthorized`,
+]);
 
 export const proxy = (request: NextRequest) => {
   const { pathname } = request.nextUrl;
@@ -25,9 +47,15 @@ export const proxy = (request: NextRequest) => {
   // Optimistic-only redirect for a clearly logged-out visitor hitting an
   // admin route — a real gate still runs server-side per request
   // (requireStaffSession). This just avoids rendering a flash of admin UI.
-  if (pathname.startsWith(ADMIN_PREFIX) && pathname !== `${ADMIN_PREFIX}/login`) {
-    const hasSessionCookie = request.cookies.has(CUSTOMER_AUTH_COOKIE_HINT);
-    if (!hasSessionCookie) {
+  if (pathname.startsWith(ADMIN_PREFIX) && !PUBLIC_ADMIN_PATHS.has(pathname)) {
+    // Better Auth may write the cookie host-prefixed (`__Secure-…`) over
+    // HTTPS in production, so check both spellings — matching only the
+    // bare name would redirect every authenticated staff user straight
+    // back to the login page in production while working fine in dev.
+    const hasStaffSession =
+      request.cookies.has(STAFF_SESSION_COOKIE) ||
+      request.cookies.has(`__Secure-${STAFF_SESSION_COOKIE}`);
+    if (!hasStaffSession) {
       return NextResponse.redirect(new URL(`${ADMIN_PREFIX}/login`, request.url));
     }
   }

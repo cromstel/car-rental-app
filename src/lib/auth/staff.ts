@@ -46,6 +46,20 @@ export const staffAuth = betterAuth({
   basePath: '/api/auth/staff',
   database: prismaAdapter(prisma, { provider: 'sqlite' }),
 
+  advanced: {
+    // MUST differ from the customer realm's prefix. Better Auth defaults
+    // every instance to `better-auth`, so two instances on one domain both
+    // write a cookie called `better-auth.session_token` and silently
+    // overwrite each other: a customer signing in would clobber a staff
+    // session, and the staff instance would then try to validate a
+    // customer's token against StaffSession, fail, and bounce the user to
+    // /admin/login in a loop that looks like "login is broken" rather than
+    // a cookie collision. Distinct prefixes keep the two realms genuinely
+    // independent, which is the whole point of running two instances
+    // (see this file's header and PROGRESS.md).
+    cookiePrefix: 'cit-staff',
+  },
+
   user: {
     modelName: 'user',
     fields: {
