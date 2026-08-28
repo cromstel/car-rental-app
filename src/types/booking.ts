@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { paymentMethodSchema } from './payment';
 
 /** Search & Booking — PRD §6.5. */
 export const availabilitySearchSchema = z
@@ -30,12 +31,18 @@ export const createBookingSchema = z
     startDate: z.coerce.date(),
     endDate: z.coerce.date(),
     addOns: bookingAddOnsSchema.optional(),
+    // Which method the customer intends to pay by. INVOICE is Corporate-
+    // only and is re-verified server-side against the corporate profile's
+    // approval status, suspension flag and credit limit — never trusted
+    // from the client (PRD §6.6, IMPLEMENT.md §12).
+    paymentMethod: paymentMethodSchema,
   })
   .refine((data) => data.endDate > data.startDate, {
     message: 'Return date must be after the pickup date',
     path: ['endDate'],
   });
 export type CreateBookingInput = z.infer<typeof createBookingSchema>;
+export type CreateBookingFormInput = z.input<typeof createBookingSchema>;
 
 export const bookingStatusSchema = z.enum([
   'PENDING',
