@@ -139,6 +139,22 @@ hand-review had caught. All fixed:
    database landed at the repo root ready to be committed. Both locations
    are ignored now and the change is documented in `.env.example`.
 
+7. **The Paystack webhook turned forged signatures into 500s.**
+   `verifyPaystackWebhookSignature` passed an attacker-controlled header
+   straight to `crypto.timingSafeEqual`, which **throws a RangeError when
+   the two buffers differ in length**. Any forgery of the wrong length
+   raised an unhandled exception instead of returning `false` — so a
+   rejected forgery looked identical to "the payment service is broken" in
+   the logs, and the route answered 500 where it should have answered 401.
+   Now the lengths are compared first (an HMAC-SHA512 hex digest is always
+   128 characters, so length leaks nothing) and only then is the digest
+   compared in constant time. Verified live against missing, short,
+   over-long, wrong-secret and valid signatures, and pinned by
+   `tests/unit/paystack-webhook-signature.test.ts`. This was in code written
+   in an earlier session and reviewed by eye more than once — worth
+   remembering when deciding whether something "obviously fine" needs a
+   test.
+
 ## 2b. Dependency audit (Aug 28)
 
 Updated to latest stable within safe ranges: `@tanstack/react-query`,
