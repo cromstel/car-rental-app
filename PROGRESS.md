@@ -245,11 +245,15 @@ that could actually be tested here.
   deposit, at-return extra charges (§6.10) and deposit settlement, plus
   the per-vehicle-rate-override resolver. Pure, no Prisma import, so it is
   genuinely tested rather than hand-reviewed.
+- Booking availability + eligibility (`src/lib/booking/`) — half-open
+  overlap detection, blocking-vs-released booking statuses, per-day
+  availability calendar, verification/licence eligibility, and the
+  corporate credit check. Pure, no Prisma import, so genuinely tested.
 - Ghana public-holiday utility (`src/lib/holidays/ghana.ts`) — fixed and
   computed holidays (Easter via Meeus/Jones/Butcher, checked against the
   real 2024–2027 dates; Farmers' Day as the first Friday of December),
   plus `addWorkingDays` for §6's "5 working days" invoice terms.
-- **Test suite: 65 passing across 4 files** (was 5 in one file).
+- **Test suite: 99 passing across 6 files** (was 5 in one file).
 - `scripts/sync-prisma-schemas.mjs` — regenerates the MySQL schema
   correctly from the SQLite one.
 - Prettier formatting — `npx prettier --check .` is clean across the
@@ -517,21 +521,50 @@ TOutput>`'s three-generic form, with new `*FormInput` (`z.input<...>`)
 
 ## 6. Next session should resume at
 
-`TODO-CHECKLIST.md` §5 (Search & Booking, PRD §6.5) — §0 (Foundations),
-§1 (Accounts/Auth/KYC), §2 (Branch Management), §3 (Vehicle & Fleet
-Management) and §4 (Pricing & Tax) are built per `AGENT.md`'s "in order"
-rule.
+`TODO-CHECKLIST.md` §6 (Payments, PRD §6.6) — §0 through §5 are built per
+`AGENT.md`'s "in order" rule.
 
-§5 is now well-supported: `quoteRental` + `toVehicleRates` give the "price
-breakdown preview before confirmation" item its whole implementation, so
-that screen is mostly wiring rather than new business logic. The
-availability/double-booking check is the genuinely new piece.
+§6 is unusually well-prepared: `addWorkingDays` (invoice terms) and the
+corporate credit check are already built and tested, `lib/paystack` has
+real initialize/verify/webhook-signature code, and `POST /api/bookings`
+already creates bookings in `PENDING` awaiting payment. The new work is the
+Paystack round-trip, the webhook that flips `PENDING` -> `CONFIRMED`, and
+invoice issuance.
 
-Two §4 items were deliberately left for later and are NOT forgotten:
-discount-tier admin CRUD (the tiers are seeded and the calculator applies
-them with tests, but there's no screen to edit them yet) and invoice
-line-item rendering (which needs §6 Payments to exist first).
+Still outstanding from earlier sections and NOT forgotten: discount-tier
+admin CRUD (§4), invoice line-item rendering (§4, needs §6), and the
+authorization tests (§15) that are holding a lot of finished code
+unchecked.
 
-Read `TODO-CHECKLIST.md`'s current checked state in the Claude Project (not
-this file) as the source of truth for what's actually checked off, per
-`AGENT.md` §4.
+### §5 design notes worth carrying forward
+
+- **The half-open overlap rule** (`[start, end)`) is the single most
+  consequential line in `lib/booking/availability.ts`: a vehicle returned
+  at 10:00 is available again at 10:00. Making that comparison inclusive
+  would roughly halve fleet utilisation. It has its own test.
+- **Turnaround buffer**: `bookingBlocksPeriod` accepts `turnaroundMinutes`,
+  defaulting to 0. PRD §6.10 describes a return inspection but sets no
+  duration, so the default preserves current behaviour. If CIT wants a gap
+  between rentals, set it there — do not make the overlap comparison
+  inclusive to fake it.
+- **Double-booking is race-sensitive and the others are not.** Eligibility
+  and credit can be checked up front; availability cannot, because another
+  customer can book the same vehicle in the gap. It is therefore re-checked
+  inside a Serializable transaction in `POST /api/bookings`.
+  **Residual risk, flagged:** the real fix is a database-level exclusion
+  constraint on `(vehicleId, period)`, which Postgres supports and neither
+  MySQL nor SQLite does. Serializable + in-transaction re-check is the
+  strongest guarantee available on this stack; a losing writer gets a 409
+  it can retry. Worth revisiting if the datastore ever changes.
+- **Corporate outstanding balance** counts unpaid invoices _plus_
+  committed-but-uninvoiced bookings. Counting invoices alone would let a
+  company book faster than it is billed and pass the credit limit.
+- **Search is public by design.** Prices and availability are visible
+  without an account; nothing customer-specific is in the response.
+  Authentication and verification are enforced at booking time.
+
+### A live bug fixed in passing
+
+The homepage's primary call to action, "Find a car", linked to `/search` —
+a route that did not exist. It 404'd for every visitor until this section
+was built.
