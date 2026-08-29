@@ -21,7 +21,8 @@
     "db:migrate:deploy:mysql": "npm run db:sync-schemas && prisma migrate deploy --schema=prisma/schema.mysql.prisma",
     "db:studio": "prisma studio",
     "verify:cancellation": "tsx scripts/verify-cancellation.ts",
-    "verify:auth": "tsx scripts/verify-auth.ts"
+    "verify:auth": "tsx scripts/verify-auth.ts",
+    "check:env": "tsx scripts/check-env.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.122.0",

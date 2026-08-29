@@ -33,6 +33,7 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 !.env.example
+!.env.production.example
 
 # local SQLite dev database (created by `npm run db:migrate`, never shared).
 # Note: with Prisma 7 driver adapters the `file:` URL resolves relative to
