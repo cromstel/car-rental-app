@@ -821,3 +821,82 @@ IMPLEMENT.md §14 both say tax configuration is the Finance/Billing
 Admin's job, which argues for FINANCE_ADMIN on both — but creating a rule
 is the more consequential act, so this was left as found rather than
 quietly changed. Needs one line from CIT.
+
+---
+
+## Environment files, and the start of §8 (Aug 29)
+
+### Every `.env` file is now generated from one registry
+
+`.env`, `.env.local`, `.env.example` and the docs had already drifted, and
+the drift had already cost real time: `.env` was missing
+`SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD`, which is precisely why
+`npm run db:seed` skipped creating the first administrator;
+`NEXT_PUBLIC_TURNSTILE_SITE_KEY` was in the example but not in `.env`, so
+the CAPTCHA widget would have rendered blank with no error anywhere; and
+`.env.local` — the file `.env.example`'s own header tells you to create —
+did not exist at all.
+
+`src/lib/env/registry.ts` is now the single source. Each variable records
+what breaks without it and *when*: `boot` (app will not start), `feature`
+(one capability fails, usually at the worst moment — a customer pressing
+Pay), `dev-only` (must NOT be set in production), `optional` (has a
+default in code).
+
+`npm run check:env` audits what is set. `-- --prod` audits against
+production rules and flags dev-only values that leaked in. `-- --write`
+regenerates `.env.example` and the new `.env.production.example` (both
+tracked, both placeholders only) and creates `.env`/`.env.local` if
+absent. It **never overwrites** an existing `.env` or `.env.local` — it
+appends what is missing with a dated comment, because a tool that can
+silently destroy a developer's working secrets is a tool nobody runs
+twice.
+
+Two details worth keeping: production placeholders are production-shaped
+(`mysql://…`, `https://…`) rather than inheriting `file:./dev.db` and
+`localhost`, which would be plausible and silently wrong; and a secret
+never carries a default value, with a test asserting it, because a
+template that ships something resembling a credential is how placeholder
+values reach production.
+
+### §8 GPS — the parts that can be tested without vendor credentials
+
+`src/lib/gps/telemetry.ts` is pure and Prisma-free, with 36 tests. It
+covers haversine distance, circular and polygon geofences, breach
+detection, trip summaries, and the failover decision.
+
+**A dead branch turned out to be a real bug.** `resolveGpsClient` computed
+the alternate provider's health and then did nothing with it — the `if`
+body held only a `TODO` — so a dual-equipped vehicle stayed pinned to a
+dead vendor during an outage. The `TODO` said dual equipment "isn't
+modeled yet", which was true: `Vehicle` had one `gpsDeviceId`. It now has
+`secondaryGpsProvider`/`secondaryGpsDeviceId`, and the decision itself is
+`decideGpsProvider`, a pure function with a test for each of the four
+cases. The invariant a test pins: **a vehicle is reported `degraded`
+exactly when it has not been successfully switched** — a fleet map showing
+a confident stale marker during an outage is worse than one showing a
+visible warning.
+
+**Immobilization deliberately refuses to fail over.** Start Prevent is the
+most consequential thing this system can do to someone on a road, so it
+runs only against the vehicle's configured provider, and refuses outright
+when that provider is unhealthy rather than routing the command to
+whichever device happens to be reachable.
+
+Other decisions with a test behind them: geofence breaches alert on the
+**transition** only (a car driven to Kumasi would otherwise alert every
+reading for four hours); a breach within 150m of a circular boundary is
+treated as GPS jitter rather than a departure; the ray-casting test avoids
+the classic double-count when a point sits level with a vertex; and trip
+tracks are **sorted before distance is accumulated**, because vendor
+paging is not a promise about time order and an unsorted sum is both wrong
+and always too large — this number feeds the excess-mileage charge. A leg
+implying over 200km/h is discarded as a bad fix rather than billed.
+
+### Still not built in §8
+
+The live fleet map, the SOS button and its mandatory 112 display, theft
+and incident logging with the Ghana Police Service step, geofence CRUD,
+and the persisted trip-history view. The Cartrack and Tramigo clients are
+still stubs — no vendor docs or credentials are reachable — so nothing in
+this section has touched a real vendor API.
