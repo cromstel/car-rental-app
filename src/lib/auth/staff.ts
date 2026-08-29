@@ -66,7 +66,9 @@ export const staffAuth = betterAuth({
       email: 'email',
       emailVerified: 'emailVerified',
       name: 'fullName',
-      twoFactorEnabled: 'mfaEnabled', // see schema.prisma — single source of truth
+      // Kept for the core model's benefit; the remap that actually
+      // matters for this field is on the twoFactor plugin below.
+      twoFactorEnabled: 'mfaEnabled',
     },
     additionalFields: {
       role: { type: 'string', input: false },
@@ -104,7 +106,17 @@ export const staffAuth = betterAuth({
   plugins: [
     twoFactor({
       issuer: 'CIT Car Rentals',
-      schema: { twoFactor: { modelName: 'staffTwoFactor', fields: { userId: 'userId' } } },
+      // `twoFactorEnabled` is declared by the twoFactor PLUGIN, not by
+      // Better Auth's core user model, so the core `user.fields` remap
+      // above does not reach it — the remap has to be repeated here or
+      // the plugin writes a `twoFactorEnabled` column that does not
+      // exist. Without this, completing MFA enrollment failed with a
+      // PrismaClientValidationError 500 and `mfaEnabled` was never set,
+      // so a staff member could never get past /admin/mfa-setup.
+      schema: {
+        user: { fields: { twoFactorEnabled: 'mfaEnabled' } },
+        twoFactor: { modelName: 'staffTwoFactor', fields: { userId: 'userId' } },
+      },
       // No otpOptions here — staff MFA is TOTP-only (an authenticator app),
       // never email/SMS OTP, since it must not be skippable via a channel
       // an attacker who already compromised the mailbox could also read.

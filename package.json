@@ -19,10 +19,13 @@
     "db:generate": "npm run db:sync-schemas && prisma generate",
     "db:generate:mysql": "npm run db:sync-schemas && prisma generate --schema=prisma/schema.mysql.prisma",
     "db:migrate:deploy:mysql": "npm run db:sync-schemas && prisma migrate deploy --schema=prisma/schema.mysql.prisma",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "verify:cancellation": "tsx scripts/verify-cancellation.ts",
+    "verify:auth": "tsx scripts/verify-auth.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.122.0",
+    "@better-auth/core": "^1.7.2",
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource-variable/space-grotesk": "^5.3.0",
     "@hookform/resolvers": "^5.9.1",

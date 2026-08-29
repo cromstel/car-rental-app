@@ -15,7 +15,9 @@
 // does the same thing for the same reason.)
 import 'dotenv/config';
 
+import { createLocalAccountIssuer } from '@better-auth/core/db';
 import { prisma } from '../src/lib/db/prisma';
+
 import { staffAuth } from '../src/lib/auth/staff';
 
 const seedBranches = async () => {
@@ -208,17 +210,49 @@ const seedFirstAdministrator = async () => {
     return;
   }
 
-  // Uses Better Auth's server API directly (not the /sign-up/email HTTP
-  // route, which lib/auth/staff.ts disables for staff — PRD §5, staff
-  // accounts are never self-service). This is the one deliberate exception,
-  // for bootstrapping the very first account only.
-  const result = await staffAuth.api.signUpEmail({
-    body: { email, password, name: 'System Administrator' },
+  // Provisioned by writing the User + credential rows directly, NOT via
+  // `staffAuth.api.signUpEmail`.
+  //
+  // The original version called that API and failed outright with
+  // "Email and password sign up is not enabled": Better Auth's
+  // `disableSignUp` gates the server API too, not just the HTTP route, so
+  // there was no way to create the first administrator and therefore no
+  // way for anyone to log into the admin dashboard on a fresh install.
+  // Re-enabling sign-up to fix that would have opened staff self-service,
+  // which PRD §5 forbids. Writing the rows directly keeps the door shut
+  // and still lets the system be bootstrapped.
+  //
+  // The password is hashed with Better Auth's OWN hasher, pulled off the
+  // auth context, so the credential verifies at login exactly as one set
+  // through the app would. Never hash it here with something else.
+  const ctx = await staffAuth.$context;
+  const passwordHash = await ctx.password.hash(password);
+
+  const user = await prisma.user.create({
+    data: {
+      fullName: 'System Administrator',
+      email,
+      role: 'ADMIN',
+      department: 'EXECUTIVE',
+      emailVerified: true,
+      // Left false on purpose: the first login is redirected to
+      // /admin/mfa-setup and can reach nothing else until TOTP is
+      // enrolled (IMPLEMENT.md §12 — mandatory, non-skippable).
+      mfaEnabled: false,
+    },
   });
 
-  await prisma.user.update({
-    where: { id: result.user.id },
-    data: { role: 'ADMIN', department: 'EXECUTIVE', emailVerified: true },
+  await prisma.staffAccount.create({
+    data: {
+      userId: user.id,
+      // Better Auth 1.7 looks credentials up by (issuer, accountId) — see
+      // the note on StaffAccount.issuer in schema.prisma. Taken from the
+      // library's own helper so it cannot drift from what sign-in expects.
+      issuer: createLocalAccountIssuer('credential'),
+      providerId: 'credential',
+      accountId: user.id,
+      password: passwordHash,
+    },
   });
 
   // eslint-disable-next-line no-console
