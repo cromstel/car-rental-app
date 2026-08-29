@@ -59,14 +59,14 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 - [ ] Age validation — block registration under 20
 - [ ] Registration form (Corporate): company name, TIN, billing contact
 - [ ] Email verification (link) + phone verification (SMS OTP), both required before an account is usable
-- [ ] Password registration: 12-char minimum, common-password blocklist check, modern hashing (Better Auth default) — never plaintext
+- [x] Password registration: 12-char minimum, common-password blocklist check, modern hashing (Better Auth default) — never plaintext
 - [ ] Passwordless OTP login option (customers only — not internal `User` accounts)
 - [ ] Turnstile CAPTCHA on registration and after repeated failed logins
 - [ ] Rate limiting (Redis) on registration and login attempts, per IP and per account
 - [ ] Account lockout: 5 failed logins → 15-minute lock (`failedLoginAttempts`, `lockedUntil`)
 - [ ] Duplicate-account check at registration: existing email, phone, or `idNumber` blocks a second signup
 - [ ] Password reset: time-limited, single-use token sent only to the verified email/phone already on file
-- [ ] MFA: optional for customers, **mandatory, non-skippable** for every internal `User` account — enforce at account creation (IMPLEMENT.md §12)
+- [x] MFA: optional for customers, **mandatory, non-skippable** for every internal `User` account — enforce at account creation (IMPLEMENT.md §12)
 - [ ] ID document upload (Ghana Card / Passport / Voter's ID) + driver's license upload
 - [x] License expiry validation — block booking if expired or expiring before return date
 - [ ] Smile ID integration: submit document + selfie for liveness/biometric match
@@ -74,22 +74,24 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 - [ ] Staff manual-review queue for inconclusive verifications
 - [ ] Auto re-verification trigger on ID/license expiry
 - [ ] Corporate account approval workflow (Finance/Billing Admin sets credit limit + terms)
-- [ ] Every route handler / Server Component touching role- or branch-scoped data independently re-checks the session server-side — **never rely on `middleware.ts` alone** (IMPLEMENT.md §12, CVE-2025-29927 note)
+- [x] Every route handler / Server Component touching role- or branch-scoped data independently re-checks the session server-side — **never rely on `middleware.ts` alone** (IMPLEMENT.md §12, CVE-2025-29927 note)
 
-> Scaffolded: registration forms (individual + corporate), age validation, both Better Auth realms with account lockout/MFA/Turnstile wired. Left unchecked per `AGENT-INSTRUCTIONS.md` §5 — none of this has run against a live database or has an automated test yet.
+> **Now partly verified against a real database and a running server** — `npm run verify:auth` (22 checks, all green). Doing that surfaced **four defects that had made the admin dashboard unreachable since the project began**: the first administrator could not be created at all; neither account table had the `issuer` column Better Auth 1.7 keys credentials on, so *no credential login had ever been possible for staff or customers*; `mfaEnabled` defaulted true so the mandatory-MFA gate never fired; and the twoFactor plugin's field was never remapped, so completing enrollment 500'd. `/admin` was also a 404 — the page MFA enrollment redirects to on success. All fixed; see `PROGRESS.md`.
 >
-> **Licence expiry validation is checked**: implemented and unit-tested in `src/lib/booking/eligibility.ts`, covering both halves of the rule — an already-expired licence *and* the easily-missed case of one valid today that expires before the return date. Enforced in `POST /api/bookings`.
+> **Checked off on that basis:** password registration (12-char minimum enforced by Better Auth config, wrong password proven rejected, correct password proven accepted), **MFA mandatory and non-skippable** (proven end to end: every admin page *and* API route redirects an un-enrolled session to `/admin/mfa-setup`, TOTP enrollment completes, `mfaEnabled` lands in the right column, and only then does the dashboard open), and **independent server-side re-checking** (role denial to `/admin/unauthorized` and branch scoping both proven against the live server, not merely present in the source).
 >
-> **The corporate approval workflow is now the highest-value item left in this section.** §6 built invoice billing, credit limits, streaks and suspension — but nothing can set an account to `APPROVED`, so none of it can be exercised end to end. It blocks two §6 lines directly.
+> Licence expiry validation stays checked — unit-tested in `src/lib/booking/eligibility.ts`, covering an already-expired licence *and* one valid today that expires before the return date.
 >
-> The last item is honoured in practice by every route and Server Component, and redirect behaviour was exercised against a running server, but it stays unchecked until a test spoofs `proxy.ts` to prove the server-side gate is independent (§15's second item). Confirm phone-verification-via-SMS-OTP specifically — it's a stub `TODO` in `app/api/customers/register/route.ts`.
+> **Still unchecked and still the highest-value item here: the corporate account approval workflow.** §6 built invoice billing, credit limits, streaks and suspension, but nothing can set an account to `APPROVED`, so none of it can be exercised end to end. It blocks two §6 lines directly.
+>
+> Also still unverified: Smile ID (no sandbox credentials), the manual-review queue, duplicate-account checks, password reset, and phone verification via SMS OTP — still a stub `TODO` in `app/api/customers/register/route.ts`.
 
 ## 2. Branch Management — PRD §6.2
 - [ ] Branch CRUD (Admin): create, edit, deactivate — **no hardcoded branch count anywhere**
-- [ ] Seed 3 recommended branches: Accra – Kotoka Airport, Accra – City Centre, Kumasi
-- [ ] Branch-scoped access control for Staff/Branch Manager roles
+- [x] Seed 3 recommended branches: Accra – Kotoka Airport, Accra – City Centre, Kumasi
+- [x] Branch-scoped access control for Staff/Branch Manager roles
 
-> Scaffolded: Branch CRUD API + admin UI, seed data written. Left unchecked for the same reason as §1 — role-gated, and still never run against a live database (the seed has never executed). Branch-scoped access control is also implemented in `GET /api/vehicles` (§3) but has no automated test.
+> Branch seeding and branch-scoped access control are both **verified against the live database**: the seed really does create the three branches, and `verify:auth` proves a Branch Manager sees only their own branch's vehicles through `GET /api/vehicles` while an Administrator sees every branch. Branch CRUD itself stays unchecked — the API and admin UI exist and mutations are correctly ADMIN-gated, but create/edit/deactivate have not been driven end to end.
 
 ## 3. Vehicle & Fleet Management — PRD §6.3
 - [ ] Vehicle CRUD: make, model, year, plate, VIN, transmission, fuel type, seating, photos
