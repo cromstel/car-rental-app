@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
+import { CancelBookingDialog } from '@/components/booking/CancelBookingDialog';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -30,6 +31,11 @@ const STATUS_VARIANT: Record<
   CANCELLED: 'destructive',
   NO_SHOW: 'destructive',
 };
+
+/** Mirrors CANCELLABLE_BOOKING_STATUSES in lib/booking/cancellation.ts.
+ * The server is the authority — this only decides whether to show the
+ * button, and the API re-checks before cancelling anything. */
+const CANCELLABLE_STATUSES = ['PENDING', 'CONFIRMED'];
 
 const dateRange = (start: string, end: string) => {
   const fmt = (iso: string) =>
@@ -146,6 +152,22 @@ const BookingRow = ({ booking }: { booking: MyBooking }) => {
           Total {ghs(booking.totalGhs)} · deposit {ghs(booking.depositGhs)} held and refunded after
           the return inspection.
         </p>
+      )}
+
+      {/* PRD §6.7 — cancellation is only offered while the booking is still
+          awaiting pickup. Once it is ACTIVE the vehicle has been handed
+          over and ending it early is a return, not a cancellation. */}
+      {CANCELLABLE_STATUSES.includes(booking.status) && (
+        <div className="flex items-center justify-between border-t border-border pt-3">
+          <p className="text-xs text-muted-foreground">
+            Free cancellation up to 24 hours before pickup; 5% of the rental charge after that. Your
+            deposit always comes back in full.
+          </p>
+          <CancelBookingDialog
+            bookingId={booking.id}
+            vehicleLabel={`${booking.vehicle.make} ${booking.vehicle.model}`}
+          />
+        </div>
       )}
     </motion.article>
   );

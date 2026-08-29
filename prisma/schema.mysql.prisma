@@ -443,6 +443,10 @@ model Booking {
   totalGhs        Decimal
   sourceChannel   String   @default("DIRECT") // DIRECT | MARKETPLACE
   gpsConsentAcceptedAt DateTime?
+  // PRD §6.7 makes contact half of the no-show test ("has not arrived, and
+  // has not contacted the branch"). Staff stamp this when a customer rings
+  // ahead, which takes the booking out of the no-show sweep.
+  customerContactedAt DateTime?
   payments        Payment[]
   inspectionReports InspectionReport[]
   cancellationRecord CancellationRecord?
@@ -523,9 +527,21 @@ model CancellationRecord {
   booking    Booking  @relation(fields: [bookingId], references: [id])
   customerId String
   customer   Customer @relation(fields: [customerId], references: [id])
-  reason     String   // e.g. "NO_SHOW" | "LATE_CANCELLATION" | "CUSTOMER_REQUEST" | "CIT_UNAVAILABLE"
+  reason     String   // NO_SHOW | LATE_CANCELLATION | CUSTOMER_REQUEST | CIT_UNAVAILABLE
   refundGhs  Decimal
   policyTier String   // FREE_24H | FEE_5PCT
+  // The 5% fee charged (0 on the free tier), kept separately from refundGhs
+  // so a receipt can show what was withheld rather than only the net.
+  feeGhs     Decimal  @default(0)
+  // Fee the customer still owes because they had not paid enough to cover
+  // it — the normal case for corporate invoice bookings.
+  outstandingFeeGhs Decimal @default(0)
+  initiatedBy String  @default("CUSTOMER") // CUSTOMER | CIT | SYSTEM
+  refundRoute String  @default("NONE")     // PAYSTACK_REVERSAL | CASH_AT_BRANCH | INVOICE_CREDIT | NONE
+  // PENDING until the money has actually moved. A cash refund sits PENDING
+  // until a branch hands it over, so an unpaid refund stays visible.
+  refundStatus String @default("PENDING")  // PENDING | COMPLETED | NOT_APPLICABLE
+  cancelledById String? // User.id when staff or an admin cancelled it
   createdAt  DateTime @default(now())
 
   @@index([customerId])

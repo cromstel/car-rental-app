@@ -110,3 +110,64 @@ export const verifyTransaction = async (
   const body = (await response.json()) as { data: { status: string; amount: number } };
   return { status: body.data.status, amountGhs: body.data.amount / 100 };
 };
+
+export type RefundResult = {
+  /** Paystack's own refund id, stored so a refund can be traced later. */
+  reference: string;
+  status: string;
+  amountGhs: number;
+};
+
+/**
+ * Reverse a card/MoMo charge — PRD §6.7's "Paystack reversal (card/MoMo
+ * where supported)".
+ *
+ * Partial refunds are the norm here, not the exception: a late
+ * cancellation returns 95% of the rental charge plus the whole deposit, so
+ * the amount is always sent explicitly rather than relying on Paystack's
+ * refund-the-lot default.
+ *
+ * "Where supported" is load-bearing. Paystack can decline a reversal (an
+ * expired authorization, a MoMo wallet that will not accept a push), so
+ * this throws on failure and the caller records the refund as still
+ * PENDING rather than telling the customer money is on its way when it is
+ * not.
+ */
+export const refundTransaction = async (input: {
+  /** The original transaction reference from the Payment row. */
+  transactionReference: string;
+  amountGhs: number;
+  reason?: string;
+}): Promise<RefundResult> => {
+  if (input.amountGhs <= 0) {
+    throw new Error('Refund amount must be greater than zero');
+  }
+
+  const response = await fetch(`${PAYSTACK_BASE_URL}/refund`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${getSecretKey()}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      transaction: input.transactionReference,
+      amount: Math.round(input.amountGhs * 100),
+      currency: 'GHS',
+      merchant_note: input.reason?.slice(0, 200),
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Paystack refund failed: ${response.status} ${await response.text()}`);
+  }
+
+  const body = (await response.json()) as {
+    data: { id: number | string; status: string; amount: number };
+  };
+
+  return {
+    reference: String(body.data.id),
+    status: body.data.status,
+    amountGhs: body.data.amount / 100,
+  };
+};
