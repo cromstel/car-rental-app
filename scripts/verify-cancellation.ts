@@ -1,3 +1,5 @@
+/* eslint-disable no-console -- this script IS a console report; its output
+   is the deliverable, so per-line disables would outnumber the code. */
 import 'dotenv/config';
 
 import { prisma } from '../src/lib/db/prisma';
@@ -28,7 +30,9 @@ let failures = 0;
 const check = (label: string, actual: unknown, expected: unknown) => {
   const ok = JSON.stringify(actual) === JSON.stringify(expected);
   if (!ok) failures += 1;
-  console.log(`${ok ? '  ok  ' : '  FAIL'} ${label}${ok ? '' : ` — expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`}`);
+  console.log(
+    `${ok ? '  ok  ' : '  FAIL'} ${label}${ok ? '' : ` — expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`}`,
+  );
 };
 
 const cleanup = async () => {
@@ -220,7 +224,9 @@ const main = async () => {
   }
 
   await cleanup();
-  console.log(`\n${failures === 0 ? 'PASS — all checks green' : `FAIL — ${failures} check(s) failed`}\n`);
+  console.log(
+    `\n${failures === 0 ? 'PASS — all checks green' : `FAIL — ${failures} check(s) failed`}\n`,
+  );
   process.exit(failures === 0 ? 0 : 1);
 };
 
