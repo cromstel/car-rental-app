@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
 import { CancelBookingDialog } from '@/components/booking/CancelBookingDialog';
+import { SosPanel } from '@/components/safety/SosPanel';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -153,6 +154,12 @@ const BookingRow = ({ booking }: { booking: MyBooking }) => {
           the return inspection.
         </p>
       )}
+
+      {/* PRD §6.9 — the SOS control belongs on the ACTIVE rental itself, not
+          buried on a separate page: someone who needs it is holding their
+          phone in a car, not browsing a menu. /safety carries the same
+          panel for anyone who reaches for it another way. */}
+      {booking.status === 'ACTIVE' && <SosPanel bookingId={booking.id} />}
 
       {/* PRD §6.7 — cancellation is only offered while the booking is still
           awaiting pickup. Once it is ACTIVE the vehicle has been handed

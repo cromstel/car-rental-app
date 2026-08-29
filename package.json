@@ -22,7 +22,8 @@
     "db:studio": "prisma studio",
     "verify:cancellation": "tsx scripts/verify-cancellation.ts",
     "verify:auth": "tsx scripts/verify-auth.ts",
-    "check:env": "tsx scripts/check-env.ts"
+    "check:env": "tsx scripts/check-env.ts",
+    "verify:sos": "tsx scripts/verify-sos.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.122.0",

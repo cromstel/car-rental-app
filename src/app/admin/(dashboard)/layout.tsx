@@ -17,6 +17,7 @@ const NAV_LINKS = [
   { href: '/admin/pricing', label: 'Pricing' },
   { href: '/admin/invoices', label: 'Invoices' },
   { href: '/admin/no-shows', label: 'No-shows' },
+  { href: '/admin/incidents', label: 'Incidents' },
   { href: '/admin/tax', label: 'Tax' },
 ];
 
