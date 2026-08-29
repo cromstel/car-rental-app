@@ -129,7 +129,17 @@ export const customerAuth = betterAuth({
     // a second, hand-rolled TOTP implementation living beside it.
     twoFactor({
       issuer: 'CIT Car Rentals',
-      schema: { twoFactor: { modelName: 'customerTwoFactor', fields: { userId: 'customerId' } } },
+      // `twoFactorEnabled` is declared by the twoFactor PLUGIN, not by
+      // Better Auth's core user model, so the core `user.fields` remap
+      // above does not reach it — the remap has to be repeated here or
+      // the plugin writes a `twoFactorEnabled` column that does not
+      // exist. Without this, completing MFA enrollment failed with a
+      // PrismaClientValidationError 500 and `mfaEnabled` was never set,
+      // so a customer who opted into MFA could never finish enrolling.
+      schema: {
+        user: { fields: { twoFactorEnabled: 'mfaEnabled' } },
+        twoFactor: { modelName: 'customerTwoFactor', fields: { userId: 'customerId' } },
+      },
       otpOptions: {
         async sendOTP({ user, otp }) {
           // Better Auth's `twoFactor` plugin types this callback's `user`

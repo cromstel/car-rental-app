@@ -734,3 +734,90 @@ it is platform-independent and was copied across rather than regenerated.
 `npx tsx` cannot run in the bridge VM at all — `node_modules` was
 installed on Windows, so esbuild is the `win32-x64` build. Scripts
 therefore run in the cloud sandbox against a staged copy of `dev.db`.
+
+---
+
+## Running the seed broke the project open — four auth bugs (Aug 29)
+
+With a real database finally available, `npm run db:seed` was run for the
+first time. It failed immediately, and unpicking why turned up **four
+separate defects that between them made the admin dashboard unreachable
+from the day the project started**. None was findable by `tsc`, by lint,
+or by a unit test — each lived in the gap between our schema and what the
+installed Better Auth actually does.
+
+**1. The first administrator could not be created at all.**
+`seedFirstAdministrator` called `staffAuth.api.signUpEmail`, with a
+comment calling it "the one deliberate exception" to the no-self-service
+rule. But Better Auth's `disableSignUp` gates the **server API** too, not
+just the HTTP route, so it answered `EMAIL_PASSWORD_SIGN_UP_DISABLED`.
+There was no way to bootstrap a login. Fixed by writing the `User` and
+credential `StaffAccount` rows directly, hashing with Better Auth's own
+hasher off `staffAuth.$context` so the credential verifies exactly as an
+app-set one would. Re-enabling sign-up would have fixed the seed by
+opening staff self-service, which PRD §5 forbids — the door stays shut.
+
+**2. No credential login had ever been possible, for staff OR customers.**
+Better Auth 1.7 keys accounts on `(issuer, accountId)` — `issuer` is a
+required column with a unique index on the pair. Neither `StaffAccount`
+nor `CustomerAccount` had the column; both carried
+`@@unique([providerId, accountId])` instead. Sign-in therefore found no
+credential and returned `INVALID_EMAIL_OR_PASSWORD` for a **correct**
+password. The value is written via `createLocalAccountIssuer()` from
+`@better-auth/core/db`, never a hand-built string, so it cannot drift
+from what sign-in computes.
+
+**3. MFA was mandatory in name only.** `User.mfaEnabled` defaulted to
+`true`. The entire enforcement mechanism is `requireStaffSession()`
+redirecting to `/admin/mfa-setup` while that flag is false — so the gate
+never fired for a newly provisioned account and **every staff member
+silently skipped enrollment**, against IMPLEMENT.md §12's "mandatory,
+non-skippable". Now defaults `false`: mandatory means you cannot get past
+the gate without enrolling, not that the column starts as a lie.
+
+**4. Enrollment 500'd when you did reach it.** `schema.prisma` claimed
+`mfaEnabled` was "that plugin's `twoFactorEnabled` field remapped here",
+and `user.fields` did carry the mapping — but `twoFactorEnabled` is
+declared by the **twoFactor plugin**, not the core user model, so the
+core remap never reached it and the plugin tried to write a
+`twoFactorEnabled` column that does not exist
+(`PrismaClientValidationError`). The remap now also sits inside the
+plugin's own `schema.user.fields`, in both realms.
+
+Bug 3 was masking bug 4: with the flag defaulting true, nobody ever
+reached the enrollment path that would have blown up.
+
+### Also fixed: `/admin` was a 404
+
+`mfa-setup` redirects to `/admin` the moment enrollment completes, and
+`/admin` had no page — so the first thing every new staff account saw
+after setting up MFA was a dead end. There is now a real landing page
+with the four counts that answer "what needs me today", branch-scoped for
+Staff and Branch Managers like every other branch-aware query.
+
+### `scripts/verify-auth.ts` — 22 checks, all green
+
+`npm run verify:auth` with a dev server running. It drives real HTTP
+against the real Better Auth routes (including generating its own TOTP
+codes) rather than calling library functions, because every bug above
+lived precisely in that gap. Each stage is a regression test for one of
+the four, plus the authorization behaviour that only starts to matter
+once login works: MFA gating on pages *and* API routes, role denial to
+`/admin/unauthorized`, and branch scoping proven by a Branch Manager
+seeing one of two seeded vehicles while an Administrator sees both.
+
+### Checked and found correct, not bugs
+
+- `GET /api/tax-rules` and `/admin/branches` are readable by any staff
+  role by design — mutations underneath require ADMIN or FINANCE_ADMIN,
+  and both carry comments saying so.
+
+### One genuine inconsistency to flag — AGENT.md §7
+
+`POST /api/tax-rules` requires **ADMIN**; `PATCH /api/tax-rules/[id]`
+requires **FINANCE_ADMIN**. So an Administrator can create a tax rule but
+cannot edit one, and a Finance Admin the reverse. PRD §6.4a and
+IMPLEMENT.md §14 both say tax configuration is the Finance/Billing
+Admin's job, which argues for FINANCE_ADMIN on both — but creating a rule
+is the more consequential act, so this was left as found rather than
+quietly changed. Needs one line from CIT.
