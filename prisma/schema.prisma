@@ -306,6 +306,14 @@ model Vehicle {
   status         VehicleStatus @default(AVAILABLE)
   gpsDeviceId    String?
   gpsProvider    GpsProvider @default(CARTRACK)
+  // PRD §6.8: Cartrack and Tramigo run in parallel, and a vehicle can only
+  // fail over to the other vendor if the other vendor's hardware is
+  // actually fitted to it. Without these two columns the failover branch
+  // in lib/gps had no way to know that, so it computed the alternate
+  // provider's health and then did nothing with it — a dual-equipped
+  // vehicle stayed pinned to a dead vendor. Null means single-vendor.
+  secondaryGpsProvider GpsProvider?
+  secondaryGpsDeviceId String?
   mileage        Int      @default(0)
   insurancePolicyRef String?
   insuranceExpiry DateTime?
