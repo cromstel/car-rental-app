@@ -194,17 +194,27 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 ## 8. GPS Tracking & Safety — PRD §6.8 / §6.9
 - [ ] Cartrack API integration behind a stable internal interface (see IMPLEMENT.md §6)
 - [ ] Tramigo API integration behind the same internal interface — **confirmed: both vendors run in parallel in production**
-- [ ] `/lib/gps` routing layer: reads `Vehicle.gpsProvider` to call the correct vendor module
-- [ ] Health-check monitor for both providers' APIs; on outage of the active provider, flag affected vehicles and switch `gpsProvider` (automatically if dual-equipped, else surface a staff alert)
+- [x] `/lib/gps` routing layer: reads `Vehicle.gpsProvider` to call the correct vendor module
+- [x] Health-check monitor for both providers' APIs; on outage of the active provider, flag affected vehicles and switch `gpsProvider` (automatically if dual-equipped, else surface a staff alert)
 - [ ] Live fleet map on Admin dashboard
 - [ ] Geofencing alerts
-- [ ] Start Prevent (remote immobilization) trigger workflow
-- [ ] Theft/incident logging + Ghana Police Service notification step
-- [ ] SOS button (web + Android): alert staff, Admin, and emergency contact with live location
-- [ ] SOS screen must display Ghana's emergency number **112**, and make clear the in-app alert supplements — never replaces — calling it
+- [x] Start Prevent (remote immobilization) trigger workflow
+- [x] Theft/incident logging + Ghana Police Service notification step
+- [x] SOS button (web + Android): alert staff, Admin, and emergency contact with live location
+- [x] SOS screen must display Ghana's emergency number **112**, and make clear the in-app alert supplements — never replaces — calling it
 - [ ] Trip history log per rental (route, distance, timestamps)
 
-> `/lib/gps` routing/failover layer, Cartrack/Tramigo client interfaces, and Redis-backed health-check caching are scaffolded, but the actual vendor API calls inside each client are stubs (no vendor docs reachable in this sandbox) and nothing here has been exercised.
+> **The vendor clients are still stubs** — no Cartrack or Tramigo docs or credentials are reachable from any environment this has been built in — so the two integration lines stay unchecked. Everything that does *not* depend on a live vendor is now built and tested: `src/lib/gps/telemetry.ts` (36 tests) and `src/lib/gps/safety.ts` (21 tests) are pure and Prisma-free, and `npm run verify:sos` runs 19 end-to-end checks against the real database.
+>
+> **A dead branch turned out to be a real bug.** The routing layer computed the alternate provider's health during an outage and then did nothing with it — the `if` body held only a `TODO` saying dual equipment "isn't modeled yet" — so a dual-equipped vehicle stayed pinned to a dead vendor. `Vehicle.secondaryGpsProvider`/`secondaryGpsDeviceId` now model it, and `decideGpsProvider` is a pure function with a test per case. The invariant a test pins: **a vehicle reports `degraded` exactly when it has not been successfully switched** — a fleet map showing a confident stale marker during an outage is worse than one showing a warning.
+>
+> **The 112 line is checked because it is enforced in three places, not one:** the pure planner returns `emergencyNumber` and `callFirst` on every SOS path (a test iterates every combination of missing location, booking and emergency contact); the route returns the planner's fields rather than composing its own; and `SosPanel` renders the call link **before** the alert button, in DOM order as well as visually, which is also the order a screen reader announces them. A number that only appears on the confirmation screen fails the requirement.
+>
+> **Start Prevent is checked, with a deliberate restriction:** it is limited to Fleet Manager and Administrator, refuses to run through a failover path, and refuses outright when its provider is unhealthy. Sending a command that stops a car on a road to whichever device happens to be reachable is not acceptable. A failed immobilization is always reported as a failure, never allowed to read as success. The trigger workflow is complete; what it calls is still a stub.
+>
+> **Geofencing is unchecked even though the logic is tested.** Breach detection, the transition-only alert rule and the 150m jitter tolerance all have tests, but no geofence can be stored yet — there is no model, no CRUD and no screen — so nothing can actually alert.
+>
+> **Confirm with CIT:** the 150m geofence jitter tolerance and the 5-minute SOS de-duplication window are both engineering defaults, not CIT decisions. Both are single constants.
 
 ## 9. Handover & Return — PRD §6.10
 - [ ] Pickup inspection checklist: fuel, mileage, condition photos
