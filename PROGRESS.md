@@ -673,13 +673,64 @@ customer standing at the counter at 2h05 should not be charged 5% by a
 cron job, so staff either log the contact or confirm the no-show. Wiring
 the timer is the remaining step, not rewriting the logic.
 
-### Still unverified
+---
 
-`prisma migrate` still cannot run in this sandbox — the Rust schema
-engine cannot be fetched (`binaries.prisma.sh` returns 403) and
-`migrate diff` fails with "Error in Schema engine". So the database has
-still never been created and no query in any of these routes has run
-against real tables. Hitting the new endpoints returns
-`TableDoesNotExist`, which is the expected failure and not a bug in §7.
-Running `npx prisma migrate dev` on a machine with network access is the
-first thing that should happen in the next session.
+## The database now exists, and §7 is verified against it (Aug 29)
+
+**The longest-standing gap in this project is closed.** Every section up
+to §6 had only ever been type-checked — no query had run against real
+tables. That is no longer true.
+
+What happened: the user ran `npm run db:migrate` on Windows, where the
+Prisma schema engine is available, producing `dev.db` at the repo root
+and the initial migration. The §7 columns were then added by writing
+`prisma/migrations/20260829143000_add_cancellation_and_no_show_fields/`
+and applying it directly through better-sqlite3, registering the row in
+`_prisma_migrations` with the sha256 of `migration.sql` — the same
+checksum scheme Prisma itself uses, proven by recomputing the existing
+migration's checksum and matching it. Device file, stored checksum and
+repo file all agree (`ad673378…`), so `prisma migrate dev` will see it as
+cleanly applied and will not try to re-run it.
+
+### `scripts/verify-cancellation.ts` — 33 end-to-end checks, all green
+
+Run it with `npx tsx scripts/verify-cancellation.ts`. It builds its own
+fixtures under a `verify-cancel` id prefix and deletes them again, so it
+is safe to re-run. It proves the half the unit tests cannot: that the
+Prisma writes actually land.
+
+Confirmed against real rows: the booking status persists; the vehicle is
+genuinely released `BOOKED → AVAILABLE`, on both a cancellation and a
+no-show; payments really move to `REFUNDED`; the `CancellationRecord`
+columns hold the right fee, refund and reason; a corporate no-show with
+nothing paid up front produces a zero refund and a GHS 60 amount owed
+rather than a negative refund; a second cancellation of the same booking
+throws and leaves exactly one record; and with `PAYSTACK_SECRET_KEY`
+unset the reversal fails and `refundStatus` stays `PENDING` — the
+cancellation still standing, the refund still visibly outstanding, which
+is the behaviour the whole after-the-transaction design exists to
+produce.
+
+The dev server was then re-run against the real database: `GET
+/api/bookings/<unknown>/cancel` returns a clean `404 {"error":"Booking
+not found"}` from a real query, staff routes 307 to login, and there is
+not one `TableDoesNotExist` left in the log.
+
+### What this does NOT cover
+
+Only §7's write paths were exercised. §1–§6's database code still has no
+equivalent script, and now that a real database exists there is no excuse
+for that — writing the same kind of check for booking creation (the
+Serializable double-booking race in particular) is the highest-value
+thing left undone.
+
+### Engine availability, for the record
+
+`prisma migrate` and `prisma generate` cannot run in the cloud sandbox OR
+in the desktop bridge's Linux VM: both get 403 from `binaries.prisma.sh`.
+They work on the user's Windows side. The generated client
+(`node_modules/.prisma/client`) is pure JS plus a wasm query compiler, so
+it is platform-independent and was copied across rather than regenerated.
+`npx tsx` cannot run in the bridge VM at all — `node_modules` was
+installed on Windows, so esbuild is the `win32-x64` build. Scripts
+therefore run in the cloud sandbox against a staged copy of `dev.db`.

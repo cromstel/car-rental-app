@@ -1,0 +1,291 @@
+# TODO-CHECKLIST.md — Build Checklist
+## CIT Car Rentals — Online Car Rental Management System
+
+| Field | Detail |
+|---|---|
+| Companion to | `CIT_Car_Rentals_PRD.md` (requirements), `IMPLEMENT.md` (technical guide), `AGENT-INSTRUCTIONS.md` (execution rules) |
+| Status | Final v3.1 — Development Baseline |
+| Date | August 26, 2026 |
+| Remote | `https://github.com/cromstel/car-rental-app` |
+
+Work through sections **0 → 16 in order** — each depends on the ones before it (e.g., don't build Payments before Branch Management exists; don't build Handover & Return before Vehicle Management exists). Every item references its PRD section so scope never drifts from what was agreed, and cross-references `IMPLEMENT.md` wherever there's a concrete schema, endpoint, or design to follow. Do not check an item off until it matches the referenced rule exactly, not an approximation of it. If an item seems to conflict with something in the PRD or IMPLEMENT.md, those two win — stop and reconcile before continuing, don't silently pick one. For the full rules on *how* to work through this list — session continuity, quality gates, when to stop and flag something back rather than guess — see `AGENT-INSTRUCTIONS.md`.
+
+> **Session note (Aug 26, 2026):** See `PROGRESS.md` in the repo for full detail. Two things worth flagging up front: (1) this session's sandbox has no network path to Prisma's engine binaries, so `prisma generate`/`migrate` never ran here — everything below that depends on a live database is built and hand-reviewed but **not** runtime-verified, and is left unchecked on that basis even where the code looks complete; (2) the Claude Project's top-level description says "All African Market" but `CIT_Car_Rentals_PRD.md` is explicitly Ghana-only — built to the PRD per `AGENT-INSTRUCTIONS.md` §2, flagged for CIT sign-off per §7.
+
+> **Follow-up session note (Aug 27, 2026):** ESLint/Prettier verified clean against the Airbnb config end-to-end, which required a real fix to the flat-config/plugin-resolution setup. Once lint stopped crashing it surfaced several genuine bugs, now fixed: a `readonly` array Zod's `.refine()` couldn't accept, a Better Auth discriminated-union narrowing gap in MFA enrollment, a Zod input/output type split across both forms (including a self-caught tab-binding bug, since Radix `Tabs` keeps both panels mounted), and a Better Auth plugin-callback type gap. Also fixed: `.gitignore`'s blanket `.env*` was silently excluding `.env.example` from version control. Sections **§3 (Vehicle & Fleet)** and **§4 (Pricing & Tax)** were then built out. The test suite went from **5 tests to 65**.
+
+> **Follow-up session note (Aug 28, 2026) — the app now builds and runs.** Two of the three "blocked host" constraints turned out to be *masking real defects* rather than causing them. Fixed: (1) **`npm install` failed outright on a clean machine** — Airbnb's ESLint configs predate ESLint 9 and npm refused the tree with ERESOLVE; now recorded in `.npmrc`. (2) **`prisma generate`/`migrate` were broken for everyone, on any machine** — Prisma 7 removed `url = env(...)` from the datasource block (error P1012), so the project declared Prisma 7 while being written for Prisma 6. It is now on the Prisma 7 driver-adapter architecture, and **`tsc --noEmit` reports 0 errors, down from 3**. (3) **`npm run build` had never once succeeded** — `next/font/google` fetches fonts at build time, which breaks in CI, offline, and restricted networks; Space Grotesk + Inter are now vendored from `@fontsource-variable/*` via `next/font/local` (a flagged deviation from IMPLEMENT.md §15, with revert instructions in `src/app/layout.tsx`).
+>
+> Actually running it surfaced more genuine bugs, all fixed: both Better Auth realms defaulted to the **same session cookie name**, so customer and staff sessions silently clobbered each other; `proxy.ts` matched only the non-secure cookie spelling and would have **redirect-looped every authenticated staff user in production**; `/admin/unauthorized` was unreachable because the proxy bounced the page the authorization gate redirects to; `npm run db:seed` crashed before touching the database (`tsx` doesn't load `.env`); and `dev.db` wasn't gitignored. Dependencies updated to latest stable within safe ranges, the `prisma` CLI moved to devDependencies, and **`npm audit --omit=dev` is clean at 0 vulnerabilities**. Deliberately not taken: ESLint 10, TypeScript 7, Prisma 8 (a release candidate).
+>
+> **§5 (Search & Booking) and §6 (Payments) were then built** — see each section's note. The homepage's primary "Find a car" call to action, which had been linking to a `/search` route that did not exist and 404'd for every visitor, now resolves. A **security bug in the Paystack webhook** was found and fixed (§6). The test suite went from **65 to 130**, and the build is at **36 routes**.
+>
+> **Still not done: the database has never been created.** `prisma migrate` needs a native engine binary this sandbox cannot fetch, so run `npm run db:migrate && npm run db:seed` on a normal machine — that remains the single biggest untested surface in the project.
+
+> **Git workflow (agreed Aug 28).** The remote is `https://github.com/cromstel/car-rental-app`. Neither the cloud sandbox nor the Linux shell on the developer's machine has GitHub credentials (that shell cannot see Windows Credential Manager), so **work is committed locally and the developer runs `git push` themselves**. Every handover states explicitly whether anything is unpushed. Do not treat `origin/main` as authoritative — it is a local cache that only updates on fetch or push.
+
+> **Two things needing a decision from CIT, both from §4 (see `PROGRESS.md` for the full list of judgement calls made):** (a) the seeded **extra-fee amounts are placeholders** — the PRD names the fee types but no values, so late-return/excess-mileage/cleaning/fuel/one-way figures need CIT's real numbers in Admin → Pricing; (b) **Eid al-Fitr and Eid al-Adha dates need annual maintenance** — they're lunar and can't be computed, so `src/lib/holidays/ghana.ts` carries a declared table currently covering **2026–2027 only**, which affects holiday pricing *and* corporate invoice due dates.
+
+---
+
+## 0. Project Setup & Foundations (see IMPLEMENT.md §1–§2)
+- [x] Initialize Next.js (App Router) + TypeScript (strict mode), all packages at **latest stable**
+- [x] Configure Tailwind CSS + shadcn/ui
+- [x] Configure ESLint/Prettier to the Airbnb style guide
+- [x] Set up Prisma with SQLite (dev) and MySQL (prod) targets
+- [x] Create `prisma/schema.prisma` from IMPLEMENT.md §3
+- [x] Create `.env.example` from IMPLEMENT.md §4
+- [x] Set up TanStack Query provider
+- [x] Set up `AuthContext` and `BookingContext`
+- [x] Set up `/types` folder with shared Zod schemas
+- [x] Set up project folder structure per IMPLEMENT.md §2 (monorepo layout: `src/`, `mobile/`, `prisma/`, `tests/`, `scripts/`, `brand/`)
+- [x] Set up **Better Auth** (IMPLEMENT.md §12) — this is a new recommendation, review before building against it
+- [x] Set up Cloudflare Turnstile (IMPLEMENT.md §12)
+- [x] Set up TOTP/MFA library (`otplib` or equivalent), mandatory for internal `User` accounts (IMPLEMENT.md §12)
+- [x] Set up Claude API client for the AI Support Agent (IMPLEMENT.md §13)
+- [x] Add `brand/logo-icon.svg` and `brand/logo-full.svg`; wire `<LogoIcon />` / `<LogoFull />` per IMPLEMENT.md §15
+- [x] Load Space Grotesk + Inter and define brand CSS variables (IMPLEMENT.md §15, BRANDING.md §3–§4) — **self-hosted via `next/font/local`**, so the build needs no network access; flagged deviation
+- [x] Set up Sharp for image processing (IMPLEMENT.md §9)
+- [x] Set up Redis for caching/rate limiting (IMPLEMENT.md §10)
+- [x] Configure **Renovate** or **Dependabot** for automated latest-stable dependency PRs (IMPLEMENT.md §11)
+- [x] Set up `.github/workflows/ci.yml` — automated lint + test + build on every PR (IMPLEMENT.md §11)
+
+## 1. Customer Accounts, Authentication & KYC — PRD §6.1
+- [ ] Registration form (Individual): name, DOB, phone, email, residential address, **Ghana Post GPS code** (mandatory)
+- [ ] Age validation — block registration under 20
+- [ ] Registration form (Corporate): company name, TIN, billing contact
+- [ ] Email verification (link) + phone verification (SMS OTP), both required before an account is usable
+- [ ] Password registration: 12-char minimum, common-password blocklist check, modern hashing (Better Auth default) — never plaintext
+- [ ] Passwordless OTP login option (customers only — not internal `User` accounts)
+- [ ] Turnstile CAPTCHA on registration and after repeated failed logins
+- [ ] Rate limiting (Redis) on registration and login attempts, per IP and per account
+- [ ] Account lockout: 5 failed logins → 15-minute lock (`failedLoginAttempts`, `lockedUntil`)
+- [ ] Duplicate-account check at registration: existing email, phone, or `idNumber` blocks a second signup
+- [ ] Password reset: time-limited, single-use token sent only to the verified email/phone already on file
+- [ ] MFA: optional for customers, **mandatory, non-skippable** for every internal `User` account — enforce at account creation (IMPLEMENT.md §12)
+- [ ] ID document upload (Ghana Card / Passport / Voter's ID) + driver's license upload
+- [x] License expiry validation — block booking if expired or expiring before return date
+- [ ] Smile ID integration: submit document + selfie for liveness/biometric match
+- [ ] Verification status handling: Pending → Verified/Rejected, gates booking flow
+- [ ] Staff manual-review queue for inconclusive verifications
+- [ ] Auto re-verification trigger on ID/license expiry
+- [ ] Corporate account approval workflow (Finance/Billing Admin sets credit limit + terms)
+- [ ] Every route handler / Server Component touching role- or branch-scoped data independently re-checks the session server-side — **never rely on `middleware.ts` alone** (IMPLEMENT.md §12, CVE-2025-29927 note)
+
+> Scaffolded: registration forms (individual + corporate), age validation, both Better Auth realms with account lockout/MFA/Turnstile wired. Left unchecked per `AGENT-INSTRUCTIONS.md` §5 — none of this has run against a live database or has an automated test yet.
+>
+> **Licence expiry validation is checked**: implemented and unit-tested in `src/lib/booking/eligibility.ts`, covering both halves of the rule — an already-expired licence *and* the easily-missed case of one valid today that expires before the return date. Enforced in `POST /api/bookings`.
+>
+> **The corporate approval workflow is now the highest-value item left in this section.** §6 built invoice billing, credit limits, streaks and suspension — but nothing can set an account to `APPROVED`, so none of it can be exercised end to end. It blocks two §6 lines directly.
+>
+> The last item is honoured in practice by every route and Server Component, and redirect behaviour was exercised against a running server, but it stays unchecked until a test spoofs `proxy.ts` to prove the server-side gate is independent (§15's second item). Confirm phone-verification-via-SMS-OTP specifically — it's a stub `TODO` in `app/api/customers/register/route.ts`.
+
+## 2. Branch Management — PRD §6.2
+- [ ] Branch CRUD (Admin): create, edit, deactivate — **no hardcoded branch count anywhere**
+- [ ] Seed 3 recommended branches: Accra – Kotoka Airport, Accra – City Centre, Kumasi
+- [ ] Branch-scoped access control for Staff/Branch Manager roles
+
+> Scaffolded: Branch CRUD API + admin UI, seed data written. Left unchecked for the same reason as §1 — role-gated, and still never run against a live database (the seed has never executed). Branch-scoped access control is also implemented in `GET /api/vehicles` (§3) but has no automated test.
+
+## 3. Vehicle & Fleet Management — PRD §6.3
+- [ ] Vehicle CRUD: make, model, year, plate, VIN, transmission, fuel type, seating, photos
+- [ ] Vehicle photo uploads route through the Sharp optimization pipeline (IMPLEMENT.md §9) — resize, WebP-convert, strip EXIF, generate thumbnail + full-size, before storing to `Vehicle.photos`
+- [ ] VehicleType config: Salon, SUV (extensible to future types)
+- [x] Vehicle status states: Available / Booked / In Maintenance / Out of Service
+- [ ] GPS device ID + `gpsProvider` fields linked to each vehicle
+- [ ] Maintenance/service history log
+
+> Built: Vehicle + VehicleType CRUD (API + admin UI), status changes from the fleet table, GPS device ID/provider fields, maintenance log, and the photo-upload route wired to the real Sharp pipeline. Most stays unchecked — no automated test, and no query has ever run against real tables.
+>
+> **Vehicle status states are checked** because they are *enforced*, not just stored: `isRentableStatus` in `src/lib/booking/availability.ts` means a vehicle in Maintenance or Out of Service cannot be searched or booked, and that is unit-tested. Status that doesn't gate anything would just be a label.
+>
+> The photo-upload route does real MIME/size validation and calls the real optimize pipeline, then honestly responds `501` — no object storage bucket is configured (`IMAGE_STORAGE_BUCKET_URL` unset).
+
+## 4. Pricing & Tax — PRD §6.4 / §6.4a
+- [x] Daily rate per VehicleType, with per-vehicle override support
+- [x] Weekend/holiday pricing multipliers
+- [ ] Multi-day discount tiers
+- [x] Security deposit per vehicle type
+- [x] Extra-fee logic: late return, excess mileage, cleaning, fuel shortfall, one-way transfer fee
+- [ ] `TaxRule` model + seed data: VAT 15%, NHIL 2.5%, GETFund 2.5%, all seeded `active: false` (IMPLEMENT.md §3, §14)
+- [ ] Finance/Billing Admin tax-configuration screen (`app/(admin)/tax/`) — activate/deactivate each rule, edit rates, restricted to that role (IMPLEMENT.md §14)
+- [ ] Every rule change writes `declaredById` + `declaredAt` — audit trail, not silent
+- [x] Tax calculator sums only `active = true` rules onto the base rental charge — **configurable via the admin UI, never hard-coded**
+- [ ] Confirm current state: all three rules inactive (CIT's turnover is below GHS 750,000) — invoices show the base charge only, no tax lines
+- [ ] Invoice/receipt line-item breakdown matching GRA's required format, when rules are active
+- [x] Unit tests for the tax calculator: all-inactive case (current state) and an active-rules case (see IMPLEMENT.md §8)
+
+> **What's checked off and why.** `src/lib/pricing/` is pure business logic with no Prisma import, so it is genuinely *tested* rather than hand-reviewed. That clears `AGENT-INSTRUCTIONS.md` §5's "anything touching money has a real test" bar for per-day rates with the override resolved end-to-end, weekend/holiday multipliers, the security deposit (proven excluded from tax and from revenue), and the full extra-fee set. §5 feeds all of it into a real customer-facing price preview.
+>
+> **Built but still unchecked**: the tax-configuration screen, the audit trail (`PricingAuditLog`, written in the same transaction as the change it records), the fee-rules Pricing screen and the price-history panel — all authorization-gated and database-backed, so unchecked on the same basis as §1–§3.
+>
+> **Not built**: discount-tier admin CRUD (tiers are seeded and applied correctly with tests, but there's no screen to edit them) and invoice line-item rendering.
+>
+> **A rounding finding worth knowing about.** A test caught that at GHS 2025 the three levies round to 303.75 + 50.63 + 50.63 = **405.01**, not the 405.00 a flat 20% gives. Per-line rounding is correct — an invoice's visible lines must sum to its visible total — and is pinned by an invariant test. This matters for the GRA-format invoice item above.
+
+## 5. Search & Booking — PRD §6.5
+- [ ] Search by branch, vehicle type, date range
+- [x] Real-time availability calendar — prevent double-booking
+- [x] Price breakdown preview before confirmation
+- [x] Block booking unless customer verification status = Verified
+- [x] Corporate booking: enforce credit-limit check before confirmation
+
+> **What's checked off and why.** `src/lib/booking/` (availability + eligibility) is pure business logic with no Prisma import, so like `lib/pricing` it is genuinely tested — 34 Vitest cases.
+>
+> - **Double-booking prevention** is the only race-sensitive rule here, so availability is re-checked *inside* the Serializable transaction that creates the booking, not before it — checking first is a time-of-check/time-of-use bug that only shows up under load. The overlap rule is half-open (`[start, end)`), so a car returned at 10:00 can be let again at 10:00; an inclusive comparison would roughly halve fleet utilisation, and it has its own test. **Residual risk, flagged:** the strongest fix is a database-level exclusion constraint on `(vehicleId, period)`, which neither MySQL nor SQLite supports; Serializable plus an in-transaction re-check is the best available on this stack, and a losing writer gets a retryable 409.
+> - **Verification gating** implements the easily-missed half of PRD §6.1 and returns every failing rule at once, distinguishing a PENDING verification ("wait") from a REJECTED one ("contact us").
+> - **Corporate credit** counts unpaid invoices **plus** committed-but-uninvoiced bookings. Counting invoices alone would let a company book faster than it is billed and pass straight through the limit.
+>
+> **Still unchecked:** "Search by branch, vehicle type, date range" is built end-to-end — public `/search` page, `GET /api/availability`, per-field validation confirmed against a running server — but the query path has never returned a real row, because the database doesn't exist. The filtering logic is tested; the Prisma query feeding it is not.
+>
+> **Deliberate scope call:** search is public. Seeing what's available and what it costs is how someone decides whether to register at all; authentication and verification bite at booking time, not browse time.
+
+## 6. Payments — PRD §6.6
+- [ ] Paystack integration: card payment (GHS)
+- [ ] Paystack Mobile Money: MTN MoMo, AirtelTigo Money, Telecel Cash
+- [ ] Cash-on-pickup flow: staff records payment at handover
+- [ ] **Invoice (Corporate only)** — verify at the API layer, not just the UI, that only approved Corporate accounts can select it
+- [x] Invoice payment terms: **5 working days** from invoice date — implement a business-day date utility (excludes Saturdays, Sundays, Ghanaian public holidays), not a flat +5 calendar days
+- [ ] Corporate credit limit: default `creditLimitGhs = 20000` on account approval
+- [x] Booking blocked if it would exceed the corporate account's approved credit limit (cross-check with §5 Search & Booking)
+- [x] `onTimePaymentStreak` counter: +1 per on-time invoice payment; auto-flag account (not auto-increase) as eligible for a higher limit at streak = 3
+- [x] Overdue escalation: 1 overdue invoice freezes the credit limit; 2 consecutive overdue invoices sets `invoiceSuspended = true` and blocks further Invoice-billed bookings until a Finance/Billing Admin clears it
+- [ ] Quarterly review job/reminder for Finance/Billing Admin to review all corporate accounts; updates `lastReviewedAt`
+- [ ] Invoice status tracking: Issued → Paid / Overdue + reminders
+- [x] Webhook verification for Paystack payment confirmation (signature check, never trust client-side alone)
+
+> **A security bug was found and fixed here, in code written in an earlier session and eye-reviewed more than once.** `verifyPaystackWebhookSignature` passed an attacker-controlled header straight to `crypto.timingSafeEqual`, which **throws a RangeError when buffer lengths differ**. Any forged signature of the wrong length raised an unhandled exception instead of returning `false` — so the route answered **500 where it should have answered 401**, and "invalid signature" was indistinguishable from "the payment service is down" in the logs. Lengths are now compared first (an HMAC-SHA512 hex digest is always 128 chars, so length leaks nothing) before the constant-time digest comparison. Verified live against missing, short, over-long, wrong-secret and valid signatures, and pinned by `tests/unit/paystack-webhook-signature.test.ts`. **That line is checked off on the strength of those tests plus the live verification.**
+>
+> **The other three checked items** are all in `src/lib/payments/invoice.ts` — pure, no Prisma import, unit-tested (test suite 99 → **130**). Each has an edge worth naming:
+> - **5 working days**, not 5 calendar days: an invoice issued the Wednesday before Christmas is due 31 Dec, not 28 Dec. Reuses `addWorkingDays` from §4's holiday work.
+> - The **on-time streak flags for review at 3 and never raises the limit** (IMPLEMENT.md §11 keeps that manual), and fires only on the transition *to* 3 — otherwise staff are re-prompted at 4, 5, 6 and learn to ignore it.
+> - **"2 consecutive"** is the load-bearing word in overdue escalation: late → on time → late is two overdue invoices but only one consecutively, and must not suspend a company that is mostly paying. Suspension is never lifted automatically by payment — PRD §6.6 says an admin clears it, so that is an explicit action, not a side effect.
+>
+> **What's built but unchecked, and why.** Card and Mobile Money go through a real `POST /api/payments` → Paystack → webhook round trip, but **have never been exercised against Paystack's live API** — no sandbox credentials reachable here. Cash-on-pickup is a staff-only route (a customer marking their own booking cash-paid would be the simplest way to drive off without paying) and a short payment is recorded *without* confirming the booking, but it has no test and no live database. **"Invoice (Corporate only)" stays unchecked even though the API-layer check exists**, because the approval workflow that sets an account to `APPROVED` (§1) isn't built — nothing can reach the state the check gates on. Same reason for the `creditLimitGhs = 20000` default: it's a schema default with no approval flow to apply it.
+>
+> **Not built:** invoice reminders and the quarterly corporate review are scheduled jobs with no scheduler wired (they belong with §14). Invoice *status* tracking is built — `overdue` is derived on read, so an invoice becomes overdue by the passage of time without needing a nightly job — but the reminders half of that line isn't.
+>
+> **Design notes worth carrying forward:** the webhook is the only thing that confirms a card/MoMo booking (the browser redirect back from Paystack is a hint, never proof); a valid signature is not a valid *amount*, so the charged pesewas are checked against the recorded payment; webhooks are idempotent and answer 200 for anything handled, because Paystack retries until it gets a 2xx; and amounts always come from the booking, never the request body.
+
+## 7. Cancellation & Refunds — PRD §6.7
+- [ ] Cancellation policy engine: free 24+ hours before pickup; 5% fee under 24 hours
+- [ ] No-show detection: 2-hour grace window past scheduled pickup with no customer contact → mark booking `NO_SHOW`
+- [ ] No-show applies the same 5% fee tier as a late cancellation; log `CancellationRecord.reason = "NO_SHOW"` (distinct from `"LATE_CANCELLATION"`)
+- [ ] Auto-release the vehicle to `AVAILABLE` once the no-show grace window lapses
+- [ ] Repeat no-show flag: 2+ no-shows within a rolling 6-month window surfaces the account for staff review (no auto-blacklist)
+- [ ] Refund routing: Paystack reversal (card/MoMo), in-person (cash), invoice credit/adjustment (corporate)
+
+> **Next section to build.** Groundwork from §5: `BLOCKING_BOOKING_STATUSES` already treats `CANCELLED` and `NO_SHOW` as releasing the vehicle, with a test asserting it — so "auto-release on no-show" is a status change, not a change to availability logic. §6 supplies the payment records that refunds have to reverse. The cancellation fee tiers and the no-show grace window are pure, testable logic and should be built that way.
+
+## 8. GPS Tracking & Safety — PRD §6.8 / §6.9
+- [ ] Cartrack API integration behind a stable internal interface (see IMPLEMENT.md §6)
+- [ ] Tramigo API integration behind the same internal interface — **confirmed: both vendors run in parallel in production**
+- [ ] `/lib/gps` routing layer: reads `Vehicle.gpsProvider` to call the correct vendor module
+- [ ] Health-check monitor for both providers' APIs; on outage of the active provider, flag affected vehicles and switch `gpsProvider` (automatically if dual-equipped, else surface a staff alert)
+- [ ] Live fleet map on Admin dashboard
+- [ ] Geofencing alerts
+- [ ] Start Prevent (remote immobilization) trigger workflow
+- [ ] Theft/incident logging + Ghana Police Service notification step
+- [ ] SOS button (web + Android): alert staff, Admin, and emergency contact with live location
+- [ ] SOS screen must display Ghana's emergency number **112**, and make clear the in-app alert supplements — never replaces — calling it
+- [ ] Trip history log per rental (route, distance, timestamps)
+
+> `/lib/gps` routing/failover layer, Cartrack/Tramigo client interfaces, and Redis-backed health-check caching are scaffolded, but the actual vendor API calls inside each client are stubs (no vendor docs reachable in this sandbox) and nothing here has been exercised.
+
+## 9. Handover & Return — PRD §6.10
+- [ ] Pickup inspection checklist: fuel, mileage, condition photos
+- [ ] Return inspection checklist: same fields, flag discrepancies
+- [ ] Inspection photo uploads route through the same Sharp optimization pipeline as vehicle photos (IMPLEMENT.md §9)
+- [ ] Auto-calculate extra charges (late fee, excess mileage, fuel)
+- [ ] Deposit refund/forfeiture workflow; corporate bookings add charges to the next invoice instead
+
+> The two calculation items are already implemented and tested as part of §4 — `calculateExtraFees` and `settleDeposit` in `src/lib/pricing/`. They stay unchecked because the inspection checklists that feed them don't exist yet, so nothing calls them in a real flow.
+
+## 10. Loyalty & Rewards — PRD §6.11
+- [ ] Points-earning logic per completed rental
+- [ ] Tier calculation: Bronze / Silver / Gold
+- [ ] Points redemption at checkout
+- [ ] Loyalty status/points UI on web and Android profile
+
+## 11. Fleet Marketplace Integration — PRD §6.12
+- [ ] Generic API/webhook layer for publishing availability/pricing to external partners — **no partner confirmed yet**; build as ready-to-connect infrastructure, not tied to a named integration
+- [ ] `sourceChannel` tracking on Booking (Direct vs Marketplace)
+- [ ] Confirm marketplace-originated bookings still pass through standard KYC, payment, and GPS workflows
+
+## 12. Android App — PRD §6.13
+- [ ] React Native project scaffold, sharing `/types` (Zod schemas) with the web app
+- [ ] Screens: registration/KYC, login (incl. MFA challenge for staff-facing builds, if applicable), search/booking, payment, live tracking, SOS, loyalty, AI support chat
+- [ ] Push notifications
+- [ ] Structure business logic so an iOS build later needs packaging/QA only, not a rewrite
+
+> `mobile/` exists per the IMPLEMENT.md §2 layout but is empty. Worth noting for whoever picks it up: `src/lib/booking/`, `src/lib/pricing/`, `src/lib/payments/` and `src/lib/holidays/` are deliberately Prisma-free and framework-free, so the Android app can share them alongside `/types` rather than reimplementing availability, pricing and invoicing rules a second time.
+
+## 13. Admin/Staff Dashboard — PRD §6.14
+- [ ] Bookings calendar (branch, vehicle, status)
+- [ ] Live fleet map + SOS/incident overlay
+- [ ] Customer management (search, verification status, history, blacklist, loyalty tier)
+- [ ] Branch, fleet, and pricing management screens
+- [ ] Corporate account & invoice management (Finance/Billing Admin)
+- [ ] Tax rule configuration screen, restricted to Finance/Billing Admin (§4 above, IMPLEMENT.md §14)
+- [ ] User management screen (Administrator): create staff account, assign **role** and **department** (PRD §5), enforce MFA enrollment before the account is usable
+- [ ] AI Support Agent oversight panel: view live/escalated `SupportConversation` records, staff can take over from the AI agent (PRD §6.16, IMPLEMENT.md §13)
+- [ ] Reports: revenue, utilization, overdue returns, verification rejection rate, tax collected, outstanding invoices, loyalty redemption
+
+> Built so far: the session-gated `admin/(dashboard)/` layout with nav, plus **Branches**, **Fleet**, **Vehicle Types**, **Pricing**, **Tax** and now **Invoices** screens, all confirmed rendering/redirecting correctly against a running dev server. That covers "Branch, fleet, and pricing management screens", "Tax rule configuration screen", and the invoice half of "Corporate account & invoice management" in substance — but they stay unchecked pending the authorization tests §15 requires. The corporate-*account* half needs §1's approval workflow. The bookings calendar now has data to show (§5 creates `Booking` rows) but no screen yet.
+
+## 14. Notifications — PRD §6.15
+- [ ] Email/SMS/push provider integration
+- [ ] Templates: booking confirmation, verification status, pickup/return reminders, overdue/geofence/SOS alerts, cancellation/refund confirmation, invoice due/overdue, loyalty tier-up
+
+> `lib/notifications/email.ts` and `sms.ts` are provider-agnostic stub interfaces used by the auth flows — no real provider is wired in yet, and none of the templates exist. §5 creates bookings and §6 confirms them, both silently; booking confirmation and invoice due/overdue are the first templates that will be needed, and the invoice reminders §6 leaves unbuilt live here.
+
+## 14a. AI Support Agent — PRD §6.16
+- [ ] Claude API integration, server-side only (`ANTHROPIC_API_KEY` never reaches the client) — `lib/ai-support/`, `app/api/support/chat`
+- [ ] Policy knowledge base built from this PRD's actual business rules (cancellation, no-show, branches, vehicle types/pricing, payment methods, KYC) — retrieval-grounded, not free-form model knowledge
+- [ ] `ChatWidget.tsx` (web) and support chat screen (Android)
+- [ ] Data scoping: any live lookup (booking/verification/invoice status) is scoped server-side to the authenticated customer's own session — never queryable across customers
+- [ ] Guardrail: no tool/function exists for the agent to complete a payment, modify a booking, or change account details — read-only + guidance only
+- [ ] Escalation triggers implemented in code: safety/emergency mentions → point to SOS/112, never agent-handled; account-security concerns → immediate human handoff; explicit human request → immediate handoff
+- [ ] Escalation creates/updates a `SupportConversation` with `status = ESCALATED`, visible on the Admin Dashboard (§13 above)
+- [ ] `SupportMessage` logging for every exchange, for QA and Data Protection Act compliance
+
+> `lib/ai-support/index.ts` and `lib/ai-support/{guardrails,policy-knowledge-base}.ts` are written and wired to real `@anthropic-ai/sdk` calls, but untested end-to-end, and `ChatWidget.tsx` / the API route / the Admin oversight panel don't exist yet.
+
+## 15. Non-Functional / QA — PRD §7
+- [ ] Role-based access control tests (branch-scoped roles)
+- [ ] **Authorization tests confirm every sensitive route/Server Component re-checks the session server-side — write a test that spoofs/bypasses `middleware.ts` directly to prove it isn't the only gate (CVE-2025-29927, IMPLEMENT.md §12)**
+- [ ] Auth security tests: account lockout after 5 failed logins, CAPTCHA triggers correctly, password reset tokens are single-use and expire, MFA cannot be skipped for any internal `User` role
+- [ ] Performance check: search/availability results under 2s, verified in production, not just locally
+- [x] Database indexes in place per IMPLEMENT.md §10 (Booking, Vehicle, Payment, Invoice, GPSTrackingLog)
+- [x] All list endpoints (bookings, customers, vehicles, invoices, reports) confirmed paginated — none return unbounded results
+- [ ] Redis caching and rate limiting verified on public endpoints and third-party webhooks (IMPLEMENT.md §10)
+- [ ] Image optimization verified end-to-end: correct resize/format/compression output, EXIF stripped, thumbnail + full-size both stored (IMPLEMENT.md §9)
+- [ ] Bundle-size check: heavy client components (fleet map, report charts) confirmed lazy-loaded via dynamic `import()`
+- [ ] Brand consistency check: logo, palette, and type applied per `BRANDING.md`; Core Web Vitals budget (LCP/INP/CLS, `BRANDING.md` §7) measured in production
+- [ ] AI Support Agent: confirm it cannot access another customer's data, cannot complete a payment/booking action, and correctly escalates on the safety/account-security/explicit-human-request triggers (§14a above)
+- [ ] WCAG 2.1 AA audit (web)
+- [ ] Security review: TLS, PCI alignment via Paystack, no raw card storage
+- [ ] Data Protection Act, 2012 (Act 843) compliance review — consent capture for ID documents and GPS tracking, and for AI support conversation logging
+- [x] Dependency-automation tool (Renovate/Dependabot) confirmed active and opening PRs (IMPLEMENT.md §11)
+- [ ] CI pipeline confirmed blocking merges on lint/test/build failure
+
+> Database indexes are declared on every model IMPLEMENT.md §10 names and the schema parses and generates cleanly, so that item is verifiable by reading the schema. Every list endpoint that exists (branches, vehicles, vehicle types, pricing audit, invoices, and a customer's own bookings) takes `paginationQuerySchema` and applies `skip`/`take` — re-confirm as customers and reports are added.
+>
+> **Two properties worth an explicit test when the authorization suite is written**, both currently true by construction: `GET /api/bookings` is scoped to the session's own customer id and cannot be widened by a query parameter (the same "never queryable across customers" rule §14a demands of the AI agent), and the Paystack webhook rejects a forged signature with 401 rather than throwing.
+>
+> **Rate limiting is now more than a nice-to-have**: `POST /api/payments/paystack/webhook` is a public, unauthenticated endpoint. Signature verification means a forged request is rejected, but nothing currently limits how many can be thrown at it.
+>
+> **The CI pipeline can now actually pass** — before Aug 28 `npm install` failed with ERESOLVE and `npm run build` failed on Google Fonts, so `ci.yml` would have been red on every PR regardless of code quality. It still hasn't been observed blocking a real PR. The **Act 843 review** should note that self-hosting the fonts removed a per-visitor request to a third party.
+>
+> **The authorization tests (items 1–3) remain the single biggest blocker to checking off §1, §2, §3, §4, §5, §6 and §13** — a lot of built, reviewed, demonstrably-running code is held unchecked purely for want of them, and the Aug 28 cookie/redirect bugs plus the webhook signature bug are a concrete argument for writing them early rather than at the end.
+
+## 16. Launch Readiness
+- [ ] All business confirmations are resolved (VAT status, marketplace partner, GPS vendor selection — see PRD §12); no outstanding sign-offs block this build
+- [ ] Confirm the deliberately-manual steps are still manual as designed: corporate account approval, credit-limit increases, and tax-rule activation (IMPLEMENT.md §11) — this is intentional, not a gap to close
+- [ ] `BRANDING.md` — logo, palette, type — reviewed and approved by CIT before public launch (currently a first concept only, PRD §12)
+- [ ] AI Support Agent vendor terms (Claude API) confirmed commercially with Anthropic, matching the confirmation already done for Smile ID/Cartrack/Tramigo/Paystack (PRD §12)
+- [ ] Seed staging environment with sample branches/fleet/pricing
+- [ ] Production deployment: MySQL connection, Redis connection, all secrets set via environment variables, sandbox keys removed
+- [ ] Walk through `README.md` and `GUIDE.md` against the actual built dashboard before staff onboarding — both were written from the PRD ahead of the build, so verify navigation labels/flows genuinely match the live UI and correct any drift
+
+> Also outstanding, flagged and not on the list above: (1) reconcile the Claude Project's "All African Market" description against the PRD's Ghana-only scope; (2) replace the placeholder extra-fee amounts with CIT's real figures; (3) put the annual Eid-date maintenance on someone's calendar — it silently affects holiday pricing *and* invoice due dates; (4) **wire the production MySQL driver adapter** (`@prisma/adapter-mariadb`) in `src/lib/db/prisma.ts`, selecting on `DATABASE_URL`'s protocol rather than `NODE_ENV`; (5) decide whether rentals need a **turnaround buffer** between bookings for cleaning and inspection — `bookingBlocksPeriod` supports it (`turnaroundMinutes`) and defaults to 0, meaning a vehicle can be re-let the instant it is returned; (6) **register the Paystack webhook URL** (`/api/payments/paystack/webhook`) in the Paystack dashboard and set `PAYSTACK_WEBHOOK_SECRET` — without both, payments are taken but bookings never confirm.
