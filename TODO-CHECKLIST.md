@@ -20,7 +20,11 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 >
 > **§5 (Search & Booking) and §6 (Payments) were then built** — see each section's note. The homepage's primary "Find a car" call to action, which had been linking to a `/search` route that did not exist and 404'd for every visitor, now resolves. A **security bug in the Paystack webhook** was found and fixed (§6). The test suite went from **65 to 130**, and the build is at **36 routes**.
 >
-> **Still not done: the database has never been created.** `prisma migrate` needs a native engine binary this sandbox cannot fetch, so run `npm run db:migrate && npm run db:seed` on a normal machine — that remains the single biggest untested surface in the project.
+> **Follow-up session note (Aug 29, 2026) — §7 is built, and the database now exists.** `npm run db:migrate` was run on Windows (where Prisma's engine binary is reachable), so `dev.db` is real and seeded with reference data. The §7 schema columns were added as a proper migration and applied, with the checksum matching what Prisma itself would record. **Every section up to §6 had only ever been type-checked — no query had run against real tables.** That is no longer true for §7: `scripts/verify-cancellation.ts` runs 33 end-to-end checks against the real database (vehicle really released, payments really refunded, no negative refunds, double cancellation refused, failed Paystack reversal leaving the refund honestly outstanding) and all pass. The dev server now answers from real queries with no `TableDoesNotExist` anywhere in the log. The test suite is at **168 unit tests** and the build at **39 routes**.
+>
+> **Still the biggest gap: §1–§6 have no equivalent verification.** Now that a real database exists there is no excuse for that, and the highest-value thing left undone is the same kind of script for booking creation — specifically the Serializable double-booking race in §5, which by its nature cannot be proven by a unit test.
+>
+> **Engine availability, for the record:** `prisma migrate`/`generate` fail with 403 from `binaries.prisma.sh` in *both* the cloud sandbox and the Linux shell on the developer's machine; they only work on the Windows side. `npx tsx` cannot run in that Linux shell either, because `node_modules` was installed on Windows and esbuild is the `win32-x64` build. Scripts therefore run in the cloud sandbox against a staged copy of `dev.db`.
 
 > **Git workflow (agreed Aug 28).** The remote is `https://github.com/cromstel/car-rental-app`. Neither the cloud sandbox nor the Linux shell on the developer's machine has GitHub credentials (that shell cannot see Windows Credential Manager), so **work is committed locally and the developer runs `git push` themselves**. Every handover states explicitly whether anything is unpushed. Do not treat `origin/main` as authoritative — it is a local cache that only updates on fetch or push.
 
@@ -168,14 +172,22 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 > **Design notes worth carrying forward:** the webhook is the only thing that confirms a card/MoMo booking (the browser redirect back from Paystack is a hint, never proof); a valid signature is not a valid *amount*, so the charged pesewas are checked against the recorded payment; webhooks are idempotent and answer 200 for anything handled, because Paystack retries until it gets a 2xx; and amounts always come from the booking, never the request body.
 
 ## 7. Cancellation & Refunds — PRD §6.7
-- [ ] Cancellation policy engine: free 24+ hours before pickup; 5% fee under 24 hours
-- [ ] No-show detection: 2-hour grace window past scheduled pickup with no customer contact → mark booking `NO_SHOW`
-- [ ] No-show applies the same 5% fee tier as a late cancellation; log `CancellationRecord.reason = "NO_SHOW"` (distinct from `"LATE_CANCELLATION"`)
-- [ ] Auto-release the vehicle to `AVAILABLE` once the no-show grace window lapses
-- [ ] Repeat no-show flag: 2+ no-shows within a rolling 6-month window surfaces the account for staff review (no auto-blacklist)
-- [ ] Refund routing: Paystack reversal (card/MoMo), in-person (cash), invoice credit/adjustment (corporate)
+- [x] Cancellation policy engine: free 24+ hours before pickup; 5% fee under 24 hours
+- [x] No-show detection: 2-hour grace window past scheduled pickup with no customer contact → mark booking `NO_SHOW`
+- [x] No-show applies the same 5% fee tier as a late cancellation; log `CancellationRecord.reason = "NO_SHOW"` (distinct from `"LATE_CANCELLATION"`)
+- [x] Auto-release the vehicle to `AVAILABLE` once the no-show grace window lapses
+- [x] Repeat no-show flag: 2+ no-shows within a rolling 6-month window surfaces the account for staff review (no auto-blacklist)
+- [x] Refund routing: Paystack reversal (card/MoMo), in-person (cash), invoice credit/adjustment (corporate)
 
-> **Next section to build.** Groundwork from §5: `BLOCKING_BOOKING_STATUSES` already treats `CANCELLED` and `NO_SHOW` as releasing the vehicle, with a test asserting it — so "auto-release on no-show" is a status change, not a change to availability logic. §6 supplies the payment records that refunds have to reverse. The cancellation fee tiers and the no-show grace window are pure, testable logic and should be built that way.
+> **Done, and this is the first section verified against a real database.** `src/lib/booking/cancellation.ts` is pure policy logic (38 unit tests); `execute-cancellation.ts` is the Prisma + Paystack shell. Customer cancellations, staff/CIT cancellations and the no-show sweep all run through one executor, so a no-show cannot end up charging a different fee from a late cancellation. `scripts/verify-cancellation.ts` then runs 33 end-to-end checks against real tables — all green.
+>
+> **One decision CIT should confirm.** The 5% is charged on the **rental charge only, never on the deposit**. PRD §6.7's "remaining 95% refunded" read literally would take 5% of the security deposit too, which would make a GHS 500 booking with a GHS 2,000 deposit cost GHS 125 to cancel instead of GHS 25. A deposit is the customer's money held against damage that, on a cancellation, never had a chance to happen. The code takes the defensible reading; one line from CIT settles it.
+>
+> **Other design notes.** Exactly 24 hours out is FREE — the boundary belongs to the customer. The refund can never go negative: a corporate booking that paid nothing up front turns its 5% into an `outstandingFeeGhs` invoice adjustment, and there is an invariant test that fee-collected + refund always equals what was actually paid. Paystack is called **after** the transaction commits, so a declined reversal leaves the cancellation standing and the refund visibly `PENDING` rather than rolling back something the customer has already been told about. `citInitiated` is honoured only with a live staff session — otherwise any customer could POST it and waive their own fee. The repeat-no-show count is computed on read, never stored, because the window is rolling and a stored boolean goes silently stale. A test asserts that twelve no-shows still do not auto-blacklist.
+>
+> **The no-show sweep is an endpoint, not a timer** (flagged, AGENT.md §7). PRD §6.7 implies a scheduler and this stack has none yet — same gap as the invoice reminders and the quarterly corporate review in §6. It is built idempotent so a cron, a queue worker or a branch manager pressing a button can all drive it. `/admin/no-shows` presents it as a *review* list on purpose: the window has lapsed on every row, but a customer standing at the counter at 2h05 should not be charged 5% by a cron job.
+>
+> **Confirm with operations before go-live** (the PRD marks both as recommended defaults): the 2-hour grace window and the 2-in-6-months repeat threshold. Both are single constants in `cancellation.ts`.
 
 ## 8. GPS Tracking & Safety — PRD §6.8 / §6.9
 - [ ] Cartrack API integration behind a stable internal interface (see IMPLEMENT.md §6)
