@@ -900,3 +900,81 @@ and incident logging with the Ghana Police Service step, geofence CRUD,
 and the persisted trip-history view. The Cartrack and Tramigo clients are
 still stubs — no vendor docs or credentials are reachable — so nothing in
 this section has touched a real vendor API.
+
+---
+
+## §8 continued — SOS, incidents and the Ghana Police workflow (Aug 29)
+
+`src/lib/gps/safety.ts` is pure and Prisma-free, with 21 tests. Routes:
+`POST /api/incidents/sos`, `GET/POST /api/incidents`,
+`GET/PATCH /api/incidents/[id]`. UI: `SosPanel` on the customer's ACTIVE
+rental and at `/safety`, `IncidentsPanel` at `/admin/incidents`.
+`npm run verify:sos` runs 19 end-to-end checks against the real database —
+all green.
+
+### The 112 requirement, and how it is actually enforced
+
+IMPLEMENT.md §5 and PRD §6.9 both require that the SOS screen shows
+Ghana's emergency number **112** and never implies the in-app alert
+replaces calling it. That is easy to satisfy on the day and easy to lose
+in a later edit, so it is enforced in three places at once:
+
+1. `planIncidentResponse` returns `emergencyNumber` and `callFirst` on
+   every SOS path, and a test iterates **every combination** of missing
+   location, missing booking and missing emergency contact asserting both
+   survive.
+2. The route returns those fields from the plan rather than composing its
+   own response, so the number cannot be dropped by editing the route.
+3. `SosPanel` renders the 112 call link **before** the alert button, in
+   DOM order as well as visually — which is also the order a screen reader
+   announces them. A number that only appears on the confirmation screen
+   fails the requirement: someone in trouble reads the big red button,
+   presses it, and waits.
+
+The failure this guards against is specific. A panic screen implying help
+is on its way, when all that has happened is a database row and an SMS to
+a branch that shut at 6pm, is the most dangerous thing this application
+could do.
+
+### Other decisions with a test behind them
+
+- **An SOS with no location is still CRITICAL.** A customer in a basement
+  car park, or with location permission denied, is not in less danger.
+  The alert sends either way and the response tells them to describe where
+  they are.
+- **The incident row is written before any notification is attempted**,
+  and every send is `Promise.allSettled`. An SMS provider outage must not
+  swallow an emergency, and must never surface as an error a frightened
+  person could read as "your alert failed". The only 4xx on that route is
+  an unauthenticated caller; even a malformed coordinate is dropped rather
+  than 400-ing a panic button.
+- **A repeat press merges into the open incident** within five minutes
+  rather than creating a second one — a stuck button must not become fifty
+  SMS messages — but merging never refuses the alert and never drops the
+  112 instruction.
+- **No emergency contact on file means none is promised.** Saying "we have
+  alerted your emergency contact" when the field is blank is worse than
+  saying nobody will be called.
+- **A geofence breach does not auto-escalate to the police.** A breach is
+  not a theft; escalating every one would burn CIT's credibility with the
+  police for the cases that are real. Staff confirm first (GUIDE.md §11).
+- **The queue sorts by severity, then oldest-first within a severity.**
+  Newest-first would bury a twenty-minute-old SOS under a geofence breach
+  that just landed.
+- **`buildPoliceReport` assembles the facts that get garbled under
+  pressure** — plate, colour, year, model, last fix — behind a short
+  reference (`CIT-4CJIXRGX`) that can be read down a phone line, because a
+  cuid cannot. With no fix it says "No GPS fix available" rather than
+  rendering `0.00000, 0.00000`, which would send a patrol to the Gulf of
+  Guinea.
+- **Start Prevent is restricted to Fleet Manager and Administrator**,
+  re-checked inside the handler rather than at the top, because the other
+  two incident actions are open to any staff member and immobilizing a
+  moving vehicle is not. A failed immobilization is reported as a failure
+  in its own toast — never allowed to read as success.
+
+### Still not built in §8
+
+The live fleet map, geofence CRUD and persistence (the evaluation logic is
+tested but no fence is stored yet), and the per-rental trip-history view.
+The Cartrack and Tramigo clients remain stubs.
