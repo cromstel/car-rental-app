@@ -1,0 +1,320 @@
+/**
+ * The one list of every environment variable this app reads — IMPLEMENT.md §4.
+ *
+ * It exists because `.env`, `.env.local`, `.env.example` and the docs had
+ * already drifted apart: `.env` was missing `SEED_ADMIN_EMAIL` and
+ * `SEED_ADMIN_PASSWORD`, which is why `npm run db:seed` quietly skipped
+ * creating the first administrator and nobody could log in;
+ * `NEXT_PUBLIC_TURNSTILE_SITE_KEY` was in the example but not in `.env`,
+ * so the CAPTCHA widget would have rendered blank; and `.env.local` — the
+ * file `.env.example`'s own header tells you to create — did not exist at
+ * all. A checklist kept in four places is a checklist that is wrong in at
+ * least three.
+ *
+ * `scripts/check-env.ts` (`npm run check:env`) reads this and reports what
+ * is missing, grouped by what will actually break. Add a variable here the
+ * moment you add a `process.env.X` anywhere, and the checker will start
+ * demanding it.
+ *
+ * **Requirement levels** describe when the absence bites, which is not the
+ * same as how important the variable is:
+ *
+ *  - `boot`     — the app cannot start or serve a page without it.
+ *  - `feature`  — everything else works; one capability fails, usually at
+ *                 the worst possible moment (a customer pressing Pay).
+ *  - `dev-only` — tooling and bootstrap. Must NOT be set in production.
+ *  - `optional` — has a working default in code; set it to override.
+ */
+
+export type EnvRequirement = 'boot' | 'feature' | 'dev-only' | 'optional';
+
+export type EnvVariable = {
+  name: string;
+  group: string;
+  requirement: EnvRequirement;
+  /** What breaks, in the terms someone debugging at 2am would want. */
+  description: string;
+  /** A safe non-secret value for local development, where one exists. */
+  devDefault?: string;
+  /**
+   * Placeholder shape for production, where it differs from dev. Without
+   * this the production template inherits `file:./dev.db` and
+   * `http://localhost:3000`, which is worse than no template at all:
+   * plausible-looking values that are silently wrong.
+   */
+  prodPlaceholder?: string;
+  /** True for values deliberately exposed to the browser. */
+  publicToBrowser?: boolean;
+  /** True when the value is a credential — never commit, never log. */
+  secret?: boolean;
+};
+
+export const ENV_REGISTRY: readonly EnvVariable[] = [
+  // --- Core -------------------------------------------------------------
+  {
+    name: 'DATABASE_URL',
+    group: 'Core',
+    requirement: 'boot',
+    description:
+      'SQLite locally, a MySQL connection string in production. Read in exactly two places under Prisma 7 — prisma.config.ts for Migrate and src/lib/db/prisma.ts for the driver adapter. The `file:` path resolves against the process working directory, i.e. the repo root, NOT prisma/.',
+    devDefault: 'file:./dev.db',
+    prodPlaceholder: 'mysql://USER:PASSWORD@HOST:3306/cit_car_rentals',
+  },
+  {
+    name: 'REDIS_URL',
+    group: 'Core',
+    requirement: 'optional',
+    description:
+      'Caching, rate limiting and GPS health-check state (IMPLEMENT.md §10). Falls back to redis://localhost:6379 in code.',
+    devDefault: 'redis://localhost:6379',
+    prodPlaceholder: 'rediss://USER:PASSWORD@HOST:6379',
+  },
+
+  // --- Authentication ---------------------------------------------------
+  {
+    name: 'BETTER_AUTH_SECRET',
+    group: 'Authentication',
+    requirement: 'boot',
+    secret: true,
+    description:
+      'Signs every session cookie for BOTH auth realms. Generate with `openssl rand -base64 32`. Never reuse across environments — sharing it between staging and production means a staging session is a valid production session.',
+  },
+  {
+    name: 'BETTER_AUTH_URL',
+    group: 'Authentication',
+    requirement: 'boot',
+    description:
+      'Canonical app URL. Must match the origin the browser actually uses, or Better Auth rejects state-changing calls with MISSING_OR_NULL_ORIGIN.',
+    devDefault: 'http://localhost:3000',
+    prodPlaceholder: 'https://booking.your-domain.com',
+  },
+  {
+    name: 'TURNSTILE_SITE_KEY',
+    group: 'Authentication',
+    requirement: 'feature',
+    description:
+      'Cloudflare Turnstile — CAPTCHA on registration and after repeated failed logins (IMPLEMENT.md §12).',
+  },
+  {
+    name: 'NEXT_PUBLIC_TURNSTILE_SITE_KEY',
+    group: 'Authentication',
+    requirement: 'feature',
+    publicToBrowser: true,
+    description:
+      'The SAME value as TURNSTILE_SITE_KEY. Next.js only exposes NEXT_PUBLIC_* to the browser, and the widget renders client-side, so both names must be set to the same key. A site key is meant to be public; the secret key below is not.',
+  },
+  {
+    name: 'TURNSTILE_SECRET_KEY',
+    group: 'Authentication',
+    requirement: 'feature',
+    secret: true,
+    description: 'Server-side Turnstile verification. Never expose to the browser.',
+  },
+
+  // --- Payments ---------------------------------------------------------
+  {
+    name: 'PAYSTACK_SECRET_KEY',
+    group: 'Payments',
+    requirement: 'feature',
+    secret: true,
+    description:
+      'Card + Mobile Money charges and refunds (PRD §6.6, §6.7). Server-side only. Without it, initializing a payment and reversing a cancellation both throw.',
+  },
+  {
+    name: 'PAYSTACK_PUBLIC_KEY',
+    group: 'Payments',
+    requirement: 'optional',
+    description:
+      'Paystack publishable key. Not currently read by any code — the checkout is server-initialized and hosted by Paystack, so card details never reach this app. Kept for a future inline-checkout option.',
+  },
+  {
+    name: 'PAYSTACK_WEBHOOK_SECRET',
+    group: 'Payments',
+    requirement: 'feature',
+    secret: true,
+    description:
+      'HMAC-SHA512 verification of Paystack webhooks. THE webhook is the only thing that confirms a card/MoMo booking — the browser redirect back from Paystack is a hint, never proof. Unset means every webhook is rejected and no online payment is ever confirmed.',
+  },
+  {
+    name: 'PAYSTACK_API_VERSION',
+    group: 'Payments',
+    requirement: 'optional',
+    description:
+      "Pin to Paystack's current stable API version at integration time; review on each dependency pass (IMPLEMENT.md §11).",
+  },
+
+  // --- Identity verification -------------------------------------------
+  {
+    name: 'SMILE_ID_PARTNER_ID',
+    group: 'Identity verification',
+    requirement: 'feature',
+    description: 'Smile ID partner identifier — KYC document + selfie checks (PRD §6.1).',
+  },
+  {
+    name: 'SMILE_ID_API_KEY',
+    group: 'Identity verification',
+    requirement: 'feature',
+    secret: true,
+    description: 'Smile ID API key. Server-side only — must never reach the client.',
+  },
+  {
+    name: 'SMILE_ID_ENV',
+    group: 'Identity verification',
+    requirement: 'optional',
+    description: 'sandbox | production. Defaults to sandbox in code, which is the safe default.',
+    devDefault: 'sandbox',
+    prodPlaceholder: 'production',
+  },
+
+  // --- GPS tracking -----------------------------------------------------
+  {
+    name: 'CARTRACK_API_KEY',
+    group: 'GPS tracking',
+    requirement: 'feature',
+    secret: true,
+    description:
+      'Cartrack fleet tracking (PRD §6.8). Both vendors run in parallel in production — a vehicle picks one via Vehicle.gpsProvider — so both sets of credentials are normally set.',
+  },
+  {
+    name: 'CARTRACK_ACCOUNT_ID',
+    group: 'GPS tracking',
+    requirement: 'feature',
+    description: 'Cartrack account identifier.',
+  },
+  {
+    name: 'TRAMIGO_API_KEY',
+    group: 'GPS tracking',
+    requirement: 'feature',
+    secret: true,
+    description: 'Tramigo fleet tracking (PRD §6.8).',
+  },
+  {
+    name: 'TRAMIGO_ACCOUNT_ID',
+    group: 'GPS tracking',
+    requirement: 'feature',
+    description: 'Tramigo account identifier.',
+  },
+
+  // --- AI support agent -------------------------------------------------
+  {
+    name: 'ANTHROPIC_API_KEY',
+    group: 'AI support agent',
+    requirement: 'feature',
+    secret: true,
+    description: 'Claude API — first-line customer support agent (PRD §6.16, IMPLEMENT.md §13).',
+  },
+  {
+    name: 'AI_SUPPORT_MODEL',
+    group: 'AI support agent',
+    requirement: 'optional',
+    description:
+      'Model identifier. Defaults in code; review against current recommendations on each dependency pass (IMPLEMENT.md §11).',
+    devDefault: 'claude-sonnet-4-5',
+  },
+
+  // --- Media ------------------------------------------------------------
+  {
+    name: 'IMAGE_MAX_UPLOAD_MB',
+    group: 'Media',
+    requirement: 'optional',
+    description:
+      'Rejects raw uploads above this size before they reach the Sharp pipeline (IMPLEMENT.md §9). Defaults to 15 in code.',
+    devDefault: '15',
+  },
+  {
+    name: 'IMAGE_STORAGE_BUCKET_URL',
+    group: 'Media',
+    requirement: 'feature',
+    description:
+      'Object storage target for optimized images and thumbnails. Unset is handled honestly: the upload route validates and optimizes, then answers 501 rather than pretending the file was stored.',
+  },
+
+  // --- Notifications ----------------------------------------------------
+  {
+    name: 'NOTIFICATION_EMAIL_PROVIDER_KEY',
+    group: 'Notifications',
+    requirement: 'feature',
+    secret: true,
+    description:
+      'Transactional email: booking confirmations, verification outcomes, invoice reminders, password resets (PRD §6.15).',
+  },
+  {
+    name: 'NOTIFICATION_SMS_PROVIDER_KEY',
+    group: 'Notifications',
+    requirement: 'feature',
+    secret: true,
+    description: 'Transactional SMS, including phone-verification OTP (PRD §6.1, §6.15).',
+  },
+  {
+    name: 'PUSH_NOTIFICATION_KEY',
+    group: 'Notifications',
+    requirement: 'feature',
+    secret: true,
+    description: 'Push notifications for the Android companion app (PRD §6.15).',
+  },
+
+  // --- Tooling ----------------------------------------------------------
+  {
+    name: 'SEED_ADMIN_EMAIL',
+    group: 'Tooling (dev/staging only)',
+    requirement: 'dev-only',
+    description:
+      'Email for the first Administrator created by scripts/seed.ts. Defaults in code, so it is optional — but set it deliberately rather than inheriting an example address.',
+    devDefault: 'admin@cit-car-rentals.example',
+  },
+  {
+    name: 'SEED_ADMIN_PASSWORD',
+    group: 'Tooling (dev/staging only)',
+    requirement: 'dev-only',
+    secret: true,
+    description:
+      'Password for that first Administrator. WITHOUT IT THE SEED SILENTLY SKIPS creating any staff account, and there is then no way to log into the admin dashboard at all — this is exactly what happened before this registry existed. Minimum 12 characters. Never set in production.',
+  },
+  {
+    name: 'VERIFY_BASE_URL',
+    group: 'Tooling (dev/staging only)',
+    requirement: 'optional',
+    description:
+      'Base URL that scripts/verify-auth.ts drives HTTP against. Defaults to http://localhost:3000.',
+    devDefault: 'http://localhost:3000',
+  },
+] as const;
+
+export const envGroups = (): string[] => [...new Set(ENV_REGISTRY.map((entry) => entry.group))];
+
+export type EnvReport = {
+  missing: EnvVariable[];
+  present: EnvVariable[];
+  /** Set in an environment where it must not be — e.g. a seed password in prod. */
+  misplaced: EnvVariable[];
+};
+
+/**
+ * Compare a set of environment values against the registry.
+ *
+ * Pure, so it is unit-testable without touching `process.env` — the same
+ * reasoning as lib/pricing and lib/booking.
+ */
+export const reportEnv = (
+  values: Record<string, string | undefined>,
+  { production = false }: { production?: boolean } = {},
+): EnvReport => {
+  const isSet = (entry: EnvVariable) => {
+    const value = values[entry.name];
+    return typeof value === 'string' && value.trim().length > 0;
+  };
+
+  const required = ENV_REGISTRY.filter((entry) =>
+    production
+      ? entry.requirement === 'boot' || entry.requirement === 'feature'
+      : entry.requirement === 'boot',
+  );
+
+  return {
+    missing: required.filter((entry) => !isSet(entry)),
+    present: ENV_REGISTRY.filter(isSet),
+    misplaced: production
+      ? ENV_REGISTRY.filter((entry) => entry.requirement === 'dev-only' && isSet(entry))
+      : [],
+  };
+};
