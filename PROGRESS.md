@@ -601,3 +601,85 @@ command until it is removed.
 Invoice reminders and the quarterly corporate review are scheduled jobs
 with no scheduler wired yet (they belong with §14 Notifications). Refunds
 are §7.
+
+---
+
+## §7 Cancellation & Refunds — built Aug 29
+
+`src/lib/booking/cancellation.ts` is the pure, Prisma-free policy module
+(38 unit tests); `src/lib/booking/execute-cancellation.ts` is the database
++ Paystack shell around it. Customer cancellations, staff/CIT
+cancellations and the automatic no-show sweep all go through the same
+executor, so a no-show cannot end up charging a different fee from a late
+cancellation.
+
+Routes: `POST/GET /api/bookings/[id]/cancel`, `POST /api/bookings/[id]/contact`,
+`GET/POST /api/bookings/no-shows`. UI: `CancelBookingDialog` on the
+customer bookings page, `NoShowsPanel` at `/admin/no-shows`.
+
+### Design decisions worth carrying forward
+
+- **The 5% fee is charged on the rental charge, never on the deposit.**
+  PRD §6.7 read literally ("remaining 95% refunded") would take 5% of the
+  security deposit too. A deposit is the customer's money held against
+  damage that, on a cancellation, never had a chance to happen — a GHS 500
+  booking with a GHS 2,000 deposit would cost GHS 125 to cancel instead of
+  GHS 25. Flagged per AGENT.md §7; the alternative is not defensible to a
+  customer, so the code takes the defensible reading and says so.
+- **Exactly 24 hours out is FREE.** The boundary belongs to the customer.
+- **The refund can never go negative.** A corporate invoice booking has
+  paid nothing up front, so its 5% becomes `outstandingFeeGhs` (an invoice
+  adjustment) rather than a negative refund. There is an invariant test
+  that fee-collected + refund equals what was paid, for every paid amount.
+- **Paystack is called AFTER the transaction commits, never inside it.**
+  An outbound HTTP call inside a transaction holds locks for as long as a
+  third party takes to answer, and a timeout would roll back a
+  cancellation the customer has already been told about. The state change
+  commits with `refundStatus = 'PENDING'`; a successful reversal flips it
+  to `COMPLETED`. A failed reversal leaves the cancellation standing and
+  the refund visibly outstanding — the honest state — and the customer is
+  told finance will process it, not that money is on its way.
+- **`citInitiated` is an authorization decision, not a request field.** It
+  is only honoured when a live staff session is present; otherwise any
+  customer could POST `{"citInitiated":true}` and waive their own fee.
+- **Repeat no-shows are computed on read, not stored as a column.** The
+  window is *rolling* — a boolean set in March is silently wrong in
+  October when the old no-shows have aged out, and nobody would notice.
+- **The no-show flag never auto-blacklists** (PRD §6.7). There is a test
+  asserting `autoBlacklist === false` at twelve no-shows, specifically to
+  stop a future "improvement" from turning a review prompt into a ban.
+- **The vehicle is only released BOOKED → AVAILABLE.** A vehicle pulled
+  into MAINTENANCE while its booking sat pending must not be silently made
+  bookable again by a cancellation.
+- Cancelling an ACTIVE booking is refused with a message pointing at the
+  return flow — it is a return (PRD §6.10), not a cancellation, and
+  routing it here would refund a customer who has been driving the car.
+
+### Schema additions
+
+`Booking.customerContactedAt`; `CancellationRecord` gained `feeGhs`,
+`outstandingFeeGhs`, `initiatedBy`, `refundRoute`, `refundStatus`,
+`cancelledById`.
+
+### The no-show sweep is an endpoint, not a timer — flagged per AGENT.md §7
+
+PRD §6.7 says the vehicle is released "once the grace window lapses",
+which implies a scheduler. There is none in this stack yet (same gap as
+the invoice reminders and the quarterly corporate review in §6), so the
+sweep is an idempotent endpoint that a cron, a queue worker or a branch
+manager pressing a button can all drive. `/admin/no-shows` presents it as
+a *review* list on purpose: the window has lapsed on every row, but a
+customer standing at the counter at 2h05 should not be charged 5% by a
+cron job, so staff either log the contact or confirm the no-show. Wiring
+the timer is the remaining step, not rewriting the logic.
+
+### Still unverified
+
+`prisma migrate` still cannot run in this sandbox — the Rust schema
+engine cannot be fetched (`binaries.prisma.sh` returns 403) and
+`migrate diff` fails with "Error in Schema engine". So the database has
+still never been created and no query in any of these routes has run
+against real tables. Hitting the new endpoints returns
+`TableDoesNotExist`, which is the expected failure and not a bug in §7.
+Running `npx prisma migrate dev` on a machine with network access is the
+first thing that should happen in the next session.
