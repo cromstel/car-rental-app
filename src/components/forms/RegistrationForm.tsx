@@ -107,7 +107,7 @@ export const RegistrationForm = () => {
         values as IndividualRegistrationInput | CorporateRegistrationInput,
       );
       toast.success('Account created — check your email to verify your address.');
-      router.push('/verify-email');
+      router.push('/verify');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Registration failed');
     }

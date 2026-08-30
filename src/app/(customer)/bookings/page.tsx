@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -16,6 +17,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useInitiatePayment, useMyBookings, type MyBooking } from '@/hooks/useMyBookings';
+import { useMyVerification } from '@/hooks/useVerification';
 import type { MomoProviderName, PaymentMethodName } from '@/types/payment';
 
 const ghs = (value: string | number) =>
@@ -182,6 +184,7 @@ const BookingRow = ({ booking }: { booking: MyBooking }) => {
 
 const MyBookingsPage = () => {
   const { data, isLoading, error } = useMyBookings();
+  const { data: verification } = useMyVerification();
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-10">
@@ -191,6 +194,18 @@ const MyBookingsPage = () => {
           Everything you&rsquo;ve reserved, and anything still waiting on payment.
         </p>
       </header>
+
+      {verification?.customer.verificationStatus !== 'VERIFIED' && (
+        <div className="flex items-center justify-between rounded-md border border-warning/40 bg-warning/10 p-4 text-sm">
+          <span>
+            <span className="font-medium">Verification incomplete.</span> Confirm your phone number
+            and upload your documents to book a vehicle.
+          </span>
+          <Button asChild size="sm" variant="outline">
+            <Link href="/verify">Finish verification</Link>
+          </Button>
+        </div>
+      )}
 
       {isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
 

@@ -2,7 +2,9 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 import { prisma } from '@/lib/db/prisma';
 import { customerAuth } from '@/lib/auth/customer';
+import { generateOtpCode, hashOtpCode, otpExpiresAt } from '@/lib/auth/phone-otp';
 import { verifyTurnstileToken } from '@/lib/auth/turnstile';
+import { sendSms } from '@/lib/notifications/sms';
 import { checkRateLimit } from '@/lib/redis';
 import { registrationSchema } from '@/types/customer';
 
@@ -110,9 +112,19 @@ export const POST = async (request: NextRequest) => {
     },
   });
 
-  // TODO: trigger phone verification SMS OTP here (lib/notifications/sms) —
-  // email verification is already sent by Better Auth's own
-  // emailVerification.sendVerificationEmail hook in lib/auth/customer.ts.
+  // Phone verification SMS OTP — email verification is already sent by
+  // Better Auth's own emailVerification.sendVerificationEmail hook
+  // (lib/auth/customer.ts); phone has no Better Auth plugin of its own, so
+  // this is the same generate/hash/store/send sequence
+  // POST /api/customers/me/phone/send-otp uses for a resend, run once here
+  // at signup so the customer already has a code waiting on the next
+  // screen instead of needing to tap "send code" first.
+  const code = generateOtpCode();
+  await prisma.customer.update({
+    where: { id: user.id },
+    data: { phoneOtpHash: hashOtpCode(code), phoneOtpExpiresAt: otpExpiresAt() },
+  });
+  await sendSms({ to: input.phone, template: 'phone-verification-otp', data: { otp: code } });
 
   return signUpResponse; // forwards Set-Cookie so the browser session is established
 };
