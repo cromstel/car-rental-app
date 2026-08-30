@@ -50,8 +50,7 @@ const ForgotPasswordPage = () => {
 
       {sent ? (
         <p className="rounded-md border border-border bg-card p-4 text-center text-sm">
-          If an account exists for that email, a reset link is on its way. It expires in 15
-          minutes.
+          If an account exists for that email, a reset link is on its way. It expires in 15 minutes.
         </p>
       ) : (
         <Form {...form}>

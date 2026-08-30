@@ -18,7 +18,11 @@ const LoginPage = () => {
         Welcome back
       </h1>
 
-      <Tabs value={mode} onValueChange={(value) => setMode(value as 'password' | 'otp')} className="w-full max-w-sm">
+      <Tabs
+        value={mode}
+        onValueChange={(value) => setMode(value as 'password' | 'otp')}
+        className="w-full max-w-sm"
+      >
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="password">Password</TabsTrigger>
           <TabsTrigger value="otp">Email code</TabsTrigger>

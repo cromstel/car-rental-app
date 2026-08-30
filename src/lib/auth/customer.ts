@@ -65,10 +65,30 @@ export const customerAuth = betterAuth({
     additionalFields: {
       accountType: { type: 'string', input: false },
       verificationStatus: { type: 'string', input: false },
-      // Declared so Better Auth's own generated `user` type carries `phone`
-      // — the `twoFactor` plugin's SMS `sendOTP` hook below reads it
-      // straight off `user` rather than a separate Prisma lookup.
-      phone: { type: 'string', input: false },
+      // `input: true` below is load-bearing, not decorative: Customer has
+      // eight NOT NULL columns with no schema default (dateOfBirth, phone,
+      // residentialAddress, ghanaPostGpsCode, idType, idNumber,
+      // licenseNumber, licenseExpiry). Better Auth's Prisma adapter calls
+      // `customer.create()` with exactly the fields it knows about — core
+      // fields plus any `additionalFields` — so leaving these at the
+      // default `input: false` meant every `signUpEmail` call failed with
+      // Prisma's "Argument `dateOfBirth` is missing" (wrapped by Better
+      // Auth into a generic 422 FAILED_TO_CREATE_USER), and registration
+      // had never actually succeeded end to end. `input: true` extends
+      // Better Auth's own sign-up body schema to accept these fields, and
+      // app/api/customers/register/route.ts passes them straight through
+      // in the `signUpEmail` call rather than in the follow-up `.update()`
+      // — which still exists for the optional fields (gender, nationality,
+      // emergency contact, etc.) and the CorporateProfile nested create,
+      // neither of which blocks the initial row from being created.
+      dateOfBirth: { type: 'date', input: true },
+      phone: { type: 'string', input: true },
+      residentialAddress: { type: 'string', input: true },
+      ghanaPostGpsCode: { type: 'string', input: true },
+      idType: { type: 'string', input: true },
+      idNumber: { type: 'string', input: true },
+      licenseNumber: { type: 'string', input: true },
+      licenseExpiry: { type: 'date', input: true },
     },
   },
   session: {

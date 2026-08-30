@@ -338,6 +338,62 @@ speed and database-state control — worth an HTTP-level smoke test as a
 matter of course for any new route, not only when something feels
 different about it.
 
+## 2e. §1 Registration/KYC gaps, admin password change (Aug 30)
+
+**Customer registration had never actually worked, end to end, since the
+project began — this session's first HTTP-level test of it found a
+defect that had survived every prior "unverified in this session" note.**
+Better Auth's `signUpEmail` creates a row using only the fields it's told
+about (core fields plus declared `additionalFields`). `Customer` has
+eight `NOT NULL` columns with no schema default — `dateOfBirth`, `phone`,
+`residentialAddress`, `ghanaPostGpsCode`, `idType`, `idNumber`,
+`licenseNumber`, `licenseExpiry` — and none were declared as
+`additionalFields`, so every registration attempt failed inside Prisma
+with "Argument `dateOfBirth` is missing," which Better Auth wrapped into
+a generic 422 `FAILED_TO_CREATE_USER` that gave no hint what was actually
+wrong. Confirmed by calling `customerAuth.api.signUpEmail` directly,
+outside the route, to see the underlying Prisma error rather than Better
+Auth's wrapper. **Fixed** by declaring those eight fields `input: true`
+in `lib/auth/customer.ts` (with a comment explaining exactly why this is
+load-bearing, not decorative) and passing them in the `signUpEmail` call
+itself; the follow-up `.update()` in `app/api/customers/register/route.ts`
+now only carries genuinely nullable fields (gender, nationality,
+emergency contact, the `CorporateProfile` nested create) — none of which
+block the row from being created in the first place.
+
+**Everything else §1 was missing is now built:** phone verification (SMS
+OTP) via a new pure `lib/auth/phone-otp.ts` (SHA-256 hashed at rest, same
+posture as a password, 10-minute validity) and its send/verify routes,
+wired into registration so the first code is already waiting; password
+reset (`/forgot-password` → `/reset-password`) and passwordless email-OTP
+login (a tab on `/login`) built on Better Auth backend config that
+existed but had no client ever calling it; ID document upload (new
+`idDocumentUrl` column, same Sharp pipeline as every other upload route)
+alongside the existing licence document; the staff manual-review queue
+(`/admin/verifications`) that writes an auditable `VerificationRecord` on
+every approve/reject; and an auto re-verification trigger
+(`/api/verifications/expiry-sweep`) that resets a `VERIFIED` customer to
+`PENDING` once their licence expires, same idempotent-endpoint-not-a-timer
+shape as the no-show sweep (§7) and for the same reason — no scheduler
+exists in this stack yet. `npm run verify:customer-kyc` — 20 checks
+against a real server, all green. Two accepted test substitutions
+(documented in the script's header): the OTP fixture bypasses actual SMS
+delivery, and email verification is flipped directly rather than clicking
+a real link — both substitute only the delivery transport, not the logic
+under test.
+
+**Smile ID stays unbuilt** — no sandbox credentials reachable from any
+environment this has been built in, same category of gap as Cartrack/
+Tramigo (§8) and live Paystack testing (§6).
+
+**Also added, at the user's explicit request:** a "Change password" page
+for staff (`/admin/account`, linked from the admin header) using Better
+Auth's core `changePassword` endpoint — built so the seeded demo
+administrator (`admin@citcar-rentals.com`, credentials in `.env`'s
+`SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD`) has somewhere to move off the
+shared demo password after first login. Confirmed live: the seeded
+credential signs in over real HTTP and returns a session.
+
 ## 3. Architectural decisions made and why
 
 **Better Auth, two instances, not one.** `IMPLEMENT.md` assumed Better

@@ -55,12 +55,7 @@ export const OtpLoginForm = () => {
       </div>
 
       {!codeSent ? (
-        <Button
-          type="button"
-          size="lg"
-          onClick={handleSend}
-          disabled={sendOtp.isPending || !email}
-        >
+        <Button type="button" size="lg" onClick={handleSend} disabled={sendOtp.isPending || !email}>
           {sendOtp.isPending ? 'Sending…' : 'Send sign-in code'}
         </Button>
       ) : (
@@ -75,7 +70,12 @@ export const OtpLoginForm = () => {
               maxLength={6}
             />
           </div>
-          <Button type="button" size="lg" onClick={handleVerify} disabled={signIn.isPending || otp.length !== 6}>
+          <Button
+            type="button"
+            size="lg"
+            onClick={handleVerify}
+            disabled={signIn.isPending || otp.length !== 6}
+          >
             {signIn.isPending ? 'Signing in…' : 'Sign in'}
           </Button>
           <Button type="button" variant="outline" onClick={handleSend} disabled={sendOtp.isPending}>

@@ -33,13 +33,13 @@ export const POST = async (request: NextRequest) => {
   const documentType = formData.get('documentType');
 
   if (documentType !== 'ID' && documentType !== 'LICENSE') {
-    return NextResponse.json(
-      { error: 'documentType must be "ID" or "LICENSE"' },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: 'documentType must be "ID" or "LICENSE"' }, { status: 400 });
   }
   if (!(file instanceof File)) {
-    return NextResponse.json({ error: 'Attach a file under the "document" field' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'Attach a file under the "document" field' },
+      { status: 400 },
+    );
   }
 
   try {
