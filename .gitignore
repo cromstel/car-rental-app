@@ -24,6 +24,9 @@
 .DS_Store
 *.pem
 
+# local demo credentials (never shared)
+.demo-accounts.md
+
 # debug
 npm-debug.log*
 yarn-debug.log*
