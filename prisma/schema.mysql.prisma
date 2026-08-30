@@ -202,6 +202,7 @@ model Customer {
   ghanaPostGpsCode    String
   idType              String   // Ghana Card | Passport | Voter's ID
   idNumber            String
+  idDocumentUrl       String?
   licenseNumber       String
   licenseIssuingAuthority String?
   licenseExpiry       DateTime
@@ -218,6 +219,14 @@ model Customer {
   // --- Account authentication & security (PRD §6.1, distinct from KYC above) ---
   emailVerified       Boolean   @default(false)
   phoneVerified       Boolean   @default(false)
+  // Hashed (never plaintext at rest, same defensive posture as a password)
+  // one-time code for phone verification — a dedicated pair of columns
+  // rather than reusing CustomerVerificationToken, which Better Auth's own
+  // adapter owns and expects specific formats for (email tokens, emailOTP);
+  // writing into it outside Better Auth's own API would risk colliding
+  // with its internal bookkeeping.
+  phoneOtpHash        String?
+  phoneOtpExpiresAt   DateTime?
   // MFA enrollment lives in the CustomerTwoFactor table (Better Auth's
   // twoFactor plugin, lib/auth/customer.ts) — mfaEnabled is mapped as that
   // plugin's `twoFactorEnabled` field so this column stays the single
