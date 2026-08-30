@@ -254,6 +254,7 @@ model CorporateProfile {
   creditLimitGhs      Decimal  @default(20000)
   paymentTermsDays    Int      @default(5) // business days
   approvalStatus      String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  rejectionReason     String?
   onTimePaymentStreak Int      @default(0)
   invoiceSuspended    Boolean  @default(false)
   lastReviewedAt      DateTime?
