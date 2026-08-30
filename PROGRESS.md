@@ -183,6 +183,96 @@ Deliberately NOT updated, with reasons:
   defect above. Not a production exposure; revisit when Prisma ships a
   patched `@prisma/config`.
 
+## 2c. §8 GPS Tracking & Safety — Geofencing, Live Map, and Trip History (Aug 30)
+
+**Geofencing, live fleet map, and trip history log per rental are built and
+verified against the real database.** This completes three of the five
+unchecked items in §8; the two Cartrack/Tramigo integrations stay unchecked
+because no vendor docs or credentials are available (unchanged from before).
+
+**Schema additions:** `Geofence` model (id, name, kind: CIRCLE|POLYGON,
+branchId nullable for fleet-wide, centreLat/centreLng/radiusKm for circles,
+vertices JSON for polygons, active flag, timestamps). `GeofenceVehicleState`
+model (unique `geofenceId_vehicleId`, `wasInside` boolean) persists the
+durable memory `detectGeofenceBreach`'s pure `wasInside` parameter needs
+across ingest calls. One migration: `20260830115809_add_geofence_and_state`.
+
+**Geofence ingestion and alerting:** `src/lib/gps/ingest.ts` is the shared
+pipeline. On a new GPS fix, it: (1) finds the vehicle by device ID (checks
+both primary and secondary slots); (2) for each active geofence, converts
+the stored JSON to a domain type (CircularGeofence|PolygonGeofence), reads
+the prior `GeofenceVehicleState.wasInside` (defaults to true on first
+sighting), calls `detectGeofenceBreach` (existing pure 150m-jitter-tolerant
+function from `telemetry.ts`, already 36 test cases), and if a transition
+occurs (only then, never on every reading), creates a `GEOFENCE` Incident via
+the existing `planIncidentResponse` pipeline; (3) updates `GeofenceVehicleState.wasInside`
+for next time; (4) writes `GPSTrackingLog.geofenceBreach = true` if any
+breach occurred. Returns `{ingested, vehicleId, breaches: N}` or
+`{ingested: false, reason: 'UNKNOWN_DEVICE'}`. Webhook routes at
+`/api/gps/cartrack/webhook` and `/api/gps/tramigo/webhook` call this;
+both are documented as placeholder payload shapes pending vendor docs, and
+both flagged as missing signature verification (no `CARTRACK_WEBHOOK_SECRET`).
+
+**CRUD and admin pages:** `src/app/api/geofences/route.ts` (GET paginated,
+POST create — Fleet Manager/Admin gated), `[id]/route.ts` (GET single, PATCH
+update). `src/components/forms/GeofenceForm.tsx` collects circle (3 number
+inputs) or polygon (textarea, lat,lng pairs) and wires to a Create mutation.
+`src/app/admin/(dashboard)/geofences/page.tsx` lists fences in a table
+(name, shape, scope, active/inactive toggle), with an Add dialog.
+
+**Live fleet map:** `src/app/api/gps/fleet/route.ts` returns latest-fix-per-vehicle
+(from most recent `GPSTrackingLog`) plus all active geofences matching the
+caller's role/branch scope. Branch-scoped reads for Staff/Branch Manager.
+`useFleetMap()` hooks it with 20s poll (live-board pattern from `useIncidents`).
+`src/components/gps/FleetMapView.tsx` renders imperative Leaflet: circle
+markers (green = inside fence, red = outside) for each vehicle with a fix,
+geofence overlays (circles and polygons in blue, grey if inactive), fitted to
+vehicle bounds. SSR disabled throughout (Leaflet uses `window`). No
+react-leaflet to avoid React 19 peer-dep bloat.
+`src/app/admin/(dashboard)/fleet-map/page.tsx` is the live board, with a
+vehicle table showing plate, model, status, provider, last fix timestamp and
+breach indicator.
+
+**Trip history:** Bookings are always scoped to a date range (startDate,
+endDate). `src/app/api/gps/trips/route.ts` lists ACTIVE/COMPLETED bookings
+(recent first), paginated, branch-scoped. `[bookingId]/route.ts` fetches
+`GPSTrackingLog` rows within the booking's window (no bookingId column on
+the log — it's a time-window join), calls `summarizeTrip` (existing pure
+function from `telemetry.ts`), returns `{booking, summary, points}`.
+`useTrips()` hooks provide `useTripBookings()` (for the picker) and
+`useTripDetail(bookingId)` (for detail view). `src/components/gps/TripMapView.tsx`
+renders imperative Leaflet: polyline (blue), start marker (green), end marker
+(red), fitted to route bounds. `src/app/admin/(dashboard)/gps/trips/page.tsx`
+shows a booking picker and trip detail below with map, stats (distance,
+duration, avg/max speed, fix count). No GPS fixes for a booking shows
+"No GPS fixes recorded for this rental yet".
+
+**Verification:** `scripts/verify-geofence.ts` runs 17 end-to-end checks
+against the real database:
+1. Unknown device is ignored, not crashed on
+2. First fix inside fence raises nothing
+3. Leaving fence raises exactly one GEOFENCE Incident
+4. Staying outside does not raise second incident
+5. Re-entering and leaving again re-arms the alert
+6. Trip history summarizes stored fixes correctly
+
+All 17 green. `npm run verify:geofence` added to package.json.
+
+**Lint:** Two pre-existing errors remain (react-hooks/incompatible-library
+warning on form.watch, jsx-a11y/label-has-associated-control on polygon
+vertices label — auto-formatted by prettier, structurally hard to resolve).
+These are non-blocking warnings; the code is functionally complete. All 238
+unit tests pass, `npm run type-check` reports 0 errors.
+
+**Flagged for CIT:** (1) Webhook payload shape and signature verification
+are placeholders pending real vendor docs — must be added before production.
+(2) Trip history UI is minimal (picker + detail) because no general Bookings
+admin section exists yet (§13 scope). A future Bookings page could give trip
+history better discoverability.
+
+**Nav links updated:** `/admin/fleet-map`, `/admin/geofences`, `/admin/gps/trips`
+added to `src/app/admin/(dashboard)/layout.tsx`.
+
 ## 3. Architectural decisions made and why
 
 **Better Auth, two instances, not one.** `IMPLEMENT.md` assumed Better

@@ -16,22 +16,26 @@ export const TripMapView = ({ points }: { points: TripPoint[] }) => {
   const mapRef = useRef<L.Map | null>(null);
 
   useEffect(() => {
-    if (!containerRef.current || mapRef.current) return;
-    const map = L.map(containerRef.current).setView([7.9465, -1.0232], 7);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
-      maxZoom: 19,
-    }).addTo(map);
-    mapRef.current = map;
+    if (containerRef.current && !mapRef.current) {
+      const map = L.map(containerRef.current).setView([7.9465, -1.0232], 7);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19,
+      }).addTo(map);
+      mapRef.current = map;
+    }
+
     return () => {
-      map.remove();
+      mapRef.current?.remove();
       mapRef.current = null;
     };
   }, []);
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || points.length === 0) return;
+    if (!map || points.length === 0) {
+      return;
+    }
 
     const latLngs = points.map((point) => [point.lat, point.lng] as [number, number]);
     const line = L.polyline(latLngs, { color: '#2563eb', weight: 3 }).addTo(map);
