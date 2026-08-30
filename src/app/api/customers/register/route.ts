@@ -21,15 +21,21 @@ import { registrationSchema } from '@/types/customer';
  *   2. Rejects a duplicate email/phone/idNumber before creating anything
  *      (IMPLEMENT.md §12 — "surface a clear message rather than silently
  *      creating a duplicate")
- *   3. Calls Better Auth's server API to create the auth identity + session
- *   4. Fills in the remaining domain fields on that same Customer row
- *      (Better Auth's Prisma adapter IS our Customer table, per the
- *      modelName mapping in lib/auth/customer.ts — no second insert)
+ *   3. Calls Better Auth's server API to create the auth identity + session,
+ *      passing every NOT NULL Customer column with no schema default
+ *      (dateOfBirth, phone, residentialAddress, ghanaPostGpsCode, idType,
+ *      idNumber, licenseNumber, licenseExpiry) as additionalFields — see
+ *      the long comment in lib/auth/customer.ts for why this is load-
+ *      bearing rather than a style choice: without it, Better Auth's
+ *      Prisma adapter calls `customer.create()` missing those columns and
+ *      every signup fails.
+ *   4. Fills in the remaining OPTIONAL domain fields on that same Customer
+ *      row (Better Auth's Prisma adapter IS our Customer table, per the
+ *      modelName mapping in lib/auth/customer.ts — no second insert) —
+ *      gender, nationality, emergency contact, and the CorporateProfile
+ *      nested create, none of which blocks step 3 from succeeding
  *   5. Forwards Better Auth's Set-Cookie response so the browser session
  *      is established in one round trip
- *
- * UNVERIFIED IN THIS SESSION — see PROGRESS.md: `prisma generate` never
- * ran here, so this route has not been exercised against a real database.
  */
 export const POST = async (request: NextRequest) => {
   const body = await request.json();
@@ -66,7 +72,22 @@ export const POST = async (request: NextRequest) => {
   }
 
   const signUpResponse = await customerAuth.api.signUpEmail({
-    body: { email: input.email, password: input.password, name: input.fullName },
+    body: {
+      email: input.email,
+      password: input.password,
+      name: input.fullName,
+      // NOT NULL, no schema default — must be present on the initial
+      // create() or Better Auth's Prisma adapter throws (see the header
+      // comment and lib/auth/customer.ts's additionalFields comment).
+      dateOfBirth: input.dateOfBirth,
+      phone: input.phone,
+      residentialAddress: input.residentialAddress,
+      ghanaPostGpsCode: input.ghanaPostGpsCode,
+      idType: input.idType,
+      idNumber: input.idNumber,
+      licenseNumber: input.licenseNumber,
+      licenseExpiry: input.licenseExpiry,
+    },
     asResponse: true,
   });
 
@@ -76,24 +97,18 @@ export const POST = async (request: NextRequest) => {
 
   const { user } = (await signUpResponse.clone().json()) as { user: { id: string } };
 
+  // Everything below is nullable in the schema, so none of it blocks the
+  // row that already exists from step 3 above.
   await prisma.customer.update({
     where: { id: user.id },
     data: {
       accountType: input.accountType,
-      dateOfBirth: input.dateOfBirth,
       gender: input.gender,
       nationality: input.nationality,
-      phone: input.phone,
       secondaryPhone: input.secondaryPhone,
-      residentialAddress: input.residentialAddress,
       city: input.city,
       region: input.region,
-      ghanaPostGpsCode: input.ghanaPostGpsCode,
-      idType: input.idType,
-      idNumber: input.idNumber,
-      licenseNumber: input.licenseNumber,
       licenseIssuingAuthority: input.licenseIssuingAuthority,
-      licenseExpiry: input.licenseExpiry,
       emergencyContactName: input.emergencyContactName,
       emergencyContactPhone: input.emergencyContactPhone,
       emergencyContactRelation: input.emergencyContactRelation,

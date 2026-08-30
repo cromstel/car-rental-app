@@ -13,6 +13,7 @@ import { requireStaffSession } from '@/lib/auth/require-staff-session';
 const NAV_LINKS = [
   { href: '/admin/bookings', label: 'Bookings' },
   { href: '/admin/customers', label: 'Customers' },
+  { href: '/admin/verifications', label: 'Verifications' },
   { href: '/admin/branches', label: 'Branches' },
   { href: '/admin/fleet', label: 'Fleet' },
   { href: '/admin/fleet/types', label: 'Vehicle Types' },
@@ -45,9 +46,12 @@ const AdminDashboardLayout = async ({ children }: { children: ReactNode }) => {
     <div className="flex min-h-screen flex-col">
       <header className="flex items-center justify-between border-b border-border bg-card px-6 py-3">
         <span className="font-display text-sm font-semibold">CIT Car Rentals — Staff</span>
-        <span className="text-sm text-muted-foreground">
+        <Link
+          href="/admin/account"
+          className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
           {staff.fullName} · {staff.role.replaceAll('_', ' ')}
-        </span>
+        </Link>
       </header>
       <nav className="flex gap-4 border-b border-border bg-card px-6 py-2">
         {NAV_LINKS.map((link) => (

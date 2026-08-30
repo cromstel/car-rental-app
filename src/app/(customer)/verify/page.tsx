@@ -21,7 +21,13 @@ const STATUS_VARIANT: Record<string, 'success' | 'warning' | 'destructive'> = {
   REJECTED: 'destructive',
 };
 
-const PhoneVerificationCard = ({ phone, phoneVerified }: { phone: string; phoneVerified: boolean }) => {
+const PhoneVerificationCard = ({
+  phone,
+  phoneVerified,
+}: {
+  phone: string;
+  phoneVerified: boolean;
+}) => {
   const [code, setCode] = useState('');
   const [codeSent, setCodeSent] = useState(false);
   const sendOtp = useSendPhoneOtp();
@@ -87,7 +93,11 @@ const PhoneVerificationCard = ({ phone, phoneVerified }: { phone: string; phoneV
               maxLength={6}
             />
           </div>
-          <Button onClick={handleVerify} disabled={verifyOtp.isPending || code.length !== 6} size="sm">
+          <Button
+            onClick={handleVerify}
+            disabled={verifyOtp.isPending || code.length !== 6}
+            size="sm"
+          >
             {verifyOtp.isPending ? 'Verifying…' : 'Verify'}
           </Button>
           <Button variant="outline" onClick={handleSend} disabled={sendOtp.isPending} size="sm">
@@ -111,7 +121,8 @@ const DocumentUploadCard = ({
   const upload = useUploadDocument();
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+    const input = event.target;
+    const file = input.files?.[0];
     if (!file) return;
     try {
       await upload.mutateAsync({ documentType, file });
@@ -119,7 +130,7 @@ const DocumentUploadCard = ({
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Upload failed');
     } finally {
-      event.target.value = '';
+      input.value = '';
     }
   };
 

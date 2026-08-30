@@ -55,24 +55,24 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 - [x] Set up `.github/workflows/ci.yml` — automated lint + test + build on every PR (IMPLEMENT.md §11)
 
 ## 1. Customer Accounts, Authentication & KYC — PRD §6.1
-- [ ] Registration form (Individual): name, DOB, phone, email, residential address, **Ghana Post GPS code** (mandatory)
-- [ ] Age validation — block registration under 20
-- [ ] Registration form (Corporate): company name, TIN, billing contact
-- [ ] Email verification (link) + phone verification (SMS OTP), both required before an account is usable
+- [x] Registration form (Individual): name, DOB, phone, email, residential address, **Ghana Post GPS code** (mandatory)
+- [x] Age validation — block registration under 20
+- [x] Registration form (Corporate): company name, TIN, billing contact
+- [x] Email verification (link) + phone verification (SMS OTP), both required before an account is usable
 - [x] Password registration: 12-char minimum, common-password blocklist check, modern hashing (Better Auth default) — never plaintext
-- [ ] Passwordless OTP login option (customers only — not internal `User` accounts)
-- [ ] Turnstile CAPTCHA on registration and after repeated failed logins
-- [ ] Rate limiting (Redis) on registration and login attempts, per IP and per account
-- [ ] Account lockout: 5 failed logins → 15-minute lock (`failedLoginAttempts`, `lockedUntil`)
-- [ ] Duplicate-account check at registration: existing email, phone, or `idNumber` blocks a second signup
-- [ ] Password reset: time-limited, single-use token sent only to the verified email/phone already on file
+- [x] Passwordless OTP login option (customers only — not internal `User` accounts)
+- [x] Turnstile CAPTCHA on registration and after repeated failed logins
+- [x] Rate limiting (Redis) on registration and login attempts, per IP and per account
+- [x] Account lockout: 5 failed logins → 15-minute lock (`failedLoginAttempts`, `lockedUntil`)
+- [x] Duplicate-account check at registration: existing email, phone, or `idNumber` blocks a second signup
+- [x] Password reset: time-limited, single-use token sent only to the verified email/phone already on file
 - [x] MFA: optional for customers, **mandatory, non-skippable** for every internal `User` account — enforce at account creation (IMPLEMENT.md §12)
-- [ ] ID document upload (Ghana Card / Passport / Voter's ID) + driver's license upload
+- [x] ID document upload (Ghana Card / Passport / Voter's ID) + driver's license upload
 - [x] License expiry validation — block booking if expired or expiring before return date
 - [ ] Smile ID integration: submit document + selfie for liveness/biometric match
-- [ ] Verification status handling: Pending → Verified/Rejected, gates booking flow
-- [ ] Staff manual-review queue for inconclusive verifications
-- [ ] Auto re-verification trigger on ID/license expiry
+- [x] Verification status handling: Pending → Verified/Rejected, gates booking flow
+- [x] Staff manual-review queue for inconclusive verifications
+- [x] Auto re-verification trigger on ID/license expiry
 - [x] Corporate account approval workflow (Finance/Billing Admin sets credit limit + terms)
 - [x] Every route handler / Server Component touching role- or branch-scoped data independently re-checks the session server-side — **never rely on `middleware.ts` alone** (IMPLEMENT.md §12, CVE-2025-29927 note)
 
@@ -82,9 +82,19 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 >
 > Licence expiry validation stays checked — unit-tested in `src/lib/booking/eligibility.ts`, covering an already-expired licence *and* one valid today that expires before the return date.
 >
-> **The corporate account approval workflow is now built and verified.** `POST /api/corporate-accounts/[id]/approve` and `/reject` (Finance/Billing Admin or Admin only) move a `CorporateProfile` from `PENDING` to `APPROVED`/`REJECTED`, set the reviewed credit limit and payment terms, and stamp `lastReviewedAt`; a new `rejectionReason` column (migration `20260830154904_add_corporate_rejection_reason`) records why. `/admin/corporate-accounts` lists pending/approved/rejected accounts with an approve/reject dialog. This is what actually unblocks §6's invoice billing, credit limits and streak logic — nothing could reach `APPROVED` before this existed. `npm run verify:corporate-approval` runs 13 end-to-end checks against the real database — all green.
+> **The corporate account approval workflow is built and verified.** `POST /api/corporate-accounts/[id]/approve` and `/reject` (Finance/Billing Admin or Admin only) move a `CorporateProfile` from `PENDING` to `APPROVED`/`REJECTED`, set the reviewed credit limit and payment terms, and stamp `lastReviewedAt`; a `rejectionReason` column records why. `/admin/corporate-accounts` lists pending/approved/rejected accounts with an approve/reject dialog. This is what actually unblocks §6's invoice billing, credit limits and streak logic. `npm run verify:corporate-approval` — 13 checks, all green.
 >
-> Also still unverified: Smile ID (no sandbox credentials), the manual-review queue, duplicate-account checks, password reset, and phone verification via SMS OTP — still a stub `TODO` in `app/api/customers/register/route.ts`.
+> **Registration had never actually worked, and now it does — a genuine defect this session's HTTP-level verification found, not a pre-existing "unverified" note that turned out fine.** Better Auth's `signUpEmail` only creates a row with the fields it's told about (core fields + declared `additionalFields`); `Customer` has eight NOT NULL columns with no schema default (`dateOfBirth`, `phone`, `residentialAddress`, `ghanaPostGpsCode`, `idType`, `idNumber`, `licenseNumber`, `licenseExpiry`), none of which were declared, so every single registration attempt failed at the database with "Argument `dateOfBirth` is missing," wrapped by Better Auth into a generic 422 `FAILED_TO_CREATE_USER`. Confirmed with a direct call to `customerAuth.api.signUpEmail` outside the route, which surfaced the exact Prisma error. Fixed by declaring those eight fields as `additionalFields` with `input: true` in `lib/auth/customer.ts` and passing them in the `signUpEmail` call itself (`app/api/customers/register/route.ts`) rather than only in the follow-up `.update()`, which now only carries genuinely optional fields (gender, nationality, emergency contact, the `CorporateProfile` nested create).
+>
+> **Phone verification (SMS OTP) is built**, closing the other stated TODO in the register route. `src/lib/auth/phone-otp.ts` is pure (12 unit tests): a 6-digit code, SHA-256 hashed at rest (never plaintext, same posture as a password), 10-minute validity — a dedicated `phoneOtpHash`/`phoneOtpExpiresAt` column pair rather than reusing Better Auth's own `CustomerVerificationToken` table, which its adapter owns and expects specific formats for. `POST /api/customers/me/phone/send-otp` and `/verify-otp` are the shell; registration fires the first code automatically so the customer already has one waiting. The `/verify` page surfaces email/phone/document status together with the overall Pending → Verified/Rejected badge.
+>
+> **Password reset and passwordless OTP login are both built on top of Better Auth's already-configured backend** (`sendResetPassword`, the `emailOTP` plugin) — previously wired server-side with no client ever calling them. `/forgot-password` → `/reset-password` (a "Forgot password?" link now on the login form) covers the first; a Password/Email-code tab on `/login` covers the second, using the client's `requestPasswordReset`/`resetPassword` and `emailOtp.sendVerificationOtp`/`signIn.emailOtp` methods respectively.
+>
+> **ID document upload, the staff manual-review queue, and the auto re-verification trigger close the KYC loop.** `POST /api/customers/me/documents` uploads through the same Sharp pipeline as vehicle/inspection photos (a new `idDocumentUrl` column alongside the existing `licenseDocumentUrl`) — a successful upload does not itself verify anything; that decision is a human's. `/admin/verifications` lists customers with phone verified and both documents on file, approve/reject writes a `VerificationRecord` (`provider: "STAFF"`) alongside the status flip, so every decision has a note and a reviewer attached. `GET/POST /api/verifications/expiry-sweep` is the licence-expiry trigger, same idempotent-endpoint-not-a-timer shape as the no-show sweep (§7) and for the same reason — no scheduler exists in this stack yet; it resets a `VERIFIED` customer whose `licenseExpiry` has passed back to `PENDING` and logs why. Ghana Card/Passport/Voter's ID has no tracked expiry column in the schema, so the trigger operates on licence expiry only — a scoped decision, not an oversight.
+>
+> `npm run verify:customer-kyc` — 20 end-to-end checks against a real server, including two intentional substitutions the header comment explains: the OTP hash setup skips actual SMS delivery (no provider configured, and intercepting a real text isn't a test's job) and email verification is flipped directly rather than clicking a real email link — both substitute only the delivery transport, not the logic under test. All green.
+>
+> **Still unbuilt: Smile ID.** No sandbox credentials are reachable from any environment this was built in — same category of gap as Cartrack/Tramigo (§8) and Paystack live testing (§6), flagged rather than stubbed silently.
 
 ## 2. Branch Management — PRD §6.2
 - [ ] Branch CRUD (Admin): create, edit, deactivate — **no hardcoded branch count anywhere**
