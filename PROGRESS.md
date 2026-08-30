@@ -273,6 +273,71 @@ history better discoverability.
 **Nav links updated:** `/admin/fleet-map`, `/admin/geofences`, `/admin/gps/trips`
 added to `src/app/admin/(dashboard)/layout.tsx`.
 
+## 2d. §1 Corporate Approval, §9 Handover & Return, §13 Bookings/Customers (Aug 30)
+
+**Corporate account approval (§1) is built and verified**, unblocking the
+invoice billing, credit limits and streak logic §6 already had tested but
+nothing could ever exercise — `CorporateProfile.approvalStatus` had no path
+to `APPROVED`. `POST /api/corporate-accounts/[id]/approve` and `/reject`
+(Finance/Billing Admin or Admin only) set the reviewed credit limit and
+payment terms and stamp `lastReviewedAt`; a new `rejectionReason` column
+(migration `20260830154904_add_corporate_rejection_reason`) records why a
+rejection happened rather than validating and discarding the reason.
+`/admin/corporate-accounts` lists pending/approved/rejected accounts.
+`npm run verify:corporate-approval` — 13 checks, all green.
+
+**Handover & Return (§9) is fully built** — the last unchecked PRD §6.10
+item. `src/lib/booking/inspection.ts` is pure (12 unit tests): it turns
+odometer/timestamp readings into the `ReturnCondition` shape §4's
+`calculateExtraFees`/`settleDeposit` already expected but nothing fed them
+in a real flow. `src/lib/booking/execute-inspection.ts` is the Prisma
+shell: a pickup requires `CONFIRMED`, refuses a second pickup for the same
+booking, and moves the booking to `ACTIVE`; a return requires a prior
+pickup report (kmDriven is measured against *that* reading, not a value
+that could have drifted) and settles the deposit three ways depending on
+how the booking was paid — invoice-billed shortfalls go to the next
+invoice (new or existing open one), card/MoMo shortfalls are billed at the
+counter as cash (never an unattended card charge — there is no stored
+payment method), and card/MoMo refunds route through the same
+`refundTransaction` Paystack call §7 uses, called after commit for the
+same reason execute-cancellation.ts documents. `/admin/handover` presents
+ready-for-pickup/ready-for-return worklists. `npm run verify:handover` —
+25 checks against the real database, all green on the first run.
+
+**Bookings calendar and customer management (§13) are built.**
+`/admin/bookings` is a filterable table (branch, status) reading
+`GET /api/bookings/calendar`, branch-scoped like `GET /api/vehicles`.
+`/admin/customers` searches name/email/phone, filters by verification
+status, and links to a detail page with profile, verification records,
+booking history, loyalty tier/ledger, and the blacklist toggle (gated to
+Branch Manager+, since `checkBookingEligibility` already refuses a
+blacklisted customer — this is the only place that flag is set).
+`npm run verify:admin-dashboard` — 18 checks, all green.
+
+**A routing bug was caught and fixed during this work, worth remembering
+for its own sake.** Three route files
+(`corporate-accounts/[id]/approve`, `bookings/[id]/inspections/{pickup,
+return,photos}`) were written to disk with their dynamic-segment folder
+as two literal directories, `[id` and `]`, instead of Next.js's single
+`[id]` segment — a path-escaping slip in how the file paths were passed
+to the write tool, invisible from the code itself. **Every verification
+script for those features passed anyway**, because `verify:
+corporate-approval` and `verify:handover` call the underlying
+`lib/booking/execute-*`/Prisma functions directly, never over HTTP — the
+bug was only reachable by actually hitting the route. It surfaced during
+this section's HTTP smoke test (`/admin/bookings`, `/admin/customers`
+being new, real end-to-end checks over `localhost:3000` felt warranted),
+where the broken routes would have 404'd in production. Fixed by moving
+the files into correctly-named `[id]` folders; confirmed live afterward —
+the corrected routes return 307 (redirect to login, unauthenticated)
+where a genuinely missing route returns 404. **The lesson, not just the
+fix:** a script that calls a lib function directly proves the function is
+correct; it does not prove the HTTP route in front of it exists. Every
+`scripts/verify-*.ts` in this project takes the direct-call shortcut for
+speed and database-state control — worth an HTTP-level smoke test as a
+matter of course for any new route, not only when something feels
+different about it.
+
 ## 3. Architectural decisions made and why
 
 **Better Auth, two instances, not one.** `IMPLEMENT.md` assumed Better

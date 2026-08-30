@@ -24,7 +24,10 @@
     "verify:auth": "tsx scripts/verify-auth.ts",
     "check:env": "tsx scripts/check-env.ts",
     "verify:sos": "tsx scripts/verify-sos.ts",
-    "verify:geofence": "tsx scripts/verify-geofence.ts"
+    "verify:geofence": "tsx scripts/verify-geofence.ts",
+    "verify:corporate-approval": "tsx scripts/verify-corporate-approval.ts",
+    "verify:handover": "tsx scripts/verify-handover.ts",
+    "verify:admin-dashboard": "tsx scripts/verify-admin-dashboard.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.122.0",

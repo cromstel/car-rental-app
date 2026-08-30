@@ -73,7 +73,7 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 - [ ] Verification status handling: Pending → Verified/Rejected, gates booking flow
 - [ ] Staff manual-review queue for inconclusive verifications
 - [ ] Auto re-verification trigger on ID/license expiry
-- [ ] Corporate account approval workflow (Finance/Billing Admin sets credit limit + terms)
+- [x] Corporate account approval workflow (Finance/Billing Admin sets credit limit + terms)
 - [x] Every route handler / Server Component touching role- or branch-scoped data independently re-checks the session server-side — **never rely on `middleware.ts` alone** (IMPLEMENT.md §12, CVE-2025-29927 note)
 
 > **Now partly verified against a real database and a running server** — `npm run verify:auth` (22 checks, all green). Doing that surfaced **four defects that had made the admin dashboard unreachable since the project began**: the first administrator could not be created at all; neither account table had the `issuer` column Better Auth 1.7 keys credentials on, so *no credential login had ever been possible for staff or customers*; `mfaEnabled` defaulted true so the mandatory-MFA gate never fired; and the twoFactor plugin's field was never remapped, so completing enrollment 500'd. `/admin` was also a 404 — the page MFA enrollment redirects to on success. All fixed; see `PROGRESS.md`.
@@ -82,7 +82,7 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 >
 > Licence expiry validation stays checked — unit-tested in `src/lib/booking/eligibility.ts`, covering an already-expired licence *and* one valid today that expires before the return date.
 >
-> **Still unchecked and still the highest-value item here: the corporate account approval workflow.** §6 built invoice billing, credit limits, streaks and suspension, but nothing can set an account to `APPROVED`, so none of it can be exercised end to end. It blocks two §6 lines directly.
+> **The corporate account approval workflow is now built and verified.** `POST /api/corporate-accounts/[id]/approve` and `/reject` (Finance/Billing Admin or Admin only) move a `CorporateProfile` from `PENDING` to `APPROVED`/`REJECTED`, set the reviewed credit limit and payment terms, and stamp `lastReviewedAt`; a new `rejectionReason` column (migration `20260830154904_add_corporate_rejection_reason`) records why. `/admin/corporate-accounts` lists pending/approved/rejected accounts with an approve/reject dialog. This is what actually unblocks §6's invoice billing, credit limits and streak logic — nothing could reach `APPROVED` before this existed. `npm run verify:corporate-approval` runs 13 end-to-end checks against the real database — all green.
 >
 > Also still unverified: Smile ID (no sandbox credentials), the manual-review queue, duplicate-account checks, password reset, and phone verification via SMS OTP — still a stub `TODO` in `app/api/customers/register/route.ts`.
 
@@ -219,13 +219,19 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 > **Confirm with CIT:** the 150m geofence jitter tolerance and the 5-minute SOS de-duplication window are both engineering defaults, not CIT decisions. Both are single constants.
 
 ## 9. Handover & Return — PRD §6.10
-- [ ] Pickup inspection checklist: fuel, mileage, condition photos
-- [ ] Return inspection checklist: same fields, flag discrepancies
-- [ ] Inspection photo uploads route through the same Sharp optimization pipeline as vehicle photos (IMPLEMENT.md §9)
-- [ ] Auto-calculate extra charges (late fee, excess mileage, fuel)
-- [ ] Deposit refund/forfeiture workflow; corporate bookings add charges to the next invoice instead
+- [x] Pickup inspection checklist: fuel, mileage, condition photos
+- [x] Return inspection checklist: same fields, flag discrepancies
+- [x] Inspection photo uploads route through the same Sharp optimization pipeline as vehicle photos (IMPLEMENT.md §9)
+- [x] Auto-calculate extra charges (late fee, excess mileage, fuel)
+- [x] Deposit refund/forfeiture workflow; corporate bookings add charges to the next invoice instead
 
-> The two calculation items are already implemented and tested as part of §4 — `calculateExtraFees` and `settleDeposit` in `src/lib/pricing/`. They stay unchecked because the inspection checklists that feed them don't exist yet, so nothing calls them in a real flow.
+> **All five items are now built and verified end to end.** `src/lib/booking/inspection.ts` is pure logic (12 unit tests) that turns pickup/return odometer readings and timestamps into the `ReturnCondition` shape §4's already-tested `calculateExtraFees`/`settleDeposit` expect. `src/lib/booking/execute-inspection.ts` is the Prisma shell: `executePickupInspection` requires a `CONFIRMED` booking, refuses a second pickup for the same booking, and moves the booking to `ACTIVE`; `executeReturnInspection` requires a prior pickup report (the return's `kmDriven` is measured against *that* mileage reading, not a value that could have drifted), prices extra fees from the live `FeeRule` table, and settles the deposit.
+>
+> **The deposit settlement routes money three different ways depending on how the booking was paid** — this is the "corporate bookings add charges to the next invoice instead" line, made concrete: an invoice-billed (corporate) booking with a shortfall gets it added to an existing open invoice or a new one is issued (`calculateInvoiceDueDate` from §6); a card/MoMo customer's shortfall is billed at the counter as a `CASH` payment, never silently charged to a card on file, since there is no stored payment method to charge unattended; a refund due back to a card/MoMo payment routes through the same `refundTransaction` Paystack call §7's cancellation flow uses, called after the transaction commits for the same reason (see execute-cancellation.ts's header note) — a declined reversal leaves the return standing with the refund honestly `PENDING` rather than rolling back a handover the customer has already been told about.
+>
+> Inspection photo uploads (`POST /api/bookings/[id]/inspections/photos`) reuse the exact Sharp pipeline vehicle photos use (`src/lib/image/`) — same 501 honesty gap noted in §3, since no object storage bucket is configured in any environment this was built in.
+>
+> `/admin/handover` presents two worklists — bookings ready for pickup (`CONFIRMED`) and ready for return (`ACTIVE`) — each opening a checklist dialog. `npm run verify:handover` runs 25 end-to-end checks against the real database: rejecting a pickup on a non-`CONFIRMED` booking, rejecting a second pickup, an on-time in-mileage return with a full deposit refund, a late over-mileage cash return that owes money at the counter, the same shortfall on a corporate booking landing on an invoice instead, a return with no prior pickup report rejected, and a return odometer below the pickup reading rejected as a clean 400 rather than a raw exception. All green.
 
 ## 10. Loyalty & Rewards — PRD §6.11
 - [ ] Points-earning logic per completed rental
@@ -247,9 +253,9 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 > `mobile/` exists per the IMPLEMENT.md §2 layout but is empty. Worth noting for whoever picks it up: `src/lib/booking/`, `src/lib/pricing/`, `src/lib/payments/` and `src/lib/holidays/` are deliberately Prisma-free and framework-free, so the Android app can share them alongside `/types` rather than reimplementing availability, pricing and invoicing rules a second time.
 
 ## 13. Admin/Staff Dashboard — PRD §6.14
-- [ ] Bookings calendar (branch, vehicle, status)
+- [x] Bookings calendar (branch, vehicle, status)
 - [ ] Live fleet map + SOS/incident overlay
-- [ ] Customer management (search, verification status, history, blacklist, loyalty tier)
+- [x] Customer management (search, verification status, history, blacklist, loyalty tier)
 - [ ] Branch, fleet, and pricing management screens
 - [ ] Corporate account & invoice management (Finance/Billing Admin)
 - [ ] Tax rule configuration screen, restricted to Finance/Billing Admin (§4 above, IMPLEMENT.md §14)
@@ -257,7 +263,11 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 - [ ] AI Support Agent oversight panel: view live/escalated `SupportConversation` records, staff can take over from the AI agent (PRD §6.16, IMPLEMENT.md §13)
 - [ ] Reports: revenue, utilization, overdue returns, verification rejection rate, tax collected, outstanding invoices, loyalty redemption
 
-> Built so far: the session-gated `admin/(dashboard)/` layout with nav, plus **Branches**, **Fleet**, **Vehicle Types**, **Pricing**, **Tax** and now **Invoices** screens, all confirmed rendering/redirecting correctly against a running dev server. That covers "Branch, fleet, and pricing management screens", "Tax rule configuration screen", and the invoice half of "Corporate account & invoice management" in substance — but they stay unchecked pending the authorization tests §15 requires. The corporate-*account* half needs §1's approval workflow. The bookings calendar now has data to show (§5 creates `Booking` rows) but no screen yet.
+> Built so far: the session-gated `admin/(dashboard)/` layout with nav, plus **Branches**, **Fleet**, **Vehicle Types**, **Pricing**, **Tax** and now **Invoices** screens, all confirmed rendering/redirecting correctly against a running dev server. That covers "Branch, fleet, and pricing management screens", "Tax rule configuration screen", and the invoice half of "Corporate account & invoice management" in substance — but they stay unchecked pending the authorization tests §15 requires. The corporate-*account* half now has its approval workflow (§1) but the combined account+invoice management screen itself isn't built as one place yet.
+>
+> **Bookings calendar and customer management are now built and verified.** `/admin/bookings` is a filterable table (branch, status — a sortable list rather than a drag-and-drop month grid, since this fleet's booking volume doesn't need one) reading `GET /api/bookings/calendar`, branch-scoped the same way as `GET /api/vehicles` (§2). `/admin/customers` searches name/email/phone and filters by verification status, linking to `/admin/customers/[id]` for profile, verification records, booking history and the loyalty tier/ledger in one call; the blacklist toggle lives on the detail page (it needs a reason) and is gated to Branch Manager and above — `checkBookingEligibility` (§5) already refuses a blacklisted customer, so this is the only place that flag is ever set. `npm run verify:admin-dashboard` runs 18 checks against the real database (search matching, status/blacklist filtering, loyalty tier resolution, the calendar's date-window/branch/status queries) — all green.
+>
+> **A routing bug was caught and fixed while building this.** Three earlier feature branches (`corporate-accounts/[id]/approve`, `bookings/[id]/inspections/*`) had their dynamic-segment folders created as literal `[id` + `]` two-level directories instead of Next.js's single `[id]` segment — a path-escaping slip when the files were written, not a copy-paste error, so it wasn't visible from the code itself. Every verification script for those features passed anyway, because they call the underlying `lib/booking/execute-*` functions directly rather than going through HTTP — the bug was invisible to every check that existed until the routes were hit over real HTTP for this section's smoke test, where they would have 404'd in production. Fixed by moving the files to correctly-named `[id]` folders and confirmed live: the corrected routes now return 307 (redirect to login, unauthenticated) rather than 404. Worth remembering: a script that calls a lib function directly proves the function; only an HTTP request proves the route.
 
 ## 14. Notifications — PRD §6.15
 - [ ] Email/SMS/push provider integration

@@ -11,6 +11,8 @@ import { requireStaffSession } from '@/lib/auth/require-staff-session';
  * built (Bookings, Customers, Corporate, Tax, Support, Users, Reports).
  */
 const NAV_LINKS = [
+  { href: '/admin/bookings', label: 'Bookings' },
+  { href: '/admin/customers', label: 'Customers' },
   { href: '/admin/branches', label: 'Branches' },
   { href: '/admin/fleet', label: 'Fleet' },
   { href: '/admin/fleet/types', label: 'Vehicle Types' },
@@ -19,6 +21,8 @@ const NAV_LINKS = [
   { href: '/admin/gps/trips', label: 'Trip History' },
   { href: '/admin/pricing', label: 'Pricing' },
   { href: '/admin/invoices', label: 'Invoices' },
+  { href: '/admin/corporate-accounts', label: 'Corporate Accounts' },
+  { href: '/admin/handover', label: 'Handover' },
   { href: '/admin/no-shows', label: 'No-shows' },
   { href: '/admin/incidents', label: 'Incidents' },
   { href: '/admin/tax', label: 'Tax' },
