@@ -3,7 +3,11 @@
     "allow": [
       "Bash(git -C /c/projects/car-rental-app log --all --diff-filter=A --name-only --pretty=format:)",
       "Bash(grep -iE \"\\\\.md$\")",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "Bash(mkdir -p \"/c/projects/car-rental-app/src/app/api/verifications/[id]/decide\")"
+    ],
+    "additionalDirectories": [
+      "C:\\projects\\car-rental-app\\src\\app\\api\\verifications\\[id]"
     ]
   }
 }
