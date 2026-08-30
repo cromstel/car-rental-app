@@ -97,6 +97,10 @@ export const GeofenceForm = ({ onSuccess }: { onSuccess?: () => void }) => {
     }
   });
 
+  const handleVerticesChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setVerticesText(event.target.value);
+  };
+
   return (
     <Form {...form}>
       <form onSubmit={onSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -228,6 +232,7 @@ export const GeofenceForm = ({ onSuccess }: { onSuccess?: () => void }) => {
 
         {kind === 'POLYGON' && (
           <div className="sm:col-span-2">
+            {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
             <label htmlFor="geofence-vertices" className="text-sm font-medium">
               Vertices — one &quot;lat,lng&quot; pair per line
             </label>
@@ -236,7 +241,7 @@ export const GeofenceForm = ({ onSuccess }: { onSuccess?: () => void }) => {
               rows={5}
               placeholder={'5.6037,-0.1870\n5.6100,-0.1600\n5.5800,-0.1500'}
               value={verticesText}
-              onChange={(event) => setVerticesText(event.target.value)}
+              onChange={handleVerticesChange}
               className="mt-1"
             />
             <p className="mt-1 text-xs text-muted-foreground">
