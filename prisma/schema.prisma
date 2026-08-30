@@ -282,6 +282,7 @@ model Branch {
   active           Boolean  @default(true)
   vehicles         Vehicle[]
   staff            User[]
+  geofences        Geofence[]
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
@@ -330,6 +331,7 @@ model Vehicle {
   gpsTrackingLogs GPSTrackingLog[]
   incidents      Incident[]
   marketplaceListings MarketplaceListing[]
+  geofenceStates GeofenceVehicleState[]
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -533,6 +535,50 @@ model GPSTrackingLog {
   geofenceBreach Boolean  @default(false)
 
   @@index([vehicleId, timestamp])
+}
+
+// A permitted operating area — PRD §6.8 "geofencing with real-time alerts
+// if a vehicle leaves a permitted area". `null` branchId means the fence
+// applies fleet-wide; otherwise only to that branch's vehicles. Shape
+// mirrors lib/gps/telemetry.ts's `Geofence` union: a CIRCLE fence uses
+// centreLat/centreLng/radiusKm, a POLYGON fence uses `vertices` (JSON
+// array of {lat,lng} — same reason as Vehicle.photos: Prisma scalar lists
+// only work on Postgres, and this project targets SQLite/MySQL).
+model Geofence {
+  id        String   @id @default(cuid())
+  name      String
+  kind      String   // CIRCLE | POLYGON
+  branchId  String?
+  branch    Branch?  @relation(fields: [branchId], references: [id])
+  centreLat Float?
+  centreLng Float?
+  radiusKm  Float?
+  vertices  Json?
+  active    Boolean  @default(true)
+  states    GeofenceVehicleState[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([active])
+  @@index([branchId])
+}
+
+// Durable "was this vehicle last seen inside this fence" state — the
+// piece `detectGeofenceBreach`'s `wasInside` parameter needs to be told
+// rather than derive itself, since that function is pure and has no
+// memory across calls. One row per (geofence, vehicle) pair, updated on
+// every fix ingested for that vehicle (src/lib/gps/ingest.ts).
+model GeofenceVehicleState {
+  id         String   @id @default(cuid())
+  geofenceId String
+  geofence   Geofence @relation(fields: [geofenceId], references: [id])
+  vehicleId  String
+  vehicle    Vehicle  @relation(fields: [vehicleId], references: [id])
+  wasInside  Boolean
+  updatedAt  DateTime @updatedAt
+
+  @@unique([geofenceId, vehicleId])
+  @@index([vehicleId])
 }
 
 model CancellationRecord {
