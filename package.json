@@ -1,5 +1,5 @@
 {
-  "name": "cit-car-rentals",
+  "name": "cit-car-rentals-africa",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -23,7 +23,8 @@
     "verify:cancellation": "tsx scripts/verify-cancellation.ts",
     "verify:auth": "tsx scripts/verify-auth.ts",
     "check:env": "tsx scripts/check-env.ts",
-    "verify:sos": "tsx scripts/verify-sos.ts"
+    "verify:sos": "tsx scripts/verify-sos.ts",
+    "verify:geofence": "tsx scripts/verify-geofence.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.122.0",
@@ -54,6 +55,7 @@
     "date-fns": "^4.4.0",
     "dotenv": "^17.4.2",
     "ioredis": "^6.0.0",
+    "leaflet": "^1.9.4",
     "lucide-react": "^1.35.0",
     "motion": "^13.1.1",
     "next": "16.3.3",
@@ -74,6 +76,7 @@
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@types/jsonwebtoken": "^9.0.10",
+    "@types/leaflet": "^1.9.22",
     "@types/node": "^22.20.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",

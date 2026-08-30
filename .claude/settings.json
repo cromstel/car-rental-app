@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git -C /c/projects/car-rental-app log --all --diff-filter=A --name-only --pretty=format:)",
+      "Bash(grep -iE \"\\\\.md$\")"
+    ]
+  }
+}
