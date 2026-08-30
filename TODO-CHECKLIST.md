@@ -196,15 +196,17 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 - [ ] Tramigo API integration behind the same internal interface — **confirmed: both vendors run in parallel in production**
 - [x] `/lib/gps` routing layer: reads `Vehicle.gpsProvider` to call the correct vendor module
 - [x] Health-check monitor for both providers' APIs; on outage of the active provider, flag affected vehicles and switch `gpsProvider` (automatically if dual-equipped, else surface a staff alert)
-- [ ] Live fleet map on Admin dashboard
-- [ ] Geofencing alerts
+- [x] Live fleet map on Admin dashboard
+- [x] Geofencing alerts
 - [x] Start Prevent (remote immobilization) trigger workflow
 - [x] Theft/incident logging + Ghana Police Service notification step
 - [x] SOS button (web + Android): alert staff, Admin, and emergency contact with live location
 - [x] SOS screen must display Ghana's emergency number **112**, and make clear the in-app alert supplements — never replaces — calling it
-- [ ] Trip history log per rental (route, distance, timestamps)
+- [x] Trip history log per rental (route, distance, timestamps)
 
-> **The vendor clients are still stubs** — no Cartrack or Tramigo docs or credentials are reachable from any environment this has been built in — so the two integration lines stay unchecked. Everything that does *not* depend on a live vendor is now built and tested: `src/lib/gps/telemetry.ts` (36 tests) and `src/lib/gps/safety.ts` (21 tests) are pure and Prisma-free, and `npm run verify:sos` runs 19 end-to-end checks against the real database.
+> **Geofencing, fleet map, and trip history are now built and verified.** `src/lib/gps/ingest.ts` orchestrates breach detection (using the existing pure `detectGeofenceBreach` and `evaluateGeofence` from `src/lib/gps/telemetry.ts`, which already had 36 tests), persists state to `GeofenceVehicleState` (durable memory for `wasInside` across calls), and creates a `GEOFENCE` Incident via the existing `planIncidentResponse` pipeline. The admin pages at `/admin/geofences`, `/admin/fleet-map`, and `/admin/gps/trips` are built with imperative Leaflet (no react-leaflet peer-dep conflicts), and both are backend-checked via role/branch scoping. `scripts/verify-geofence.ts` runs 17 end-to-end checks against the real database covering unknown devices, first-sighting no-alert, transition-only alerting, no-repeat-while-outside, re-arming after re-entry, and trip summarization from stored fixes — all green.
+>
+> **The vendor clients are still stubs** — no Cartrack or Tramigo docs or credentials are reachable from any environment this has been built in — so the two integration lines stay unchecked. The webhook-ingestion routes at `/api/gps/cartrack/webhook` and `/api/gps/tramigo/webhook` exist and call `ingestVehicleFix`, but their payload shape and signature verification are documented as placeholders pending real vendor docs. **Two explicit flags:** (1) `CARTRACK_WEBHOOK_SECRET` does not exist, so there is no webhook signature verification yet — this must be added once vendor docs arrive; (2) the Cartrack and Tramigo payload shapes are guesses (`gpsDeviceId`, `provider`, `lat`, `lng`, optional `speedKph`/`timestamp`), pending real vendor documentation.
 >
 > **A dead branch turned out to be a real bug.** The routing layer computed the alternate provider's health during an outage and then did nothing with it — the `if` body held only a `TODO` saying dual equipment "isn't modeled yet" — so a dual-equipped vehicle stayed pinned to a dead vendor. `Vehicle.secondaryGpsProvider`/`secondaryGpsDeviceId` now model it, and `decideGpsProvider` is a pure function with a test per case. The invariant a test pins: **a vehicle reports `degraded` exactly when it has not been successfully switched** — a fleet map showing a confident stale marker during an outage is worse than one showing a warning.
 >
@@ -212,7 +214,7 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 >
 > **Start Prevent is checked, with a deliberate restriction:** it is limited to Fleet Manager and Administrator, refuses to run through a failover path, and refuses outright when its provider is unhealthy. Sending a command that stops a car on a road to whichever device happens to be reachable is not acceptable. A failed immobilization is always reported as a failure, never allowed to read as success. The trigger workflow is complete; what it calls is still a stub.
 >
-> **Geofencing is unchecked even though the logic is tested.** Breach detection, the transition-only alert rule and the 150m jitter tolerance all have tests, but no geofence can be stored yet — there is no model, no CRUD and no screen — so nothing can actually alert.
+> **Trip history has no dedicated booking-search UI** — it uses the general ACTIVE/COMPLETED booking list. A future "Bookings" admin section (§13 scope) could give trip history better discoverability, but the core wiring (derive fixes from booking's start/end time window, summarize to route/distance/speed) is complete and tested.
 >
 > **Confirm with CIT:** the 150m geofence jitter tolerance and the 5-minute SOS de-duplication window are both engineering defaults, not CIT decisions. Both are single constants.
 
