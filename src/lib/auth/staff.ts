@@ -129,6 +129,14 @@ export const staffAuth = betterAuth({
       if (ctx.path !== '/sign-in/email') return;
       const email = ctx.body?.email as string | undefined;
       if (!email) return;
+      // Deactivation (POST /api/users/[id]/toggle-active, Administrator
+      // only) has to actually block sign-in here, not just hide the
+      // account from a list — otherwise "deactivate" is a label with no
+      // effect and a departed staff member's credential keeps working.
+      const account = await prisma.user.findUnique({ where: { email }, select: { active: true } });
+      if (account && !account.active) {
+        throw new APIError('FORBIDDEN', { message: 'This account has been deactivated.' });
+      }
       try {
         await assertNotLockedOut(findStaffLockState, email);
       } catch (err) {

@@ -14,6 +14,8 @@ const NAV_LINKS = [
   { href: '/admin/bookings', label: 'Bookings' },
   { href: '/admin/customers', label: 'Customers' },
   { href: '/admin/verifications', label: 'Verifications' },
+  { href: '/admin/users', label: 'Staff' },
+  { href: '/admin/reports', label: 'Reports' },
   { href: '/admin/branches', label: 'Branches' },
   { href: '/admin/fleet', label: 'Fleet' },
   { href: '/admin/fleet/types', label: 'Vehicle Types' },
