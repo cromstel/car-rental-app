@@ -97,11 +97,11 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 > **Still unbuilt: Smile ID.** No sandbox credentials are reachable from any environment this was built in — same category of gap as Cartrack/Tramigo (§8) and Paystack live testing (§6), flagged rather than stubbed silently.
 
 ## 2. Branch Management — PRD §6.2
-- [ ] Branch CRUD (Admin): create, edit, deactivate — **no hardcoded branch count anywhere**
+- [x] Branch CRUD (Admin): create, edit, deactivate — **no hardcoded branch count anywhere**
 - [x] Seed 3 recommended branches: Accra – Kotoka Airport, Accra – City Centre, Kumasi
 - [x] Branch-scoped access control for Staff/Branch Manager roles
 
-> Branch seeding and branch-scoped access control are both **verified against the live database**: the seed really does create the three branches, and `verify:auth` proves a Branch Manager sees only their own branch's vehicles through `GET /api/vehicles` while an Administrator sees every branch. Branch CRUD itself stays unchecked — the API and admin UI exist and mutations are correctly ADMIN-gated, but create/edit/deactivate have not been driven end to end.
+> **Branch CRUD verified end-to-end via HTTP.** `npm run verify:branch-crud` — 14 checks, all green. Proves: Administrator can create a branch via `POST /api/branches` (returns 201 with id), branches appear in paginated list, can be read individually, edited (`PATCH` with partial updates), and deactivated (`PATCH { active: false }` persists, does not delete), and a non-Admin role is rejected with 403 → redirect to `/admin/unauthorized`. Inactive branches remain readable (preserves booking history, as per the route handler's own comment).
 
 ## 3. Vehicle & Fleet Management — PRD §6.3
 - [ ] Vehicle CRUD: make, model, year, plate, VIN, transmission, fuel type, seating, photos
