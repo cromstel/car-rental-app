@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LogoIcon } from '@/components/ui/LogoIcon';
+import { SmileIdCapture } from '@/components/verification/smile-id-capture';
+import type { SmileIdDocumentType } from '@/lib/smile-id';
 import {
   useMyVerification,
   useSendPhoneOtp,
@@ -218,11 +220,7 @@ const VerifyPage = () => {
 
         <PhoneVerificationCard phone={customer.phone} phoneVerified={customer.phoneVerified} />
 
-        <DocumentUploadCard
-          documentType="ID"
-          label={`${customer.idType || 'ID document'}`}
-          currentUrl={customer.idDocumentUrl}
-        />
+        <SmileIdCapture idType={(customer.idType as SmileIdDocumentType) || 'GHANA_CARD'} />
 
         <DocumentUploadCard
           documentType="LICENSE"

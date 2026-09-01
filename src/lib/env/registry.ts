@@ -160,7 +160,8 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
     group: 'Identity verification',
     requirement: 'feature',
     secret: true,
-    description: 'Smile ID API key. Server-side only — must never reach the client.',
+    description:
+      'Smile ID API key, also used as the HMAC-SHA256 secret for webhook signature verification (dual-purpose). Server-side only — must never reach the client.',
   },
   {
     name: 'SMILE_ID_ENV',

@@ -146,7 +146,8 @@ export default async function SupportConversationsPage() {
                       )}
                       <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
                         <span>
-                          Created {formatDistanceToNow(new Date(conv.createdAt), { addSuffix: true })}
+                          Created{' '}
+                          {formatDistanceToNow(new Date(conv.createdAt), { addSuffix: true })}
                         </span>
                         {conv.assignedStaff && (
                           <span>Assigned to {conv.assignedStaff.fullName}</span>

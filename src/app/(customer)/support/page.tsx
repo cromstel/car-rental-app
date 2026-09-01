@@ -62,7 +62,10 @@ export default async function SupportPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="text-sm text-gray-600">
-              <p>AI responses are instant. Human escalations are typically handled within 2–4 business hours during business hours.</p>
+              <p>
+                AI responses are instant. Human escalations are typically handled within 2–4
+                business hours during business hours.
+              </p>
             </CardContent>
           </Card>
 

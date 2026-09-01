@@ -103,18 +103,33 @@ PAYSTACK_WEBHOOK_SECRET=whsec_XXXXXXXXXXXXXXXXXXXXXXXX
 
 ### Identity Verification (Smile ID)
 
-**For development:** Skip or use sandbox mode.
+Smile ID verifies customer identity via document + selfie + liveness (Document Verification product, v3 API). The browser captures images and submits directly to Smile ID; results arrive asynchronously via webhook.
 
-**For production:**
+**For development:** Skip or use sandbox mode. Install `@smileid/web-sdk` (already in package.json).
+
+**For production (real integration):**
+
 1. Register at https://www.smileid.com/
 2. Get Partner ID and API Key from your dashboard
-3. Set:
+3. Set environment variables:
 
 ```bash
 SMILE_ID_PARTNER_ID=your-partner-id
 SMILE_ID_API_KEY=your-api-key
 SMILE_ID_ENV=sandbox  # or 'production' when ready
 ```
+
+4. **Register the callback URL in Smile ID partner portal** — jobs will fail silently otherwise:
+   - URL: `https://<your-domain>/api/verifications/smile-id/webhook`
+   - Ensure this endpoint is publicly reachable (HTTPS only, no IP restrictions from Smile ID)
+
+5. **Sandbox vs Production URLs:**
+   - Sandbox: `https://testapi.smileidentity.com` (set `SMILE_ID_ENV=sandbox`)
+   - Production: `https://api.smileidentity.com` (set `SMILE_ID_ENV=production`)
+
+6. **Allowlist Smile ID callback IP addresses** if your hosting uses inbound firewall rules — Smile ID publishes IP ranges in their partner portal.
+
+7. **Test with sandbox credentials and Smile ID test identities** before go-live. Verify the webhook is actually received and the customer's verificationStatus is updated.
 
 ### GPS Tracking (Cartrack & Tramigo)
 

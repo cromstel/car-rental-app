@@ -1,4 +1,4 @@
-/* eslint-disable no-console, no-bitwise -- this script IS a console report; its output
+/* eslint-disable no-console -- this script IS a console report; its output
    is the deliverable, so per-line disables would outnumber the code. */
 import 'dotenv/config';
 import { addDays, format } from 'date-fns';
@@ -99,7 +99,9 @@ const main = async () => {
         check('result has quote with depositGhs', typeof result?.quote?.depositGhs, 'number');
         check('result has quote with totalGhs', typeof result?.quote?.totalGhs, 'number');
       } else {
-        console.log('  ⚠  No seeded vehicles available for this date range (may be booked or maintenance)');
+        console.log(
+          '  ⚠  No seeded vehicles available for this date range (may be booked or maintenance)',
+        );
       }
     }
   }
@@ -168,7 +170,11 @@ const main = async () => {
       if (quote) {
         // Currently all tax rules are inactive (PRD §4 note), so taxGhs should be 0
         check('taxGhs field exists', typeof quote?.taxGhs, 'number');
-        check('totalGhs = baseAmountGhs + taxGhs', quote?.totalGhs, (quote?.baseAmountGhs ?? 0) + (quote?.taxGhs ?? 0));
+        check(
+          'totalGhs = baseAmountGhs + taxGhs',
+          quote?.totalGhs,
+          (quote?.baseAmountGhs ?? 0) + (quote?.taxGhs ?? 0),
+        );
       }
     }
   }
