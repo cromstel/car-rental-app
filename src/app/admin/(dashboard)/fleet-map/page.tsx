@@ -39,12 +39,15 @@ const FleetMapPage = () => {
       <div>
         <h1 className="font-display text-xl font-semibold">Live fleet map</h1>
         <p className="text-sm text-muted-foreground">
-          Positions refresh every 20 seconds. Red markers are outside a permitted area; orange marks SOS alerts, purple marks theft alerts.
+          Positions refresh every 20 seconds. Red markers are outside a permitted area; orange marks
+          SOS alerts, purple marks theft alerts.
         </p>
       </div>
 
       {isLoading && <div className="h-[600px] w-full animate-pulse rounded-lg bg-muted" />}
-      {data && <FleetMapView fleet={data.fleet} geofences={data.geofences} incidents={data.incidents} />}
+      {data && (
+        <FleetMapView fleet={data.fleet} geofences={data.geofences} incidents={data.incidents} />
+      )}
 
       <Table>
         <TableHeader>

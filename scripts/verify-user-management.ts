@@ -128,8 +128,13 @@ const main = async () => {
     // Fleet utilization = booked vehicles / total vehicles
     const totalVehicles = await prisma.vehicle.count();
     const bookedVehicles = await prisma.vehicle.count({ where: { status: 'BOOKED' } });
-    const utilizationPct = totalVehicles > 0 ? Math.round((bookedVehicles / totalVehicles) * 100) : 0;
-    check('utilization percentage is calculated', utilizationPct >= 0 && utilizationPct <= 100, true);
+    const utilizationPct =
+      totalVehicles > 0 ? Math.round((bookedVehicles / totalVehicles) * 100) : 0;
+    check(
+      'utilization percentage is calculated',
+      utilizationPct >= 0 && utilizationPct <= 100,
+      true,
+    );
   }
 
   console.log('\n4. Overdue returns count ACTIVE bookings past end date\n');
