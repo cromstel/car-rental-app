@@ -10,7 +10,7 @@ import { prisma } from '@/lib/db/prisma';
  */
 export const GET = async (
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) => {
   const customer = await requireCustomerSession();
   const { id } = await params;

@@ -168,10 +168,16 @@ const main = async () => {
       const listRes = await call('/api/tax-rules');
       check('tax rule list returns 200', listRes.status, 200);
 
-      const listed = (await listRes.json()) as { taxRules: Array<{ id: string; declaredById: string | null; declaredAt: string | null }> };
+      const listed = (await listRes.json()) as {
+        taxRules: Array<{ id: string; declaredById: string | null; declaredAt: string | null }>;
+      };
       const created = listed.taxRules.find((r) => r.id === taxRuleId);
       check('created tax rule appears in list', !!created, true);
-      check('declaredById is set to the creating admin', created?.declaredById === adminUser.id, true);
+      check(
+        'declaredById is set to the creating admin',
+        created?.declaredById === adminUser.id,
+        true,
+      );
       check('declaredAt is not null', created?.declaredAt !== null, true);
     }
 
@@ -195,10 +201,13 @@ const main = async () => {
       });
       check('FINANCE_ADMIN PATCH returns 200', editRes.status, 200);
 
-      const edited = (await editRes.json()) as { taxRule: { ratePct: number | string; active: boolean } };
-      const ratePctValue = typeof edited.taxRule?.ratePct === 'string'
-        ? parseFloat(edited.taxRule.ratePct)
-        : edited.taxRule?.ratePct;
+      const edited = (await editRes.json()) as {
+        taxRule: { ratePct: number | string; active: boolean };
+      };
+      const ratePctValue =
+        typeof edited.taxRule?.ratePct === 'string'
+          ? parseFloat(edited.taxRule.ratePct)
+          : edited.taxRule?.ratePct;
       check('ratePct updated', ratePctValue, 15);
       check('active updated', edited.taxRule?.active, true);
     }
@@ -206,7 +215,9 @@ const main = async () => {
     console.log('\n5. Verify audit trail: declaredById re-stamped after FINANCE_ADMIN edit');
     {
       const listRes = await call('/api/tax-rules');
-      const listed = (await listRes.json()) as { taxRules: Array<{ id: string; declaredById: string | null }> };
+      const listed = (await listRes.json()) as {
+        taxRules: Array<{ id: string; declaredById: string | null }>;
+      };
       const updated = listed.taxRules.find((r) => r.id === taxRuleId);
       // After edit by FINANCE_ADMIN, declaredById is re-stamped to the FINANCE_ADMIN user
       // (per the route handler: "who declared the CURRENT state")

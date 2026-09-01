@@ -1,4 +1,4 @@
-/* eslint-disable no-console, no-bitwise -- this script IS a console report; its output
+/* eslint-disable no-console -- this script IS a console report; its output
    is the deliverable, so per-line disables would outnumber the code. */
 import 'dotenv/config';
 
@@ -264,7 +264,11 @@ const main = async () => {
       include: { messages: { orderBy: { createdAt: 'asc' } } },
     });
     check('conversation exists in database', !!conversation, true);
-    check('conversation has at least 2 messages (customer, escalation response)', (conversation?.messages?.length ?? 0) >= 2, true);
+    check(
+      'conversation has at least 2 messages (customer, escalation response)',
+      (conversation?.messages?.length ?? 0) >= 2,
+      true,
+    );
     check('conversation status updated to ESCALATED', conversation?.status, 'ESCALATED');
 
     // Verify message senders
@@ -284,7 +288,11 @@ const main = async () => {
     const convo = await prisma.supportConversation.findUnique({
       where: { id: conversationId ?? '' },
     });
-    check('conversation customerId matches authenticated customer', convo?.customerId, testCustomer?.id);
+    check(
+      'conversation customerId matches authenticated customer',
+      convo?.customerId,
+      testCustomer?.id,
+    );
     check('conversation has correct status', typeof convo?.status, 'string');
     check('conversation createdAt is a date', convo?.createdAt instanceof Date, true);
   }

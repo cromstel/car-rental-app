@@ -69,7 +69,7 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 - [x] MFA: optional for customers, **mandatory, non-skippable** for every internal `User` account — enforce at account creation (IMPLEMENT.md §12)
 - [x] ID document upload (Ghana Card / Passport / Voter's ID) + driver's license upload
 - [x] License expiry validation — block booking if expired or expiring before return date
-- [ ] Smile ID integration: submit document + selfie for liveness/biometric match
+- [x] Smile ID integration: submit document + selfie for liveness/biometric match — Document Verification (v3), Ghana Card/Passport/Voter ID/Driver's License all supported. Server issues JWT tokens (API key never reaches browser); browser submits directly to Smile ID; webhook callback updates verification status. Verified: token endpoint auth check (401 unauthenticated), signature verification (all edge cases), idempotency, unknown customer handling. Real browser camera-to-Smile-ID round trip requires sandbox credentials and callback URL pre-registered in partner portal — manual user testing only. See `npm run verify:smile-id`, `tests/unit/smile-id-webhook-signature.test.ts` (8 tests, all passing), and SETUP.md §Identity Verification for go-live steps.
 - [x] Verification status handling: Pending → Verified/Rejected, gates booking flow
 - [x] Staff manual-review queue for inconclusive verifications
 - [x] Auto re-verification trigger on ID/license expiry

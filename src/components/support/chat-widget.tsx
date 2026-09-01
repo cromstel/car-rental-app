@@ -20,7 +20,11 @@ type ConversationResponse = {
   escalated: boolean;
 };
 
-export const ChatWidget = ({ conversationId: initialConversationId }: { conversationId?: string }) => {
+export const ChatWidget = ({
+  conversationId: initialConversationId,
+}: {
+  conversationId?: string;
+}) => {
   const [conversationId, setConversationId] = useState(initialConversationId ?? '');
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
@@ -60,7 +64,12 @@ export const ChatWidget = ({ conversationId: initialConversationId }: { conversa
       // Add customer message and agent response to local state
       setMessages((prev) => [
         ...prev,
-        { id: Date.now().toString(), sender: 'CUSTOMER', content: input, createdAt: new Date().toISOString() },
+        {
+          id: Date.now().toString(),
+          sender: 'CUSTOMER',
+          content: input,
+          createdAt: new Date().toISOString(),
+        },
         {
           id: (Date.now() + 1).toString(),
           sender: 'AI_AGENT',
@@ -83,7 +92,7 @@ export const ChatWidget = ({ conversationId: initialConversationId }: { conversa
     setMessages(conversationData.messages);
   }
 
-  const displayMessages = messages.length > 0 ? messages : conversationData?.messages ?? [];
+  const displayMessages = messages.length > 0 ? messages : (conversationData?.messages ?? []);
 
   return (
     <div className="flex flex-col h-full bg-white rounded-lg border border-gray-200">
@@ -104,13 +113,13 @@ export const ChatWidget = ({ conversationId: initialConversationId }: { conversa
           >
             <Card
               className={`max-w-xs px-4 py-2 ${
-                msg.sender === 'CUSTOMER'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-100 text-gray-900'
+                msg.sender === 'CUSTOMER' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-900'
               }`}
             >
               <p className="text-sm">{msg.content}</p>
-              <p className={`text-xs mt-1 ${msg.sender === 'CUSTOMER' ? 'text-blue-100' : 'text-gray-500'}`}>
+              <p
+                className={`text-xs mt-1 ${msg.sender === 'CUSTOMER' ? 'text-blue-100' : 'text-gray-500'}`}
+              >
                 {new Date(msg.createdAt).toLocaleTimeString()}
               </p>
             </Card>
