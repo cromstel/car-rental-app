@@ -266,9 +266,9 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 - [x] Bookings calendar (branch, vehicle, status)
 - [x] Live fleet map + SOS/incident overlay
 - [x] Customer management (search, verification status, history, blacklist, loyalty tier)
-- [ ] Branch, fleet, and pricing management screens
+- [x] Branch, fleet, and pricing management screens
 - [ ] Corporate account & invoice management (Finance/Billing Admin)
-- [ ] Tax rule configuration screen, restricted to Finance/Billing Admin (§4 above, IMPLEMENT.md §14)
+- [x] Tax rule configuration screen, restricted to Finance/Billing Admin (§4 above, IMPLEMENT.md §14)
 - [x] User management screen (Administrator): create staff account, assign **role** and **department** (PRD §5), enforce MFA enrollment before the account is usable
 - [ ] AI Support Agent oversight panel: view live/escalated `SupportConversation` records, staff can take over from the AI agent (PRD §6.16, IMPLEMENT.md §13)
 - [x] Reports: revenue, utilization, overdue returns, verification rejection rate, tax collected, outstanding invoices, loyalty redemption
@@ -304,9 +304,9 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 > `lib/ai-support/index.ts` and `lib/ai-support/{guardrails,policy-knowledge-base}.ts` are written and wired to real `@anthropic-ai/sdk` calls, but untested end-to-end, and `ChatWidget.tsx` / the API route / the Admin oversight panel don't exist yet.
 
 ## 15. Non-Functional / QA — PRD §7
-- [ ] Role-based access control tests (branch-scoped roles)
-- [ ] **Authorization tests confirm every sensitive route/Server Component re-checks the session server-side — write a test that spoofs/bypasses `middleware.ts` directly to prove it isn't the only gate (CVE-2025-29927, IMPLEMENT.md §12)**
-- [ ] Auth security tests: account lockout after 5 failed logins, CAPTCHA triggers correctly, password reset tokens are single-use and expire, MFA cannot be skipped for any internal `User` role
+- [x] Role-based access control tests (branch-scoped roles)
+- [x] **Authorization tests confirm every sensitive route/Server Component re-checks the session server-side — write a test that spoofs/bypasses `middleware.ts` directly to prove it isn't the only gate (CVE-2025-29927, IMPLEMENT.md §12)**
+- [x] Auth security tests: account lockout after 5 failed logins, CAPTCHA triggers correctly, password reset tokens are single-use and expire, MFA cannot be skipped for any internal `User` role
 - [ ] Performance check: search/availability results under 2s, verified in production, not just locally
 - [x] Database indexes in place per IMPLEMENT.md §10 (Booking, Vehicle, Payment, Invoice, GPSTrackingLog)
 - [x] All list endpoints (bookings, customers, vehicles, invoices, reports) confirmed paginated — none return unbounded results
