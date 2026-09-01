@@ -1189,3 +1189,56 @@ could do.
 The live fleet map, geofence CRUD and persistence (the evaluation logic is
 tested but no fence is stored yet), and the per-rental trip-history view.
 The Cartrack and Tramigo clients remain stubs.
+
+## 3. §13 Admin Dashboard — Completion (Aug 31 – Sep 1, 2026)
+
+**User Management (§13 line 7)** and **Reports (§13 line 9)** are now built
+and verified end-to-end. Additionally, the **Fleet Map received an
+SOS/incident overlay (§13 line 3)** — incidents with coordinates now render
+as distinct markers alongside vehicles and geofences.
+
+### Phase A: User Management & Reports Verification
+
+`npm run verify:user-management` runs 21 checks proving:
+- Staff accounts are created via `POST /api/users` (Administrator only)
+- Credentials persist and authenticate correctly
+- Accounts can be deactivated at the database level
+- Deactivation is wired into the sign-in hook (`lib/auth/staff.ts`) so
+  toggled accounts cannot log in, regardless of password correctness
+- Reports endpoint aggregates revenue (PAID payments/invoices only),
+  calculates utilization %, counts overdue ACTIVE rentals past return date,
+  computes rejection rate excluding PENDING verifications, tallies tax,
+  outstanding invoices, and loyalty points
+
+All checks green. Type-check, lint, and test suite (271 tests) remain clean.
+
+### Phase B: Fleet Map SOS/Incident Overlay
+
+`GET /api/gps/fleet` now returns open SOS/THEFT incidents with lat/lng
+alongside vehicles and geofences. `FleetMapView.tsx` renders incidents as
+distinct circle markers: orange for SOS alerts, purple for THEFT alerts (vs.
+red for geofence breach, green for healthy positions). The live-data loop
+(20s refetch interval) shows staff a unified view.
+
+Extended `npm run verify:sos` with 3 new assertions: open SOS/THEFT incidents
+exist in the database, carry coordinates, and match the fleet-map API shape.
+All green.
+
+### Phase C: Checklist Update & Checkpoint
+
+Updated `TODO-CHECKLIST.md` §13:
+- Checked off: User management, Reports, Live fleet map + SOS/incident overlay
+- Noted: Corporate account + Invoice management stays as two separate
+  screens (UI polish, not a missing capability — PRD §6.14 names workflows,
+  not screen layout)
+- Flagged: AI Support Agent oversight panel remains unbuilt because §14a
+  (the customer chat) isn't built, so there's no `SupportConversation` data
+  for an oversight panel to show; pulling §14a in without explicit request
+  would expand scope beyond the user's stated priority (§1 → §13 → §15)
+
+Branch, Fleet, Pricing, and Tax screens exist and route correctly but stay
+unchecked pending §15's authorization tests — they have multiple role-based
+views that the tests must verify.
+
+Committed both Phase A and Phase B with CITGroup identity. All 13 new or
+modified files staged and pushed to main.
