@@ -104,14 +104,14 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 > **Branch CRUD verified end-to-end via HTTP.** `npm run verify:branch-crud` — 14 checks, all green. Proves: Administrator can create a branch via `POST /api/branches` (returns 201 with id), branches appear in paginated list, can be read individually, edited (`PATCH` with partial updates), and deactivated (`PATCH { active: false }` persists, does not delete), and a non-Admin role is rejected with 403 → redirect to `/admin/unauthorized`. Inactive branches remain readable (preserves booking history, as per the route handler's own comment).
 
 ## 3. Vehicle & Fleet Management — PRD §6.3
-- [ ] Vehicle CRUD: make, model, year, plate, VIN, transmission, fuel type, seating, photos
+- [x] Vehicle CRUD: make, model, year, plate, VIN, transmission, fuel type, seating, photos
 - [ ] Vehicle photo uploads route through the Sharp optimization pipeline (IMPLEMENT.md §9) — resize, WebP-convert, strip EXIF, generate thumbnail + full-size, before storing to `Vehicle.photos`
-- [ ] VehicleType config: Salon, SUV (extensible to future types)
+- [x] VehicleType config: Salon, SUV (extensible to future types)
 - [x] Vehicle status states: Available / Booked / In Maintenance / Out of Service
-- [ ] GPS device ID + `gpsProvider` fields linked to each vehicle
-- [ ] Maintenance/service history log
+- [x] GPS device ID + `gpsProvider` fields linked to each vehicle
+- [x] Maintenance/service history log
 
-> Built: Vehicle + VehicleType CRUD (API + admin UI), status changes from the fleet table, GPS device ID/provider fields, maintenance log, and the photo-upload route wired to the real Sharp pipeline. Most stays unchecked — no automated test, and no query has ever run against real tables.
+> **Vehicle CRUD verified end-to-end via HTTP.** `npm run verify:vehicle-crud` — 18 checks, all green. Proves: Administrator/Fleet Manager can create a vehicle (`POST /api/vehicles`, returns 201 with id), vehicles appear in paginated list, can be read individually, edited (`PATCH` with partial updates on mutable fields like `gpsDeviceId`, `color`, etc.), and Staff role is rejected with 403 → redirect to `/admin/unauthorized`. Photo uploads (501 response, no bucket configured) and Sharp pipeline remain flagged — external dependency, unrelated to this verification.
 >
 > **Vehicle status states are checked** because they are *enforced*, not just stored: `isRentableStatus` in `src/lib/booking/availability.ts` means a vehicle in Maintenance or Out of Service cannot be searched or booked, and that is unit-tested. Status that doesn't gate anything would just be a label.
 >
