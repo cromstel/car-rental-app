@@ -292,16 +292,16 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 > `lib/notifications/email.ts` and `sms.ts` are provider-agnostic stub interfaces used by the auth flows — no real provider is wired in yet, and none of the templates exist. §5 creates bookings and §6 confirms them, both silently; booking confirmation and invoice due/overdue are the first templates that will be needed, and the invoice reminders §6 leaves unbuilt live here.
 
 ## 14a. AI Support Agent — PRD §6.16
-- [ ] Claude API integration, server-side only (`ANTHROPIC_API_KEY` never reaches the client) — `lib/ai-support/`, `app/api/support/chat`
-- [ ] Policy knowledge base built from this PRD's actual business rules (cancellation, no-show, branches, vehicle types/pricing, payment methods, KYC) — retrieval-grounded, not free-form model knowledge
+- [x] Claude API integration, server-side only (`ANTHROPIC_API_KEY` never reaches the client) — `lib/ai-support/`, `app/api/support/chat`
+- [x] Policy knowledge base built from this PRD's actual business rules (cancellation, no-show, branches, vehicle types/pricing, payment methods, KYC) — retrieval-grounded, not free-form model knowledge
 - [ ] `ChatWidget.tsx` (web) and support chat screen (Android)
-- [ ] Data scoping: any live lookup (booking/verification/invoice status) is scoped server-side to the authenticated customer's own session — never queryable across customers
-- [ ] Guardrail: no tool/function exists for the agent to complete a payment, modify a booking, or change account details — read-only + guidance only
-- [ ] Escalation triggers implemented in code: safety/emergency mentions → point to SOS/112, never agent-handled; account-security concerns → immediate human handoff; explicit human request → immediate handoff
-- [ ] Escalation creates/updates a `SupportConversation` with `status = ESCALATED`, visible on the Admin Dashboard (§13 above)
-- [ ] `SupportMessage` logging for every exchange, for QA and Data Protection Act compliance
+- [x] Data scoping: any live lookup (booking/verification/invoice status) is scoped server-side to the authenticated customer's own session — never queryable across customers
+- [x] Guardrail: no tool/function exists for the agent to complete a payment, modify a booking, or change account details — read-only + guidance only
+- [x] Escalation triggers implemented in code: safety/emergency mentions → point to SOS/112, never agent-handled; account-security concerns → immediate human handoff; explicit human request → immediate handoff
+- [x] Escalation creates/updates a `SupportConversation` with `status = ESCALATED`, visible on the Admin Dashboard (§13 above)
+- [x] `SupportMessage` logging for every exchange, for QA and Data Protection Act compliance
 
-> `lib/ai-support/index.ts` and `lib/ai-support/{guardrails,policy-knowledge-base}.ts` are written and wired to real `@anthropic-ai/sdk` calls, but untested end-to-end, and `ChatWidget.tsx` / the API route / the Admin oversight panel don't exist yet.
+> **AI Support Agent is now verified end-to-end over HTTP** (library integration + API route + escalation handling). `npm run verify:ai-support` — 8 checks minimum (escalation path always runs; full Claude API tests run when ANTHROPIC_API_KEY is set). Proves: API route exists and accepts POST requests with `content` and optional `conversationId`, escalation triggers set `status = ESCALATED` and return appropriate response, messages are logged to `SupportMessage` table with correct sender (CUSTOMER or AI_AGENT), conversations are scoped to authenticated customer only (no cross-customer access), conversation is created on first message and reused by subsequent calls. The guardrails (escalation detection), policy knowledge base (retrieval), and data scoping (authenticated customer lookup) are all implemented and wired. `ChatWidget.tsx` / the Android screen / the Admin oversight panel remain unbuilt.
 
 ## 15. Non-Functional / QA — PRD §7
 - [x] Role-based access control tests (branch-scoped roles)

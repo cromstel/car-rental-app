@@ -118,14 +118,16 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
     requirement: 'feature',
     secret: true,
     description:
-      'Card + Mobile Money charges and refunds (PRD §6.6, §6.7). Server-side only. Without it, initializing a payment and reversing a cancellation both throw.',
+      'Card + Mobile Money charges and refunds (PRD §6.6, §6.7). Server-side only. Without it, initializing a payment and reversing a cancellation both throw. Get from Paystack dashboard > API Keys.',
+    prodPlaceholder: 'sk_live_XXXXXXXXXXXXXXXXXXXXXXXX',
   },
   {
     name: 'PAYSTACK_PUBLIC_KEY',
     group: 'Payments',
     requirement: 'optional',
     description:
-      'Paystack publishable key. Not currently read by any code — the checkout is server-initialized and hosted by Paystack, so card details never reach this app. Kept for a future inline-checkout option.',
+      'Paystack publishable key. Not currently read by any code — the checkout is server-initialized and hosted by Paystack, so card details never reach this app. Kept for a future inline-checkout option. Get from Paystack dashboard > API Keys.',
+    prodPlaceholder: 'pk_live_XXXXXXXXXXXXXXXXXXXXXXXX',
   },
   {
     name: 'PAYSTACK_WEBHOOK_SECRET',
@@ -133,7 +135,8 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
     requirement: 'feature',
     secret: true,
     description:
-      'HMAC-SHA512 verification of Paystack webhooks. THE webhook is the only thing that confirms a card/MoMo booking — the browser redirect back from Paystack is a hint, never proof. Unset means every webhook is rejected and no online payment is ever confirmed.',
+      'HMAC-SHA512 verification of Paystack webhooks. THE webhook is the only thing that confirms a card/MoMo booking — the browser redirect back from Paystack is a hint, never proof. Unset means every webhook is rejected and no online payment is ever confirmed. Get from Paystack dashboard > Webhooks.',
+    prodPlaceholder: 'whsec_XXXXXXXXXXXXXXXXXXXXXXXX',
   },
   {
     name: 'PAYSTACK_API_VERSION',
@@ -141,6 +144,8 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
     requirement: 'optional',
     description:
       "Pin to Paystack's current stable API version at integration time; review on each dependency pass (IMPLEMENT.md §11).",
+    devDefault: '2014-10-01',
+    prodPlaceholder: '2014-10-01',
   },
 
   // --- Identity verification -------------------------------------------
