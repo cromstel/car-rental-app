@@ -30,7 +30,8 @@
     "verify:admin-dashboard": "tsx scripts/verify-admin-dashboard.ts",
     "verify:customer-kyc": "tsx scripts/verify-customer-kyc.ts",
     "verify:user-management": "tsx scripts/verify-user-management.ts",
-    "verify:authorization": "tsx scripts/verify-authorization.ts"
+    "verify:authorization": "tsx scripts/verify-authorization.ts",
+    "verify:branch-crud": "tsx scripts/verify-branch-crud.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.122.0",
