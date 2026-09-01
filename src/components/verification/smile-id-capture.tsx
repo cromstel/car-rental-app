@@ -4,116 +4,249 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Loader2 } from 'lucide-react';
 import type { SmileIdDocumentType } from '@/lib/smile-id';
 
 /**
- * Smile ID Web Components capture flow for document verification.
- * Mounts the Web Components from @smileid/web-sdk, fetches a server-signed
- * token, and manages the submission flow (selfie + liveness + document).
+ * Smile ID Document Verification capture flow — consent → selfie/liveness →
+ * document photo → direct submission to Smile ID (never through this app's
+ * server; only the short-lived token is server-issued).
+ *
+ * Uses the real Web Components from @smileid/web-sdk (v12), which are
+ * Preact custom elements dynamically imported client-side only (they touch
+ * `navigator.mediaDevices` and can't run during SSR). Each step's element is
+ * created imperatively via `document.createElement` rather than JSX, since
+ * these aren't declared in React's JSX.IntrinsicElements.
+ *
+ * Field/header names below (SmileID-Token, SmileID-Partner-ID,
+ * multipart body keys) are confirmed against Smile ID's own OpenAPI spec and
+ * API reference, but the full round trip has not been exercised against a
+ * live sandbox from this environment (no credentials reachable here) — see
+ * TODO-CHECKLIST.md §1 for what still needs one real manual run.
  */
 
 type SmileIdCaptureProps = {
   idType: SmileIdDocumentType;
+  fullName: string;
+  email: string;
+  phone: string;
 };
 
-export const SmileIdCapture: React.FC<SmileIdCaptureProps> = ({ idType }) => {
+type TokenData = {
+  token: string;
+  submissionBaseUrl: string;
+  partnerId: string;
+};
+
+type CapturedImage = { image: string; image_type_id: number };
+type CapturePublishDetail = { images: CapturedImage[]; meta?: { version: string } };
+type ConsentGrantedDetail = { granted: true; granted_at: string };
+
+const IMAGE_TYPE = {
+  SELFIE_BASE64: 2,
+  ID_CARD_BASE64: 3,
+  LIVENESS_BASE64: 6,
+  ID_CARD_BACK_BASE64: 7,
+} as const;
+
+type Step = 'loading' | 'consent' | 'selfie' | 'document' | 'submitting' | 'submitted' | 'error';
+
+const splitName = (fullName: string): { givenNames: string; lastName: string } => {
+  const parts = fullName.trim().split(/\s+/);
+  if (parts.length === 1) return { givenNames: parts[0], lastName: parts[0] };
+  return { givenNames: parts.slice(0, -1).join(' '), lastName: parts[parts.length - 1] };
+};
+
+export const SmileIdCapture: React.FC<SmileIdCaptureProps> = ({
+  idType,
+  fullName,
+  email,
+  phone,
+}) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [token, setToken] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [step, setStep] = useState<Step>('loading');
   const [error, setError] = useState<string | null>(null);
+  const [tokenData, setTokenData] = useState<TokenData | null>(null);
+
+  const consentRef = useRef<ConsentGrantedDetail | null>(null);
+  const selfieRef = useRef<string | null>(null);
+  const livenessRef = useRef<string[]>([]);
+  const documentFrontRef = useRef<string | null>(null);
+  const documentBackRef = useRef<string | null>(null);
+
+  const fail = (message: string) => {
+    setError(message);
+    setStep('error');
+    toast.error(message);
+  };
 
   // Fetch the Smile ID token on mount.
   useEffect(() => {
     const fetchToken = async () => {
       try {
-        const response = await fetch('/api/verifications/smile-id/token', {
-          method: 'POST',
-        });
+        const response = await fetch('/api/verifications/smile-id/token', { method: 'POST' });
+        const data = (await response.json()) as Partial<TokenData> & { error?: string };
 
-        if (!response.ok) {
-          const data = (await response.json()) as { error?: string };
+        if (!response.ok || !data.token || !data.submissionBaseUrl || !data.partnerId) {
           throw new Error(data.error || 'Failed to get Smile ID token');
         }
 
-        const data = (await response.json()) as { token?: string };
-        if (!data.token) {
-          throw new Error('No token returned from server');
-        }
-
-        setToken(data.token);
+        setTokenData({
+          token: data.token,
+          submissionBaseUrl: data.submissionBaseUrl,
+          partnerId: data.partnerId,
+        });
+        setStep('consent');
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Failed to initialize Smile ID';
-        setError(message);
-        toast.error(message);
+        fail(err instanceof Error ? err.message : 'Failed to initialize Smile ID');
       }
     };
 
     fetchToken();
   }, []);
 
-  // Dynamically load and mount Web Components when token is available.
+  const submit = async (data: TokenData) => {
+    setStep('submitting');
+
+    if (!consentRef.current || !selfieRef.current || !documentFrontRef.current) {
+      fail('Capture incomplete — missing consent, selfie, or document image');
+      return;
+    }
+
+    const { givenNames, lastName } = splitName(fullName);
+    const body = new FormData();
+    body.set('selfie_image', selfieRef.current);
+    body.set('liveness_images', JSON.stringify(livenessRef.current));
+    body.set('document', documentFrontRef.current);
+    if (documentBackRef.current) body.set('document_back', documentBackRef.current);
+    body.set('id_type', idType);
+    body.set(
+      'user_details',
+      JSON.stringify({
+        given_names: givenNames,
+        last_name: lastName,
+        email,
+        phone_number: phone,
+      }),
+    );
+    body.set(
+      'consent',
+      JSON.stringify({
+        granted: true,
+        granted_at: consentRef.current.granted_at,
+        notice_language: 'EN',
+      }),
+    );
+
+    try {
+      const response = await fetch(`${data.submissionBaseUrl}/v3/document_verification`, {
+        method: 'POST',
+        headers: {
+          'SmileID-Token': data.token,
+          'SmileID-Partner-ID': data.partnerId,
+        },
+        body,
+      });
+
+      if (response.status !== 202 && !response.ok) {
+        const errorText = await response.text();
+        throw new Error(`Smile ID submission failed: ${response.status} ${errorText}`);
+      }
+
+      setStep('submitted');
+    } catch (err) {
+      fail(err instanceof Error ? err.message : 'Submission to Smile ID failed');
+    }
+  };
+
+  // Mount the Web Component for the current step.
   useEffect(() => {
-    if (!token || !containerRef.current) return;
+    if (!containerRef.current) return undefined;
+    if (step !== 'consent' && step !== 'selfie' && step !== 'document') return undefined;
 
-    const setupComponents = () => {
-      if (!containerRef.current || !token) return;
+    const container = containerRef.current;
+    container.innerHTML = '';
+    let cancelled = false;
 
-      // Clear any previous content.
-      containerRef.current.innerHTML = '';
-
-      // Create container for Web Components (placeholder until SDK fully initializes).
-      const wrapper = document.createElement('div');
-      wrapper.className = 'space-y-4';
-
-      // Once Web Components are loaded, hook up the submission flow.
-      // For now, show a simplified UI since the SDK integration depends on
-      // the exact Web Components API — this will be refined in testing.
-      const note = document.createElement('p');
-      note.className = 'text-sm text-muted-foreground';
-      note.textContent =
-        'Smile ID capture flow: selfie + liveness + document photo. ' +
-        'Integration pending real SDK initialization. ' +
-        'Callback URL must be registered in Smile ID partner portal.';
-
-      wrapper.appendChild(note);
-      containerRef.current.appendChild(wrapper);
-
-      // Once the real SDK is available and integrated, the submission flow will:
-      // 1. Gather selfie + liveness images + document from Web Components
-      // 2. Build multipart/form-data with consent, country, id_type, user_details
-      // 3. POST directly to Smile ID&apos;s v3/document_verification endpoint (not through this app)
-      // 4. On 202 Accepted, show &quot;under review&quot; state
-      // 5. Await webhook callback to update verification status
+    const onConsentGranted = (event: Event) => {
+      const { detail } = event as CustomEvent<ConsentGrantedDetail>;
+      consentRef.current = detail;
+      setStep('selfie');
+    };
+    const onConsentDenied = () => {
+      fail('Verification requires your consent to proceed.');
+    };
+    const onSelfiePublish = (event: Event) => {
+      const { detail } = event as CustomEvent<CapturePublishDetail>;
+      const selfie = detail.images.find((img) => img.image_type_id === IMAGE_TYPE.SELFIE_BASE64);
+      const liveness = detail.images.filter(
+        (img) => img.image_type_id === IMAGE_TYPE.LIVENESS_BASE64,
+      );
+      if (!selfie) {
+        fail('No selfie image captured');
+        return;
+      }
+      selfieRef.current = selfie.image;
+      livenessRef.current = liveness.map((img) => img.image);
+      setStep('document');
+    };
+    const onDocumentPublish = (event: Event) => {
+      const { detail } = event as CustomEvent<CapturePublishDetail>;
+      const front = detail.images.find((img) => img.image_type_id === IMAGE_TYPE.ID_CARD_BASE64);
+      const back = detail.images.find(
+        (img) => img.image_type_id === IMAGE_TYPE.ID_CARD_BACK_BASE64,
+      );
+      if (!front) {
+        fail('No document image captured');
+        return;
+      }
+      documentFrontRef.current = front.image;
+      documentBackRef.current = back?.image ?? null;
+      if (tokenData) submit(tokenData);
     };
 
-    const loadComponents = async () => {
+    const mount = async () => {
       try {
-        // Import and register Web Components from the SDK.
-        // Note: SDK should be imported client-side only (it has browser APIs).
-        const script = document.createElement('script');
-        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/smileid/latest/smileid.min.js';
-        script.onload = () => {
-          setupComponents();
-        };
-        script.onerror = () => {
-          setError('Failed to load Smile ID SDK');
-          toast.error('Failed to load Smile ID capture');
-        };
-        document.body.appendChild(script);
+        if (step === 'consent') {
+          await import('@smileid/web-sdk/consent');
+          window.addEventListener('smileid-consent.granted', onConsentGranted);
+          window.addEventListener('smileid-consent.denied', onConsentDenied);
+          if (cancelled) return;
+          const el = document.createElement('smileid-consent');
+          el.setAttribute('partner-name', 'CIT Car Rentals Africa');
+          el.setAttribute('consent-region', 'non-eu');
+          container.appendChild(el);
+        } else if (step === 'selfie') {
+          await import('@smileid/web-sdk/selfie-capture');
+          window.addEventListener('selfie-capture-screens.publish', onSelfiePublish);
+          if (cancelled) return;
+          const el = document.createElement('selfie-capture-screens');
+          container.appendChild(el);
+        } else if (step === 'document') {
+          await import('@smileid/web-sdk/document-capture');
+          window.addEventListener('document-capture-screens.publish', onDocumentPublish);
+          if (cancelled) return;
+          const el = document.createElement('document-capture-screens');
+          container.appendChild(el);
+        }
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Failed to initialize components';
-        setError(message);
-        toast.error(message);
+        if (!cancelled) fail(err instanceof Error ? err.message : 'Failed to load capture step');
       }
     };
 
-    loadComponents();
-  }, [token]);
+    mount();
 
-  if (error) {
+    return () => {
+      cancelled = true;
+      window.removeEventListener('smileid-consent.granted', onConsentGranted);
+      window.removeEventListener('smileid-consent.denied', onConsentDenied);
+      window.removeEventListener('selfie-capture-screens.publish', onSelfiePublish);
+      window.removeEventListener('document-capture-screens.publish', onDocumentPublish);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refs intentionally excluded
+  }, [step, tokenData]);
+
+  if (step === 'error') {
     return (
       <div className="space-y-3 rounded-xl border border-border bg-card p-5">
         <div className="flex items-center justify-between">
@@ -121,21 +254,11 @@ export const SmileIdCapture: React.FC<SmileIdCaptureProps> = ({ idType }) => {
           <Badge variant="destructive">Error</Badge>
         </div>
         <p className="text-sm text-destructive">{error}</p>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            setError(null);
-            window.location.reload();
-          }}
-        >
-          Retry
-        </Button>
       </div>
     );
   }
 
-  if (submitted) {
+  if (step === 'submitted') {
     return (
       <div className="space-y-3 rounded-xl border border-border bg-card p-5">
         <div className="flex items-center justify-between">
@@ -150,16 +273,18 @@ export const SmileIdCapture: React.FC<SmileIdCaptureProps> = ({ idType }) => {
     );
   }
 
-  if (isSubmitting || !token) {
+  if (step === 'loading' || step === 'submitting') {
     return (
       <div className="space-y-3 rounded-xl border border-border bg-card p-5">
         <div className="flex items-center justify-between">
           <h2 className="font-display font-semibold">Identity Verification</h2>
-          <Badge variant="warning">Loading</Badge>
+          <Badge variant="warning">{step === 'submitting' ? 'Submitting' : 'Loading'}</Badge>
         </div>
         <div className="flex items-center gap-2">
           <Loader2 className="h-4 w-4 animate-spin" />
-          <p className="text-sm text-muted-foreground">Initializing capture flow…</p>
+          <p className="text-sm text-muted-foreground">
+            {step === 'submitting' ? 'Submitting to Smile ID…' : 'Initializing capture flow…'}
+          </p>
         </div>
       </div>
     );
@@ -172,23 +297,6 @@ export const SmileIdCapture: React.FC<SmileIdCaptureProps> = ({ idType }) => {
         <Badge variant="warning">Pending</Badge>
       </div>
       <div ref={containerRef} className="space-y-3" />
-      <Button
-        onClick={() => {
-          setIsSubmitting(true);
-          setSubmitted(true);
-        }}
-        disabled={!token || isSubmitting}
-        className="w-full"
-      >
-        {isSubmitting ? (
-          <>
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Submitting…
-          </>
-        ) : (
-          'Continue with Smile ID'
-        )}
-      </Button>
     </div>
   );
 };

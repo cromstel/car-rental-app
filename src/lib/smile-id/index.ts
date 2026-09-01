@@ -3,7 +3,13 @@
  * (SMILE_ID_API_KEY never reaches the client). Document Verification (v3):
  * selfie + liveness images + document photo, OCR/biometric-matched.
  *
- * Handles Ghana Card, Passport, Voter's ID, and Driver's License verification.
+ * Handles Ghana Card, Passport, and Voter's ID. Matches `idTypeSchema`
+ * (src/types/common.ts) exactly — that's the schema governing
+ * `Customer.idType`, the field this verifies. Driver's license is a
+ * separate concern in this app's data model (Customer.licenseNumber/
+ * licenseExpiry, its own plain-upload card on /verify) — not a valid value
+ * for `idType`, so it's deliberately not in this union.
+ *
  * Confirmed vendor (CLAUDE.md — never swap for an alternative). The browser
  * submits directly to Smile ID's API; this module issues the bearer token
  * server-side (API key never leaves the server) and receives the webhook.
@@ -11,7 +17,7 @@
 
 import crypto from 'crypto';
 
-export type SmileIdDocumentType = 'GHANA_CARD' | 'PASSPORT' | 'VOTERS_ID' | 'DRIVERS_LICENSE';
+export type SmileIdDocumentType = 'GHANA_CARD' | 'PASSPORT' | 'VOTERS_ID';
 
 export type SmileIdVerificationStatus = 'VERIFIED' | 'REJECTED' | 'PENDING';
 
@@ -39,9 +45,34 @@ const getConfig = (): SmileIdConfig => {
   return { partnerId, apiKey, env, baseUrl };
 };
 
-/** Issue a server-signed JWT for the browser to submit document/selfie. */
-export const generateSmileIdToken = async (customerId: string): Promise<string> => {
+export type SmileIdTokenResult = {
+  token: string;
+  /** The browser submits directly here — returned alongside the token so the
+   * client never needs its own copy of SMILE_ID_ENV to avoid drifting from
+   * the server's value. */
+  submissionBaseUrl: string;
+  partnerId: string;
+};
+
+/**
+ * Issue a short-lived JWT for the browser to submit document/selfie directly
+ * to Smile ID. Binds `country` and `callback_url` into the token payload —
+ * per Smile ID's v3 token spec, fields bound here are injected server-side
+ * into every downstream request that token is used for, overriding anything
+ * the client sends, so a compromised browser can never redirect the webhook
+ * or claim a different country.
+ *
+ * /v3/token itself is multipart/form-data, not JSON (confirmed against
+ * Smile ID's OpenAPI spec) — do not "simplify" this to JSON.stringify.
+ */
+export const generateSmileIdToken = async (customerId: string): Promise<SmileIdTokenResult> => {
   const config = getConfig();
+  const callbackUrl = `${process.env.BETTER_AUTH_URL}/api/verifications/smile-id/webhook`;
+
+  const body = new FormData();
+  body.set('user_id', customerId);
+  body.set('product', 'document_verification');
+  body.set('payload', JSON.stringify({ country: 'GH', callback_url: callbackUrl }));
 
   try {
     const response = await fetch(`${config.baseUrl}/v3/token`, {
@@ -49,13 +80,8 @@ export const generateSmileIdToken = async (customerId: string): Promise<string> 
       headers: {
         'smileid-partner-id': config.partnerId,
         'smileid-api-key': config.apiKey,
-        'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        user_id: customerId,
-        product: 'document_verification',
-        payload: { country: 'GH' },
-      }),
+      body,
     });
 
     if (!response.ok) {
@@ -63,12 +89,12 @@ export const generateSmileIdToken = async (customerId: string): Promise<string> 
       throw new Error(`Smile ID token endpoint failed: ${response.status} ${error}`);
     }
 
-    const data = (await response.json()) as { success: boolean; token?: string };
+    const data = (await response.json()) as { token?: string };
     if (!data.token) {
       throw new Error('Smile ID token endpoint did not return a token');
     }
 
-    return data.token;
+    return { token: data.token, submissionBaseUrl: config.baseUrl, partnerId: config.partnerId };
   } catch (error) {
     if (error instanceof Error) throw error;
     throw new Error(`Failed to generate Smile ID token: ${String(error)}`);
