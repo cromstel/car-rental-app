@@ -18,8 +18,8 @@ export const POST = async () => {
   }
 
   try {
-    const token = await generateSmileIdToken(customer.id);
-    return NextResponse.json({ token });
+    const result = await generateSmileIdToken(customer.id);
+    return NextResponse.json(result);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Failed to generate token';
     return NextResponse.json({ error: message }, { status: 500 });

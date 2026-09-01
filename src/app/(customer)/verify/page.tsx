@@ -220,7 +220,12 @@ const VerifyPage = () => {
 
         <PhoneVerificationCard phone={customer.phone} phoneVerified={customer.phoneVerified} />
 
-        <SmileIdCapture idType={(customer.idType as SmileIdDocumentType) || 'GHANA_CARD'} />
+        <SmileIdCapture
+          idType={(customer.idType as SmileIdDocumentType) || 'GHANA_CARD'}
+          fullName={customer.fullName}
+          email={customer.email}
+          phone={customer.phone}
+        />
 
         <DocumentUploadCard
           documentType="LICENSE"
