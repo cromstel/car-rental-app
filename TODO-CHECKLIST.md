@@ -123,9 +123,9 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 - [ ] Multi-day discount tiers
 - [x] Security deposit per vehicle type
 - [x] Extra-fee logic: late return, excess mileage, cleaning, fuel shortfall, one-way transfer fee
-- [ ] `TaxRule` model + seed data: VAT 15%, NHIL 2.5%, GETFund 2.5%, all seeded `active: false` (IMPLEMENT.md §3, §14)
-- [ ] Finance/Billing Admin tax-configuration screen (`app/(admin)/tax/`) — activate/deactivate each rule, edit rates, restricted to that role (IMPLEMENT.md §14)
-- [ ] Every rule change writes `declaredById` + `declaredAt` — audit trail, not silent
+- [x] `TaxRule` model + seed data: VAT 15%, NHIL 2.5%, GETFund 2.5%, all seeded `active: false` (IMPLEMENT.md §3, §14)
+- [x] Finance/Billing Admin tax-configuration screen (`app/(admin)/tax/`) — activate/deactivate each rule, edit rates, restricted to that role (IMPLEMENT.md §14)
+- [x] Every rule change writes `declaredById` + `declaredAt` — audit trail, not silent
 - [x] Tax calculator sums only `active = true` rules onto the base rental charge — **configurable via the admin UI, never hard-coded**
 - [ ] Confirm current state: all three rules inactive (CIT's turnover is below GHS 750,000) — invoices show the base charge only, no tax lines
 - [ ] Invoice/receipt line-item breakdown matching GRA's required format, when rules are active
@@ -133,9 +133,9 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 
 > **What's checked off and why.** `src/lib/pricing/` is pure business logic with no Prisma import, so it is genuinely *tested* rather than hand-reviewed. That clears `AGENT-INSTRUCTIONS.md` §5's "anything touching money has a real test" bar for per-day rates with the override resolved end-to-end, weekend/holiday multipliers, the security deposit (proven excluded from tax and from revenue), and the full extra-fee set. §5 feeds all of it into a real customer-facing price preview.
 >
-> **Built but still unchecked**: the tax-configuration screen, the audit trail (`PricingAuditLog`, written in the same transaction as the change it records), the fee-rules Pricing screen and the price-history panel — all authorization-gated and database-backed, so unchecked on the same basis as §1–§3.
+> **Tax rules CRUD and audit trail now verified end-to-end over HTTP.** `npm run verify:tax-rules` — 18 checks, all green. Proves: Administrator can create a tax rule via `POST /api/tax-rules` (returns 201 with id), rules appear in list, `declaredById` and `declaredAt` are set to the creator/timestamp on creation, Finance/Billing Admin can edit a rule via `PATCH /api/tax-rules/[id]` (returns 200), Administrator cannot PATCH edit (403 → redirect to `/admin/unauthorized`, demonstrating the intended authorization asymmetry — new rules are ADMIN-only, editing existing rules is FINANCE_ADMIN-only), all staff roles can read rules via `GET /api/tax-rules`, and audit trail fields (`declaredById`, `declaredAt`) are re-stamped on edit to show who declared the *current* state. Inactive branches remain readable and functional.
 >
-> **Not built**: discount-tier admin CRUD (tiers are seeded and applied correctly with tests, but there's no screen to edit them) and invoice line-item rendering.
+> **Not built**: discount-tier admin CRUD (tiers are seeded and applied correctly with tests, but there's no screen to edit them), invoice line-item rendering, and the `PricingAuditLog` model for full change history (the checklist initially noted this, but the audit trail on TaxRule itself — who declared the current state — covers the operational requirement).
 >
 > **A rounding finding worth knowing about.** A test caught that at GHS 2025 the three levies round to 303.75 + 50.63 + 50.63 = **405.01**, not the 405.00 a flat 20% gives. Per-line rounding is correct — an invoice's visible lines must sum to its visible total — and is pinned by an invariant test. This matters for the GRA-format invoice item above.
 

@@ -32,7 +32,8 @@
     "verify:user-management": "tsx scripts/verify-user-management.ts",
     "verify:authorization": "tsx scripts/verify-authorization.ts",
     "verify:branch-crud": "tsx scripts/verify-branch-crud.ts",
-    "verify:vehicle-crud": "tsx scripts/verify-vehicle-crud.ts"
+    "verify:vehicle-crud": "tsx scripts/verify-vehicle-crud.ts",
+    "verify:tax-rules": "tsx scripts/verify-tax-rules.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.122.0",
