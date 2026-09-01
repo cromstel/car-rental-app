@@ -119,7 +119,9 @@ export const FleetMapView = ({
 
     if ((withFix.length > 0 || incidents.length > 0) && mapRef.current) {
       const positions = [
-        ...withFix.map((vehicle) => [vehicle.lastFix!.lat, vehicle.lastFix!.lng] as [number, number]),
+        ...withFix.map(
+          (vehicle) => [vehicle.lastFix!.lat, vehicle.lastFix!.lng] as [number, number],
+        ),
         ...incidents.map((incident) => [incident.lat, incident.lng] as [number, number]),
       ];
       if (positions.length > 0) {

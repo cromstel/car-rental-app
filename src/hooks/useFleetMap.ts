@@ -26,7 +26,11 @@ export type IncidentMarker = {
   createdAt: string;
 };
 
-const fetchFleetMap = async (): Promise<{ fleet: FleetVehicle[]; geofences: Geofence[]; incidents: IncidentMarker[] }> => {
+const fetchFleetMap = async (): Promise<{
+  fleet: FleetVehicle[];
+  geofences: Geofence[];
+  incidents: IncidentMarker[];
+}> => {
   const response = await fetch('/api/gps/fleet');
   if (!response.ok) throw new Error('Failed to load fleet positions');
   return response.json();
