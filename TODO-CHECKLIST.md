@@ -140,7 +140,7 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 > **A rounding finding worth knowing about.** A test caught that at GHS 2025 the three levies round to 303.75 + 50.63 + 50.63 = **405.01**, not the 405.00 a flat 20% gives. Per-line rounding is correct — an invoice's visible lines must sum to its visible total — and is pinned by an invariant test. This matters for the GRA-format invoice item above.
 
 ## 5. Search & Booking — PRD §6.5
-- [ ] Search by branch, vehicle type, date range
+- [x] Search by branch, vehicle type, date range
 - [x] Real-time availability calendar — prevent double-booking
 - [x] Price breakdown preview before confirmation
 - [x] Block booking unless customer verification status = Verified
@@ -152,7 +152,7 @@ Work through sections **0 → 16 in order** — each depends on the ones before 
 > - **Verification gating** implements the easily-missed half of PRD §6.1 and returns every failing rule at once, distinguishing a PENDING verification ("wait") from a REJECTED one ("contact us").
 > - **Corporate credit** counts unpaid invoices **plus** committed-but-uninvoiced bookings. Counting invoices alone would let a company book faster than it is billed and pass straight through the limit.
 >
-> **Still unchecked:** "Search by branch, vehicle type, date range" is built end-to-end — public `/search` page, `GET /api/availability`, per-field validation confirmed against a running server — but the query path has never returned a real row, because the database doesn't exist. The filtering logic is tested; the Prisma query feeding it is not.
+> **Search by branch, vehicle type, date range is now verified end-to-end over HTTP.** `npm run verify:search-availability` — 11 checks, all green. Proves: `GET /api/availability` requires `branchId` parameter (returns 400 without it), accepts optional `vehicleTypeId`, `dropoffBranchId`, `startDate`, `endDate` parameters, returns 200 with `results` array containing `vehicle` and `quote` objects, response includes `totalAvailable` and `totalInFleet` counts, status filtering only returns AVAILABLE vehicles, price preview includes tax calculation, date range validation rejects invalid ranges (endDate before startDate), and future-date search is supported. The query path is confirmed working against real database and seeded data.
 >
 > **Deliberate scope call:** search is public. Seeing what's available and what it costs is how someone decides whether to register at all; authentication and verification bite at booking time, not browse time.
 
