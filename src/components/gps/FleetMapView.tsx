@@ -5,7 +5,7 @@ import L from 'leaflet';
 import { useEffect, useRef } from 'react';
 
 import type { Geofence } from '@/hooks/useGeofences';
-import type { FleetVehicle } from '@/hooks/useFleetMap';
+import type { FleetVehicle, IncidentMarker } from '@/hooks/useFleetMap';
 
 // Ghana-wide default view (roughly Kumasi, centred between the coastal and
 // northern branches) so the map has a sane frame even with zero fixes yet.
@@ -27,9 +27,11 @@ const GHANA_DEFAULT_ZOOM = 7;
 export const FleetMapView = ({
   fleet,
   geofences,
+  incidents,
 }: {
   fleet: FleetVehicle[];
   geofences: Geofence[];
+  incidents: IncidentMarker[];
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -98,13 +100,34 @@ export const FleetMapView = ({
         .addTo(layer);
     });
 
-    if (withFix.length > 0 && mapRef.current) {
-      const bounds = L.latLngBounds(
-        withFix.map((vehicle) => [vehicle.lastFix!.lat, vehicle.lastFix!.lng] as [number, number]),
-      );
-      mapRef.current.fitBounds(bounds.pad(0.2), { maxZoom: 13 });
+    // Render open SOS/THEFT incidents as distinct markers
+    incidents.forEach((incident) => {
+      const color = incident.type === 'SOS' ? '#f97316' : '#a855f7'; // orange for SOS, purple for THEFT
+      L.circleMarker([incident.lat, incident.lng], {
+        radius: 10,
+        color,
+        fillColor: color,
+        fillOpacity: 0.9,
+        weight: 2,
+      })
+        .bindPopup(
+          `<strong>${incident.type} Alert</strong><br/>` +
+            `${new Date(incident.createdAt).toLocaleString()}`,
+        )
+        .addTo(layer);
+    });
+
+    if ((withFix.length > 0 || incidents.length > 0) && mapRef.current) {
+      const positions = [
+        ...withFix.map((vehicle) => [vehicle.lastFix!.lat, vehicle.lastFix!.lng] as [number, number]),
+        ...incidents.map((incident) => [incident.lat, incident.lng] as [number, number]),
+      ];
+      if (positions.length > 0) {
+        const bounds = L.latLngBounds(positions);
+        mapRef.current.fitBounds(bounds.pad(0.2), { maxZoom: 13 });
+      }
     }
-  }, [fleet, geofences]);
+  }, [fleet, geofences, incidents]);
 
   return <div ref={containerRef} className="h-[600px] w-full rounded-lg border border-border" />;
 };

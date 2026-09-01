@@ -25,7 +25,7 @@ export const GET = async () => {
   const branchScopedRoles = new Set(['STAFF', 'BRANCH_MANAGER']);
   const where = branchScopedRoles.has(user.role) ? { branchId: user.branchId ?? '__none__' } : {};
 
-  const [vehicles, geofences] = await Promise.all([
+  const [vehicles, geofences, incidents] = await Promise.all([
     prisma.vehicle.findMany({
       where,
       select: {
@@ -49,6 +49,22 @@ export const GET = async () => {
         ? { active: true, OR: [{ branchId: null }, { branchId: user.branchId ?? '__none__' }] }
         : { active: true },
     }),
+    // Include open SOS/THEFT incidents with coordinates for map display
+    prisma.incident.findMany({
+      where: {
+        status: 'OPEN',
+        type: { in: ['SOS', 'THEFT'] },
+        lat: { not: null },
+        lng: { not: null },
+      },
+      select: {
+        id: true,
+        type: true,
+        lat: true,
+        lng: true,
+        createdAt: true,
+      },
+    }),
   ]);
 
   const fleet = vehicles.map((vehicle) => ({
@@ -62,5 +78,5 @@ export const GET = async () => {
     lastFix: vehicle.gpsTrackingLogs[0] ?? null,
   }));
 
-  return NextResponse.json({ fleet, geofences });
+  return NextResponse.json({ fleet, geofences, incidents });
 };
