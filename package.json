@@ -34,7 +34,8 @@
     "verify:branch-crud": "tsx scripts/verify-branch-crud.ts",
     "verify:vehicle-crud": "tsx scripts/verify-vehicle-crud.ts",
     "verify:tax-rules": "tsx scripts/verify-tax-rules.ts",
-    "verify:search-availability": "tsx scripts/verify-search-availability.ts"
+    "verify:search-availability": "tsx scripts/verify-search-availability.ts",
+    "verify:ai-support": "tsx scripts/verify-ai-support.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.122.0",
