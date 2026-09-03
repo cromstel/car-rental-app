@@ -57,7 +57,17 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# claude files
+# claude / AI-agent files (repo-wide, including mobile/ without touching its own .gitignore)
 .claude/*
 CLAUDE.md
 MEMORY.md
+AGENTS.md
+mobile/.claude/*
+mobile/AGENTS.md
+
+# internal project-startup / handover docs — agent-facing, not for the public remote
+DOCS.md
+DOCUMENTATION_HANDOVER.md
+PROGRESS.md
+SETUP.md
+TODO-CHECKLIST.md
