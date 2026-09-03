@@ -114,6 +114,10 @@
     "typescript": "^5",
     "vitest": "^4.1.11"
   },
+  "overrides": {
+    "deepmerge-ts": "^8.0.2",
+    "mysql2": "^3.24.3"
+  },
   "allowScripts": {
     "better-sqlite3@12.11.1": true,
     "better-sqlite3@13.0.3": true
