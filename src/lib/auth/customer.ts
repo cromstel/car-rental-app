@@ -3,6 +3,7 @@ import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { createAuthMiddleware, APIError } from 'better-auth/api';
 import { nextCookies } from 'better-auth/next-js';
 import { emailOTP, twoFactor } from 'better-auth/plugins';
+import { expo } from '@better-auth/expo';
 
 import { prisma } from '@/lib/db/prisma';
 import { assertNotLockedOut, recordLoginAttempt } from '@/lib/auth/account-lockout';
@@ -43,6 +44,18 @@ export const customerAuth = betterAuth({
   appName: 'CIT Car Rentals',
   basePath: '/api/auth/customer',
   database: prismaAdapter(prisma, { provider: 'sqlite' }),
+
+  // The mobile app's deep-link scheme (registered in mobile/app.json) plus
+  // Expo's own dev-time schemes — needed for the expo() plugin's OAuth/
+  // email-verification deep-link callback to be trusted. Web requests are
+  // unaffected: Better Auth's own BETTER_AUTH_URL-based origin check still
+  // applies to those independently of this list.
+  trustedOrigins: [
+    'citcarrentals://',
+    ...(process.env.NODE_ENV !== 'production'
+      ? ['exp://', 'exp://**', 'exp://192.168.*.*:*/**']
+      : []),
+  ],
 
   advanced: {
     // Distinct from the staff realm's `cit-staff` prefix — see the long
@@ -173,6 +186,11 @@ export const customerAuth = betterAuth({
         },
       },
     }),
+    // Mobile (Expo) session bridge — issues bearer tokens the RN app
+    // stores via expo-secure-store, since RN has no browser cookie jar.
+    // Web sessions are untouched: this plugin only activates for requests
+    // carrying Better Auth's Expo-client headers.
+    expo(),
     nextCookies(), // must stay last, per Better Auth's own docs
   ],
 
