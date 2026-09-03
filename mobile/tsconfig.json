@@ -1,0 +1,72 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@/assets/*": [
+        "./assets/*"
+      ],
+      "@shared/types": [
+        "../src/types"
+      ],
+      "@shared/types/*": [
+        "../src/types/*"
+      ],
+      "@shared/booking/availability": [
+        "../src/lib/booking/availability.ts"
+      ],
+      "@shared/booking/cancellation": [
+        "../src/lib/booking/cancellation.ts"
+      ],
+      "@shared/booking/eligibility": [
+        "../src/lib/booking/eligibility.ts"
+      ],
+      "@shared/booking/inspection": [
+        "../src/lib/booking/inspection.ts"
+      ],
+      "@shared/pricing": [
+        "../src/lib/pricing/index.ts"
+      ],
+      "@shared/pricing/config": [
+        "../src/lib/pricing/config.ts"
+      ],
+      "@shared/tax": [
+        "../src/lib/tax/index.ts"
+      ],
+      "@shared/holidays": [
+        "../src/lib/holidays/ghana.ts"
+      ],
+      "@shared/payments/invoice": [
+        "../src/lib/payments/invoice.ts"
+      ],
+
+      // Exact-string overrides (not wildcards) — the shared files above
+      // contain their own internal `@/lib/...`/`@/types/...` imports,
+      // written from the web app's perspective where `@/` means its own
+      // `src/`. TS resolves the most specific match first, so these four
+      // literal entries redirect just those specifiers to the same web-app
+      // files, without touching what `@/*` means for mobile's own code.
+      "@/lib/pricing": [
+        "../src/lib/pricing/index.ts"
+      ],
+      "@/lib/tax": [
+        "../src/lib/tax/index.ts"
+      ],
+      "@/lib/holidays/ghana": [
+        "../src/lib/holidays/ghana.ts"
+      ],
+      "@/types/fee": [
+        "../src/types/fee.ts"
+      ]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts"
+  ]
+}
