@@ -2,6 +2,12 @@
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
     "strict": true,
+    // Lets tsc resolve `./providers` to the right platform-suffixed file
+    // (providers.ios.ts / providers.android.ts / providers.ts) — the
+    // Smile ID SDK's own documented requirement for its provider-selection
+    // pattern (each ML provider package crashes at import time on the
+    // wrong platform, per @smileid/usesmileid's README).
+    "moduleSuffixes": [".ios", ".android", ""],
     "paths": {
       "@/*": [
         "./src/*"

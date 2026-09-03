@@ -129,15 +129,30 @@ export const verifySmileIdWebhookSignature = (
   return crypto.timingSafeEqual(computedBuffer, providedBuffer);
 };
 
-/** Map Smile ID's webhook result to a verification status. */
+/**
+ * Map Smile ID's webhook result to a verification status. Real webhook
+ * `status` vocabulary (confirmed against Smile ID's own webhook-payload
+ * docs): clear | attention | block | error | processing — not just
+ * "clear"/other as originally assumed. `block` is a definite rejection,
+ * not something to leave stuck in PENDING waiting for a human to notice.
+ */
 export const mapSmileIdResultToStatus = (
   payload: Record<string, unknown>,
 ): SmileIdVerificationStatus => {
+  // Fraud flag always forces manual review, regardless of status.
+  if (payload.fraud) return 'PENDING';
+
   const status = payload.status as string | undefined;
 
-  if (status === 'clear' && !payload.fraud) {
-    return 'VERIFIED';
+  switch (status) {
+    case 'clear':
+      return 'VERIFIED';
+    case 'block':
+      return 'REJECTED';
+    case 'attention':
+    case 'error':
+    case 'processing': // should never arrive as a terminal webhook status, but default safe
+    default:
+      return 'PENDING';
   }
-
-  return 'PENDING';
 };

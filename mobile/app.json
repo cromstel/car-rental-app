@@ -8,7 +8,11 @@
     "scheme": "citcarrentals",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "deploymentTarget": "16.4",
+      "infoPlist": {
+        "NSCameraUsageDescription": "We use the camera to capture your selfie and ID document for identity verification."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -17,7 +21,10 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "compileSdkVersion": 37,
+      "minSdkVersion": 26,
+      "permissions": ["CAMERA"]
     },
     "web": {
       "output": "static",
@@ -33,7 +40,12 @@
           "imageWidth": 76
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "react-native-quick-crypto",
+      "@smileid/usesmileid_mlkit_face",
+      "@smileid/usesmileid_mlkit_document",
+      "@smileid/usesmileid_vision_face",
+      "@smileid/usesmileid_vision_document"
     ],
     "experiments": {
       "typedRoutes": true,
