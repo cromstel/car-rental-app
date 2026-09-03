@@ -1,12 +1,19 @@
 import { Redirect, Tabs } from 'expo-router';
+import { ActivityIndicator, View } from 'react-native';
 
 import { useSession } from '@/lib/session/session-context';
 
-/** Session-guarded tab area. Phase 1: session is always 'unauthenticated'
- * (stub), so this always redirects out — verified reachable once Phase 2
- * wires a real session. */
+/** Session-guarded tab area. */
 export default function AppLayout() {
   const { status } = useSession();
+
+  if (status === 'loading') {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator />
+      </View>
+    );
+  }
 
   if (status !== 'authenticated') return <Redirect href="/(auth)/login" />;
 
