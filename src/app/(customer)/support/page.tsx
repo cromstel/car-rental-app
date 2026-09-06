@@ -1,6 +1,6 @@
 import { requireCustomerSession } from '@/lib/auth/require-customer-session';
 import { ChatWidget } from '@/components/support/chat-widget';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { MessageSquare, Clock, AlertCircle } from 'lucide-react';
 
 export const metadata = {
@@ -8,7 +8,7 @@ export const metadata = {
   description: 'Get help from our AI support agent or escalate to a human agent',
 };
 
-export default async function SupportPage() {
+const SupportPage = async () => {
   await requireCustomerSession();
 
   return (
@@ -48,7 +48,7 @@ export default async function SupportPage() {
               </div>
               <div>
                 <p className="font-semibold text-gray-900">3. Escalate if needed</p>
-                <p>For urgent or complex issues, you'll be connected to a human agent.</p>
+                <p>For urgent or complex issues, you&apos;ll be connected to a human agent.</p>
               </div>
             </CardContent>
           </Card>
@@ -96,4 +96,6 @@ export default async function SupportPage() {
       </div>
     </div>
   );
-}
+};
+
+export default SupportPage;

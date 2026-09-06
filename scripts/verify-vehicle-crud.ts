@@ -1,5 +1,6 @@
-/* eslint-disable no-console, no-bitwise -- this script IS a console report; its output
-   is the deliverable, so per-line disables would outnumber the code. */
+/* eslint-disable no-console, no-bitwise, no-lone-blocks -- this script IS a console report; its
+   output is the deliverable, so per-line disables would outnumber the code. Blocks used
+   intentionally for test structure. */
 import 'dotenv/config';
 import { createHmac } from 'node:crypto';
 
@@ -21,6 +22,13 @@ import { prisma } from '../src/lib/db/prisma';
 const BASE = process.env.VERIFY_BASE_URL ?? 'http://localhost:3000';
 const EMAIL = process.env.SEED_ADMIN_EMAIL ?? 'admin@cit-car-rentals.example';
 const PASSWORD = process.env.SEED_ADMIN_PASSWORD;
+
+if (!PASSWORD) {
+  console.error(
+    'SEED_ADMIN_PASSWORD must be set to a non-empty value (set it in .env, dev/staging only) — aborting rather than attempting a login with an empty password.',
+  );
+  process.exit(1);
+}
 
 let failures = 0;
 const check = (label: string, actual: unknown, expected: unknown) => {
@@ -223,7 +231,7 @@ const main = async () => {
       const [branch2] = await prisma.branch.findMany({ take: 1 });
       await setRole('FLEET_MANAGER', branch2.id);
       // Session persists with new role
-      const createRes = await call('/api/vehicles', {
+      const fmCreateRes = await call('/api/vehicles', {
         method: 'POST',
         body: JSON.stringify({
           branchId: branch2.id,
@@ -239,10 +247,10 @@ const main = async () => {
           gpsProvider: 'TRAMIGO',
         }),
       });
-      check('FLEET_MANAGER can POST /api/vehicles', createRes.status, 201);
+      check('FLEET_MANAGER can POST /api/vehicles', fmCreateRes.status, 201);
 
-      if (createRes.status === 201) {
-        const created = (await createRes.json()) as { vehicle: { id: string } };
+      if (fmCreateRes.status === 201) {
+        const created = (await fmCreateRes.json()) as { vehicle: { id: string } };
         const fmVehicleId = created.vehicle?.id;
 
         // Edit as FM
@@ -267,7 +275,7 @@ const main = async () => {
       const [branch3] = await prisma.branch.findMany({ take: 1 });
       await setRole('STAFF', branch3.id);
 
-      const createRes = await call('/api/vehicles', {
+      const staffCreateRes = await call('/api/vehicles', {
         method: 'POST',
         body: JSON.stringify({
           branchId: branch3.id,
@@ -283,7 +291,9 @@ const main = async () => {
           gpsProvider: 'CARTRACK',
         }),
       });
-      const redirectsToUnauth = createRes.headers.get('location')?.includes('/admin/unauthorized');
+      const redirectsToUnauth = staffCreateRes.headers
+        .get('location')
+        ?.includes('/admin/unauthorized');
       check('STAFF POST /api/vehicles redirected to unauthorized', redirectsToUnauth, true);
 
       // Restore ADMIN role

@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -58,7 +58,11 @@ const CreateUserDialog = () => {
     resolver: zodResolver(createStaffUserSchema),
     defaultValues: { fullName: '', email: '', role: 'STAFF', department: 'OPERATIONS' },
   });
-  const role = form.watch('role');
+  // `useWatch` rather than `form.watch()`: watch() returns a fresh function
+  // the React Compiler can't memoize, so it bails out of optimizing this
+  // whole component. useWatch subscribes to just this field and is the
+  // memoization-safe equivalent.
+  const role = useWatch({ control: form.control, name: 'role' });
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {

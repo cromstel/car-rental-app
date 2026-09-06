@@ -1,0 +1,20 @@
+# Normalize line endings: all text files are stored and checked out as LF
+# so format:check (prettier endOfLine: "lf") behaves identically on every
+# OS, including Windows checkouts with core.autocrlf enabled.
+* text=auto eol=lf
+
+# Windows batch scripts must stay CRLF to run correctly in cmd.exe.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets — never line-normalize or diff as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ico binary
+*.db binary
+*.pdf binary

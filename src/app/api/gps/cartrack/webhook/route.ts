@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 
 import { ingestVehicleFix } from '@/lib/gps/ingest';
+import { verifyWebhookSignature } from '@/lib/gps/webhook-verification';
 
 /**
  * Cartrack push webhook — receives a location fix and hands it to the
@@ -16,13 +17,15 @@ import { ingestVehicleFix } from '@/lib/gps/ingest';
  * still throw "not yet implemented". `{ deviceId, lat, lng, speedKph?,
  * timestamp? }` is a reasonable guess at a webhook body, not a verified
  * one. **Before this goes live: (1) replace this shape with Cartrack's
- * actual push-webhook payload once their docs are reachable, and (2) add
- * signature verification** — there is no `CARTRACK_WEBHOOK_SECRET` in the
- * env registry (src/lib/env/registry.ts) because the verification scheme
- * isn't known yet either, so right now ANY caller who finds this URL can
- * inject fake vehicle positions and trigger geofence incidents. Compare
- * to /api/payments/paystack/webhook, which does verify — this route
- * should end up looking like that one.
+ * actual push-webhook payload once their docs are reachable, and (2)
+ * confirm the signature header name** — the scheme here delegates to
+ * lib/gps/webhook-verification.ts (HMAC-SHA256 over the raw body, secret
+ * in CARTRACK_WEBHOOK_SECRET), but `x-cartrack-signature` is a
+ * placeholder modelled on Paystack's `x-paystack-signature`, not a
+ * vendor-published header. Until verification was added, ANY caller who
+ * found this URL could inject fake vehicle positions and trigger geofence
+ * incidents; now a request without a valid signature is rejected 401 and
+ * a missing secret is a loud 500.
  */
 const fixSchema = z.object({
   deviceId: z.string().min(1),
@@ -33,7 +36,35 @@ const fixSchema = z.object({
 });
 
 export const POST = async (request: NextRequest) => {
-  const body = await request.json().catch(() => null);
+  // Signature first, parse second — the HMAC is over the RAW body.
+  const rawBody = await request.text();
+  const signature = request.headers.get('x-cartrack-signature');
+
+  let signatureValid: boolean;
+  try {
+    signatureValid = verifyWebhookSignature({
+      rawBody,
+      signatureHeader: signature,
+      secretEnvName: 'CARTRACK_WEBHOOK_SECRET',
+    });
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'Webhook secret not configured' },
+      { status: 500 },
+    );
+  }
+
+  if (!signatureValid) {
+    return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
+  }
+
+  let body: unknown;
+  try {
+    body = JSON.parse(rawBody);
+  } catch {
+    return NextResponse.json({ error: 'Malformed JSON' }, { status: 400 });
+  }
+
   const parsed = fixSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });

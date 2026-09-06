@@ -2,12 +2,14 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 
 import { ingestVehicleFix } from '@/lib/gps/ingest';
+import { verifyWebhookSignature } from '@/lib/gps/webhook-verification';
 
 /**
  * Tramigo push webhook — same pipeline as the Cartrack webhook (see that
  * route's header comment for the full rationale, the placeholder-payload
- * caveat, and the missing-signature-verification warning, all of which
- * apply here identically). Kept as a separate route per vendor rather
+ * caveat, and the signature-scheme caveat, all of which apply here
+ * identically, with `x-tramigo-signature`/`TRAMIGO_WEBHOOK_SECRET` in the
+ * Cartrack route's roles). Kept as a separate route per vendor rather
  * than one shared `[provider]` route because the two vendors' actual push
  * formats will very likely differ once their real docs are available, and
  * a shared route would have to branch on it anyway.
@@ -21,7 +23,35 @@ const fixSchema = z.object({
 });
 
 export const POST = async (request: NextRequest) => {
-  const body = await request.json().catch(() => null);
+  // Signature first, parse second — the HMAC is over the RAW body.
+  const rawBody = await request.text();
+  const signature = request.headers.get('x-tramigo-signature');
+
+  let signatureValid: boolean;
+  try {
+    signatureValid = verifyWebhookSignature({
+      rawBody,
+      signatureHeader: signature,
+      secretEnvName: 'TRAMIGO_WEBHOOK_SECRET',
+    });
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'Webhook secret not configured' },
+      { status: 500 },
+    );
+  }
+
+  if (!signatureValid) {
+    return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
+  }
+
+  let body: unknown;
+  try {
+    body = JSON.parse(rawBody);
+  } catch {
+    return NextResponse.json({ error: 'Malformed JSON' }, { status: 400 });
+  }
+
   const parsed = fixSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });

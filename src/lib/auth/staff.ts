@@ -6,6 +6,7 @@ import { twoFactor } from 'better-auth/plugins';
 
 import { prisma } from '@/lib/db/prisma';
 import { assertNotLockedOut, recordLoginAttempt } from '@/lib/auth/account-lockout';
+import { STAFF_COOKIE_PREFIX } from '@/lib/auth/cookies';
 import { sendEmail } from '@/lib/notifications/email';
 
 /**
@@ -57,7 +58,7 @@ export const staffAuth = betterAuth({
     // a cookie collision. Distinct prefixes keep the two realms genuinely
     // independent, which is the whole point of running two instances
     // (see this file's header and PROGRESS.md).
-    cookiePrefix: 'cit-staff',
+    cookiePrefix: STAFF_COOKIE_PREFIX,
   },
 
   user: {
