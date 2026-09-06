@@ -40,6 +40,13 @@ const BASE = process.env.VERIFY_BASE_URL ?? 'http://localhost:3000';
 const EMAIL = process.env.SEED_ADMIN_EMAIL ?? 'admin@cit-car-rentals.example';
 const PASSWORD = process.env.SEED_ADMIN_PASSWORD;
 
+if (!PASSWORD) {
+  console.error(
+    'SEED_ADMIN_PASSWORD must be set to a non-empty value (set it in .env, dev/staging only) — aborting rather than attempting a login with an empty password.',
+  );
+  process.exit(1);
+}
+
 let failures = 0;
 const check = (label: string, actual: unknown, expected: unknown) => {
   const ok = JSON.stringify(actual) === JSON.stringify(expected);

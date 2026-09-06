@@ -192,22 +192,25 @@ const seedFeeRules = async () => {
   console.log(`Seeded ${rules.length} fee rules (starting values — review in Admin → Pricing)`);
 };
 
-const seedFirstAdministrator = async () => {
+/**
+ * Returns whether an administrator exists after this runs. `main` turns a
+ * `false` into a loud, non-zero exit: reference data seeding "succeeding"
+ * while quietly leaving no way to log in is the exact failure this project
+ * already hit once (see the note below on `disableSignUp`), and a warning
+ * buried in passing output is how it went unnoticed.
+ */
+const seedFirstAdministrator = async (): Promise<boolean> => {
   const email = process.env.SEED_ADMIN_EMAIL ?? 'admin@cit-car-rentals.example';
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) {
     // eslint-disable-next-line no-console
     console.log(`Administrator ${email} already exists — skipping`);
-    return;
+    return true;
   }
 
   const password = process.env.SEED_ADMIN_PASSWORD;
   if (!password) {
-    // eslint-disable-next-line no-console
-    console.warn(
-      'SEED_ADMIN_PASSWORD not set — skipping first-Administrator seed. Set it in .env to bootstrap a login (dev/staging only; never commit a real value).',
-    );
-    return;
+    return false;
   }
 
   // Provisioned by writing the User + credential rows directly, NOT via
@@ -259,6 +262,7 @@ const seedFirstAdministrator = async () => {
   console.log(
     `Seeded first Administrator: ${email} — enroll MFA on first login (mandatory, IMPLEMENT.md §12)`,
   );
+  return true;
 };
 
 const main = async () => {
@@ -266,7 +270,25 @@ const main = async () => {
   await seedVehicleTypes();
   await seedTaxRules();
   await seedFeeRules();
-  await seedFirstAdministrator();
+  const hasAdministrator = await seedFirstAdministrator();
+
+  if (!hasAdministrator) {
+    // Reference data seeded fine, but there is no way to log in — fail
+    // loudly and non-zero rather than exiting 0 on a half-usable install.
+    /* eslint-disable no-console */
+    console.error('');
+    console.error('  ⚠  NO ADMINISTRATOR WAS CREATED — you cannot log in to the dashboard.');
+    console.error('');
+    console.error('     SEED_ADMIN_PASSWORD is not set, so the first-Administrator seed was');
+    console.error('     skipped. Reference data (branches, vehicle types, tax and fee rules)');
+    console.error('     was seeded successfully.');
+    console.error('');
+    console.error('     Fix: set SEED_ADMIN_PASSWORD (min 12 chars) in .env, then re-run');
+    console.error('     `npm run db:seed`. Dev/staging only — never commit a real value.');
+    console.error('');
+    /* eslint-enable no-console */
+    process.exitCode = 1;
+  }
 };
 
 main()

@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -61,7 +61,11 @@ export const GeofenceForm = ({ onSuccess }: { onSuccess?: () => void }) => {
     },
   });
 
-  const kind = form.watch('kind');
+  // `useWatch` rather than `form.watch()`: watch() returns a fresh function
+  // the React Compiler can't memoize, so it bails out of optimizing this
+  // whole component. useWatch subscribes to just this field and is the
+  // memoization-safe equivalent.
+  const kind = useWatch({ control: form.control, name: 'kind' });
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {

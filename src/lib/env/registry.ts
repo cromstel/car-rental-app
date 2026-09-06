@@ -200,6 +200,22 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
     requirement: 'feature',
     description: 'Tramigo account identifier.',
   },
+  {
+    name: 'CARTRACK_WEBHOOK_SECRET',
+    group: 'GPS tracking',
+    requirement: 'feature',
+    secret: true,
+    description:
+      'HMAC-SHA256 verification of Cartrack push webhooks (lib/gps/webhook-verification.ts). Header name (x-cartrack-signature) is a documented placeholder until Cartrack docs are reachable (TODO-CHECKLIST.md §8) — same caveat as the placeholder payload shape — but the secret is real: unset, every Cartrack webhook 500s as a deployment fault. Get from the Cartrack webhook configuration.',
+  },
+  {
+    name: 'TRAMIGO_WEBHOOK_SECRET',
+    group: 'GPS tracking',
+    requirement: 'feature',
+    secret: true,
+    description:
+      'Same role as CARTRACK_WEBHOOK_SECRET for the Tramigo push webhook (x-tramigo-signature). Get from the Tramigo webhook configuration.',
+  },
 
   // --- AI support agent -------------------------------------------------
   {

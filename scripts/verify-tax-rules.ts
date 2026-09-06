@@ -1,5 +1,6 @@
-/* eslint-disable no-console, no-bitwise -- this script IS a console report; its output
-   is the deliverable, so per-line disables would outnumber the code. */
+/* eslint-disable no-console, no-bitwise, no-lone-blocks, no-restricted-syntax, no-await-in-loop --
+   this script IS a console report; its output is the deliverable, so per-line disables would
+   outnumber the code. Loops and blocks used intentionally for test structure. */
 import 'dotenv/config';
 import { createHmac } from 'node:crypto';
 
@@ -21,6 +22,13 @@ import { prisma } from '../src/lib/db/prisma';
 const BASE = process.env.VERIFY_BASE_URL ?? 'http://localhost:3000';
 const EMAIL = process.env.SEED_ADMIN_EMAIL ?? 'admin@cit-car-rentals.example';
 const PASSWORD = process.env.SEED_ADMIN_PASSWORD;
+
+if (!PASSWORD) {
+  console.error(
+    'SEED_ADMIN_PASSWORD must be set to a non-empty value (set it in .env, dev/staging only) — aborting rather than attempting a login with an empty password.',
+  );
+  process.exit(1);
+}
 
 let failures = 0;
 const check = (label: string, actual: unknown, expected: unknown) => {
@@ -243,14 +251,16 @@ const main = async () => {
       await setRole('STAFF', null);
 
       // Try to create
-      const createRes = await call('/api/tax-rules', {
+      const unauthorizedCreateRes = await call('/api/tax-rules', {
         method: 'POST',
         body: JSON.stringify({
           name: `Unauthorized-${Date.now()}`,
           ratePct: '20.0',
         }),
       });
-      const redirectsToUnauth = createRes.headers.get('location')?.includes('/admin/unauthorized');
+      const redirectsToUnauth = unauthorizedCreateRes.headers
+        .get('location')
+        ?.includes('/admin/unauthorized');
       check('STAFF POST /api/tax-rules redirected to unauthorized', redirectsToUnauth, true);
 
       // Restore to ADMIN

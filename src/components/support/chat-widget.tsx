@@ -87,11 +87,8 @@ export const ChatWidget = ({
     sendMessageMutation.mutate(input);
   };
 
-  // Update local messages when conversation data loads
-  if (conversationData && messages.length === 0) {
-    setMessages(conversationData.messages);
-  }
-
+  // Prefer locally-appended messages once the user has sent any; before that,
+  // fall back to the persisted conversation history from the query.
   const displayMessages = messages.length > 0 ? messages : (conversationData?.messages ?? []);
 
   return (

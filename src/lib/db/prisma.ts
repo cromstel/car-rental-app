@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
-import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
+
+import { selectAdapter } from '@/lib/db/adapter';
 
 /**
  * Prisma client singleton — IMPLEMENT.md §2 ("Prisma client singleton,
@@ -16,10 +17,28 @@ import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
  *
  * The dev adapter is better-sqlite3, matching prisma/schema.prisma's
  * `sqlite` provider. Production runs MySQL against
- * prisma/schema.mysql.prisma, whose adapter is `@prisma/adapter-mariadb`
- * (Prisma's MySQL-compatible adapter) — wire that in when the production
- * datasource is provisioned, selecting on `DATABASE_URL`'s protocol rather
- * than on NODE_ENV, so a staging box pointed at MySQL behaves correctly.
+ * prisma/schema.mysql.prisma via `@prisma/adapter-mariadb` (Prisma's
+ * MySQL-compatible adapter). `selectAdapter` below picks between them on
+ * `DATABASE_URL`'s protocol rather than on NODE_ENV, so a staging box
+ * pointed at MySQL behaves correctly, and a production box accidentally
+ * pointed at a SQLite file does too instead of silently mismatching.
+ *
+ * THE ADAPTER IS ONLY HALF OF IT — the GENERATED CLIENT is provider-bound
+ * too. Pairing this file's MySQL branch with a client generated from
+ * prisma/schema.prisma (sqlite) fails at construction with "The Driver
+ * Adapter `@prisma/adapter-mariadb`, based on `mysql`, is not compatible
+ * with the provider `sqlite` specified in the Prisma schema" — verified,
+ * not theoretical. A production deploy must therefore run
+ * `npm run db:generate:mysql` (generates against schema.mysql.prisma)
+ * BEFORE `npm run build`, or the MySQL branch throws on first use no
+ * matter how correct DATABASE_URL is.
+ *
+ * NOT YET EXERCISED AGAINST A REAL MySQL INSTANCE — no MySQL server has
+ * been reachable from any environment this was written in. Adapter
+ * selection is unit-verified for all four protocol cases; actually
+ * connecting is not. Run `npm run db:generate:mysql` +
+ * `npm run db:migrate:deploy:mysql` and exercise a read/write against a
+ * real instance before trusting it in production.
  */
 declare global {
   // eslint-disable-next-line vars-on-top -- `var` is required syntax inside `declare global`, not a real binding
@@ -35,7 +54,7 @@ if (!databaseUrl) {
 
 const createPrismaClient = (): PrismaClient =>
   new PrismaClient({
-    adapter: new PrismaBetterSqlite3({ url: databaseUrl }),
+    adapter: selectAdapter(databaseUrl),
     log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
   });
 

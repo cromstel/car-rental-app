@@ -12,7 +12,7 @@ export const metadata = {
   description: 'View and manage customer support conversations',
 };
 
-export default async function SupportConversationsPage() {
+const SupportConversationsPage = async () => {
   await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'ADMIN');
 
   const conversations = await prisma.supportConversation.findMany({
@@ -168,4 +168,6 @@ export default async function SupportConversationsPage() {
       </Card>
     </div>
   );
-}
+};
+
+export default SupportConversationsPage;

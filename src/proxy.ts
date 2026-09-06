@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
+import { STAFF_SESSION_COOKIE } from '@/lib/auth/cookies';
+
 /**
  * Next.js 16 renamed `middleware.ts` to `proxy.ts` (functionality
  * unchanged — see node_modules/next/dist/docs/01-app/api-reference/
@@ -19,14 +21,14 @@ import { NextResponse, type NextRequest } from 'next/server';
 const ADMIN_PREFIX = '/admin';
 
 // The STAFF realm's session cookie specifically — `cit-staff` is the
-// `advanced.cookiePrefix` set in lib/auth/staff.ts. It must not be the
-// customer realm's cookie: gating /admin/* on a customer session would let
-// any signed-in customer past this filter (harmless on its own, since the
-// real check re-runs server-side, but it makes this filter meaningless),
-// and before the two realms were given distinct prefixes both wrote the
-// same `better-auth.session_token` name, so this check could not tell them
-// apart at all.
-const STAFF_SESSION_COOKIE = 'cit-staff.session_token';
+// advanced.cookiePrefix set in lib/auth/staff.ts (the name itself lives in
+// lib/auth/cookies.ts so the proxy can never drift from the auth config).
+// It must not be the customer realm's cookie: gating /admin/* on a
+// customer session would let any signed-in customer past this filter
+// (harmless on its own, since the real check re-runs server-side, but it
+// makes this filter meaningless), and before the two realms were given
+// distinct prefixes both wrote the same `better-auth.session_token` name,
+// so this check could not tell them apart at all.
 
 // Reachable without an existing staff session — these are the pages the
 // server-side gates REDIRECT TO. `admin/(dashboard)/layout.tsx` keeps them

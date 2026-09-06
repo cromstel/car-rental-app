@@ -93,7 +93,6 @@ const main = async () => {
   });
 
   // If registration failed due to CAPTCHA, sign in instead
-  let testCustomerId: string | null = null;
   if (registerRes.status === 400) {
     // CAPTCHA failed, just create a test customer in DB and sign in
     const testCustomer = await prisma.customer.create({
@@ -111,7 +110,6 @@ const main = async () => {
         verificationStatus: 'VERIFIED',
       },
     });
-    testCustomerId = testCustomer.id;
 
     // Manually create auth account (simulating what registration would do)
     const { customerAuth } = await import('@/lib/auth/customer');
@@ -176,7 +174,7 @@ const main = async () => {
         conversationId = data.conversationId;
         check('response has conversationId', typeof conversationId, 'string');
         check('response has reply text', typeof data.reply, 'string');
-        check('reply is not empty', data.reply?.length ?? 0 > 0, true);
+        check('reply is not empty', (data.reply?.length ?? 0) > 0, true);
         check('escalated is false (normal message)', data.escalated, false);
       } else {
         console.error(`Chat request failed: ${res.status}`);
@@ -230,7 +228,7 @@ const main = async () => {
     if (res.status === 200) {
       const data = (await res.json()) as { escalated: boolean; reply: string };
       check('escalated flag set to true', data.escalated, true);
-      check('escalation reply is not empty', data.reply?.length ?? 0 > 0, true);
+      check('escalation reply is not empty', (data.reply?.length ?? 0) > 0, true);
     }
   }
 

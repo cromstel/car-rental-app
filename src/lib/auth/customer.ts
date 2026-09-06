@@ -7,6 +7,7 @@ import { expo } from '@better-auth/expo';
 
 import { prisma } from '@/lib/db/prisma';
 import { assertNotLockedOut, recordLoginAttempt } from '@/lib/auth/account-lockout';
+import { CUSTOMER_COOKIE_PREFIX } from '@/lib/auth/cookies';
 import { sendEmail } from '@/lib/notifications/email';
 import { sendSms } from '@/lib/notifications/sms';
 
@@ -62,7 +63,7 @@ export const customerAuth = betterAuth({
     // note in lib/auth/staff.ts for why sharing Better Auth's default
     // `better-auth` prefix across two instances on one domain is a real
     // session-clobbering bug rather than a cosmetic detail.
-    cookiePrefix: 'cit-customer',
+    cookiePrefix: CUSTOMER_COOKIE_PREFIX,
   },
 
   user: {
