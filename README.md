@@ -47,7 +47,7 @@ npm run db:generate   # generate the Prisma client
 npm run db:migrate    # create/patch dev.db
 npm run db:seed       # reference data + first administrator
 
-npm run dev           # http://localhost:3000
+npm run dev           # http://localhost:3005
 ```
 
 `npm run db:seed` exits non-zero and says so loudly if `SEED_ADMIN_PASSWORD`

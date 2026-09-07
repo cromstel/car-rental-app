@@ -22,7 +22,7 @@ import { staffAuth } from '../src/lib/auth/staff';
  * D3 — Auth security (account lockout, password reset tokens, MFA mandatory)
  */
 
-const BASE = process.env.VERIFY_BASE_URL ?? 'http://localhost:3000';
+const BASE = process.env.VERIFY_BASE_URL ?? 'http://localhost:3005';
 const EMAIL = process.env.SEED_ADMIN_EMAIL ?? 'admin@cit-car-rentals.example';
 const PASSWORD = process.env.SEED_ADMIN_PASSWORD;
 

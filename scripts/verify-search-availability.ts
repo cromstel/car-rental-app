@@ -19,7 +19,7 @@ import { prisma } from '../src/lib/db/prisma';
  * credit-limit warnings.
  */
 
-const BASE = process.env.VERIFY_BASE_URL ?? 'http://localhost:3000';
+const BASE = process.env.VERIFY_BASE_URL ?? 'http://localhost:3005';
 
 let failures = 0;
 const check = (label: string, actual: unknown, expected: unknown) => {

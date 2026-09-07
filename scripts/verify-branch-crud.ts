@@ -18,7 +18,7 @@ import { prisma } from '../src/lib/db/prisma';
  * (via PATCH), and authorization gating for non-Admin roles.
  */
 
-const BASE = process.env.VERIFY_BASE_URL ?? 'http://localhost:3000';
+const BASE = process.env.VERIFY_BASE_URL ?? 'http://localhost:3005';
 const EMAIL = process.env.SEED_ADMIN_EMAIL ?? 'admin@cit-car-rentals.example';
 const PASSWORD = process.env.SEED_ADMIN_PASSWORD;
 
