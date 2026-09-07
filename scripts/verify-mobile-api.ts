@@ -23,7 +23,7 @@ import { executeReturnInspection } from '../src/lib/booking/execute-inspection';
  *  - GET /api/support/conversations — lists only the caller's own threads
  */
 
-const BASE = process.env.VERIFY_BASE_URL ?? 'http://localhost:3000';
+const BASE = process.env.VERIFY_BASE_URL ?? 'http://localhost:3005';
 const PREFIX = 'verify-mobapi';
 
 let failures = 0;
