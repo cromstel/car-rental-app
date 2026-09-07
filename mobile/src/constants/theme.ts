@@ -15,6 +15,13 @@ export const Colors = {
     backgroundSelected: '#E0E1E6',
     textSecondary: '#60646C',
     destructive: '#DC2626',
+    primary: '#208AEF',
+    // Label colour on a filled primary surface. Deliberately NOT `background`
+    // — that flips to black in dark mode and would put black text on the blue
+    // button. This stays white in both schemes because the button fill does.
+    primaryForeground: '#FFFFFF',
+    border: '#D4D6DA',
+    success: '#15803D',
   },
   dark: {
     text: '#ffffff',
@@ -23,6 +30,10 @@ export const Colors = {
     backgroundSelected: '#2E3135',
     textSecondary: '#B0B4BA',
     destructive: '#F87171',
+    primary: '#4DA3FF',
+    primaryForeground: '#FFFFFF',
+    border: '#3A3D42',
+    success: '#4ADE80',
   },
 } as const;
 
