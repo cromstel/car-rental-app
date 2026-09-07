@@ -27,3 +27,36 @@ export const apiFetch = async (path: string, init: RequestInit = {}): Promise<Re
     },
   });
 };
+
+/** Thrown by `apiJson`, carrying the HTTP status so callers can branch on it. */
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+/**
+ * `apiFetch` + JSON + error unwrapping, in one place.
+ *
+ * Surfaces the SERVER'S OWN message rather than a generic failure string:
+ * these routes refuse with specific, useful reasons ("Live tracking is only
+ * available while a rental is active", an eligibility refusal, a 409 on a
+ * double-booked vehicle), and flattening those into "Request failed" throws
+ * away the only part the customer can act on.
+ */
+export const apiJson = async <T>(path: string, init: RequestInit = {}): Promise<T> => {
+  const response = await apiFetch(path, init);
+
+  if (!response.ok) {
+    const body = (await response.json().catch(() => ({}))) as { error?: unknown };
+    const message =
+      typeof body.error === 'string' ? body.error : `Request failed (${response.status})`;
+    throw new ApiError(message, response.status);
+  }
+
+  return (await response.json()) as T;
+};
