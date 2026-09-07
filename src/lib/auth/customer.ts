@@ -172,7 +172,13 @@ export const customerAuth = betterAuth({
       // so a customer who opted into MFA could never finish enrolling.
       schema: {
         user: { fields: { twoFactorEnabled: 'mfaEnabled' } },
-        twoFactor: { modelName: 'customerTwoFactor', fields: { userId: 'customerId' } },
+        // `userId: 'userId'` — deliberately the identity mapping, matching
+        // lib/auth/staff.ts exactly. The plugin's field mapping is shared
+        // process-wide across both auth instances, so a `customerId` remap
+        // here leaked into StaffTwoFactor queries and broke staff MFA
+        // enrollment outright. See the long note on model
+        // CustomerTwoFactor in prisma/schema.prisma.
+        twoFactor: { modelName: 'customerTwoFactor', fields: { userId: 'userId' } },
       },
       otpOptions: {
         async sendOTP({ user, otp }) {

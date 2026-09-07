@@ -99,17 +99,36 @@ model CustomerVerificationToken {
 // secret. `twoFactorEnabled` is remapped in the plugin's schema option to
 // write directly into Customer.mfaEnabled — one source of truth for "is
 // MFA on," no duplicated boolean.
+// The FK column is `userId`, NOT `customerId`, even though it points at
+// Customer — and that is load-bearing, not an oversight.
+//
+// Better Auth's twoFactor plugin registers its field mapping under the
+// plugin's own logical model name, which is shared process-wide across
+// BOTH auth instances (lib/auth/customer.ts and lib/auth/staff.ts). When
+// this table used `customerId` and staff's used `userId`, whichever
+// instance initialised first won, and the other realm's queries were built
+// with the wrong column name. Reproduced: on a fresh server, staff MFA
+// enrollment succeeded; after a single customer-realm request had been
+// served, the identical enrollment failed with a
+// PrismaClientValidationError (`where: { customerId: ... }` against
+// StaffTwoFactor). Since staff MFA is mandatory and production always
+// serves customer traffic first, that meant no staff member could ever
+// finish enrolling.
+//
+// Keeping both tables on `userId` makes the shared mapping identical, so
+// whichever instance wins the race is irrelevant. Same class of bug as the
+// cookiePrefix collision documented in lib/auth/staff.ts.
 model CustomerTwoFactor {
   id                      String    @id @default(cuid())
-  customerId              String
-  customer                Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  userId                  String
+  customer                Customer  @relation(fields: [userId], references: [id], onDelete: Cascade)
   secret                  String
   backupCodes             String
   verified                Boolean   @default(true)
   failedVerificationCount Int       @default(0)
   lockedUntil             DateTime?
 
-  @@index([customerId])
+  @@index([userId])
 }
 
 // ---------------------------------------------------------------------------

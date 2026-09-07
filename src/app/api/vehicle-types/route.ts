@@ -17,9 +17,14 @@ import { paginationQuerySchema } from '@/types/common';
  * multipliers" items get set. Discount tiers (§4, 7+ day discounts) are a
  * separate model/endpoint, not covered here.
  */
+/**
+ * PUBLIC — same reasoning as `GET /api/branches`: the public /search page's
+ * vehicle-type picker reads this, and while it was `requireRole`-gated it
+ * 307'd every non-staff visitor to /admin/login. Type names and published
+ * rates are exactly what a customer needs to choose a vehicle; POST/PATCH
+ * stay Fleet Manager/Admin-only.
+ */
 export const GET = async (request: NextRequest) => {
-  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'ADMIN');
-
   const { page, pageSize } = paginationQuerySchema.parse(
     Object.fromEntries(request.nextUrl.searchParams),
   );

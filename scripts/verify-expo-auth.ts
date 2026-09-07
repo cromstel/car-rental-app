@@ -1,5 +1,9 @@
 /* eslint-disable no-console -- this script IS a console report; output is the deliverable */
 import 'dotenv/config';
+import { createHmac } from 'node:crypto';
+
+import { prisma } from '../src/lib/db/prisma';
+import { customerAuth } from '../src/lib/auth/customer';
 
 /**
  * End-to-end check of the Better Auth Expo bridge (Phase 2 of the mobile
@@ -43,6 +47,58 @@ const call = async (path: string, init: RequestInit = {}) =>
       ...(init.headers ?? {}),
     },
   });
+
+/** Cookie-jar client, so a signed-in customer can be held across calls. */
+const makeClient = () => {
+  const jar = new Map<string, string>();
+  return async (path: string, init: RequestInit = {}) => {
+    const response = await fetch(`${BASE}${path}`, {
+      ...init,
+      redirect: 'manual',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: BASE,
+        ...(jar.size ? { Cookie: [...jar.entries()].map(([k, v]) => `${k}=${v}`).join('; ') } : {}),
+        ...(init.headers ?? {}),
+      },
+    });
+    response.headers.getSetCookie?.().forEach((raw) => {
+      const [pair] = raw.split(';');
+      const i = pair.indexOf('=');
+      jar.set(pair.slice(0, i), pair.slice(i + 1));
+    });
+    return response;
+  };
+};
+
+/**
+ * RFC 6238 TOTP — acts as the authenticator app. Same implementation as
+ * scripts/verify-authorization.ts (copied rather than shared, matching this
+ * project's per-script self-containment convention).
+ */
+/* eslint-disable no-bitwise -- RFC 6238 §5.3 dynamic truncation */
+const totp = (base32Secret: string): string => {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const bits = base32Secret
+    .replace(/=+$/, '')
+    .split('')
+    .map((char) => alphabet.indexOf(char).toString(2).padStart(5, '0'))
+    .join('');
+  const bytes = (bits.match(/.{8}/g) ?? []).map((byte) => parseInt(byte, 2));
+
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 1000 / 30)));
+  const digest = createHmac('sha1', Buffer.from(bytes)).update(counter).digest();
+  const offset = digest[digest.length - 1] & 0xf;
+  const code =
+    (((digest[offset] & 0x7f) << 24) |
+      (digest[offset + 1] << 16) |
+      (digest[offset + 2] << 8) |
+      digest[offset + 3]) %
+    1_000_000;
+  return String(code).padStart(6, '0');
+};
+/* eslint-enable no-bitwise */
 
 const main = async () => {
   try {
@@ -108,6 +164,78 @@ const main = async () => {
     }),
   });
   check('Registration status', registerRes.status, 200);
+
+  console.log('\n# Customer-realm MFA (the mobile login screen’s challenge step)');
+
+  // Regression guard for a real bug: Better Auth's twoFactor plugin shares
+  // its field mapping process-wide across BOTH auth instances. While
+  // CustomerTwoFactor's FK column was `customerId` and StaffTwoFactor's was
+  // `userId`, whichever realm initialised first won and the other realm's
+  // queries used the wrong column — staff MFA enrollment 500'd as soon as a
+  // single customer request had been served first. Both tables now use
+  // `userId` (see prisma/schema.prisma's note on CustomerTwoFactor).
+  //
+  // Nothing covered customer-realm 2FA before, which is exactly why it went
+  // unnoticed. Exercising BOTH realms in one process is the point.
+  const mfaEmail = `expo-auth-mfa-${Date.now()}@test.local`;
+  const mfaPassword = 'TestPassword123!';
+  const signUp = await customerAuth.api.signUpEmail({
+    body: {
+      email: mfaEmail,
+      password: mfaPassword,
+      name: 'Expo Auth MFA',
+      dateOfBirth: new Date('2000-01-01'),
+      phone: `+233${(Date.now() + 1).toString().slice(-9)}`,
+      residentialAddress: 'Test Address',
+      ghanaPostGpsCode: 'GA-001-0000',
+      idType: 'GHANA_CARD',
+      idNumber: `TEST-MFA-${Date.now()}`,
+      licenseNumber: `LICENSE-MFA-${Date.now()}`,
+      licenseExpiry: new Date('2030-01-01'),
+    },
+    asResponse: true,
+  });
+  if (!signUp.ok) throw new Error(`signUpEmail failed: ${await signUp.text()}`);
+  const { user: mfaUser } = (await signUp.json()) as { user: { id: string } };
+  await prisma.customer.update({
+    where: { id: mfaUser.id },
+    data: { emailVerified: true },
+  });
+
+  const client = makeClient();
+  const signIn = await client('/api/auth/customer/sign-in/email', {
+    method: 'POST',
+    body: JSON.stringify({ email: mfaEmail, password: mfaPassword }),
+  });
+  check('customer signs in', signIn.status, 200);
+
+  const enable = await client('/api/auth/customer/two-factor/enable', {
+    method: 'POST',
+    body: JSON.stringify({ password: mfaPassword }),
+  });
+  check('customer two-factor/enable returns 200 (not a 500 from a bad column)', enable.status, 200);
+
+  if (enable.status === 200) {
+    const { totpURI } = (await enable.json()) as { totpURI: string };
+    const secret = /secret=([A-Z2-7]+)/i.exec(totpURI)?.[1] ?? '';
+    check('enable returns a TOTP secret', secret.length > 0, true);
+
+    const verify = await client('/api/auth/customer/two-factor/verify-totp', {
+      method: 'POST',
+      body: JSON.stringify({ code: totp(secret) }),
+    });
+    check('customer verify-totp returns 200', verify.status, 200);
+
+    const row = await prisma.customerTwoFactor.findFirst({ where: { userId: mfaUser.id } });
+    check('a CustomerTwoFactor row exists against userId', Boolean(row), true);
+  }
+
+  // Cleanup — this script creates real rows.
+  await prisma.customerTwoFactor.deleteMany({ where: { userId: mfaUser.id } });
+  await prisma.customerSession.deleteMany({ where: { customerId: mfaUser.id } });
+  await prisma.customerAccount.deleteMany({ where: { customerId: mfaUser.id } });
+  await prisma.customer.deleteMany({ where: { id: mfaUser.id } });
+  await prisma.customer.deleteMany({ where: { email: testEmail } });
 
   console.log(`\n${failures === 0 ? '✓ All checks passed' : `✗ ${failures} checks failed`}`);
   process.exit(failures > 0 ? 1 : 0);

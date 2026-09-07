@@ -88,7 +88,9 @@ const cleanup = async () => {
   const ids = fixtures.map((f) => f.id);
   if (ids.length === 0) return;
   await prisma.verificationRecord.deleteMany({ where: { customerId: { in: ids } } });
-  await prisma.customerTwoFactor.deleteMany({ where: { customerId: { in: ids } } });
+  // CustomerTwoFactor's FK is `userId`, not `customerId` — see the note on
+  // the model in prisma/schema.prisma for why both realms share that name.
+  await prisma.customerTwoFactor.deleteMany({ where: { userId: { in: ids } } });
   await prisma.customerAccount.deleteMany({ where: { customerId: { in: ids } } });
   await prisma.customerSession.deleteMany({ where: { customerId: { in: ids } } });
   await prisma.customer.deleteMany({ where: { id: { in: ids } } });

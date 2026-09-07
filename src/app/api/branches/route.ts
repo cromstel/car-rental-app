@@ -12,9 +12,18 @@ import { paginationQuerySchema } from '@/types/common';
  * session server-side (IMPLEMENT.md §12) — the admin/(dashboard) layout
  * gate is not relied on alone.
  */
+/**
+ * PUBLIC — deliberately unauthenticated, matching `GET /api/availability`.
+ *
+ * The customer search form (components/booking/SearchForm.tsx, rendered by
+ * the public /search page) populates its branch picker from here. While
+ * this was `requireRole`-gated it returned a 307 to /admin/login for every
+ * non-staff visitor, the browser followed the redirect, and `response.json()`
+ * threw on the login HTML — the picker was broken for exactly the people
+ * the page exists for. Branch name/address is catalogue data a customer
+ * must see to book; POST below stays Administrator-only.
+ */
 export const GET = async (request: NextRequest) => {
-  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'ADMIN');
-
   const { page, pageSize } = paginationQuerySchema.parse(
     Object.fromEntries(request.nextUrl.searchParams),
   );
