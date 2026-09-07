@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db/prisma';
 import { refundTransaction } from '@/lib/paystack';
 import { calculateInvoiceDueDate } from '@/lib/payments/invoice';
+import { pointsForBooking } from '@/lib/loyalty';
 import {
   buildReturnCondition,
   isPickupEligibleStatus,
@@ -247,6 +248,30 @@ export const executeReturnInspection = async (args: ExecuteReturnArgs): Promise<
       where: { id: booking.vehicleId, status: 'BOOKED' },
       data: { status: 'AVAILABLE', mileage: args.mileage },
     });
+
+    // Loyalty points — PRD §6.11. Awarded on COMPLETED only (not at
+    // booking or payment time), so a cancelled or no-show rental never
+    // earns, and inside this same transaction so points can never be
+    // credited for a return that then failed to commit.
+    //
+    // The account is upserted rather than assumed: nothing creates a
+    // LoyaltyAccount at registration, so a customer's first completed
+    // rental is what brings theirs into existence.
+    const pointsEarned = pointsForBooking(Number(booking.totalGhs));
+    if (pointsEarned > 0) {
+      const account = await tx.loyaltyAccount.upsert({
+        where: { customerId: booking.customerId },
+        create: { customerId: booking.customerId, pointsBalance: pointsEarned },
+        update: { pointsBalance: { increment: pointsEarned } },
+      });
+      await tx.loyaltyLedgerEntry.create({
+        data: {
+          loyaltyAccountId: account.id,
+          points: pointsEarned,
+          reason: `Booking ${booking.id} completed`,
+        },
+      });
+    }
 
     if (billingRoute === 'INVOICE_ADJUSTMENT' && booking.customer.corporateProfile) {
       // PRD §6.10: "corporate bookings add charges to the next invoice
