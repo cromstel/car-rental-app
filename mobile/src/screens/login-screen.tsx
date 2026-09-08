@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react
 import { Link } from 'expo-router';
 
 import { ThemedText } from '@/components/themed-text';
+import { useTheme } from '@/hooks/use-theme';
 import { customerAuthClient } from '@/lib/auth/client';
 
 /**
@@ -13,6 +14,7 @@ import { customerAuthClient } from '@/lib/auth/client';
  * through it (documented behavior; a raw fetch would not get this).
  */
 export const LoginScreen = () => {
+  const theme = useTheme();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [step, setStep] = useState<'password' | 'mfa'>('password');
@@ -83,7 +85,8 @@ export const LoginScreen = () => {
           Enter the {useBackupCode ? 'backup' : '6-digit'} code from your authenticator app.
         </ThemedText>
         <TextInput
-          style={styles.input}
+          style={[styles.input, { borderColor: theme.border, color: theme.text }]}
+          placeholderTextColor={theme.textSecondary}
           placeholder={useBackupCode ? 'Backup code' : '000000'}
           value={mfaCode}
           onChangeText={setMfaCode}
@@ -93,14 +96,14 @@ export const LoginScreen = () => {
         />
         {error && <ThemedText themeColor="destructive">{error}</ThemedText>}
         <Pressable
-          style={styles.button}
+          style={[styles.button, { backgroundColor: theme.primary }]}
           onPress={handleMfaSubmit}
           disabled={isSubmitting || mfaCode.length === 0}
         >
           {isSubmitting ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color={theme.primaryForeground} />
           ) : (
-            <ThemedText style={styles.buttonLabel}>Verify</ThemedText>
+            <ThemedText style={{ color: theme.primaryForeground }}>Verify</ThemedText>
           )}
         </Pressable>
         <Pressable onPress={() => setUseBackupCode((v) => !v)}>
@@ -116,7 +119,8 @@ export const LoginScreen = () => {
     <View style={styles.container}>
       <ThemedText type="title">Log in</ThemedText>
       <TextInput
-        style={styles.input}
+        style={[styles.input, { borderColor: theme.border, color: theme.text }]}
+        placeholderTextColor={theme.textSecondary}
         placeholder="Email"
         value={email}
         onChangeText={setEmail}
@@ -125,7 +129,8 @@ export const LoginScreen = () => {
         textContentType="emailAddress"
       />
       <TextInput
-        style={styles.input}
+        style={[styles.input, { borderColor: theme.border, color: theme.text }]}
+        placeholderTextColor={theme.textSecondary}
         placeholder="Password"
         value={password}
         onChangeText={setPassword}
@@ -134,14 +139,14 @@ export const LoginScreen = () => {
       />
       {error && <ThemedText themeColor="destructive">{error}</ThemedText>}
       <Pressable
-        style={styles.button}
+        style={[styles.button, { backgroundColor: theme.primary }]}
         onPress={handlePasswordSubmit}
         disabled={isSubmitting || !email || !password}
       >
         {isSubmitting ? (
-          <ActivityIndicator color="#fff" />
+          <ActivityIndicator color={theme.primaryForeground} />
         ) : (
-          <ThemedText style={styles.buttonLabel}>Log in</ThemedText>
+          <ThemedText style={{ color: theme.primaryForeground }}>Log in</ThemedText>
         )}
       </Pressable>
       <Link href="/(auth)/register" asChild>
@@ -153,22 +158,25 @@ export const LoginScreen = () => {
   );
 };
 
+// Colours are applied inline from `useTheme()` at each call site rather than
+// baked in here: the hardcoded '#ccc' border and '#208AEF' fill this file
+// used to carry were a second, drifting copy of constants/theme.ts, and the
+// missing `placeholderTextColor` left placeholders near-invisible in dark
+// mode (RN defaults it to a light grey regardless of scheme).
 const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: 'center', gap: 12, padding: 24 },
   input: {
     borderWidth: 1,
-    borderColor: '#ccc',
     borderRadius: 8,
     padding: 12,
     fontSize: 16,
+    minHeight: 48,
   },
   button: {
-    backgroundColor: '#208AEF',
     borderRadius: 8,
     padding: 14,
     alignItems: 'center',
-  },
-  buttonLabel: {
-    color: '#ffffff',
+    justifyContent: 'center',
+    minHeight: 48,
   },
 });

@@ -5,7 +5,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native';
 import { WebView } from 'react-native-webview';
@@ -14,6 +13,9 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { ThemedText } from '@/components/themed-text';
+import { SelectField } from '@/components/ui/select-field';
+import { TextField } from '@/components/ui/text-field';
+import { useTheme } from '@/hooks/use-theme';
 import { apiFetch } from '@/lib/api/client';
 import {
   individualRegistrationFields,
@@ -70,6 +72,7 @@ export const RegisterScreen = () => {
     defaultValues,
   });
 
+  const theme = useTheme();
   const idType = watch('idType');
 
   const submitRegistration = async (input: IndividualRegistrationInput) => {
@@ -128,8 +131,8 @@ export const RegisterScreen = () => {
           below.
         </ThemedText>
         <Link href="/(auth)/login" asChild>
-          <Pressable style={styles.button}>
-            <ThemedText style={styles.buttonLabel}>Go to login</ThemedText>
+          <Pressable style={[styles.button, { backgroundColor: theme.primary }]}>
+            <ThemedText style={{ color: theme.primaryForeground }}>Go to login</ThemedText>
           </Pressable>
         </Link>
       </View>
@@ -182,18 +185,15 @@ export const RegisterScreen = () => {
           autoCapitalize="characters"
         />
 
-        <ThemedText type="small">ID type</ThemedText>
-        <View style={styles.chipRow}>
-          {ID_TYPES.map((type) => (
-            <Pressable
-              key={type}
-              style={[styles.chip, idType === type && styles.chipSelected]}
-              onPress={() => setValue('idType', type)}
-            >
-              <ThemedText type="small">{type.replace('_', ' ')}</ThemedText>
-            </Pressable>
-          ))}
-        </View>
+        {/* The hand-rolled chip row this replaced is what `SelectField` was
+            promoted out of — it hardcoded the same '#208AEF' fill the search
+            and payment screens would each have copied again. */}
+        <SelectField
+          label="ID type"
+          value={idType}
+          options={ID_TYPES.map((type) => ({ value: type, label: type.replace('_', ' ') }))}
+          onChange={(type) => setValue('idType', type)}
+        />
 
         <FormField
           control={control}
@@ -243,14 +243,14 @@ export const RegisterScreen = () => {
         {submitError && <ThemedText themeColor="destructive">{submitError}</ThemedText>}
 
         <Pressable
-          style={styles.button}
+          style={[styles.button, { backgroundColor: theme.primary }]}
           onPress={handleSubmit(onSubmit)}
           disabled={isSubmitting}
         >
           {isSubmitting ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color={theme.primaryForeground} />
           ) : (
-            <ThemedText style={styles.buttonLabel}>Register</ThemedText>
+            <ThemedText style={{ color: theme.primaryForeground }}>Register</ThemedText>
           )}
         </Pressable>
 
@@ -287,6 +287,12 @@ type FormFieldProps = {
   autoCapitalize?: 'none' | 'sentences' | 'characters';
 };
 
+/**
+ * Delegates to the shared `TextField` rather than restating its label +
+ * input + error layout. The local copy this replaced also had no
+ * `placeholderTextColor` and a hardcoded '#ccc' border, so its inputs were
+ * near-unreadable in dark mode — the exact bug TextField exists to fix.
+ */
 const FormField = ({
   control,
   name,
@@ -296,53 +302,38 @@ const FormField = ({
   keyboardType,
   autoCapitalize,
 }: FormFieldProps) => (
-  <View style={styles.field}>
-    <ThemedText type="small">{label}</ThemedText>
-    <Controller
-      control={control}
-      name={name}
-      render={({ field: { onChange, onBlur, value } }) => (
-        <TextInput
-          style={styles.input}
-          onBlur={onBlur}
-          onChangeText={onChange}
-          value={typeof value === 'string' ? value : ''}
-          secureTextEntry={secureTextEntry}
-          keyboardType={keyboardType}
-          autoCapitalize={autoCapitalize}
-        />
-      )}
-    />
-    {error && <ThemedText themeColor="destructive">{error}</ThemedText>}
-  </View>
+  <Controller
+    control={control}
+    name={name}
+    render={({ field: { onChange, onBlur, value } }) => (
+      <TextField
+        label={label}
+        error={error}
+        onBlur={onBlur}
+        onChangeText={onChange}
+        value={typeof value === 'string' ? value : ''}
+        secureTextEntry={secureTextEntry}
+        keyboardType={keyboardType}
+        autoCapitalize={autoCapitalize}
+      />
+    )}
+  />
 );
 
+// Input and chip styles are gone: those blocks now live once, in
+// components/ui/text-field.tsx and components/ui/select-field.tsx. What is
+// left is genuinely local to this screen (the Turnstile WebView modal), plus
+// a button whose fill comes from useTheme() at the call site rather than a
+// second hardcoded copy of the brand blue.
 const styles = StyleSheet.create({
   container: { flexGrow: 1, gap: 10, padding: 24 },
-  field: { gap: 4 },
-  input: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-  },
-  chipRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  chip: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 16,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-  },
-  chipSelected: { backgroundColor: '#208AEF', borderColor: '#208AEF' },
   button: {
-    backgroundColor: '#208AEF',
     borderRadius: 8,
     padding: 14,
     alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 48,
   },
-  buttonLabel: { color: '#ffffff' },
   webview: { flex: 1 },
   cancelButton: { padding: 16, alignItems: 'center' },
 });

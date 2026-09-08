@@ -48,6 +48,9 @@
       "@shared/payments/invoice": [
         "../src/lib/payments/invoice.ts"
       ],
+      "@shared/gps/safety": [
+        "../src/lib/gps/safety.ts"
+      ],
 
       // Exact-string overrides (not wildcards) — the shared files above
       // contain their own internal `@/lib/...`/`@/types/...` imports,

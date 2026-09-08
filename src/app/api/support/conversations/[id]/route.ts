@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
-import { requireCustomerSession } from '@/lib/auth/require-customer-session';
+import { getCustomerSession } from '@/lib/auth/require-customer-session';
 import { prisma } from '@/lib/db/prisma';
 
 /**
@@ -12,7 +12,14 @@ export const GET = async (
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) => {
-  const customer = await requireCustomerSession();
+  // JSON 401 rather than a redirect — same reasoning as the sibling
+  // /api/support/chat route, and as documented on `getCustomerSessionOrNull`
+  // in lib/auth/require-customer-session.ts.
+  const customer = await getCustomerSession();
+  if (!customer) {
+    return NextResponse.json({ error: 'You need to sign in.' }, { status: 401 });
+  }
+
   const { id } = await params;
 
   const conversation = await prisma.supportConversation.findUnique({
