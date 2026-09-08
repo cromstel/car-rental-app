@@ -18,6 +18,14 @@ config.watchFolders = [
   path.resolve(__dirname, '../src/lib/tax'),
   path.resolve(__dirname, '../src/lib/holidays'),
   path.resolve(__dirname, '../src/lib/payments'),
+  // src/lib/gps is the LEAST safe directory in this list and is watched for
+  // exactly one file: safety.ts, which has zero imports of any kind. Its
+  // siblings are actively hostile to bundling — index.ts imports both
+  // `@/lib/db/prisma` and `@/lib/redis`, and cartrack.ts/tramigo.ts are
+  // server-only vendor clients. The single `@shared/gps/safety` exact-file
+  // alias in babel.config.js is what keeps them unreachable; never add a
+  // directory alias for this one.
+  path.resolve(__dirname, '../src/lib/gps'),
 ];
 
 // Also check the web app's root node_modules for bare-specifier imports

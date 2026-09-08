@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
-import { requireCustomerSession } from '@/lib/auth/require-customer-session';
+import { getCustomerSession } from '@/lib/auth/require-customer-session';
 import { handleSupportChatMessage } from '@/lib/ai-support';
 import { z } from 'zod';
 
@@ -21,7 +21,18 @@ const chatSchema = z.object({
 });
 
 export const POST = async (request: NextRequest) => {
-  const customer = await requireCustomerSession();
+  // JSON 401, not `requireCustomerSession()`'s redirect — see the note on
+  // `getCustomerSessionOrNull` in lib/auth/require-customer-session.ts. A
+  // `redirect()` out of a fetch-driven route surfaces as a 307 to an HTML
+  // page: the browser follows it, `response.ok` is then TRUE with a
+  // `<!DOCTYPE` body, and the caller's `.json()` throws a raw SyntaxError
+  // instead of seeing "you are signed out". The mobile app cannot recover
+  // from that at all, and the web chat widget only appeared to work here
+  // because it happened to render the same generic failure either way.
+  const customer = await getCustomerSession();
+  if (!customer) {
+    return NextResponse.json({ error: 'You need to sign in.' }, { status: 401 });
+  }
 
   const body = await request.json();
   const parsed = chatSchema.safeParse(body);

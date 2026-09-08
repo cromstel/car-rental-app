@@ -11,7 +11,8 @@
       "icon": "./assets/expo.icon",
       "deploymentTarget": "16.4",
       "infoPlist": {
-        "NSCameraUsageDescription": "We use the camera to capture your selfie and ID document for identity verification."
+        "NSCameraUsageDescription": "We use the camera to capture your selfie and ID document for identity verification.",
+        "NSLocationWhenInUseUsageDescription": "We use your location to show your rental vehicle on the map and to tell our team where you are if you raise an emergency alert."
       }
     },
     "android": {
@@ -24,7 +25,16 @@
       "predictiveBackGestureEnabled": false,
       "compileSdkVersion": 37,
       "minSdkVersion": 26,
-      "permissions": ["CAMERA"]
+      "permissions": [
+        "CAMERA",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ],
+      "config": {
+        "googleMaps": {
+          "apiKey": "REPLACE_WITH_GOOGLE_MAPS_ANDROID_API_KEY"
+        }
+      }
     },
     "web": {
       "output": "static",
@@ -45,7 +55,14 @@
       "@smileid/usesmileid_mlkit_face",
       "@smileid/usesmileid_mlkit_document",
       "@smileid/usesmileid_vision_face",
-      "@smileid/usesmileid_vision_document"
+      "@smileid/usesmileid_vision_document",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "We use your location to show your rental vehicle on the map and to tell our team where you are if you raise an emergency alert."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
