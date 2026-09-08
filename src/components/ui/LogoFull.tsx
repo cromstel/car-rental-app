@@ -19,6 +19,7 @@ export const LogoFull = ({
     width={width}
     height={Math.round(Number(width) * (64 / 220))}
     className={className}
+    style={{ width: 'auto', height: 'auto' }}
     priority
     {...props}
   />
