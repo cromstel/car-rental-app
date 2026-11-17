@@ -18,31 +18,41 @@ describe('passwordSchema', () => {
   it('rejects passwords shorter than 12 characters', () => {
     const result = passwordSchema.safeParse('Abc1!def');
     expect(result.success).toBe(false);
-    expect(result.error.issues[0].message).toContain('12 characters');
+    if (!result.success) {
+      expect(result.error.issues[0].message).toContain('12 characters');
+    }
   });
 
   it('rejects passwords without an uppercase letter', () => {
     const result = passwordSchema.safeParse('alllowercase123!');
     expect(result.success).toBe(false);
-    expect(result.error.issues.some((i) => i.message.includes('uppercase'))).toBe(true);
+    if (!result.success) {
+      expect(result.error.issues.some((i) => i.message.includes('uppercase'))).toBe(true);
+    }
   });
 
   it('rejects passwords without a lowercase letter', () => {
     const result = passwordSchema.safeParse('ALLUPPERCASE123!');
     expect(result.success).toBe(false);
-    expect(result.error.issues.some((i) => i.message.includes('lowercase'))).toBe(true);
+    if (!result.success) {
+      expect(result.error.issues.some((i) => i.message.includes('lowercase'))).toBe(true);
+    }
   });
 
   it('rejects passwords without a number', () => {
     const result = passwordSchema.safeParse('NoNumbersHere!');
     expect(result.success).toBe(false);
-    expect(result.error.issues.some((i) => i.message.includes('number'))).toBe(true);
+    if (!result.success) {
+      expect(result.error.issues.some((i) => i.message.includes('number'))).toBe(true);
+    }
   });
 
   it('rejects passwords without a special character', () => {
     const result = passwordSchema.safeParse('NoSpecialChars42');
     expect(result.success).toBe(false);
-    expect(result.error.issues.some((i) => i.message.includes('special character'))).toBe(true);
+    if (!result.success) {
+      expect(result.error.issues.some((i) => i.message.includes('special character'))).toBe(true);
+    }
   });
 
   it('rejects every password in the common-password blocklist', () => {
@@ -58,6 +68,8 @@ describe('passwordSchema', () => {
     // normalized value, not the raw input.
     const result = passwordSchema.safeParse('password1234');
     expect(result.success).toBe(false);
-    expect(result.error.issues.some((i) => i.message.includes('too common'))).toBe(true);
+    if (!result.success) {
+      expect(result.error.issues.some((i) => i.message.includes('too common'))).toBe(true);
+    }
   });
 });
