@@ -36,7 +36,9 @@ const fetchMyInvoices = async (params?: {
   search.set('page', String(params?.page ?? 1));
   search.set('pageSize', String(params?.pageSize ?? 20));
 
-  const response = await fetch(`/api/invoices?${search.toString()}`);
+  // Customer-scoped endpoint — /api/invoices requires FINANCE_ADMIN/ADMIN
+  // and would 403 for the signed-in customer this hook serves.
+  const response = await fetch(`/api/customers/me/invoices?${search.toString()}`);
   if (!response.ok) {
     if (response.status === 401) throw new Error('Please sign in to see your invoices.');
     if (response.status === 403) throw new Error('You do not have permission to view invoices.');

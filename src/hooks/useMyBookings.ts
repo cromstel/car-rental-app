@@ -23,7 +23,15 @@ const fetchMyBookings = async (): Promise<{ bookings: MyBooking[]; total: number
     if (response.status === 401) throw new Error('Please sign in to see your bookings.');
     throw new Error('Could not load your bookings');
   }
-  return response.json();
+  const body = (await response.json()) as {
+  data?: { bookings: MyBooking[]; total: number };
+  bookings?: MyBooking[];
+  total?: number;
+};
+  if (body.data) return body.data;
+  // Backwards-compatible shape (top-level bookings/total) — keep this
+  // fallback until every consumer is updated to the envelope form.
+  return { bookings: body.bookings ?? [], total: body.total ?? 0 };
 };
 
 /** A customer's own bookings — the API scopes this to the session's

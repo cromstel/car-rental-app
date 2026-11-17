@@ -23,6 +23,7 @@ const STATUS_VARIANT: Record<string, 'success' | 'warning' | 'destructive' | 'de
 
 const ProfilePage = () => {
   const [showPassword, setShowPassword] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isChangingPassword, setIsChangingPassword] = useState(false);
@@ -83,6 +84,10 @@ const ProfilePage = () => {
   };
 
   const handleChangePassword = async () => {
+    if (!currentPassword) {
+      toast.error('Please enter your current password');
+      return;
+    }
     if (newPassword.length < 12) {
       toast.error('Password must be at least 12 characters');
       return;
@@ -94,10 +99,14 @@ const ProfilePage = () => {
 
     setIsChangingPassword(true);
     try {
-      const response = await fetch('/api/auth/customer/password/reset', {
+      // Better Auth's signed-in password-change operation is changePassword
+      // (POST /api/auth/customer/change-password), which requires both
+      // currentPassword and newPassword. The reset-password operation
+      // instead requires a reset token — wrong for a signed-in user.
+      const response = await fetch('/api/auth/customer/change-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: newPassword }),
+        body: JSON.stringify({ currentPassword, newPassword }),
       });
       if (!response.ok) throw new Error('Failed to change password');
       toast.success('Password changed successfully');
@@ -321,6 +330,17 @@ const ProfilePage = () => {
             symbols.
           </p>
           <div className="space-y-3">
+            <div>
+              <Label htmlFor="current-password">Current Password</Label>
+              <Input
+                id="current-password"
+                type={showPassword ? 'text' : 'password'}
+                placeholder="Enter current password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                autoComplete="current-password"
+              />
+            </div>
             <div>
               <Label htmlFor="new-password">New Password</Label>
               <div className="relative mt-1">
