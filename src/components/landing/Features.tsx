@@ -1,4 +1,4 @@
-"use client';
+'use client';
 
 import { Car, MapPin, Shield, Clock, Star, Heart } from 'lucide-react';
 
