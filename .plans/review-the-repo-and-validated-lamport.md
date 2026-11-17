@@ -7,9 +7,9 @@ Goal: Systematically review the codebase to identify opportunities for enhanceme
 
 ### ✅ Verification Status
 - ✅ `npm run build` — Passes (TypeScript, Next.js Turbopack)
-- ✅ `npm run test` — 327/327 tests pass
+- ✅ `npm run test` — 335/335 tests pass
 - ✅ `npm run type-check` — Passes (no errors)
-- ✅ `npm run lint` — Only pre-existing warnings (32), no errors in new code
+- ✅ `npm run lint` — Only pre-existing warnings (43), no new errors
 - ✅ `npm run format` — Passes
 
 ---
@@ -46,9 +46,10 @@ Goal: Systematically review the codebase to identify opportunities for enhanceme
 
 ## ⚠️ Remaining (Post-observability / explicit authorization needed)
 - **Staff route group** `src/app/(staff)/` — Not implemented (requires explicit authorization decisions on which staff workflows to implement: handover, no-show review, vehicle status updates, etc.)
-- **Notification providers** — Not implemented (requires provider selection: Email/SMS/Push services and API keys)
-- **Image upload to object storage** — Not implemented (requires S3-compatible bucket config: AWS S3, Cloudflare R2, or MinIO with bucket structure)
-- **Component/API/E2E tests** — Not implemented (requires test infrastructure investment: unit tests for business logic, API integration tests for core routes, E2E for critical user flows)
+- **Notification providers** — Decision: Gmail as default, Twilio/Africa's Talking (SMS), internal push system as alternatives — configurable via env vars
+- **Image upload to object storage** — Decision: Internal storage system as default, Google Drive/OneDrive/Dropbox/AWS S3/Cloudflare R2/MinIO as alternatives
+- **Component/API/E2E tests** — Decision: Full test coverage required (unit, API integration, E2E with Playwright)
+- **TypeScript strictness** — Decision: Add `noUncheckedIndexedAccess`, `noImplicitReturns` now; `exactOptionalPropertyTypes` deferred due to ecosystem compatibility
 
 ## Critical Files Modified
 - `src/lib/errors/` — Modular error types (10 files)
@@ -66,3 +67,10 @@ Goal: Systematically review the codebase to identify opportunities for enhanceme
 - `src/app/admin/(dashboard)/pricing-audit/page.tsx` — Pricing audit page
 - `prisma/schema.prisma` — Composite indexes
 - `tests/unit/errors-types.test.ts` — Error type tests
+- `tests/unit/password-policy.test.ts` — Password policy tests
+
+## Stabilization Work (2026-11-17)
+- Pinned better-auth/core/expo to exact 1.7.2 (fixed missing `createLocalAccountIssuer` export)
+- Pinned Next.js to 16.3.3 (fixed SWC binary mismatch with 16.4.6)
+- Added missing dependencies: pino, pino-pretty, framer-motion
+- Regenerated Prisma client
