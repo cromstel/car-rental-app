@@ -37,6 +37,24 @@ import { registrationSchema } from '@/types/customer';
  *   5. Forwards Better Auth's Set-Cookie response so the browser session
  *      is established in one round trip
  */
+/**
+ * Enforce the same password complexity policy the client-side
+ * registrationSchema applies, but on the server path too. Better Auth's
+ * public `/sign-up/email` endpoint only checks the 12-character floor
+ * (minPasswordLength in lib/auth/customer.ts), so a caller who bypasses the
+ * client form and hits that endpoint directly could sign up with a weak
+ * password. This runs before any Better Auth call, so it is the server-side
+ * gate the client form cannot be trusted to replace.
+ */
+const validatePasswordPolicy = (password: string): string | null => {
+  if (password.length < 12) return 'Password must be at least 12 characters.';
+  if (!/[A-Z]/.test(password)) return 'Password must contain an uppercase letter.';
+  if (!/[a-z]/.test(password)) return 'Password must contain a lowercase letter.';
+  if (!/[0-9]/.test(password)) return 'Password must contain a number.';
+  if (!/[^A-Za-z0-9]/.test(password)) return 'Password must contain a special character.';
+  return null;
+};
+
 export const POST = async (request: NextRequest) => {
   const body = await request.json();
   const parsed = registrationSchema.safeParse(body);
@@ -44,6 +62,11 @@ export const POST = async (request: NextRequest) => {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
   const input = parsed.data;
+
+  const passwordError = validatePasswordPolicy(input.password);
+  if (passwordError) {
+    return NextResponse.json({ error: passwordError }, { status: 400 });
+  }
 
   const ip = request.headers.get('x-forwarded-for') ?? 'unknown';
   const rateLimit = await checkRateLimit(`register:${ip}`, 5, 60 * 15);
