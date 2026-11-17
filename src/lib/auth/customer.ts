@@ -64,6 +64,17 @@ export const customerAuth = betterAuth({
     // `better-auth` prefix across two instances on one domain is a real
     // session-clobbering bug rather than a cosmetic detail.
     cookiePrefix: CUSTOMER_COOKIE_PREFIX,
+    // `Lax` (not `Strict`) blocks cross-site POSTs — the CSRF vector these
+    // routes care about — while still allowing top-level navigations back
+    // from payment providers (Paystack) to carry the session cookie. Better
+    // Auth still runs its own origin-check middleware against
+    // `trustedOrigins`, so this is belt-and-braces rather than a
+    // replacement for it.
+    defaultCookieAttributes: {
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      httpOnly: true,
+    },
   },
 
   user: {
