@@ -23,6 +23,7 @@ const NAV_LINKS = [
   { href: '/admin/geofences', label: 'Geofences' },
   { href: '/admin/gps/trips', label: 'Trip History' },
   { href: '/admin/pricing', label: 'Pricing' },
+  { href: '/admin/pricing-audit', label: 'Audit Trail' },
   { href: '/admin/invoices', label: 'Invoices' },
   { href: '/admin/corporate-accounts', label: 'Corporate Accounts' },
   { href: '/admin/handover', label: 'Handover' },
