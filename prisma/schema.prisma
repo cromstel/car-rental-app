@@ -378,7 +378,7 @@ model MaintenanceLog {
   cost        Decimal?
   performedAt DateTime @default(now())
 
-  @@index([vehicleId])
+  @@index([vehicleId, performedAt])
 }
 
 model VehicleType {
@@ -517,6 +517,8 @@ model Payment {
   createdAt    DateTime @default(now())
 
   @@index([bookingId])
+  @@index([status, createdAt])
+  @@index([paystackReference])
 }
 
 model Invoice {
@@ -550,7 +552,9 @@ model InspectionReport {
   inspectedById String? // User.id
   createdAt DateTime @default(now())
 
-  @@index([bookingId])
+  @@index([vehicleId, stage])
+  @@index([inspectedById, createdAt])
+  @@index([discrepancyFlagged, stage])
 }
 
 model GPSTrackingLog {
@@ -671,8 +675,9 @@ model Incident {
   createdAt   DateTime @default(now())
   resolvedAt  DateTime?
 
-  @@index([status])
+  @@index([status, createdAt])
   @@index([vehicleId])
+  @@index([type, status])
 }
 
 model MarketplaceListing {
