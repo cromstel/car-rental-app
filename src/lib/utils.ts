@@ -1,8 +1,29 @@
+"use client';
+
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
 /** Standard shadcn/ui class-merging helper. */
-export const cn = (...inputs: ClassValue[]): string => twMerge(clsx(inputs));
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(...inputs));
+}
+
+export function formatDate(date: Date): string {
+  return date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+}
+
+export function formatCurrency(amount: number, currency = 'GHS'): string {
+  return new Intl.NumberFormat('en-GH', {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+}
 
 /**
  * React Hook Form types a `z.coerce.number()` field's value as `unknown` —
