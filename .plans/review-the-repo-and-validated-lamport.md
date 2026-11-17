@@ -44,11 +44,11 @@ Goal: Systematically review the codebase to identify opportunities for enhanceme
 21. **Dev tools** — `@tanstack/react-query-devtools`, `@hookform/devtools` added to devDependencies
 22. **Bundle analysis** — Next.js built-in `next/bundle-analyzer` available via `ANALYZE=true`
 
-## ⚠️ Remaining (Pre-existing, not blockers)
-- **Staff route group** — Not implemented (requires explicit authorization decisions)
-- **Notification providers** — Not implemented (requires provider selection)
-- **Image upload to object storage** — Not implemented (requires S3-compatible bucket config)
-- **Component/API/E2E tests** — Not implemented (requires test infrastructure investment)
+## ⚠️ Remaining (Post-observability / explicit authorization needed)
+- **Staff route group** `src/app/(staff)/` — Not implemented (requires explicit authorization decisions on which staff workflows to implement: handover, no-show review, vehicle status updates, etc.)
+- **Notification providers** — Not implemented (requires provider selection: Email/SMS/Push services and API keys)
+- **Image upload to object storage** — Not implemented (requires S3-compatible bucket config: AWS S3, Cloudflare R2, or MinIO with bucket structure)
+- **Component/API/E2E tests** — Not implemented (requires test infrastructure investment: unit tests for business logic, API integration tests for core routes, E2E for critical user flows)
 
 ## Critical Files Modified
 - `src/lib/errors/` — Modular error types (10 files)
