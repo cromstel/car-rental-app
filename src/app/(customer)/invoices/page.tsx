@@ -18,6 +18,7 @@ import {
   ChevronUp,
 } from 'lucide-react';
 import { useMyInvoices } from '@/hooks/useMyInvoices';
+import { ghs, shortDate } from '@/lib/format';
 
 const INVOICE_STATUS_VARIANT: Record<
   string,
@@ -29,16 +30,6 @@ const INVOICE_STATUS_VARIANT: Record<
   CANCELLED: 'secondary',
   DRAFT: 'warning',
 };
-
-const ghs = (value: string | number) =>
-  `GHS ${Number(value).toLocaleString('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
 
 const InvoicesPage = () => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -134,11 +125,11 @@ const InvoicesPage = () => {
                       <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
                         <span className="flex items-center gap-1">
                           <Calendar className="h-4 w-4" />
-                          Due: <span className="font-medium">{formatDate(invoice.dueDate)}</span>
+                          Due: <span className="font-medium">{shortDate(invoice.dueDate)}</span>
                         </span>
                         <span>
                           Issued:{' '}
-                          <span className="font-medium">{formatDate(invoice.createdAt)}</span>
+                          <span className="font-medium">{shortDate(invoice.createdAt)}</span>
                         </span>
                         {invoice.corporateProfile && (
                           <span>{invoice.corporateProfile.companyName}</span>
@@ -192,11 +183,11 @@ const InvoicesPage = () => {
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground">Due Date</p>
-                          <p className="font-medium">{formatDate(invoice.dueDate)}</p>
+                          <p className="font-medium">{shortDate(invoice.dueDate)}</p>
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground">Issued</p>
-                          <p className="font-medium">{formatDate(invoice.createdAt)}</p>
+                          <p className="font-medium">{shortDate(invoice.createdAt)}</p>
                         </div>
                       </div>
                       {invoice.corporateProfile && (

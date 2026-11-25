@@ -223,10 +223,14 @@ export async function updateSystemMetrics(): Promise<void> {
   try {
     // Redis connection status only — no process internals exposed
     // via metrics to avoid information disclosure through the /metrics endpoint
-    try {
-      await redis.ping();
-      recordRedisConnected(true);
-    } catch {
+    if (redis) {
+      try {
+        await redis.ping();
+        recordRedisConnected(true);
+      } catch {
+        recordRedisConnected(false);
+      }
+    } else {
       recordRedisConnected(false);
     }
   } catch {

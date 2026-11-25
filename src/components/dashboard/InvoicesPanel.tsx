@@ -13,17 +13,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useInvoices, useUpdateInvoice, type Invoice } from '@/hooks/useInvoices';
-
-const ghs = (value: string) =>
-  `GHS ${Number(value).toLocaleString('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
-const day = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
+import { ghs, shortDate } from '@/lib/format';
 
 /**
  * Corporate invoices — PRD §6.6, Finance/Billing Admin only.
@@ -128,9 +118,9 @@ export const InvoicesPanel = () => {
               <TableCell className="font-medium">{invoice.corporateProfile.companyName}</TableCell>
               <TableCell>{ghs(invoice.amountGhs)}</TableCell>
               <TableCell className="text-sm text-muted-foreground">
-                {day(invoice.createdAt)}
+                {shortDate(invoice.createdAt)}
               </TableCell>
-              <TableCell className="text-sm">{day(invoice.dueDate)}</TableCell>
+              <TableCell className="text-sm">{shortDate(invoice.dueDate)}</TableCell>
               <TableCell>
                 {invoice.status === 'PAID' ? (
                   <Badge variant="success">Paid</Badge>

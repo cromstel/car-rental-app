@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { getLogger } from '@/lib/logger';
 import { prisma } from '@/lib/db/prisma';
-import { redis } from '@/lib/redis';
+import { redis, checkRateLimit } from '@/lib/redis';
 
 /**
  * Health check endpoint — IMPLEMENT.md §4. Returns service status and
@@ -34,7 +34,12 @@ export const GET = async () => {
 
   try {
     // Test Redis connection
-    await redis.ping();
+    if (redis) {
+      await redis.ping();
+    } else {
+      redisStatus = 'unhealthy';
+      redisError = 'Redis not configured';
+    }
   } catch (error) {
     redisStatus = 'unhealthy';
     redisError = error instanceof Error ? error.message : 'Redis connection failed';

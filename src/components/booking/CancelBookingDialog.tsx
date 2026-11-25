@@ -14,18 +14,10 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { useCancelBooking, useCancellationQuote } from '@/hooks/useCancellation';
-
-const ghs = (value: number) =>
-  `GHS ${value.toLocaleString('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+import { ghs, dateTime } from '@/lib/format';
 
 const whenFree = (iso: string) =>
-  new Date(iso).toLocaleString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone: 'UTC',
-  });
+  dateTime(iso);
 
 /**
  * Cancellation confirmation — PRD §6.7: "policy terms must be shown to the
