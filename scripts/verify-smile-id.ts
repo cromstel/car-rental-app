@@ -4,6 +4,7 @@ import 'dotenv/config';
 import crypto from 'crypto';
 import { prisma } from '../src/lib/db/prisma';
 import { customerAuth } from '../src/lib/auth/customer';
+import { createSharedHttpClient } from './lib/verify-http';
 
 /**
  * End-to-end check of Smile ID integration — CLAUDE.md §1,
@@ -43,27 +44,7 @@ const check = (label: string, actual: unknown, expected: unknown) => {
   );
 };
 
-const jar = new Map<string, string>();
-const cookieHeader = () => [...jar.entries()].map(([name, value]) => `${name}=${value}`).join('; ');
-
-const call = async (path: string, init: RequestInit = {}) => {
-  const response = await fetch(`${BASE}${path}`, {
-    ...init,
-    redirect: 'manual',
-    headers: {
-      'Content-Type': 'application/json',
-      Origin: BASE,
-      ...(jar.size ? { Cookie: cookieHeader() } : {}),
-      ...(init.headers ?? {}),
-    },
-  });
-  response.headers.getSetCookie?.().forEach((raw) => {
-    const [pair] = raw.split(';');
-    const index = pair.indexOf('=');
-    jar.set(pair.slice(0, index), pair.slice(index + 1));
-  });
-  return response;
-};
+const { call, jar } = createSharedHttpClient(BASE);
 
 /**
  * Create a test customer directly via Better Auth's server API (bypassing

@@ -6,6 +6,7 @@ import { createLocalAccountIssuer } from '@better-auth/core/db';
 
 import { prisma } from '../src/lib/db/prisma';
 import { staffAuth } from '../src/lib/auth/staff';
+import { createSharedHttpClient } from './lib/verify-http';
 
 /**
  * End-to-end verification of authorization and security policies —
@@ -42,30 +43,7 @@ const check = (label: string, actual: unknown, expected: unknown) => {
   );
 };
 
-/** Minimal cookie jar — enough for one session across a handful of calls. */
-const jar = new Map<string, string>();
-const cookieHeader = () => [...jar.entries()].map(([name, value]) => `${name}=${value}`).join('; ');
-
-const call = async (path: string, init: RequestInit = {}) => {
-  const response = await fetch(`${BASE}${path}`, {
-    ...init,
-    redirect: 'manual',
-    headers: {
-      'Content-Type': 'application/json',
-      // Better Auth rejects state-changing calls without an Origin
-      // (MISSING_OR_NULL_ORIGIN) — the browser always sends one.
-      Origin: BASE,
-      ...(jar.size ? { Cookie: cookieHeader() } : {}),
-      ...(init.headers ?? {}),
-    },
-  });
-  response.headers.getSetCookie?.().forEach((raw) => {
-    const [pair] = raw.split(';');
-    const index = pair.indexOf('=');
-    jar.set(pair.slice(0, index), pair.slice(index + 1));
-  });
-  return response;
-};
+const { call, jar } = createSharedHttpClient(BASE);
 
 /**
  * RFC 6238 TOTP — act as the authenticator app.

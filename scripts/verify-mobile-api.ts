@@ -4,6 +4,7 @@ import 'dotenv/config';
 import { prisma } from '../src/lib/db/prisma';
 import { customerAuth } from '../src/lib/auth/customer';
 import { executeReturnInspection } from '../src/lib/booking/execute-inspection';
+import { createIsolatedHttpClient } from './lib/verify-http';
 
 /**
  * End-to-end check of the backend endpoints the mobile app's remaining
@@ -44,32 +45,7 @@ const checkOneOf = (label: string, actual: unknown, allowed: unknown[]) => {
 };
 
 /** Cookie jar per signed-in customer, so two customers can be held at once. */
-const makeClient = () => {
-  const jar = new Map<string, string>();
-  const cookieHeader = () =>
-    [...jar.entries()].map(([name, value]) => `${name}=${value}`).join('; ');
-
-  return {
-    call: async (path: string, init: RequestInit = {}) => {
-      const response = await fetch(`${BASE}${path}`, {
-        ...init,
-        redirect: 'manual',
-        headers: {
-          'Content-Type': 'application/json',
-          Origin: BASE,
-          ...(jar.size ? { Cookie: cookieHeader() } : {}),
-          ...(init.headers ?? {}),
-        },
-      });
-      response.headers.getSetCookie?.().forEach((raw) => {
-        const [pair] = raw.split(';');
-        const index = pair.indexOf('=');
-        jar.set(pair.slice(0, index), pair.slice(index + 1));
-      });
-      return response;
-    },
-  };
-};
+const makeClient = () => createIsolatedHttpClient(BASE);
 
 const cleanup = async () => {
   const customers = await prisma.customer.findMany({
