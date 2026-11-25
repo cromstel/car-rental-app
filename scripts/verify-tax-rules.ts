@@ -5,6 +5,7 @@ import 'dotenv/config';
 import { createHmac } from 'node:crypto';
 
 import { prisma } from '../src/lib/db/prisma';
+import { createSharedHttpClient } from './lib/verify-http';
 
 /**
  * End-to-end check of tax rule CRUD operations — PRD §6.4 / §6.4a,
@@ -39,27 +40,7 @@ const check = (label: string, actual: unknown, expected: unknown) => {
   );
 };
 
-const jar = new Map<string, string>();
-const cookieHeader = () => [...jar.entries()].map(([name, value]) => `${name}=${value}`).join('; ');
-
-const call = async (path: string, init: RequestInit = {}) => {
-  const response = await fetch(`${BASE}${path}`, {
-    ...init,
-    redirect: 'manual',
-    headers: {
-      'Content-Type': 'application/json',
-      Origin: BASE,
-      ...(jar.size ? { Cookie: cookieHeader() } : {}),
-      ...(init.headers ?? {}),
-    },
-  });
-  response.headers.getSetCookie?.().forEach((raw) => {
-    const [pair] = raw.split(';');
-    const index = pair.indexOf('=');
-    jar.set(pair.slice(0, index), pair.slice(index + 1));
-  });
-  return response;
-};
+const { call } = createSharedHttpClient(BASE);
 
 const totp = (base32Secret: string): string => {
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
