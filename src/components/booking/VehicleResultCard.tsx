@@ -7,9 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PriceBreakdown } from '@/components/booking/PriceBreakdown';
 import type { AvailabilityResult } from '@/hooks/useAvailability';
-
-const ghs = (value: number) =>
-  `GHS ${value.toLocaleString('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+import { ghs } from '@/lib/format';
 
 /**
  * One search result — PRD §6.5. The price breakdown is collapsed by

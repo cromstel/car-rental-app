@@ -19,9 +19,7 @@ import {
 import { useInitiatePayment, useMyBookings, type MyBooking } from '@/hooks/useMyBookings';
 import { useMyVerification } from '@/hooks/useVerification';
 import type { MomoProviderName, PaymentMethodName } from '@/types/payment';
-
-const ghs = (value: string | number) =>
-  `GHS ${Number(value).toLocaleString('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+import { ghs, shortDate } from '@/lib/format';
 
 const STATUS_VARIANT: Record<
   string,
@@ -41,14 +39,7 @@ const STATUS_VARIANT: Record<
 const CANCELLABLE_STATUSES = ['PENDING', 'CONFIRMED'];
 
 const dateRange = (start: string, end: string) => {
-  const fmt = (iso: string) =>
-    new Date(iso).toLocaleDateString('en-GB', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      timeZone: 'UTC',
-    });
-  return `${fmt(start)} → ${fmt(end)}`;
+  return `${shortDate(start)} → ${shortDate(end)}`;
 };
 
 /**

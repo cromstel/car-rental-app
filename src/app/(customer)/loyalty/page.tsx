@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { LogoIcon } from '@/components/ui/LogoIcon';
 import { Loader2, Award, Star, ArrowLeft, TrendingUp } from 'lucide-react';
 import { useMyLoyalty } from '@/hooks/useMyLoyalty';
+import { ghs } from '@/lib/format';
 
 const TIER_CONFIG: Record<string, { color: string; icon: string; description: string }> = {
   BRONZE: {
@@ -36,9 +37,6 @@ const REASON_LABELS: Record<string, string> = {
   BIRTHDAY_BONUS: 'Birthday bonus',
   PROMOTION: 'Promotion',
 };
-
-const ghs = (value: string | number) =>
-  `GHS ${Number(value).toLocaleString('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const LoyaltyPage = () => {
   const [activeTab, setActiveTab] = useState<'overview' | 'history'>('overview');

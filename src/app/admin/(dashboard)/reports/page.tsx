@@ -1,9 +1,7 @@
 'use client';
 
 import { useReports } from '@/hooks/useReports';
-
-const ghs = (value: number) =>
-  `GHS ${value.toLocaleString('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+import { ghs } from '@/lib/format';
 
 const StatCard = ({ label, value, detail }: { label: string; value: string; detail?: string }) => (
   <div className="rounded-lg border border-border p-5">

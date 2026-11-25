@@ -1,9 +1,7 @@
 'use client';
 
 import type { RentalQuote } from '@/lib/pricing';
-
-const ghs = (value: number) =>
-  `GHS ${value.toLocaleString('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+import { ghs } from '@/lib/format';
 
 const REASON_LABEL: Record<string, string> = {
   standard: '',

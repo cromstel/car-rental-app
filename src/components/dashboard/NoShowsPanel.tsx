@@ -18,18 +18,7 @@ import {
   useNoShowCandidates,
   type NoShowCandidate,
 } from '@/hooks/useCancellation';
-
-const ghs = (value: string) =>
-  `GHS ${Number(value).toLocaleString('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
-const time = (iso: string) =>
-  new Date(iso).toLocaleString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone: 'UTC',
-  });
+import { ghs, dateTime } from '@/lib/format';
 
 /**
  * No-shows awaiting confirmation — PRD §6.7.
@@ -150,9 +139,9 @@ export const NoShowsPanel = () => {
                   {booking.vehicle.plateNumber}
                 </Badge>
               </TableCell>
-              <TableCell className="text-sm">{time(booking.startDate)}</TableCell>
+              <TableCell className="text-sm">{dateTime(booking.startDate)}</TableCell>
               <TableCell className="text-sm text-muted-foreground">
-                {time(booking.graceExpiredAt)}
+                {dateTime(booking.graceExpiredAt)}
               </TableCell>
               <TableCell>{ghs(booking.totalGhs)}</TableCell>
               <TableCell className="flex gap-1">
