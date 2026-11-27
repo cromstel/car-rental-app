@@ -5,19 +5,21 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
 export const HeroBanner = () => (
-  <section className="relative w-full bg-gray-900 text-white py-16 md:py-24 lg:py-32">
+  <section className="relative w-full bg-black text-white overflow-hidden py-16 sm:py-24 lg:py-32 flex items-center min-h-[480px]">
     {/* Background Image */}
-    <div className="absolute inset-0 z-0">
+    <div className="absolute inset-0 z-0 opacity-90">
       <Image
         src="/assets/images/hero-banner.webp"
         alt="Premium car rental services"
         fill
         priority
-        className="object-cover"
+        sizes="100vw"
+        unoptimized
+        className="object-cover object-center scale-105 transform duration-1000 ease-out"
       />
       {/* Overlay */}
-      <div className="absolute inset-0 bg-black/50" />
-      <div className="absolute inset-0 bg-gradient-to-r from-blue-900/30 to-transparent" />
+      <div className="absolute inset-0 bg-black/45" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
     </div>
 
     <div className="relative z-10 container mx-auto px-4">

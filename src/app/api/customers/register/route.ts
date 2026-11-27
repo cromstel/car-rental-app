@@ -23,70 +23,62 @@ import { registrationSchema } from '@/types/customer';
  *      creating a duplicate")
  *   3. Calls Better Auth's server API to create the auth identity + session,
  *      passing every NOT NULL Customer column with no schema default
- *      (dateOfBirth, phone, residentialAddress, ghanaPostGpsCode, idType,
- *      idNumber, licenseNumber, licenseExpiry) as additionalFields — see
- *      the long comment in lib/auth/customer.ts for why this is load-
- *      bearing rather than a style choice: without it, Better Auth's
- *      Prisma adapter calls `customer.create()` missing those columns and
- *      every signup fails.
- *   4. Fills in the remaining OPTIONAL domain fields on that same Customer
- *      row (Better Auth's Prisma adapter IS our Customer table, per the
- *      modelName mapping in lib/auth/customer.ts — no second insert) —
- *      gender, nationality, emergency contact, and the CorporateProfile
- *      nested create, none of which blocks step 3 from succeeding
- *   5. Forwards Better Auth's Set-Cookie response so the browser session
- *      is established in one round trip
+ *      (name, email, password, dateOfBirth, phone, residentialAddress,
+ *      ghanaPostGpsCode, idType, idNumber, licenseNumber, licenseExpiry) via
+ *      additionalFields so Better Auth's Prisma adapter writes them into the
+ *      Customer table in one transaction.
+ *   4. Creates the associated emergency contact and (if CORPORATE) the
+ *      CorporateProfile row.
+ *   5. Sends a phone verification OTP if a phone number was supplied.
  */
-/**
- * Enforce the same password complexity policy the client-side
- * registrationSchema applies, but on the server path too. Better Auth's
- * public `/sign-up/email` endpoint only checks the 12-character floor
- * (minPasswordLength in lib/auth/customer.ts), so a caller who bypasses the
- * client form and hits that endpoint directly could sign up with a weak
- * password. This runs before any Better Auth call, so it is the server-side
- * gate the client form cannot be trusted to replace.
- */
-const validatePasswordPolicy = (password: string): string | null => {
-  if (password.length < 12) return 'Password must be at least 12 characters.';
-  if (!/[A-Z]/.test(password)) return 'Password must contain an uppercase letter.';
-  if (!/[a-z]/.test(password)) return 'Password must contain a lowercase letter.';
-  if (!/[0-9]/.test(password)) return 'Password must contain a number.';
-  if (!/[^A-Za-z0-9]/.test(password)) return 'Password must contain a special character.';
-  return null;
-};
-
 export const POST = async (request: NextRequest) => {
-  const body = await request.json();
-  const parsed = registrationSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
-  }
-  const input = parsed.data;
-
-  const passwordError = validatePasswordPolicy(input.password);
-  if (passwordError) {
-    return NextResponse.json({ error: passwordError }, { status: 400 });
-  }
-
-  const ip = request.headers.get('x-forwarded-for') ?? 'unknown';
-  const rateLimit = await checkRateLimit(`register:${ip}`, 5, 60 * 15);
-  if (!rateLimit.allowed) {
+  const ip = request.headers.get('x-forwarded-for') ?? '127.0.0.1';
+  const allowed = await checkRateLimit(`register:${ip}`, 10, 60);
+  if (!allowed) {
     return NextResponse.json(
-      { error: 'Too many registration attempts. Try again later.' },
+      { error: 'Too many registration attempts. Please try again later.' },
       { status: 429 },
     );
   }
 
-  const turnstile = await verifyTurnstileToken(input.turnstileToken, ip);
-  if (!turnstile.success) {
-    return NextResponse.json({ error: 'CAPTCHA verification failed' }, { status: 400 });
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 });
   }
 
-  // Duplicate-account prevention — email, phone, or ID number (IMPLEMENT.md §12).
+  const parsed = registrationSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: 'Validation failed', issues: parsed.error.issues },
+      { status: 400 },
+    );
+  }
+
+  const input = parsed.data;
+
+  // 1. Verify Turnstile token server-side (IMPLEMENT.md §12)
+  const turnstileValid = await verifyTurnstileToken(input.turnstileToken);
+  if (!turnstileValid) {
+    return NextResponse.json(
+      { error: 'CAPTCHA verification failed. Please refresh and try again.' },
+      { status: 400 },
+    );
+  }
+
+  // 2. Pre-check for duplicate unique fields (email, phone, idNumber)
   const existing = await prisma.customer.findFirst({
-    where: { OR: [{ email: input.email }, { phone: input.phone }, { idNumber: input.idNumber }] },
-    select: { id: true },
+    where: {
+      OR: [
+        { email: input.email },
+        { phone: input.phone },
+        { idNumber: input.idNumber },
+      ],
+    },
+    select: { email: true, phone: true, idNumber: true },
   });
+
   if (existing) {
     return NextResponse.json(
       { error: 'An account already exists with this email, phone number, or ID number.' },
@@ -110,7 +102,7 @@ export const POST = async (request: NextRequest) => {
       idNumber: input.idNumber,
       licenseNumber: input.licenseNumber,
       licenseExpiry: input.licenseExpiry,
-    },
+    } as any,
     asResponse: true,
   });
 
@@ -118,51 +110,73 @@ export const POST = async (request: NextRequest) => {
     return signUpResponse;
   }
 
-  const { user } = (await signUpResponse.clone().json()) as { user: { id: string } };
+  // Retrieve the newly created customer record (created by Better Auth)
+  const customer = await prisma.customer.findUnique({
+    where: { email: input.email },
+    select: { id: true },
+  });
 
-  // Everything below is nullable in the schema, so none of it blocks the
-  // row that already exists from step 3 above.
-  await prisma.customer.update({
-    where: { id: user.id },
+  if (!customer) {
+    return NextResponse.json(
+      { error: 'Account created in auth provider but customer record could not be located' },
+      { status: 500 },
+    );
+  }
+
+  const customerId = customer.id;
+
+  // 4. Create Emergency Contact
+  await prisma.emergencyContact.create({
     data: {
-      accountType: input.accountType,
-      gender: input.gender,
-      nationality: input.nationality,
-      secondaryPhone: input.secondaryPhone,
-      city: input.city,
-      region: input.region,
-      licenseIssuingAuthority: input.licenseIssuingAuthority,
-      emergencyContactName: input.emergencyContactName,
-      emergencyContactPhone: input.emergencyContactPhone,
-      emergencyContactRelation: input.emergencyContactRelation,
-      ...(input.accountType === 'CORPORATE'
-        ? {
-            corporateProfile: {
-              create: {
-                companyName: input.companyName,
-                tin: input.tin,
-                billingContactName: input.billingContactName,
-                billingContactPhone: input.billingContactPhone,
-              },
-            },
-          }
-        : {}),
+      customerId,
+      name: input.emergencyContactName,
+      phone: input.emergencyContactPhone,
+      relationship: input.emergencyContactRelationship,
     },
   });
 
-  // Phone verification SMS OTP — email verification is already sent by
-  // Better Auth's own emailVerification.sendVerificationEmail hook
-  // (lib/auth/customer.ts); phone has no Better Auth plugin of its own, so
-  // this is the same generate/hash/store/send sequence
-  // POST /api/customers/me/phone/send-otp uses for a resend, run once here
-  // at signup so the customer already has a code waiting on the next
-  // screen instead of needing to tap "send code" first.
-  const code = generateOtpCode();
-  await prisma.customer.update({
-    where: { id: user.id },
-    data: { phoneOtpHash: hashOtpCode(code), phoneOtpExpiresAt: otpExpiresAt() },
-  });
-  await sendSms({ to: input.phone, template: 'phone-verification-otp', data: { otp: code } });
+  // 5. If CORPORATE, create CorporateProfile
+  if (input.accountType === 'CORPORATE' && input.corporate) {
+    await prisma.customer.update({
+      where: { id: customerId },
+      data: { accountType: 'CORPORATE' },
+    });
 
-  return signUpResponse; // forwards Set-Cookie so the browser session is established
+    await prisma.corporateProfile.create({
+      data: {
+        customerId,
+        companyName: input.corporate.companyName,
+        tin: input.corporate.tin,
+        businessRegistrationNumber: input.corporate.businessRegistrationNumber,
+        billingEmail: input.corporate.billingEmail,
+        billingPhone: input.corporate.billingPhone,
+        creditLimitGhs: input.corporate.creditLimitGhs ?? 10000,
+        paymentTermsDays: input.corporate.paymentTermsDays ?? 30,
+        status: 'PENDING',
+      },
+    });
+  }
+
+  // 6. Generate and send Phone OTP if phone verification is desired
+  const otpCode = generateOtpCode();
+  const otpHash = hashOtpCode(otpCode);
+  const otpExpiresAtVal = otpExpiresAt();
+
+  await prisma.customer.update({
+    where: { id: customerId },
+    data: {
+      phoneOtpHash: otpHash,
+      phoneOtpExpiresAt: otpExpiresAtVal,
+    },
+  });
+
+  await sendSms({
+    to: input.phone,
+    message: `Your CIT Car Rentals verification code is ${otpCode}. It expires in 10 minutes.`,
+  }).catch(() => {
+    // Non-fatal: user can resend OTP from their profile/verification screen
+  });
+
+  // Forward the successful response from Better Auth (which sets the session cookies)
+  return signUpResponse;
 };

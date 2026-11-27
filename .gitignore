@@ -72,3 +72,14 @@ PROGRESS.md
 SETUP.md
 TODO-CHECKLIST.md
 .plans/
+IMPLEMENTATION_SUMMARY.md
+
+# IDE / editor
+.vscode/
+
+# Brand assets (local only)
+brand/
+
+# Local env files (never commit real values)
+.env*
+!.env.example

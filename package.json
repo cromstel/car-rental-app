@@ -39,7 +39,9 @@
     "verify:ai-support": "tsx scripts/verify-ai-support.ts",
     "verify:smile-id": "tsx scripts/verify-smile-id.ts",
     "verify:expo-auth": "tsx scripts/verify-expo-auth.ts",
-    "verify:mobile-api": "tsx scripts/verify-mobile-api.ts"
+    "verify:mobile-api": "tsx scripts/verify-mobile-api.ts",
+    "verify:loyalty": "tsx scripts/verify-loyalty.ts",
+    "verify:double-booking": "tsx scripts/verify-double-booking.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.122.0",

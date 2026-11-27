@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "graphify": {
+      "type": "streamable-http",
+      "url": "https://api.graphify.com/mcp",
+      "auth": {
+        "type": "oauth"
+      }
+    }
+  }
+}

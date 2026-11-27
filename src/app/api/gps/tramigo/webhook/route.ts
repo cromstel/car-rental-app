@@ -4,57 +4,38 @@ import { z } from 'zod';
 import { ingestVehicleFix } from '@/lib/gps/ingest';
 import { verifyWebhookSignature } from '@/lib/gps/webhook-verification';
 
-/**
- * Tramigo push webhook — same pipeline as the Cartrack webhook (see that
- * route's header comment for the full rationale, the placeholder-payload
- * caveat, and the signature-scheme caveat, all of which apply here
- * identically, with `x-tramigo-signature`/`TRAMIGO_WEBHOOK_SECRET` in the
- * Cartrack route's roles). Kept as a separate route per vendor rather
- * than one shared `[provider]` route because the two vendors' actual push
- * formats will very likely differ once their real docs are available, and
- * a shared route would have to branch on it anyway.
- */
-const fixSchema = z.object({
+const tramigoWebhookSchema = z.object({
   deviceId: z.string().min(1),
-  lat: z.coerce.number().min(-90).max(90),
-  lng: z.coerce.number().min(-180).max(180),
-  speedKph: z.coerce.number().nonnegative().optional(),
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+  speedKph: z.number().nonnegative().optional(),
   timestamp: z.coerce.date().optional(),
 });
 
 export const POST = async (request: NextRequest) => {
-  // Signature first, parse second — the HMAC is over the RAW body.
   const rawBody = await request.text();
-  const signature = request.headers.get('x-tramigo-signature');
+  const signatureHeader = request.headers.get('x-tramigo-signature');
 
-  let signatureValid: boolean;
-  try {
-    signatureValid = verifyWebhookSignature({
+  if (
+    !verifyWebhookSignature({
       rawBody,
-      signatureHeader: signature,
+      signatureHeader,
       secretEnvName: 'TRAMIGO_WEBHOOK_SECRET',
-    });
-  } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Webhook secret not configured' },
-      { status: 500 },
-    );
+    })
+  ) {
+    return NextResponse.json({ error: 'Invalid webhook signature' }, { status: 401 });
   }
 
-  if (!signatureValid) {
-    return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
-  }
-
-  let body: unknown;
+  let json: unknown;
   try {
-    body = JSON.parse(rawBody);
+    json = JSON.parse(rawBody);
   } catch {
-    return NextResponse.json({ error: 'Malformed JSON' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid JSON payload' }, { status: 400 });
   }
 
-  const parsed = fixSchema.safeParse(body);
+  const parsed = tramigoWebhookSchema.safeParse(json);
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid payload structure', issues: parsed.error.issues }, { status: 400 });
   }
 
   const result = await ingestVehicleFix({
@@ -67,7 +48,7 @@ export const POST = async (request: NextRequest) => {
   });
 
   if (!result.ingested) {
-    return NextResponse.json({ ignored: true, reason: result.reason }, { status: 202 });
+    return NextResponse.json({ ignored: true, reason: 'UNKNOWN_DEVICE' }, { status: 202 });
   }
 
   return NextResponse.json({ ingested: true, breaches: result.breaches });
