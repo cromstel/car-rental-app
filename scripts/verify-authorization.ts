@@ -2,8 +2,6 @@
    is the deliverable, so per-line disables would outnumber the code. Loops and blocks used intentionally for test structure. */
 import 'dotenv/config';
 import { createHmac } from 'node:crypto';
-import { createLocalAccountIssuer } from '@better-auth/core/db';
-
 import { prisma } from '../src/lib/db/prisma';
 import { staffAuth } from '../src/lib/auth/staff';
 import { enrollMfa as _enrollMfa } from './lib/verify-mfa';
@@ -359,7 +357,6 @@ const main = async () => {
       await prisma.staffAccount.create({
         data: {
           userId: staffUser.id,
-          issuer: createLocalAccountIssuer('credential'),
           providerId: 'credential',
           accountId: staffUser.id,
           password: hashedPassword,
