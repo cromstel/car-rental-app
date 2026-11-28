@@ -15,7 +15,6 @@
 // does the same thing for the same reason.)
 import 'dotenv/config';
 
-import { createLocalAccountIssuer } from '@better-auth/core/db';
 import { prisma } from '../src/lib/db/prisma';
 
 import { staffAuth } from '../src/lib/auth/staff';
@@ -248,10 +247,6 @@ const seedFirstAdministrator = async (): Promise<boolean> => {
   await prisma.staffAccount.create({
     data: {
       userId: user.id,
-      // Better Auth 1.7 looks credentials up by (issuer, accountId) — see
-      // the note on StaffAccount.issuer in schema.prisma. Taken from the
-      // library's own helper so it cannot drift from what sign-in expects.
-      issuer: createLocalAccountIssuer('credential'),
       providerId: 'credential',
       accountId: user.id,
       password: passwordHash,

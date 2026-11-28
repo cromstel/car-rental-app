@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { randomBytes } from 'crypto';
-import { createLocalAccountIssuer } from '@better-auth/core/db';
 
 import { prisma } from '@/lib/db/prisma';
 import { staffAuth } from '@/lib/auth/staff';
@@ -95,7 +94,6 @@ export const POST = async (request: NextRequest) => {
     await tx.staffAccount.create({
       data: {
         userId: created.id,
-        issuer: createLocalAccountIssuer('credential'),
         providerId: 'credential',
         accountId: created.id,
         password: passwordHash,
