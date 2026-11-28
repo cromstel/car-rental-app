@@ -213,7 +213,7 @@ export const SmileIdCapture: React.FC<SmileIdCaptureProps> = ({
           window.addEventListener('smileid-consent.denied', onConsentDenied);
           if (cancelled) return;
           const el = document.createElement('smileid-consent');
-          el.setAttribute('partner-name', 'CIT Car Rentals Africa');
+          el.setAttribute('partner-name', 'CIT Car Rentals');
           el.setAttribute('consent-region', 'non-eu');
           container.appendChild(el);
         } else if (step === 'selfie') {
