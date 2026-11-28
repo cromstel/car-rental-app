@@ -7,6 +7,7 @@ import { createLocalAccountIssuer } from '@better-auth/core/db';
 import { prisma } from '../src/lib/db/prisma';
 import { staffAuth } from '../src/lib/auth/staff';
 import { enrollMfa as _enrollMfa } from './lib/verify-mfa';
+import { createSharedHttpClient } from './lib/verify-http';
 
 /**
  * End-to-end verification of authorization and security policies —

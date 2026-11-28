@@ -31,6 +31,12 @@ export const OtpInput = ({
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const [completed, setCompleted] = useState(false);
 
+  // Track completion (derived state, no effect needed)
+  const isComplete = value.length === length && value.split('').every((c) => /\d/.test(c));
+  if (isComplete !== completed) {
+    setCompleted(isComplete);
+  }
+
   // Focus first input on mount if autoFocus
   useEffect(() => {
     if (autoFocus && inputsRef.current[0]) {
@@ -38,11 +44,6 @@ export const OtpInput = ({
       setFocusedIndex(0);
     }
   }, [autoFocus]);
-
-  // Track completion
-  useEffect(() => {
-    setCompleted(value.length === length && value.split('').every(c => /\d/.test(c)));
-  }, [value, length]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>, index: number) => {
@@ -70,7 +71,7 @@ export const OtpInput = ({
         setFocusedIndex(length - 1);
       }
     },
-    [value, length]
+    [value, length],
   );
 
   const handleChange = useCallback(
@@ -92,7 +93,7 @@ export const OtpInput = ({
         setFocusedIndex(index);
       }
     },
-    [value, onChange, length]
+    [value, onChange, length],
   );
 
   const handlePaste = useCallback(
@@ -108,7 +109,7 @@ export const OtpInput = ({
       inputsRef.current[nextIndex]?.focus();
       setFocusedIndex(nextIndex);
     },
-    [onChange, length]
+    [onChange, length],
   );
 
   const handleFocus = useCallback((index: number) => {
@@ -135,38 +136,39 @@ export const OtpInput = ({
       data-completed={completed}
       data-error={error}
     >
-      {Array.from({ length }).map((_, i) => (
+      {Array.from({ length }, (_, index) => index).map((index) => (
         <motion.div
-          key={i}
+          key={index}
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: i * 0.05, duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ delay: index * 0.05, duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
         >
           <input
             ref={(el) => {
-              inputsRef.current[i] = el;
+              inputsRef.current[index] = el;
             }}
             type="text"
             inputMode="numeric"
             pattern="[0-9]*"
             maxLength={1}
-            value={value[i] ?? ''}
-            onChange={(e) => handleChange(e, i)}
-            onKeyDown={(e) => handleKeyDown(e, i)}
-            onFocus={() => handleFocus(i)}
+            value={value[index] ?? ''}
+            onChange={(e) => handleChange(e, index)}
+            onKeyDown={(e) => handleKeyDown(e, index)}
+            onFocus={() => handleFocus(index)}
             disabled={disabled}
             autoComplete="one-time-code"
-            aria-label={`Digit ${i + 1} of ${length}`}
+            aria-label={`Digit ${index + 1} of ${length}`}
             className={cn(
               'otp-cell',
-              getCellStyle(i) === 'focused' && 'border-gold ring-2 ring-gold/20 shadow-[0_0_0_3px_rgb(232_163_61_/_0.15)]',
-              getCellStyle(i) === 'filled' && 'border-gold bg-gold/5',
-              getCellStyle(i) === 'error' && 'border-signal bg-signal/5 animate-shake',
-              disabled && 'opacity-50 cursor-not-allowed'
+              getCellStyle(index) === 'focused' &&
+                'border-gold ring-2 ring-gold/20 shadow-[0_0_0_3px_rgb(232_163_61_/_0.15)]',
+              getCellStyle(index) === 'filled' && 'border-gold bg-gold/5',
+              getCellStyle(index) === 'error' && 'border-signal bg-signal/5 animate-shake',
+              disabled && 'opacity-50 cursor-not-allowed',
             )}
           />
           <AnimatePresence mode="wait">
-            {getCellStyle(i) === 'filled' && (
+            {getCellStyle(index) === 'filled' && (
               <motion.div
                 initial={{ scale: 0, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}

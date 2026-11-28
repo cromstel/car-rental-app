@@ -1,13 +1,12 @@
+'use client';
+
 import Image from 'next/image';
 import type { ComponentProps } from 'react';
-
-import logoIcon from '../../../brand/logo-icon.svg';
+import { useTheme } from '@/context/ThemeContext';
 
 /**
  * BRANDING.md §2 / IMPLEMENT.md §15 — the icon mark alone (favicon, app
- * icon, anywhere the mark stands alone). Import the SVG once here and
- * reuse this component everywhere rather than re-exporting the file or
- * inlining paths across the codebase.
+ * icon, anywhere the mark stands alone). Uses theme-specific logos.
  */
 export const LogoIcon = ({
   className,
@@ -16,14 +15,19 @@ export const LogoIcon = ({
 }: Omit<ComponentProps<typeof Image>, 'src' | 'alt' | 'width' | 'height'> & {
   className?: string;
   size?: number;
-}) => (
-  <Image
-    src={logoIcon}
-    alt="CIT Car Rentals"
-    width={size}
-    height={size}
-    className={className}
-    priority
-    {...props}
-  />
-);
+}) => {
+  const { theme } = useTheme();
+  const logoSrc = theme === 'dark' ? '/assets/logo/app_logo_dark.avif' : '/assets/logo/app_logo_light.avif';
+
+  return (
+    <Image
+      src={logoSrc}
+      alt="CIT Car Rentals"
+      width={size}
+      height={size}
+      className={className}
+      priority
+      {...props}
+    />
+  );
+};

@@ -24,7 +24,11 @@ const AuthLoginPage = () => {
           onValueChange={(value) => setMode(value as 'password' | 'otp')}
           className="w-full"
         >
-          <TabsList className="grid w-full grid-cols-2 mb-6" role="tablist" aria-label="Sign-in method">
+          <TabsList
+            className="grid w-full grid-cols-2 mb-6"
+            role="tablist"
+            aria-label="Sign-in method"
+          >
             <TabsTrigger value="password" role="tab" aria-selected={mode === 'password'}>
               Password
             </TabsTrigger>
@@ -32,7 +36,12 @@ const AuthLoginPage = () => {
               Email code
             </TabsTrigger>
           </TabsList>
-          <TabsContent value="password" className="mt-2" role="tabpanel" aria-labelledby="password-tab">
+          <TabsContent
+            value="password"
+            className="mt-2"
+            role="tabpanel"
+            aria-labelledby="password-tab"
+          >
             <LoginForm realm="customer" />
           </TabsContent>
           <TabsContent value="otp" className="mt-2" role="tabpanel" aria-labelledby="otp-tab">

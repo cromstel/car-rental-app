@@ -13,13 +13,6 @@ const SupportPage = async () => {
 
   return (
     <main className="mx-auto flex w-full max-w-[1400px] flex-col gap-8 px-4 sm:px-6 lg:px-8 py-12">
-      <div>
-        <h1 className="font-display text-3xl md:text-4xl font-bold text-foreground">Customer Support</h1>
-        <p className="mt-2 text-muted-foreground text-base">
-          Get help with your bookings, payments, and account questions instantly via our AI agent or human support team.
-        </p>
-      </div>
-
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Chat Widget */}
         <div className="lg:col-span-2">
@@ -43,11 +36,15 @@ const SupportPage = async () => {
               </div>
               <div>
                 <p className="font-semibold text-foreground">2. Get instant help</p>
-                <p className="mt-0.5">The AI agent will provide immediate guidance on your issue.</p>
+                <p className="mt-0.5">
+                  The AI agent will provide immediate guidance on your issue.
+                </p>
               </div>
               <div>
                 <p className="font-semibold text-foreground">3. Escalate if needed</p>
-                <p className="mt-0.5">For urgent or complex issues, you&apos;ll be connected to a human specialist.</p>
+                <p className="mt-0.5">
+                  For urgent or complex issues, you&apos;ll be connected to a human specialist.
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -62,7 +59,8 @@ const SupportPage = async () => {
             </CardHeader>
             <CardContent className="text-sm text-muted-foreground">
               <p>
-                AI responses are instant 24/7. Human escalations are handled within 2–4 business hours.
+                AI responses are instant 24/7. Human escalations are handled within 2-4 business
+                hours.
               </p>
             </CardContent>
           </Card>
@@ -82,7 +80,9 @@ const SupportPage = async () => {
               </div>
               <div className="space-y-0.5">
                 <p className="font-semibold text-foreground">Verification</p>
-                <p className="text-muted-foreground">Required via Smile ID before your first booking</p>
+                <p className="text-muted-foreground">
+                  Required via Smile ID before your first booking
+                </p>
               </div>
               <div className="space-y-0.5">
                 <p className="font-semibold text-foreground">SOS Button</p>

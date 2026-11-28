@@ -6,6 +6,7 @@ import { createHmac } from 'node:crypto';
 
 import { prisma } from '../src/lib/db/prisma';
 import { enrollMfa as _enrollMfa } from './lib/verify-mfa';
+import { createSharedHttpClient } from './lib/verify-http';
 
 /**
  * End-to-end check of branch CRUD operations — PRD §6.2,
@@ -76,6 +77,13 @@ const main = async () => {
     console.error(`No server at ${BASE}. Start one with \`npm run dev\` and re-run.`);
     process.exit(1);
   }
+
+  // Reset seeded admin to a known MFA state (unenrolled)
+  await prisma.staffTwoFactor.deleteMany({ where: { user: { email: EMAIL } } });
+  await prisma.user.update({
+    where: { email: EMAIL },
+    data: { mfaEnabled: false },
+  });
 
   // Sign in as admin
   const signIn = await call('/api/auth/staff/sign-in/email', {

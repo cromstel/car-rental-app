@@ -82,7 +82,10 @@ export const POST = async (request: NextRequest) => {
   // A device this fleet doesn't recognize is not something the vendor
   // should retry over — acknowledge with 202 rather than error.
   if (!result.ingested) {
-    return NextResponse.json({ ignored: true, reason: 'reason' in result ? result.reason : 'unknown' }, { status: 202 });
+    return NextResponse.json(
+      { ignored: true, reason: 'reason' in result ? result.reason : 'unknown' },
+      { status: 202 },
+    );
   }
 
   return NextResponse.json({ ingested: true, breaches: result.breaches });

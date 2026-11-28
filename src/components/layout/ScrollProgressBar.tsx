@@ -8,7 +8,8 @@ export const ScrollProgressBar = () => {
   useEffect(() => {
     const updateScrollProgress = () => {
       const currentScroll = window.scrollY;
-      const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const scrollHeight =
+        document.documentElement.scrollHeight - document.documentElement.clientHeight;
       if (scrollHeight > 0) {
         setScrollProgress((currentScroll / scrollHeight) * 100);
       }

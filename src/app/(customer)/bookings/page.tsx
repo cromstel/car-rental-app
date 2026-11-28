@@ -131,7 +131,7 @@ const BookingRow = ({ booking }: { booking: MyBooking }) => {
             )}
 
             <Button onClick={pay} disabled={initiatePayment.isPending}>
-              {initiatePayment.isPending ? 'Starting…' : `Pay ${ghs(dueGhs)}`}
+              {initiatePayment.isPending ? 'Starting...' : `Pay ${ghs(dueGhs)}`}
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">
@@ -187,8 +187,8 @@ const MyBookingsPage = () => {
       {verification?.customer.verificationStatus !== 'VERIFIED' && (
         <div className="flex items-center justify-between rounded-md border border-warning/40 bg-warning/10 p-4 text-sm">
           <span>
-            <span className="font-medium">Verification incomplete.</span> Confirm your phone number
-            and upload your documents to book a vehicle.
+            <span className="font-medium">Verification incomplete.</span> Confirm your phone
+            number and upload your documents to book a vehicle.
           </span>
           <Button asChild size="sm" variant="outline">
             <Link href="/verify">Finish verification</Link>
@@ -196,7 +196,7 @@ const MyBookingsPage = () => {
         </div>
       )}
 
-      {isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
+      {isLoading && <p className="text-sm text-muted-foreground">Loading...</p>}
 
       {error && (
         <div className="rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm">

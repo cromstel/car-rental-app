@@ -33,13 +33,7 @@ const MfaSetupPage = async () => {
           Required for every staff account before you can continue.
         </p>
       </div>
-      <StepIndicator
-        steps={[
-          { label: 'Password' },
-          { label: 'Verify' },
-        ]}
-        currentStep={0}
-      />
+      <StepIndicator steps={[{ label: 'Password' }, { label: 'Verify' }]} currentStep={0} />
       <MfaEnrollmentForm />
     </AuthLayout>
   );
