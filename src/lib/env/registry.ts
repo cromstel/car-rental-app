@@ -61,13 +61,12 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
     prodPlaceholder: 'mysql://USER:PASSWORD@HOST:3306/cit_car_rentals',
   },
   {
-    name: 'REDIS_URL',
+    name: 'PORT',
     group: 'Core',
     requirement: 'optional',
-    description:
-      'Caching, rate limiting and GPS health-check state (IMPLEMENT.md §10). Falls back to redis://localhost:6379 in code.',
-    devDefault: 'redis://localhost:6379',
-    prodPlaceholder: 'rediss://USER:PASSWORD@HOST:6379',
+    description: 'Exclusive port number for the application server (must be 3030).',
+    devDefault: '3030',
+    prodPlaceholder: '3030',
   },
 
   // --- Authentication ---------------------------------------------------

@@ -13,14 +13,8 @@ import Redis from 'ioredis';
  */
 const redisUrl = process.env.REDIS_URL ?? 'redis://localhost:6379';
 
-let redisClient: Redis | undefined;
-let redisDisabled = false;
-
-// Lazily initialize on first access — avoids failures during testing or
-// environments without Redis (e.g. CI, development without a Redis instance).
 function getRedis(): Redis | undefined {
-  if (redisClient) return redisClient;
-  if (redisDisabled) return undefined;
+  let redisClient: Redis | undefined;
 
   try {
     redisClient = new Redis(redisUrl, {
@@ -29,8 +23,7 @@ function getRedis(): Redis | undefined {
       retryStrategy: (times) => {
         if (times > 3) {
           // eslint-disable-next-line no-console -- intentional error logging
-          console.warn('[Redis] Connection failed after 3 retries, disabling Redis');
-          redisDisabled = true;
+          console.warn('[Redis] Connection failed after 3 retries');
           return null;
         }
         return Math.min(times * 200, 2000);
@@ -43,10 +36,8 @@ function getRedis(): Redis | undefined {
   } catch (e) {
     // eslint-disable-next-line no-console -- intentional error logging
     console.warn('[Redis] Failed to initialize Redis client:', (e as Error).message);
-    redisDisabled = true;
     return undefined;
   }
 }
 
 export { getRedis };
-export { redisClient };
