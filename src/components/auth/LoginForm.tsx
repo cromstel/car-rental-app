@@ -68,7 +68,7 @@ export const LoginForm = ({ realm }: { realm: 'customer' | 'staff' }) => {
                 <FormLabel>Password</FormLabel>
                 {realm === 'customer' && (
                   <Link
-                    href="/forgot-password"
+                    href="/auth/forgot-password"
                     className="text-xs text-muted-foreground underline-offset-4 hover:underline"
                   >
                     Forgot password?

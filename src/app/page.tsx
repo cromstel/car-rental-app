@@ -1,8 +1,3 @@
-import Link from 'next/link';
-
-import { Button } from '@/components/ui/button';
-import { LogoFull } from '@/components/ui/LogoFull';
-import { HeroReveal } from '@/components/layout/HeroReveal';
 import { HeroBanner } from '@/components/landing/HeroBanner';
 import { TrustIndicators } from '@/components/landing/TrustIndicators';
 import { Features } from '@/components/landing/Features';

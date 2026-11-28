@@ -28,7 +28,7 @@ import { hashOtpCode, otpExpiresAt } from '../src/lib/auth/phone-otp';
  * deletes it again — same convention as the other verify-*.ts scripts.
  */
 
-const BASE = process.env.VERIFY_BASE_URL ?? 'http://localhost:3005';
+const BASE = process.env.VERIFY_BASE_URL ?? 'http://localhost:3030';
 const PREFIX = 'verify-kyc';
 
 let failures = 0;

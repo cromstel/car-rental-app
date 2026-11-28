@@ -27,7 +27,7 @@ import { customerAuth } from '../src/lib/auth/customer';
  *   scripts/verify-smile-id.ts).
  */
 
-const BASE = process.env.VERIFY_BASE_URL ?? 'http://localhost:3005';
+const BASE = process.env.VERIFY_BASE_URL ?? 'http://localhost:3030';
 
 let failures = 0;
 const check = (label: string, actual: unknown, expected: unknown) => {

@@ -1,4 +1,5 @@
-import { redis } from '@/lib/redis';
+// redis is imported lazily to avoid circular deps in metrics init
+const getRedis = () => import('@/lib/redis').then((m) => m.redis);
 
 /**
  * Metrics collector for Prometheus-format exposition.
@@ -77,9 +78,9 @@ class MetricsCollector {
     this.metrics.clear();
     // Keep only the newest entries (skip the first third which are oldest)
     const keep = entries.slice(entries.length / 3);
-    for (const [key, metric] of keep) {
+    keep.forEach(([key, metric]) => {
       this.metrics.set(key, metric);
-    }
+    });
   }
 
   /**
@@ -96,7 +97,7 @@ class MetricsCollector {
     const lines: string[] = [];
     const seenTypes = new Set<string>();
 
-    for (const [key, metric] of this.metrics.entries()) {
+    Array.from(this.metrics.entries()).forEach(([key, metric]) => {
       if (!seenTypes.has(key)) {
         lines.push(`# TYPE ${metric.name} ${metric.type}`);
         if (metric.help) {
@@ -106,13 +107,15 @@ class MetricsCollector {
       }
 
       const labelsStr = metric.labels
-        ? `{${Object.entries(metric.labels).map(([k, v]) => `${k}="${v}"`).join(',')}}`
+        ? `{${Object.entries(metric.labels)
+            .map(([k, v]) => `${k}="${v}"`)
+            .join(',')}}`
         : '';
 
       lines.push(`${metric.name}${labelsStr} ${metric.value} ${metric.timestamp ?? Date.now()}`);
-    }
+    });
 
-    return lines.join('\n') + '\n';
+    return `${lines.join('\n')}\n`;
   }
 
   /**
@@ -129,7 +132,7 @@ class MetricsCollector {
     this.metrics.clear();
   }
 
-  private makeKey(name: string, labels?: Record<string, string>): string {
+  static makeKey(name: string, labels?: Record<string, string>): string {
     if (!labels) return name;
     const labelStr = Object.entries(labels)
       .sort(([a], [b]) => a.localeCompare(b))
@@ -223,9 +226,10 @@ export async function updateSystemMetrics(): Promise<void> {
   try {
     // Redis connection status only — no process internals exposed
     // via metrics to avoid information disclosure through the /metrics endpoint
-    if (redis) {
+    const redisModule = await getRedis();
+    if (redisModule.redis) {
       try {
-        await redis.ping();
+        await redisModule.redis.ping();
         recordRedisConnected(true);
       } catch {
         recordRedisConnected(false);

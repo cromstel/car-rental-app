@@ -46,7 +46,7 @@ const ResetPasswordForm = () => {
     try {
       await resetPassword.mutateAsync({ newPassword, token });
       toast.success('Password updated — sign in with your new password.');
-      router.push('/login');
+      router.push('/auth/login');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Could not reset your password');
     }

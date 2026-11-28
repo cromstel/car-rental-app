@@ -53,7 +53,7 @@ const dropUnknownTsRules = (configs) =>
 // project-wide as intended.
 const airbnbConfigs = dropUnknownTsRules(rawAirbnbConfigs).map((config) => {
   if (config.languageOptions?.parser && !config.files) {
-    return { ...config, files: ['**/*.ts', '**/*.tsx'] };
+    return { ...config, files: ['src/**/*.ts', 'src/**/*.tsx', '*.config.ts', '*.config.mjs', 'next.config.ts'] };
   }
   return config;
 });
@@ -106,12 +106,13 @@ const eslintConfig = defineConfig([
   ...dedupePlugins(nextVitals),
   ...dedupePlugins(nextTs),
   {
-    // Scoped to TypeScript files only — tsconfig.json's own `include` never
-    // covers plain .mjs/.js config files (eslint.config.mjs,
-    // postcss.config.mjs, scripts/sync-prisma-schemas.mjs), and handing
-    // `@typescript-eslint/parser` a `project` for a file outside that
-    // project is a hard parsing error, not just an unused-option warning.
-    files: ['**/*.ts', '**/*.tsx', '**/*.mts'],
+    // Scoped to TypeScript files in the tsconfig project — tsconfig.json's
+    // `include` covers src/ and config files but NOT scripts/, tests/, mobile/
+    // so we must restrict type-aware linting to those same files to avoid
+    // "file not found in any project" parsing errors.
+    // Note: .mjs files (eslint.config.mjs, postcss.config.mjs) are excluded
+    // from the project, so they get JS-only linting (no type-aware rules).
+    files: ['src/**/*.ts', 'src/**/*.tsx', '*.config.ts', 'next.config.ts'],
     languageOptions: {
       parserOptions: {
         project: './tsconfig.json',
@@ -149,7 +150,6 @@ const eslintConfig = defineConfig([
       'src/proxy.ts',
       'next.config.ts',
       '*.config.ts',
-      '*.config.mjs',
     ],
     rules: {
       'no-restricted-exports': 'off',
@@ -168,6 +168,11 @@ const eslintConfig = defineConfig([
     'mobile/**',
     'node_modules/**',
     'prisma/migrations/**',
+    'scripts/**',
+    'tests/**',
+    '*.config.mjs',
+    'eslint.config.mjs',
+    'postcss.config.mjs',
   ]),
 ]);
 

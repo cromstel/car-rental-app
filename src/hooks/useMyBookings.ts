@@ -24,10 +24,10 @@ const fetchMyBookings = async (): Promise<{ bookings: MyBooking[]; total: number
     throw new Error('Could not load your bookings');
   }
   const body = (await response.json()) as {
-  data?: { bookings: MyBooking[]; total: number };
-  bookings?: MyBooking[];
-  total?: number;
-};
+    data?: { bookings: MyBooking[]; total: number };
+    bookings?: MyBooking[];
+    total?: number;
+  };
   if (body.data) return body.data;
   // Backwards-compatible shape (top-level bookings/total) — keep this
   // fallback until every consumer is updated to the envelope form.

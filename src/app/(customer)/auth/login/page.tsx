@@ -8,7 +8,7 @@ import { OtpLoginForm } from '@/components/auth/OtpLoginForm';
 import { LogoIcon } from '@/components/ui/LogoIcon';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-const LoginPage = () => {
+const AuthLoginPage = () => {
   const [mode, setMode] = useState<'password' | 'otp'>('password');
 
   return (
@@ -38,7 +38,7 @@ const LoginPage = () => {
       <p className="mt-6 text-sm text-muted-foreground">
         New to CIT Car Rentals?{' '}
         <Link
-          href="/register"
+          href="/auth/register"
           className="font-medium text-primary underline-offset-4 hover:underline"
         >
           Create an account
@@ -48,4 +48,4 @@ const LoginPage = () => {
   );
 };
 
-export default LoginPage;
+export default AuthLoginPage;

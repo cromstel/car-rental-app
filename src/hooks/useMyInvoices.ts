@@ -36,7 +36,7 @@ const fetchMyInvoices = async (params?: {
   search.set('page', String(params?.page ?? 1));
   search.set('pageSize', String(params?.pageSize ?? 20));
 
-// Customer-scoped endpoint — /api/invoices requires FINANCE_ADMIN/ADMIN
+  // Customer-scoped endpoint — /api/invoices requires FINANCE_ADMIN/ADMIN
   // and would 403 for the signed-in customer this hook serves.
   const response = await fetch(`/api/customers/me/invoices?${search.toString()}`);
   if (!response.ok) {

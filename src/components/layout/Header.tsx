@@ -25,10 +25,10 @@ export const Header = () => (
 
       <div className="flex items-center space-x-3">
         <Button variant="ghost" asChild className="hidden sm:inline-flex">
-          <Link href="/login">Sign in</Link>
+          <Link href="/auth/login">Sign in</Link>
         </Button>
         <Button asChild>
-          <Link href="/register">Get Started</Link>
+          <Link href="/auth/register">Get Started</Link>
         </Button>
       </div>
     </div>

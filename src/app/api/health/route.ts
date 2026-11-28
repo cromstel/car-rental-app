@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { getLogger } from '@/lib/logger';
 import { prisma } from '@/lib/db/prisma';
-import { redis, checkRateLimit } from '@/lib/redis';
+import { redis } from '@/lib/redis';
 
 /**
  * Health check endpoint — IMPLEMENT.md §4. Returns service status and
@@ -12,7 +12,6 @@ import { redis, checkRateLimit } from '@/lib/redis';
  */
 
 export const GET = async () => {
-  const startTime = Date.now();
   const logger = getLogger();
 
   // Check database connection

@@ -24,7 +24,7 @@ import { createIsolatedHttpClient } from './lib/verify-http';
  *  - GET /api/support/conversations — lists only the caller's own threads
  */
 
-const BASE = process.env.VERIFY_BASE_URL ?? 'http://localhost:3005';
+const BASE = process.env.VERIFY_BASE_URL ?? 'http://localhost:3030';
 const PREFIX = 'verify-mobapi';
 
 let failures = 0;

@@ -89,9 +89,7 @@ describe('GET /api/availability', () => {
   });
 
   it('returns available vehicles with quotes when branch exists', async () => {
-    (prisma.vehicle.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([
-      mockVehicle(),
-    ]);
+    (prisma.vehicle.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([mockVehicle()]);
     (prisma.feeRule.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([]);
     (prisma.taxRule.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([]);
     (prisma.booking.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([]);
@@ -109,9 +107,7 @@ describe('GET /api/availability', () => {
   });
 
   it('excludes vehicles with overlapping blocking bookings', async () => {
-    (prisma.vehicle.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([
-      mockVehicle(),
-    ]);
+    (prisma.vehicle.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([mockVehicle()]);
     (prisma.feeRule.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([]);
     (prisma.taxRule.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([]);
     (prisma.booking.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([

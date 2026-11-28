@@ -37,7 +37,7 @@ import { createSharedHttpClient } from './lib/verify-http';
  * the authorization behaviour that only matters once login works.
  */
 
-const BASE = process.env.VERIFY_BASE_URL ?? 'http://localhost:3005';
+const BASE = process.env.VERIFY_BASE_URL ?? 'http://localhost:3030';
 const EMAIL = process.env.SEED_ADMIN_EMAIL ?? 'admin@cit-car-rentals.example';
 const PASSWORD = process.env.SEED_ADMIN_PASSWORD;
 

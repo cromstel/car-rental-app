@@ -8,7 +8,7 @@ import { CenteredScreen, LoadingState } from '@/components/ui/screen-state';
 import { useTheme } from '@/hooks/use-theme';
 import { useTracking } from '@/hooks/use-api';
 import { ApiError } from '@/lib/api/client';
-import { timeAgo } from '@/lib/format';
+import { timeAgo } from '@shared/format';
 
 /**
  * Live vehicle tracking — PRD §6.8.

@@ -3,13 +3,11 @@
 import Link from 'next/link';
 import { useState } from 'react';
 
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { LogoIcon } from '@/components/ui/LogoIcon';
 import { Loader2, Award, Star, ArrowLeft, TrendingUp } from 'lucide-react';
 import { useMyLoyalty } from '@/hooks/useMyLoyalty';
-import { ghs } from '@/lib/format';
 
 const TIER_CONFIG: Record<string, { color: string; icon: string; description: string }> = {
   BRONZE: {
@@ -76,7 +74,7 @@ const LoyaltyPage = () => {
     nextTier = 'GOLD';
   }
   const nextTierThreshold = nextTier === 'SILVER' ? 0 : 5000;
-  const nextTierMax = nextTier ? { SILVER: 5000, GOLD: 20000 }[nextTier] ?? 0 : 0;
+  const nextTierMax = nextTier ? ({ SILVER: 5000, GOLD: 20000 }[nextTier] ?? 0) : 0;
   const pointsToNextTier = nextTier ? nextTierMax - loyalty.pointsBalance : 0;
   const progressPercent =
     nextTier && pointsToNextTier > 0
@@ -250,8 +248,8 @@ const LoyaltyPage = () => {
                 </li>
               </ul>
               <p className="text-xs text-muted-foreground">
-                Select &apos;Use points&apos; at checkout on your next booking. Points never expire while your
-                account is active.
+                Select &apos;Use points&apos; at checkout on your next booking. Points never expire
+                while your account is active.
               </p>
             </CardContent>
           </Card>

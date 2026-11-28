@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: 'Set up multi-factor authentication' 
  */
 const MfaSetupPage = async () => {
   const staff = await getStaffSession();
-  if (!staff) redirect('/admin/login');
+  if (!staff) redirect('/admin/auth/login');
   if (staff.twoFactorEnabled) redirect('/admin');
 
   return (

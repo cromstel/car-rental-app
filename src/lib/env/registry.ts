@@ -39,7 +39,7 @@ export type EnvVariable = {
   /**
    * Placeholder shape for production, where it differs from dev. Without
    * this the production template inherits `file:./dev.db` and
-   * `http://localhost:3005`, which is worse than no template at all:
+   * `http://localhost:3030`, which is worse than no template at all:
    * plausible-looking values that are silently wrong.
    */
   prodPlaceholder?: string;
@@ -85,7 +85,7 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
     requirement: 'boot',
     description:
       'Canonical app URL. Must match the origin the browser actually uses, or Better Auth rejects state-changing calls with MISSING_OR_NULL_ORIGIN.',
-    devDefault: 'http://localhost:3005',
+    devDefault: 'http://localhost:3030',
     prodPlaceholder: 'https://booking.your-domain.com',
   },
   {
@@ -297,8 +297,8 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
     group: 'Tooling (dev/staging only)',
     requirement: 'optional',
     description:
-      'Base URL that scripts/verify-auth.ts drives HTTP against. Defaults to http://localhost:3005.',
-    devDefault: 'http://localhost:3005',
+      'Base URL that scripts/verify-auth.ts drives HTTP against. Defaults to http://localhost:3030.',
+    devDefault: 'http://localhost:3030',
   },
 ] as const;
 

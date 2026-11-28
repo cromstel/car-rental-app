@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { AppError, ErrorCode, errorToResponse, isAppError } from '@/lib/errors';
+import { ErrorCode, errorToResponse, isAppError } from '@/lib/errors';
 
 /**
  * Standardized API error response helper — ensures consistent error envelope
@@ -90,6 +90,7 @@ export function handleApiError(error: unknown, requestId?: string): NextResponse
   }
 
   // Default internal error
+  // eslint-disable-next-line no-console -- intentional error logging
   console.error('Unhandled API error:', error);
   return createErrorResponse(new Error('Internal server error'), requestId);
 }

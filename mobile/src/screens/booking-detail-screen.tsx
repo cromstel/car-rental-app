@@ -1,12 +1,12 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
+import { DetailLine } from '@/components/ui/detail-line';
 import { Button } from '@/components/ui/button';
 import { ErrorState, LoadingState } from '@/components/ui/screen-state';
 import { useTheme } from '@/hooks/use-theme';
 import { parseAddOns, useBooking } from '@/hooks/use-api';
-import { dateTime, ghs, humanizeStatus, shortDate } from '@/lib/format';
+import { dateTime, ghs, humanizeStatus, shortDate } from '@shared/format';
 
 /**
  * One booking in full — PRD §6.6.
@@ -60,28 +60,28 @@ export const BookingDetailScreen = () => {
       </View>
 
       <View style={[styles.card, { borderColor: theme.border }]}>
-        <Line label="Pick-up" value={`${shortDate(b.startDate)} · ${b.pickupBranch?.name ?? '—'}`} />
-        <Line label="Return" value={`${shortDate(b.endDate)} · ${b.dropoffBranch?.name ?? '—'}`} />
+        <DetailLine label="Pick-up" value={`${shortDate(b.startDate)} · ${b.pickupBranch?.name ?? '—'}`} />
+        <DetailLine label="Return" value={`${shortDate(b.endDate)} · ${b.dropoffBranch?.name ?? '—'}`} />
         {b.pickupBranch?.ghanaPostGpsCode ? (
-          <Line label="Pick-up GPS code" value={b.pickupBranch.ghanaPostGpsCode} />
+          <DetailLine label="Pick-up GPS code" value={b.pickupBranch.ghanaPostGpsCode} />
         ) : null}
       </View>
 
       <ThemedText type="subtitle">Price</ThemedText>
       <View style={[styles.card, { borderColor: theme.border }]}>
-        <Line label="Rental" value={ghs(b.baseAmountGhs)} />
+        <DetailLine label="Rental" value={ghs(b.baseAmountGhs)} />
         {Number(b.discountGhs) > 0 ? (
-          <Line label="Discount" value={`− ${ghs(b.discountGhs)}`} />
+          <DetailLine label="Discount" value={`− ${ghs(b.discountGhs)}`} />
         ) : null}
         {Number(b.oneWayFeeGhs) > 0 ? (
-          <Line label="One-way transfer fee" value={ghs(b.oneWayFeeGhs)} />
+          <DetailLine label="One-way transfer fee" value={ghs(b.oneWayFeeGhs)} />
         ) : null}
-        {Number(b.vatGhs) > 0 ? <Line label="VAT" value={ghs(b.vatGhs)} /> : null}
-        {Number(b.nhilGhs) > 0 ? <Line label="NHIL" value={ghs(b.nhilGhs)} /> : null}
-        {Number(b.getfundGhs) > 0 ? <Line label="GETFund" value={ghs(b.getfundGhs)} /> : null}
+        {Number(b.vatGhs) > 0 ? <DetailLine label="VAT" value={ghs(b.vatGhs)} /> : null}
+        {Number(b.nhilGhs) > 0 ? <DetailLine label="NHIL" value={ghs(b.nhilGhs)} /> : null}
+        {Number(b.getfundGhs) > 0 ? <DetailLine label="GETFund" value={ghs(b.getfundGhs)} /> : null}
         <View style={[styles.total, { borderTopColor: theme.border }]}>
-          <Line label="Total" value={ghs(b.totalGhs)} bold />
-          <Line label="Refundable deposit" value={ghs(b.depositGhs)} />
+          <DetailLine label="Total" value={ghs(b.totalGhs)} bold />
+          <DetailLine label="Refundable deposit" value={ghs(b.depositGhs)} />
         </View>
       </View>
 
@@ -129,14 +129,6 @@ export const BookingDetailScreen = () => {
   );
 };
 
-const Line = ({ label, value, bold = false }: { label: string; value: string; bold?: boolean }) => (
-  <View style={styles.line}>
-    <ThemedText type={bold ? 'smallBold' : 'small'} themeColor={bold ? 'text' : 'textSecondary'}>
-      {label}
-    </ThemedText>
-    <ThemedText type={bold ? 'smallBold' : 'small'}>{value}</ThemedText>
-  </View>
-);
 
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 12, paddingBottom: 140 },

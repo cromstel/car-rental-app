@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LogoIcon } from '@/components/ui/LogoIcon';
-import { Badge } from '@/components/ui/badge';
 import {
   Loader2,
   CreditCard,
@@ -21,13 +21,6 @@ import {
   CheckCircle,
 } from 'lucide-react';
 import { usePaymentMethods } from '@/hooks/usePaymentMethods';
-
-const PAYMENT_METHOD_LABELS: Record<string, string> = {
-  CARD: 'Credit/Debit Card',
-  MOMO: 'Mobile Money',
-  CASH: 'Cash at Pickup',
-  INVOICE: 'Corporate Invoice',
-};
 
 const PaymentMethodsPage = () => {
   const [showAddCard, setShowAddCard] = useState(false);
