@@ -18,7 +18,7 @@ let redisDisabled = false;
 
 // Lazily initialize on first access — avoids failures during testing or
 // environments without Redis (e.g. CI, development without a Redis instance).
-export default function getRedis(): Redis | undefined {
+function getRedis(): Redis | undefined {
   if (redisClient) return redisClient;
   if (redisDisabled) return undefined;
 
@@ -46,33 +46,7 @@ export default function getRedis(): Redis | undefined {
     redisDisabled = true;
     return undefined;
   }
-};
+}
 
-/**
- * Fixed-window rate limiter (IMPLEMENT.md §10) — used on registration,
- * login, and public/webhook API routes. Returns whether the request is
- * allowed and how many remain in the current window.
- */
-export const checkRateLimit = async (
-  key: string,
-  limit: number,
-  windowSeconds: number,
-): Promise<{ allowed: boolean; remaining: number }> => {
-  if (redisDisabled || !redisClient) {
-    return { allowed: true, remaining: limit };
-  }
-
-  try {
-    const windowKey = `ratelimit:${key}:${Math.floor(Date.now() / 1000 / windowSeconds)}`;
-    const count = await redisClient.incr(windowKey);
-    if (count === 1) {
-      await redisClient.expire(windowKey, windowSeconds);
-    }
-    return { allowed: count <= limit, remaining: Math.max(0, limit - count) };
-  } catch (e) {
-    // eslint-disable-next-line no-console -- intentional error logging
-    console.warn('[Redis] Rate limit check failed, allowing request:', (e as Error).message);
-    redisDisabled = true;
-    return { allowed: true, remaining: limit };
-  }
-};
+export { getRedis };
+export { redisClient };
