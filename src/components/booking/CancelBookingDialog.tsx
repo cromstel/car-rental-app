@@ -16,8 +16,7 @@ import {
 import { useCancelBooking, useCancellationQuote } from '@/hooks/useCancellation';
 import { ghs, dateTime } from '@/lib/format';
 
-const whenFree = (iso: string) =>
-  dateTime(iso);
+const whenFree = (iso: string) => dateTime(iso);
 
 /**
  * Cancellation confirmation — PRD §6.7: "policy terms must be shown to the

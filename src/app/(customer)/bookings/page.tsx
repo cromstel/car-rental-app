@@ -38,9 +38,7 @@ const STATUS_VARIANT: Record<
  * button, and the API re-checks before cancelling anything. */
 const CANCELLABLE_STATUSES = ['PENDING', 'CONFIRMED'];
 
-const dateRange = (start: string, end: string) => {
-  return `${shortDate(start)} → ${shortDate(end)}`;
-};
+const dateRange = (start: string, end: string) => `${shortDate(start)} → ${shortDate(end)}`;
 
 /**
  * A customer's bookings, and where a PENDING one gets paid — PRD §6.6.

@@ -33,7 +33,7 @@ import { createSharedHttpClient } from './lib/verify-http';
  * Smile ID's partner portal).
  */
 
-const BASE = process.env.VERIFY_BASE_URL ?? 'http://localhost:3005';
+const BASE = process.env.VERIFY_BASE_URL ?? 'http://localhost:3030';
 
 let failures = 0;
 const check = (label: string, actual: unknown, expected: unknown) => {

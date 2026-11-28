@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 
-import { prisma } from '@/lib/db/prisma';
 import { getCustomerSession } from '@/lib/auth/require-customer-session';
 
 /**

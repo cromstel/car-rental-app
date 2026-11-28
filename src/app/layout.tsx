@@ -3,6 +3,9 @@ import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 
 import './globals.css';
+
+import { Header } from '@/components/layout/Header';
+import { Footer } from '@/components/layout/Footer';
 import { Providers } from './providers';
 
 /**
@@ -59,9 +62,6 @@ export const metadata: Metadata = {
   description:
     'Book verified, GPS-tracked rental vehicles across Ghana — Salon Cars and SUVs, transparent GHS pricing, and 24/7 support.',
 };
-
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
 
 const RootLayout = ({ children }: { children: ReactNode }) => (
   <html lang="en" className={`${spaceGrotesk.variable} ${inter.variable}`} suppressHydrationWarning>

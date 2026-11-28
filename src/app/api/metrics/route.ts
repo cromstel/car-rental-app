@@ -16,7 +16,11 @@ export const GET = async (request: Request) => {
     const expectedToken = process.env.METRICS_TOKEN;
     if (expectedToken && authHeader !== `Bearer ${expectedToken}`) {
       return NextResponse.json(
-        { code: 'UNAUTHORIZED', message: 'Metrics endpoint requires authentication', statusCode: 401 },
+        {
+          code: 'UNAUTHORIZED',
+          message: 'Metrics endpoint requires authentication',
+          statusCode: 401,
+        },
         { status: 401 },
       );
     }

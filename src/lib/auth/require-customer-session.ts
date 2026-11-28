@@ -43,7 +43,7 @@ export const getCustomerSession = async (): Promise<CustomerSessionUser | null> 
 /** Require a signed-in customer; redirect to the customer login otherwise. */
 export const requireCustomerSession = async (): Promise<CustomerSessionUser> => {
   const user = await getCustomerSession();
-  if (!user) redirect('/login');
+  if (!user) redirect('/auth/login');
   return user;
 };
 

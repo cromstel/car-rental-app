@@ -15,7 +15,7 @@ import { createBookingSchema } from '@/types/booking';
 import { paginationQuerySchema } from '@/types/common';
 import type { PrismaTransactionClient } from '@/lib/pricing/audit';
 import { handleApiError } from '@/lib/api-error';
-import { AppError, ErrorCode } from '@/lib/errors';
+import { ErrorCode } from '@/lib/errors';
 
 /**
  * Booking creation — PRD §6.5, §6.6. This is the route where four separate

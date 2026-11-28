@@ -13,7 +13,11 @@ export class AppError extends Error {
   constructor(
     code: ErrorCode,
     message: string,
-    options: { statusCode?: number; details?: Record<string, unknown>; isOperational?: boolean } = {}
+    options: {
+      statusCode?: number;
+      details?: Record<string, unknown>;
+      isOperational?: boolean;
+    } = {},
   ) {
     super(message);
     this.name = 'AppError';

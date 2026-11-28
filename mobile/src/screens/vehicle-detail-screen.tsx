@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Switch, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
+import { DetailLine } from '@/components/ui/detail-line';
 import { Button } from '@/components/ui/button';
 import { ErrorState, LoadingState } from '@/components/ui/screen-state';
 import { SelectField } from '@/components/ui/select-field';
 import { useTheme } from '@/hooks/use-theme';
 import { useAvailability, useCreateBooking, type AvailabilityParams } from '@/hooks/use-api';
 import { BookingRefusedError } from '@/lib/api/client';
-import { ghs, shortDate } from '@/lib/format';
+import { ghs, shortDate } from '@shared/format';
 
 /**
  * Vehicle detail + booking confirmation.
@@ -133,24 +133,24 @@ export const VehicleDetailScreen = () => {
           {quote.days === 1 ? 'day' : 'days'}
         </ThemedText>
 
-        <Line label="Rental subtotal" value={ghs(quote.subtotalGhs)} />
+        <DetailLine label="Rental subtotal" value={ghs(quote.subtotalGhs)} />
         {quote.appliedDiscountPct > 0 ? (
-          <Line
+          <DetailLine
             label={`Long-rental discount (${quote.appliedDiscountPct}%)`}
             value={`− ${ghs(quote.discountGhs)}`}
           />
         ) : null}
         {quote.oneWayFeeGhs > 0 ? (
-          <Line label="One-way transfer fee" value={ghs(quote.oneWayFeeGhs)} />
+          <DetailLine label="One-way transfer fee" value={ghs(quote.oneWayFeeGhs)} />
         ) : null}
         {quote.taxLines.map((tax) => (
-          <Line key={tax.name} label={`${tax.name} (${tax.ratePct}%)`} value={ghs(tax.amountGhs)} />
+          <DetailLine key={tax.name} label={`${tax.name} (${tax.ratePct}%)`} value={ghs(tax.amountGhs)} />
         ))}
 
         <View style={[styles.total, { borderTopColor: theme.border }]}>
-          <Line label="Total" value={ghs(quote.totalGhs)} bold />
-          <Line label="Refundable deposit" value={ghs(quote.depositGhs)} />
-          <Line label="Due at booking" value={ghs(quote.totalDueAtBookingGhs)} bold />
+          <DetailLine label="Total" value={ghs(quote.totalGhs)} bold />
+          <DetailLine label="Refundable deposit" value={ghs(quote.depositGhs)} />
+          <DetailLine label="Due at booking" value={ghs(quote.totalDueAtBookingGhs)} bold />
         </View>
       </View>
 
@@ -204,14 +204,6 @@ export const VehicleDetailScreen = () => {
   );
 };
 
-const Line = ({ label, value, bold = false }: { label: string; value: string; bold?: boolean }) => (
-  <View style={styles.line}>
-    <ThemedText type={bold ? 'smallBold' : 'small'} themeColor={bold ? 'text' : 'textSecondary'}>
-      {label}
-    </ThemedText>
-    <ThemedText type={bold ? 'smallBold' : 'small'}>{value}</ThemedText>
-  </View>
-);
 
 const Toggle = ({
   label,

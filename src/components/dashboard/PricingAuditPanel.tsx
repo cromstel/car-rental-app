@@ -32,9 +32,7 @@ export const PricingAuditPanel = () => {
   const [page, setPage] = useState(1);
   const pageSize = 50;
 
-  const { data, isLoading, error, refetch } = usePricingAudit(
-    entity === 'all' ? undefined : entity,
-  );
+  const { data, error, refetch } = usePricingAudit(entity === 'all' ? undefined : entity);
 
   const entries = data?.entries ?? [];
   const total = data?.total ?? 0;

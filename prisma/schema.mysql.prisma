@@ -38,6 +38,7 @@ generator client {
 // is the whole reason for the dual-schema-file setup described above.
 datasource db {
   provider = "mysql"
+  url      = env("DATABASE_URL")
 }
 
 // ---------------------------------------------------------------------------

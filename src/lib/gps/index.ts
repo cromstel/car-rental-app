@@ -1,6 +1,5 @@
 import { prisma } from '@/lib/db/prisma';
 import { redis } from '@/lib/redis';
-import { checkRateLimit } from '@/lib/redis'; // import to ensure module loads
 import { cartrackClient } from '@/lib/gps/cartrack';
 import { tramigoClient } from '@/lib/gps/tramigo';
 import { decideGpsProvider, type FailoverDecision } from '@/lib/gps/telemetry';
@@ -156,7 +155,12 @@ export const refreshProviderHealth = async (): Promise<
         'EX',
         HEALTH_CACHE_TTL_SECONDS,
       ),
-      redis.set(HEALTH_CACHE_KEY('TRAMIGO'), JSON.stringify(tramigo), 'EX', HEALTH_CACHE_TTL_SECONDS),
+      redis.set(
+        HEALTH_CACHE_KEY('TRAMIGO'),
+        JSON.stringify(tramigo),
+        'EX',
+        HEALTH_CACHE_TTL_SECONDS,
+      ),
     ]);
   }
 

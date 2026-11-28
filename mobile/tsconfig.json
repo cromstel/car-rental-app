@@ -48,8 +48,8 @@
       "@shared/payments/invoice": [
         "../src/lib/payments/invoice.ts"
       ],
-      "@shared/gps/safety": [
-        "../src/lib/gps/safety.ts"
+      "@shared/format": [
+        "../src/lib/format.ts"
       ],
 
       // Exact-string overrides (not wildcards) — the shared files above

@@ -47,10 +47,10 @@ export const getStaffSession = async (): Promise<StaffSessionUser | null> => {
 export const requireStaffSession = async (): Promise<StaffSessionUser> => {
   const user = await getStaffSession();
   if (!user) {
-    redirect('/admin/login');
+    redirect('/admin/auth/login');
   }
   if (!user.twoFactorEnabled) {
-    redirect('/admin/mfa-setup'); // mandatory, non-skippable — IMPLEMENT.md §12
+    redirect('/admin/auth/mfa-setup'); // mandatory, non-skippable — IMPLEMENT.md §12
   }
   return user;
 };

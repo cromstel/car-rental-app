@@ -5,7 +5,7 @@ import { LogoIcon } from '@/components/ui/LogoIcon';
 
 export const metadata: Metadata = { title: 'Create your account' };
 
-const RegisterPage = () => (
+const AuthRegisterPage = () => (
   <main className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-4xl flex-col items-center px-4 py-12">
     <LogoIcon size={40} className="mb-4" />
     <h1 className="font-display mb-1 text-center text-2xl font-semibold text-foreground">
@@ -19,4 +19,4 @@ const RegisterPage = () => (
   </main>
 );
 
-export default RegisterPage;
+export default AuthRegisterPage;

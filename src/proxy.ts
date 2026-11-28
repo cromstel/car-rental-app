@@ -20,7 +20,6 @@ import { checkRateLimit } from '@/lib/redis';
  */
 
 const ADMIN_PREFIX = '/admin';
-const CUSTOMER_PREFIX = '/'; // Customer portal is at root paths under (customer) group
 
 // The STAFF realm's session cookie specifically — `cit-staff` is the
 // advanced.cookiePrefix set in lib/auth/staff.ts (the name itself lives in
@@ -40,17 +39,17 @@ const CUSTOMER_PREFIX = '/'; // Customer portal is at root paths under (customer
 // explanation, and a staff user who still needs to enrol MFA could never
 // reach /admin/mfa-setup.
 const PUBLIC_ADMIN_PATHS = new Set([
-  `${ADMIN_PREFIX}/login`,
-  `${ADMIN_PREFIX}/mfa-setup`,
+  `${ADMIN_PREFIX}/auth/login`,
+  `${ADMIN_PREFIX}/auth/mfa-setup`,
   `${ADMIN_PREFIX}/unauthorized`,
 ]);
 
 // Customer portal paths that don't require auth (login, register, verify, etc.)
 const PUBLIC_CUSTOMER_PATHS = new Set([
   '/',
-  '/login',
-  '/register',
-  '/forgot-password',
+  '/auth/login',
+  '/auth/register',
+  '/auth/forgot-password',
   '/reset-password',
   '/verify',
   '/search', // Public search
@@ -160,7 +159,7 @@ export const proxy = async (request: NextRequest) => {
       const hasStaffSession = hasSessionCookie(request, STAFF_SESSION_COOKIE);
       if (!hasStaffSession) {
         const redirectResponse = NextResponse.redirect(
-          new URL(`${ADMIN_PREFIX}/login`, request.url),
+          new URL(`${ADMIN_PREFIX}/auth/login`, request.url),
         );
         // Preserve rate limit headers on redirect
         redirectResponse.headers.set('X-RateLimit-Limit', String(config.limit));
@@ -184,7 +183,7 @@ export const proxy = async (request: NextRequest) => {
     if (isCustomerPortalPath && !PUBLIC_CUSTOMER_PATHS.has(pathname)) {
       const hasCustomerSession = hasSessionCookie(request, CUSTOMER_SESSION_COOKIE);
       if (!hasCustomerSession) {
-        const loginUrl = new URL('/login', request.url);
+        const loginUrl = new URL('/auth/login', request.url);
         loginUrl.searchParams.set('redirect', pathname);
         const redirectResponse = NextResponse.redirect(loginUrl);
         redirectResponse.headers.set('X-RateLimit-Limit', String(config.limit));
@@ -201,6 +200,7 @@ export const proxy = async (request: NextRequest) => {
     return response;
   } catch (error) {
     // On Redis error, allow request but log (fail-open for availability)
+    // eslint-disable-next-line no-console -- intentional error logging
     console.error('Rate limit check failed:', error);
     const response = NextResponse.next();
     response.headers.set('X-Request-ID', crypto.randomUUID());
