@@ -30,11 +30,15 @@
 # local issue reports (never shared)
 /issues-found/
 
-# debug
+# debug and audit logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+*.log
+lint-output.txt
+type-check.log
+IMPLEMENTATION_SUMMARY.md
 
 # env files (can opt-in for committing if needed)
 .env*
