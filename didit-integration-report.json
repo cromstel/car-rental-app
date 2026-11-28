@@ -1,0 +1,21 @@
+{
+  "outcome": "PASS",
+  "modules": [
+    "id_verification",
+    "liveness",
+    "face_match",
+    "aml",
+    "transaction_monitoring",
+    "authentication"
+  ],
+  "import_status": "BLOCKED",
+  "assumed_defaults": [
+    "sandbox only",
+    "no live tests",
+    "country Ghana (GH)",
+    "manual review only if regulated",
+    "no team invites",
+    "region eu"
+  ],
+  "blocked": []
+}

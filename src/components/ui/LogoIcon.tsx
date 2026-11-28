@@ -26,6 +26,7 @@ export const LogoIcon = ({
       width={size}
       height={size}
       className={className}
+      style={{ width: 'auto', height: 'auto' }}
       priority
       {...props}
     />
