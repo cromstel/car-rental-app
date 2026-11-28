@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { staffAuthClient } from '@/lib/auth/client';
+import { OtpInput } from '@/components/auth/OtpInput';
+import { cn } from '@/lib/utils';
 
 /**
  * TOTP enrollment for staff accounts — IMPLEMENT.md §12 (mandatory, never
@@ -64,6 +66,19 @@ export const MfaEnrollmentForm = () => {
     }
   };
 
+  const copyToClipboard = async (text: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(`${label} copied`);
+    } catch {
+      toast.error('Failed to copy');
+    }
+  };
+
+  const copyAllBackupCodes = () => {
+    copyToClipboard(backupCodes.join('\n'), 'All backup codes');
+  };
+
   if (step === 'password') {
     return (
       <div className="flex w-full max-w-sm flex-col gap-4">
@@ -73,6 +88,7 @@ export const MfaEnrollmentForm = () => {
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          autoComplete="current-password"
         />
         <Button onClick={handleEnable} disabled={submitting || !password} size="lg">
           {submitting ? 'Starting…' : 'Continue'}
@@ -82,22 +98,73 @@ export const MfaEnrollmentForm = () => {
   }
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-4">
-      <div className="rounded-md border border-border bg-muted p-3 text-xs break-all">
-        {totpUri}
+    <div className="flex w-full max-w-sm flex-col gap-6">
+      <div>
+        <Label className="block mb-2 text-sm font-medium">TOTP URI</Label>
+        <div className="relative rounded-md border border-border bg-muted p-3">
+          <code className="block text-xs font-mono break-all text-ink">{totpUri}</code>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="absolute top-2 right-2 text-xs"
+            onClick={() => copyToClipboard(totpUri, 'TOTP URI')}
+          >
+            Copy
+          </Button>
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Add this to your authenticator app (Google Authenticator, Authy, 1Password, etc.), then
+          enter the 6-digit code it shows.
+        </p>
       </div>
-      <p className="text-xs text-muted-foreground">
-        Add this to your authenticator app (Google Authenticator, Authy, 1Password, etc.), then
-        enter the 6-digit code it shows.
-      </p>
+
       {backupCodes.length > 0 && (
-        <div className="rounded-md border border-border bg-muted p-3 text-xs">
-          <p className="mb-1 font-medium">Backup codes — save these somewhere safe:</p>
-          <p className="font-mono">{backupCodes.join('  ')}</p>
+        <div className="rounded-md border border-border bg-muted p-4">
+          <div className="flex items-center justify-between mb-3">
+            <p className="font-medium text-sm">Backup codes — save these somewhere safe</p>
+            <Button variant="ghost" size="sm" onClick={copyAllBackupCodes}>
+              Copy all
+            </Button>
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-xs font-mono">
+            {backupCodes.map((backupCode, index) => (
+              <div
+                key={index}
+                className="flex items-center justify-between p-2 rounded bg-card border border-border"
+              >
+                <code>{backupCode}</code>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-6 w-6 p-0"
+                  onClick={() => copyToClipboard(backupCode, 'Backup code')}
+                  aria-label={`Copy backup code ${index + 1}`}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                </Button>
+              </div>
+            ))}
+          </div>
         </div>
       )}
-      <Label htmlFor="mfa-code">6-digit code</Label>
-      <Input id="mfa-code" value={code} onChange={(e) => setCode(e.target.value)} maxLength={6} />
+
+      <div>
+        <Label htmlFor="mfa-code" className="block mb-2">
+          6-digit code from your authenticator app
+        </Label>
+        <OtpInput
+          id="mfa-code"
+          value={code}
+          onChange={setCode}
+          disabled={submitting}
+          autoFocus
+          aria-label="Authenticator code"
+        />
+      </div>
+
       <Button onClick={handleVerify} disabled={submitting || code.length !== 6} size="lg">
         {submitting ? 'Verifying…' : 'Verify and finish'}
       </Button>

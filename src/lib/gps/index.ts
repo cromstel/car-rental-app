@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db/prisma';
-import { redis } from '@/lib/redis';
+import { getRedis } from '@/lib/redis';
 import { cartrackClient } from '@/lib/gps/cartrack';
 import { tramigoClient } from '@/lib/gps/tramigo';
 import { decideGpsProvider, type FailoverDecision } from '@/lib/gps/telemetry';
@@ -23,16 +23,17 @@ const clients: Record<'CARTRACK' | 'TRAMIGO', GpsProviderClient> = {
 };
 
 const getCachedHealth = async (provider: 'CARTRACK' | 'TRAMIGO'): Promise<ProviderHealth> => {
-  if (!redis) {
+  const redisClient = getRedis();
+  if (!redisClient) {
     // Redis not available, check health directly without caching
     return clients[provider].checkHealth();
   }
 
-  const cached = await redis.get(HEALTH_CACHE_KEY(provider));
+  const cached = await redisClient.get(HEALTH_CACHE_KEY(provider));
   if (cached) return JSON.parse(cached) as ProviderHealth;
 
   const health = await clients[provider].checkHealth();
-  await redis.set(
+  await redisClient.set(
     HEALTH_CACHE_KEY(provider),
     JSON.stringify(health),
     'EX',
@@ -149,13 +150,13 @@ export const refreshProviderHealth = async (): Promise<
 
   if (redis) {
     await Promise.all([
-      redis.set(
+      redisClient.set(
         HEALTH_CACHE_KEY('CARTRACK'),
         JSON.stringify(cartrack),
         'EX',
         HEALTH_CACHE_TTL_SECONDS,
       ),
-      redis.set(
+      redisClient.set(
         HEALTH_CACHE_KEY('TRAMIGO'),
         JSON.stringify(tramigo),
         'EX',

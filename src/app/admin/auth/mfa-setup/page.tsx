@@ -3,6 +3,8 @@ import type { Metadata } from 'next';
 import { getStaffSession } from '@/lib/auth/require-staff-session';
 import { redirect } from 'next/navigation';
 import { MfaEnrollmentForm } from '@/components/auth/MfaEnrollmentForm';
+import { AuthLayout } from '@/components/auth/AuthLayout';
+import { StepIndicator } from '@/components/auth/StepIndicator';
 
 export const metadata: Metadata = { title: 'Set up multi-factor authentication' };
 
@@ -20,15 +22,25 @@ const MfaSetupPage = async () => {
   if (staff.twoFactorEnabled) redirect('/admin');
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-4">
-      <h1 className="font-display mb-2 text-center text-2xl font-semibold text-foreground">
-        Set up multi-factor authentication
-      </h1>
-      <p className="mb-8 text-center text-sm text-muted-foreground">
-        Required for every staff account before you can continue (IMPLEMENT.md §12).
-      </p>
+    <AuthLayout noBrandPanel>
+      <div className="mb-4">
+        <LogoIcon size={40} className="mx-auto mb-4" />
+        <h1 className="font-display mb-2 text-center text-2xl font-semibold text-foreground">
+          Set up multi-factor authentication
+        </h1>
+        <p className="text-center text-sm text-muted-foreground">
+          Required for every staff account before you can continue.
+        </p>
+      </div>
+      <StepIndicator
+        steps={[
+          { label: 'Password' },
+          { label: 'Verify' },
+        ]}
+        currentStep={0} // MfaEnrollmentForm manages its own step internally
+      />
       <MfaEnrollmentForm />
-    </main>
+    </AuthLayout>
   );
 };
 

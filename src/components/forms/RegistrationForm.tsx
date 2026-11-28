@@ -101,7 +101,7 @@ export const RegistrationForm = () => {
 
   const activeForm = accountType === 'INDIVIDUAL' ? individualForm : corporateForm;
 
-  const onSubmit = activeForm.handleSubmit(async (values) => {
+  const onSubmit = (activeForm as any).handleSubmit(async (values) => {
     try {
       await registerMutation.mutateAsync(
         values as IndividualRegistrationInput | CorporateRegistrationInput,
