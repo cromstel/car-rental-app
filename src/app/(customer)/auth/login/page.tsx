@@ -5,37 +5,36 @@ import { useState } from 'react';
 
 import { LoginForm } from '@/components/auth/LoginForm';
 import { OtpLoginForm } from '@/components/auth/OtpLoginForm';
-import { LogoIcon } from '@/components/ui/LogoIcon';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { AuthLayout } from '@/components/auth/AuthLayout';
 
 const AuthLoginPage = () => {
   const [mode, setMode] = useState<'password' | 'otp'>('password');
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-md flex-col items-center px-4 py-16">
-      <LogoIcon size={40} className="mb-4" />
-      <h1 className="font-display mb-8 text-center text-2xl font-semibold text-foreground">
-        Welcome back
-      </h1>
-
+    <AuthLayout>
       <Tabs
         value={mode}
         onValueChange={(value) => setMode(value as 'password' | 'otp')}
-        className="w-full max-w-sm"
+        className="w-full"
       >
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="password">Password</TabsTrigger>
-          <TabsTrigger value="otp">Email code</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 mb-6" role="tablist" aria-label="Sign-in method">
+          <TabsTrigger value="password" role="tab" aria-selected={mode === 'password'}>
+            Password
+          </TabsTrigger>
+          <TabsTrigger value="otp" role="tab" aria-selected={mode === 'otp'}>
+            Email code
+          </TabsTrigger>
         </TabsList>
-        <TabsContent value="password" className="mt-4 flex justify-center">
+        <TabsContent value="password" className="mt-2" role="tabpanel" aria-labelledby="password-tab">
           <LoginForm realm="customer" />
         </TabsContent>
-        <TabsContent value="otp" className="mt-4 flex justify-center">
+        <TabsContent value="otp" className="mt-2" role="tabpanel" aria-labelledby="otp-tab">
           <OtpLoginForm />
         </TabsContent>
       </Tabs>
 
-      <p className="mt-6 text-sm text-muted-foreground">
+      <p className="mt-6 text-center text-sm text-muted-foreground">
         New to CIT Car Rentals?{' '}
         <Link
           href="/auth/register"
@@ -44,7 +43,7 @@ const AuthLoginPage = () => {
           Create an account
         </Link>
       </p>
-    </main>
+    </AuthLayout>
   );
 };
 

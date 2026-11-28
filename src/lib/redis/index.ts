@@ -13,8 +13,10 @@ import Redis from 'ioredis';
  */
 const redisUrl = process.env.REDIS_URL;
 
+let redisClient: Redis | undefined;
+
 function getRedis(): Redis | undefined {
-  let redisClient: Redis | undefined;
+  if (redisClient) return redisClient;
 
   try {
     redisClient = new Redis(redisUrl, {
@@ -37,6 +39,48 @@ function getRedis(): Redis | undefined {
     // eslint-disable-next-line no-console -- intentional error logging
     console.warn('[Redis] Failed to initialize Redis client:', (e as Error).message);
     return undefined;
+  }
+}
+
+/**
+ * Rate limiting using Redis sliding window counter.
+ * Returns { allowed: boolean, remaining: number }.
+ * Fail-open: if Redis is unavailable, allows the request.
+ */
+export async function checkRateLimit(
+  key: string,
+  limit: number,
+  windowSeconds: number
+): Promise<{ allowed: boolean; remaining: number }> {
+  const client = getRedis();
+  if (!client) {
+    // Fail-open: Redis unavailable, allow request
+    return { allowed: true, remaining: limit };
+  }
+
+  try {
+    const now = Date.now();
+    const windowStart = now - windowSeconds * 1000;
+    const redisKey = `ratelimit:${key}`;
+
+    // Use sorted set for sliding window
+    const pipeline = client.multi();
+    pipeline.zremrangebyscore(redisKey, 0, windowStart);
+    pipeline.zcard(redisKey);
+    pipeline.zadd(redisKey, now, `${now}-${Math.random()}`);
+    pipeline.expire(redisKey, windowSeconds + 1);
+    const results = await pipeline.exec();
+
+    const currentCount = (results?.[1]?.[1] as number) ?? 0;
+    const allowed = currentCount < limit;
+    const remaining = Math.max(0, limit - currentCount - 1);
+
+    return { allowed, remaining };
+  } catch (e) {
+    // Fail-open on Redis error
+    // eslint-disable-next-line no-console -- intentional error logging
+    console.warn('[Redis] Rate limit check failed:', (e as Error).message);
+    return { allowed: true, remaining: limit };
   }
 }
 

@@ -1,63 +1,103 @@
 import Link from 'next/link';
+import { LogoFull } from '@/components/ui/LogoFull';
 
 export const Footer = () => (
-  <footer className="w-full border-t border-border bg-gray-50 py-12">
-    <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8">
-      <div className="md:col-span-1">
-        <h3 className="font-semibold text-gray-900 mb-4">CIT Car Rentals</h3>
-        <p className="text-sm text-gray-600 mb-4">
-          Providing premium car rental services and fleet management solutions across Ghana.
-        </p>
-        <p className="text-xs text-gray-500">
-          &copy; {new Date().getFullYear()} CIT Car Rentals. All rights reserved.
-        </p>
+  <footer className="w-full border-t border-border/40 bg-card text-foreground">
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-border/40">
+        <div className="md:col-span-1 space-y-4">
+          <Link href="/" className="inline-block" aria-label="CIT Car Rentals home">
+            <LogoFull width={130} />
+          </Link>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Premium car rental and fleet management services across Ghana. Fully verified drivers, GPS-tracked vehicles, and transparent GHS pricing.
+          </p>
+        </div>
+
+        <div>
+          <h4 className="font-display font-semibold text-foreground mb-4">Navigation</h4>
+          <ul className="space-y-3 text-sm text-muted-foreground">
+            <li>
+              <Link href="/search" className="transition-colors hover:text-foreground">
+                Find a Car
+              </Link>
+            </li>
+            <li>
+              <Link href="/safety" className="transition-colors hover:text-foreground">
+                Safety & GPS Tracking
+              </Link>
+            </li>
+            <li>
+              <Link href="/support" className="transition-colors hover:text-foreground">
+                AI & Human Support
+              </Link>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="font-display font-semibold text-foreground mb-4">Account & Services</h4>
+          <ul className="space-y-3 text-sm text-muted-foreground">
+            <li>
+              <Link href="/auth/login" className="transition-colors hover:text-foreground">
+                Sign In
+              </Link>
+            </li>
+            <li>
+              <Link href="/auth/register" className="transition-colors hover:text-foreground">
+                Create Account
+              </Link>
+            </li>
+            <li>
+              <Link href="/profile" className="transition-colors hover:text-foreground">
+                Customer Profile
+              </Link>
+            </li>
+            <li>
+              <Link href="/bookings" className="transition-colors hover:text-foreground">
+                My Bookings
+              </Link>
+            </li>
+            <li>
+              <Link href="/loyalty" className="transition-colors hover:text-foreground">
+                Loyalty Rewards
+              </Link>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="font-display font-semibold text-foreground mb-4">Contact & Headquarters</h4>
+          <ul className="space-y-3 text-sm text-muted-foreground">
+            <li className="font-medium text-foreground">Accra Office</li>
+            <li>Independence Avenue, Accra, Ghana</li>
+            <li>support@citcarrentals.com</li>
+            <li>+233 (0) 30 200 0000</li>
+            <li className="pt-2">
+              <span className="inline-flex items-center rounded-md bg-success/10 px-2.5 py-0.5 text-xs font-medium text-success">
+                24/7 Operations & GPS Tracking
+              </span>
+            </li>
+          </ul>
+        </div>
       </div>
-      <div>
-        <h4 className="font-semibold text-gray-900 mb-4">Navigation</h4>
-        <ul className="space-y-2 text-sm text-gray-600">
-          <li>
-            <Link href="/search" className="hover:text-blue-600">
-              Find a Car
-            </Link>
-          </li>
-          <li>
-            <Link href="/safety" className="hover:text-blue-600">
-              Safety & GPS
-            </Link>
-          </li>
-          <li>
-            <Link href="/support" className="hover:text-blue-600">
-              Support
-            </Link>
-          </li>
-        </ul>
-      </div>
-      <div>
-        <h4 className="font-semibold text-gray-900 mb-4">Account</h4>
-        <ul className="space-y-2 text-sm text-gray-600">
-          <li>
-            <Link href="/auth/login" className="hover:text-blue-600">
-              Sign In
-            </Link>
-          </li>
-          <li>
-            <Link href="/auth/register" className="hover:text-blue-600">
-              Create Account
-            </Link>
-          </li>
-          <li>
-            <Link href="/profile" className="hover:text-blue-600">
-              Profile
-            </Link>
-          </li>
-        </ul>
-      </div>
-      <div>
-        <h4 className="font-semibold text-gray-900 mb-4">Contact</h4>
-        <ul className="space-y-2 text-sm text-gray-600">
-          <li>Accra, Ghana</li>
-          <li>info@citcarrentals.com</li>
-        </ul>
+
+      {/* Bottom bar with copyright and powered by */}
+      <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
+        <div>
+          &copy; {new Date().getFullYear()} CIT Car Rentals Africa. All rights reserved.
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span>Powered by</span>
+          <a
+            href="https://cromstelit.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-foreground hover:text-gold transition-colors"
+          >
+            CITGROUP
+          </a>
+        </div>
       </div>
     </div>
   </footer>

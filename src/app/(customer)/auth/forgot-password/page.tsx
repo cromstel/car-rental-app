@@ -15,8 +15,8 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { LogoIcon } from '@/components/ui/LogoIcon';
 import { useForgotPassword } from '@/hooks/usePasswordReset';
+import { AuthLayout } from '@/components/auth/AuthLayout';
 
 const forgotPasswordSchema = z.object({ email: z.string().email() });
 
@@ -39,19 +39,22 @@ const ForgotPasswordPage = () => {
   });
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-md flex-col items-center px-4 py-16">
-      <LogoIcon size={40} className="mb-4" />
-      <h1 className="font-display mb-2 text-center text-2xl font-semibold text-foreground">
+    <AuthLayout>
+      <h1 className="font-display mb-2 text-2xl font-semibold text-foreground">
         Reset your password
       </h1>
-      <p className="mb-8 max-w-sm text-center text-sm text-muted-foreground">
+      <p className="mb-8 max-w-sm text-sm text-muted-foreground">
         Enter the email on your account and we&rsquo;ll send a link to reset your password.
       </p>
 
       {sent ? (
-        <p className="rounded-md border border-border bg-card p-4 text-center text-sm">
-          If an account exists for that email, a reset link is on its way. It expires in 15 minutes.
-        </p>
+        <div className="rounded-md border border-route bg-success/5 p-4 text-center text-sm text-success">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="mx-auto mb-2" aria-hidden="true">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+          <p>If an account exists for that email, a reset link is on its way. It expires in 15 minutes.</p>
+        </div>
       ) : (
         <Form {...form}>
           <form onSubmit={onSubmit} className="flex w-full flex-col gap-4">
@@ -74,7 +77,7 @@ const ForgotPasswordPage = () => {
           </form>
         </Form>
       )}
-    </main>
+    </AuthLayout>
   );
 };
 

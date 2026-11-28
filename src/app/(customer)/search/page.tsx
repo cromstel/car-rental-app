@@ -25,11 +25,7 @@ import type { PaymentMethodName } from '@/types/payment';
  * Search & Booking — PRD §6.5.
  *
  * Search is public: you can see what's available and what it costs before
- * signing in. The refusals that matter (not signed in, not verified,
- * licence expiring mid-rental, corporate credit exhausted) all come back
- * from the API with specific reasons, and are surfaced individually rather
- * than as one generic failure — being told only "booking failed" when
- * three separate things are wrong is how people give up.
+ * signing in.
  */
 const SearchPage = () => {
   const [search, setSearch] = useState<AvailabilitySearch | null>(null);
@@ -81,25 +77,26 @@ const SearchPage = () => {
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-10">
-      <header className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl font-semibold">Find a vehicle</h1>
-        <p className="text-muted-foreground">
-          Salon cars and SUVs across our branches, with the full price shown before you commit — no
-          charges added at the counter.
+    <main className="mx-auto flex w-full max-w-[1400px] flex-col gap-8 px-4 sm:px-6 lg:px-8 py-12">
+      <header className="flex flex-col gap-2 max-w-3xl">
+        <h1 className="font-display text-3xl md:text-4xl font-bold">Find a vehicle</h1>
+        <p className="text-muted-foreground text-base">
+          Salon cars and SUVs across our branches, with the full price shown before you commit — no charges added at the counter.
         </p>
       </header>
 
-      <SearchForm
-        onSearch={(next) => {
-          setSearch(next);
-          setRefusals([]);
-        }}
-      />
+      <div className="bg-card border border-border/60 rounded-2xl p-6 sm:p-8 shadow-sm">
+        <SearchForm
+          onSearch={(next) => {
+            setSearch(next);
+            setRefusals([]);
+          }}
+        />
+      </div>
 
       {refusals.length > 0 && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/10 p-4">
-          <p className="mb-2 font-medium">This booking can&rsquo;t go ahead yet:</p>
+        <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-6 text-destructive-foreground">
+          <p className="mb-2 font-semibold text-destructive">This booking can&rsquo;t go ahead yet:</p>
           <ul className="list-inside list-disc space-y-1 text-sm">
             {refusals.map((message) => (
               <li key={message}>{message}</li>
@@ -109,15 +106,15 @@ const SearchPage = () => {
       )}
 
       {search && (
-        <section className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-display text-lg font-semibold">
+        <section className="flex flex-col gap-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 bg-card border border-border/60 rounded-xl p-4 sm:p-6 shadow-sm">
+            <h2 className="font-display text-xl font-semibold">
               {isFetching
                 ? 'Checking availability…'
                 : `${data?.totalAvailable ?? 0} of ${data?.totalInFleet ?? 0} vehicles available`}
             </h2>
-            <div className="flex items-center gap-2 text-sm">
-              <span id="pay-by-label" className="text-muted-foreground">
+            <div className="flex items-center gap-3 text-sm">
+              <span id="pay-by-label" className="text-muted-foreground font-medium">
                 Pay by
               </span>
               <Select
@@ -138,24 +135,24 @@ const SearchPage = () => {
           </div>
 
           {error && (
-            <p className="text-sm text-destructive">
+            <p className="text-sm text-destructive font-medium">
               {error instanceof Error ? error.message : 'Could not search availability'}
             </p>
           )}
 
           {!isFetching && data?.results.length === 0 && (
-            <div className="rounded-xl border border-dashed border-border p-8 text-center">
-              <p className="font-medium">Nothing available for those dates.</p>
-              <p className="mt-1 text-sm text-muted-foreground">
+            <div className="rounded-2xl border border-dashed border-border p-12 text-center bg-card">
+              <p className="font-display text-lg font-semibold">Nothing available for those dates.</p>
+              <p className="mt-1 text-sm text-muted-foreground max-w-md mx-auto">
                 Try a different date range, another branch, or remove the vehicle-type filter.
               </p>
-              <Button variant="ghost" className="mt-3" onClick={() => setSearch(null)}>
+              <Button variant="outline" className="mt-6" onClick={() => setSearch(null)}>
                 Start a new search
               </Button>
             </div>
           )}
 
-          <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-1 gap-6">
             {data?.results.map((result, index) => (
               <VehicleResultCard
                 key={result.vehicle.id}

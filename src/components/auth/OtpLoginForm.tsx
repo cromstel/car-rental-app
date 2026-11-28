@@ -1,13 +1,14 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useSendSignInOtp, useSignInWithOtp } from '@/hooks/useOtpLogin';
+import { OtpInput } from '@/components/auth/OtpInput';
 
 /** Passwordless sign-in — PRD §6.1, customers only. A sibling to
  * LoginForm's password path rather than a mode of it, since the two
@@ -17,13 +18,25 @@ export const OtpLoginForm = () => {
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
   const [codeSent, setCodeSent] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
   const sendOtp = useSendSignInOtp();
   const signIn = useSignInWithOtp();
+
+  // Resend countdown timer
+  useEffect(() => {
+    if (resendCooldown > 0) {
+      const timer = setInterval(() => {
+        setResendCooldown((prev) => prev - 1);
+      }, 1000);
+      return () => clearInterval(timer);
+    }
+  }, [resendCooldown]);
 
   const handleSend = async () => {
     try {
       await sendOtp.mutateAsync(email);
       setCodeSent(true);
+      setResendCooldown(60);
       toast.success(`Code sent to ${email}`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Could not send the code');
@@ -60,27 +73,35 @@ export const OtpLoginForm = () => {
         </Button>
       ) : (
         <>
-          <div>
-            <Label htmlFor="otp-code">Enter the 6-digit code</Label>
-            <Input
-              id="otp-code"
-              value={otp}
-              onChange={(event) => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))}
-              placeholder="000000"
-              maxLength={6}
-            />
+          <Label htmlFor="otp-code" className="block mb-2">
+            Enter the 6-digit code
+          </Label>
+          <OtpInput
+            id="otp-code"
+            value={otp}
+            onChange={setOtp}
+            disabled={signIn.isPending}
+            autoFocus
+            aria-label="One-time passcode"
+          />
+          <div className="flex items-center justify-between mt-4">
+            <Button
+              type="button"
+              size="lg"
+              onClick={handleVerify}
+              disabled={signIn.isPending || otp.length !== 6}
+            >
+              {signIn.isPending ? 'Signing in…' : 'Sign in'}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={handleSend}
+              disabled={sendOtp.isPending || resendCooldown > 0}
+            >
+              {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend code'}
+            </Button>
           </div>
-          <Button
-            type="button"
-            size="lg"
-            onClick={handleVerify}
-            disabled={signIn.isPending || otp.length !== 6}
-          >
-            {signIn.isPending ? 'Signing in…' : 'Sign in'}
-          </Button>
-          <Button type="button" variant="outline" onClick={handleSend} disabled={sendOtp.isPending}>
-            Resend code
-          </Button>
         </>
       )}
     </div>
