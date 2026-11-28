@@ -244,42 +244,87 @@
   .auth-brand-panel > *:nth-child(5) { animation-delay: 400ms; }
 
   .trust-chip {
-    @apply inline-flex items-center gap-2 rounded-full border border-gold/30 bg-transparent px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-gold/10;
+    @apply inline-flex items-center gap-3 rounded-full border border-gold/30 bg-transparent px-5 py-2.5 text-sm font-medium text-ink transition-all duration-200 hover:bg-gold/10 hover:border-gold/50;
+  }
+
+  .auth-form-card {
+    @apply w-full max-w-md bg-card border border-border rounded-2xl shadow-[0_8px_32px_-12px_rgb(18_35_63_/_0.12)] p-6 sm:p-8;
+  }
+
+  /* Enhanced form field styles */
+  .auth-form-card :where([data-slot="form-item"]) {
+    @apply gap-2;
+  }
+
+  .auth-form-card :where([data-slot="form-label"]) {
+    @apply text-sm font-medium text-foreground;
+  }
+
+  .auth-form-card :where([data-slot="form-control"]) {
+    @apply h-11 text-base;
+  }
+
+  .auth-form-card :where([data-slot="form-message"]) {
+    @apply text-sm text-destructive;
+  }
+
+  /* Button enhancements */
+  .auth-form-card :where([data-slot="button"])[data-size="lg"] {
+    @apply h-12 text-base font-semibold;
   }
 
   .otp-cell {
-    @apply w-10 h-12 text-center text-xl font-mono font-medium bg-transparent border-b-2 border-input focus:border-gold focus:outline-none focus:ring-0 transition-colors;
+    @apply relative w-12 h-14 text-center text-xl font-mono font-medium bg-transparent border-2 border-input rounded-lg focus:border-gold focus:outline-none focus:ring-0 transition-all duration-200;
+  }
+
+  .otp-cell::placeholder {
+    @apply text-transparent;
+  }
+
+  .otp-cell:focus {
+    @apply shadow-[0_0_0_3px_rgb(232_163_61_/_0.15)] z-10;
   }
 
   .step-indicator {
-    @apply flex items-center justify-between mb-8 text-sm;
+    @apply flex items-center mb-8;
   }
 
   .step-indicator-step {
-    @apply flex items-center gap-2;
+    @apply flex flex-col items-center gap-2 flex-1 relative;
   }
 
-  .step-indicator-step::before {
-    content: '';
-    @apply w-8 h-8 rounded-full border-2 border-border bg-card text-ink flex items-center justify-center font-mono font-medium;
+  .step-indicator-step > div:first-child {
+    @apply w-10 h-10 rounded-full border-2 border-border bg-card text-ink flex items-center justify-center font-mono font-semibold text-base transition-all duration-300;
   }
 
-  .step-indicator-step.active::before {
-    @apply border-gold bg-gold text-ink;
+  .step-indicator-step.active > div:first-child {
+    @apply border-gold bg-gold text-ink shadow-[0_0_0_3px_rgb(232_163_61_/_0.2)];
   }
 
-  .step-indicator-step.completed::before {
-    @apply border-route bg-route text-white;
-    content: '✓';
+  .step-indicator-step.completed > div:first-child {
+    @apply border-route bg-route text-white shadow-[0_0_0_3px_rgb(31_169_126_/_0.2)];
+  }
+
+  .step-indicator-step.pending > div:first-child {
+    @apply border-border bg-card text-muted-foreground;
   }
 
   .step-indicator-line {
-    @apply hidden h-0.5 bg-border flex-1;
+    @apply absolute top-5 left-1/2 w-full h-0.5 -z-10 transition-colors duration-300;
   }
 
   @media (min-width: 640px) {
+    .step-indicator {
+      @apply items-center;
+    }
+    .step-indicator-step {
+      @apply gap-0;
+    }
+    .step-indicator-step > div:first-child {
+      @apply w-12 h-12 text-lg;
+    }
     .step-indicator-line {
-      @apply block;
+      @apply top-6 left-[calc(50%+1rem)] w-[calc(100%-2rem)];
     }
   }
 }

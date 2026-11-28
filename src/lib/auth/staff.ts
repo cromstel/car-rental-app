@@ -138,7 +138,8 @@ export const staffAuth = betterAuth({
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
       if (ctx.path !== '/sign-in/email') return;
-      const email = ctx.body?.email as string | undefined;
+      const body = ctx.body as Record<string, unknown> | undefined;
+      const email = body?.email as string | undefined;
       if (!email) return;
       // Deactivation (POST /api/users/[id]/toggle-active, Administrator
       // only) has to actually block sign-in here, not just hide the
@@ -159,7 +160,8 @@ export const staffAuth = betterAuth({
     }),
     after: createAuthMiddleware(async (ctx) => {
       if (ctx.path !== '/sign-in/email') return;
-      const email = ctx.body?.email as string | undefined;
+      const body = ctx.body as Record<string, unknown> | undefined;
+      const email = body?.email as string | undefined;
       if (!email) return;
       const succeeded = Boolean(ctx.context.newSession);
       await recordLoginAttempt(findStaffLockState, updateStaffLockState, email, succeeded);

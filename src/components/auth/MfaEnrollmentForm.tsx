@@ -156,7 +156,6 @@ export const MfaEnrollmentForm = () => {
           6-digit code from your authenticator app
         </Label>
         <OtpInput
-          id="mfa-code"
           value={code}
           onChange={setCode}
           disabled={submitting}

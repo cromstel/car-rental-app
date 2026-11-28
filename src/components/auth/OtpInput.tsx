@@ -2,6 +2,7 @@
 
 import { useRef, useEffect, useCallback, useState } from 'react';
 import { cn } from '@/lib/utils';
+import { motion, AnimatePresence } from 'motion/react';
 
 interface OtpInputProps {
   value: string;
@@ -10,6 +11,7 @@ interface OtpInputProps {
   autoFocus?: boolean;
   length?: number;
   'aria-label'?: string;
+  error?: boolean;
 }
 
 /**
@@ -23,9 +25,11 @@ export const OtpInput = ({
   autoFocus = false,
   length = 6,
   'aria-label': ariaLabel = 'One-time passcode',
+  error = false,
 }: OtpInputProps) => {
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
   const [focusedIndex, setFocusedIndex] = useState(-1);
+  const [completed, setCompleted] = useState(false);
 
   // Focus first input on mount if autoFocus
   useEffect(() => {
@@ -34,6 +38,11 @@ export const OtpInput = ({
       setFocusedIndex(0);
     }
   }, [autoFocus]);
+
+  // Track completion
+  useEffect(() => {
+    setCompleted(value.length === length && value.split('').every(c => /\d/.test(c)));
+  }, [value, length]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>, index: number) => {
@@ -90,7 +99,7 @@ export const OtpInput = ({
     (e: React.ClipboardEvent<HTMLInputElement>) => {
       e.preventDefault();
       const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, length);
-      const chars = pasted.split('').padEnd(length, '');
+      const chars = Array.from({ length }, (_, i) => pasted[i] ?? '');
       const joined = chars.join('');
       onChange(joined);
 
@@ -106,34 +115,84 @@ export const OtpInput = ({
     setFocusedIndex(index);
   }, []);
 
+  const getCellStyle = (index: number) => {
+    const isFilled = value[index] && /\d/.test(value[index]);
+    const isFocused = focusedIndex === index;
+    const isError = error && !completed && value.length > 0;
+
+    if (isFocused && !disabled) return 'focused';
+    if (isError) return 'error';
+    if (isFilled) return 'filled';
+    return 'empty';
+  };
+
   return (
     <div
       className="flex items-center justify-center gap-2 sm:gap-3"
       role="group"
       aria-label={ariaLabel}
       onPaste={handlePaste}
+      data-completed={completed}
+      data-error={error}
     >
       {Array.from({ length }).map((_, i) => (
-        <input
+        <motion.div
           key={i}
-          ref={(el) => (inputsRef.current[i] = el)}
-          type="text"
-          inputMode="numeric"
-          pattern="[0-9]*"
-          maxLength={1}
-          value={value[i] ?? ''}
-          onChange={(e) => handleChange(e, i)}
-          onKeyDown={(e) => handleKeyDown(e, i)}
-          onFocus={() => handleFocus(i)}
-          disabled={disabled}
-          autoComplete="one-time-code"
-          aria-label={`Digit ${i + 1} of ${length}`}
-          className={cn(
-            'otp-cell',
-            focusedIndex === i && 'border-gold ring-2 ring-gold/20'
-          )}
-        />
+          initial={{ scale: 0.9, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ delay: i * 0.05, duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <input
+            ref={(el) => {
+              inputsRef.current[i] = el;
+            }}
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            maxLength={1}
+            value={value[i] ?? ''}
+            onChange={(e) => handleChange(e, i)}
+            onKeyDown={(e) => handleKeyDown(e, i)}
+            onFocus={() => handleFocus(i)}
+            disabled={disabled}
+            autoComplete="one-time-code"
+            aria-label={`Digit ${i + 1} of ${length}`}
+            className={cn(
+              'otp-cell',
+              getCellStyle(i) === 'focused' && 'border-gold ring-2 ring-gold/20 shadow-[0_0_0_3px_rgb(232_163_61_/_0.15)]',
+              getCellStyle(i) === 'filled' && 'border-gold bg-gold/5',
+              getCellStyle(i) === 'error' && 'border-signal bg-signal/5 animate-shake',
+              disabled && 'opacity-50 cursor-not-allowed'
+            )}
+          />
+          <AnimatePresence mode="wait">
+            {getCellStyle(i) === 'filled' && (
+              <motion.div
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0, opacity: 0 }}
+                className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-gold"
+              />
+            )}
+          </AnimatePresence>
+        </motion.div>
       ))}
     </div>
   );
 };
+
+// Add shake animation
+if (typeof window !== 'undefined') {
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+      20%, 40%, 60%, 80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.5s ease-in-out;
+    }
+  `;
+  document.head.appendChild(style);
+}

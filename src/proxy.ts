@@ -47,6 +47,9 @@ const PUBLIC_ADMIN_PATHS = new Set([
 // Customer portal paths that don't require auth (login, register, verify, etc.)
 const PUBLIC_CUSTOMER_PATHS = new Set([
   '/',
+  '/about',
+  '/faq',
+  '/contact',
   '/auth/login',
   '/auth/register',
   '/auth/forgot-password',

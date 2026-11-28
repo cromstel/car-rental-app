@@ -148,7 +148,8 @@ export const refreshProviderHealth = async (): Promise<
     clients.TRAMIGO.checkHealth(),
   ]);
 
-  if (redis) {
+  const redisClient = getRedis();
+  if (redisClient) {
     await Promise.all([
       redisClient.set(
         HEALTH_CACHE_KEY('CARTRACK'),

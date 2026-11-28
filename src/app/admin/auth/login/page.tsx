@@ -8,12 +8,12 @@ export const metadata: Metadata = { title: 'Staff sign in' };
 
 const AdminLoginPage = () => (
   <AuthLayout noBrandPanel>
-    <div className="text-center mb-8">
-      <LogoIcon size={40} className="mx-auto mb-4" />
-      <h1 className="font-display mb-1 text-2xl font-semibold text-foreground">
+    <div className="text-center mb-10">
+      <LogoIcon size={56} className="mx-auto mb-6" />
+      <h1 className="font-display mb-2 text-2xl font-semibold text-foreground">
         Staff sign in
       </h1>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-muted-foreground max-w-xs mx-auto">
         Accounts are provisioned by an Administrator — this is not a self-service signup.
       </p>
     </div>
