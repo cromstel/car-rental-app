@@ -250,6 +250,17 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
       'Object storage target for optimized images and thumbnails. Unset is handled honestly: the upload route validates and optimizes, then answers 501 rather than pretending the file was stored.',
   },
 
+  // --- Caching & Rate Limiting --------------------------------------------
+  {
+    name: 'REDIS_URL',
+    group: 'Caching & Rate Limiting',
+    requirement: 'optional',
+    description:
+      'Redis connection string for query caching, API rate limiting, and GPS provider health-check state. Falls back gracefully if unset — functionality degrades rather than crashing.',
+    devDefault: 'redis://localhost:6379',
+    prodPlaceholder: 'redis://USER:PASSWORD@HOST:6379',
+  },
+
   // --- Notifications ----------------------------------------------------
   {
     name: 'NOTIFICATION_EMAIL_PROVIDER_KEY',
