@@ -1,6 +1,6 @@
 /* eslint-disable no-console -- this script IS a console report; output is the deliverable */
 import 'dotenv/config';
-import { createHmac } from 'node:crypto';
+import { createTotp as totp } from './lib/verify-mfa';
 
 import { prisma } from '../src/lib/db/prisma';
 import { customerAuth } from '../src/lib/auth/customer';
@@ -77,27 +77,7 @@ const makeClient = () => {
  * project's per-script self-containment convention).
  */
 /* eslint-disable no-bitwise -- RFC 6238 §5.3 dynamic truncation */
-const totp = (base32Secret: string): string => {
-  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-  const bits = base32Secret
-    .replace(/=+$/, '')
-    .split('')
-    .map((char) => alphabet.indexOf(char).toString(2).padStart(5, '0'))
-    .join('');
-  const bytes = (bits.match(/.{8}/g) ?? []).map((byte) => parseInt(byte, 2));
-
-  const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 1000 / 30)));
-  const digest = createHmac('sha1', Buffer.from(bytes)).update(counter).digest();
-  const offset = digest[digest.length - 1] & 0xf;
-  const code =
-    (((digest[offset] & 0x7f) << 24) |
-      (digest[offset + 1] << 16) |
-      (digest[offset + 2] << 8) |
-      digest[offset + 3]) %
-    1_000_000;
-  return String(code).padStart(6, '0');
-};
+// Using totp from ./lib/verify-mfa
 /* eslint-enable no-bitwise */
 
 const main = async () => {
