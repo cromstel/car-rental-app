@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/sonner';
 import { AuthProvider, type AuthSessionUser } from '@/context/AuthContext';
 import { BookingProvider } from '@/context/BookingContext';
+import { ThemeProvider } from '@/context/ThemeContext';
 
 /**
  * Client-side provider tree, mounted once from the root layout. Kept as a
@@ -37,8 +38,10 @@ export const Providers = ({
     <QueryClientProvider client={queryClient}>
       <AuthProvider initialUser={initialUser}>
         <BookingProvider>
-          {children}
-          <Toaster />
+          <ThemeProvider>
+            {children}
+            <Toaster />
+          </ThemeProvider>
         </BookingProvider>
       </AuthProvider>
     </QueryClientProvider>

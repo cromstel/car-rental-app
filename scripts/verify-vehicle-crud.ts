@@ -6,6 +6,7 @@ import { createHmac } from 'node:crypto';
 
 import { prisma } from '../src/lib/db/prisma';
 import { enrollMfa as _enrollMfa } from './lib/verify-mfa';
+import { createSharedHttpClient } from './lib/verify-http';
 
 /**
  * End-to-end check of vehicle CRUD operations — PRD §6.3,

@@ -50,7 +50,7 @@ function getRedis(): Redis | undefined {
 export async function checkRateLimit(
   key: string,
   limit: number,
-  windowSeconds: number
+  windowSeconds: number,
 ): Promise<{ allowed: boolean; remaining: number }> {
   const client = getRedis();
   if (!client) {

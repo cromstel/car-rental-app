@@ -28,10 +28,15 @@ export const HeroBanner = () => (
           Premium Car Rental & Fleet Management Across Ghana
         </h1>
         <p className="text-lg md:text-xl text-gray-200 leading-relaxed max-w-2xl font-normal drop-shadow-sm">
-          Book verified salon cars and SUVs with real-time GPS tracking, transparent GHS pricing, and 24/7 dedicated support.
+          Book verified salon cars and SUVs with real-time GPS tracking, transparent GHS pricing,
+          and 24/7 dedicated support.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 pt-4">
-          <Button size="lg" asChild className="bg-gold text-ink hover:bg-gold/90 font-semibold text-base px-8 py-6 shadow-lg">
+          <Button
+            size="lg"
+            asChild
+            className="bg-gold text-ink hover:bg-gold/90 font-semibold text-base px-8 py-6 shadow-lg"
+          >
             <Link href="/search">Find a car</Link>
           </Button>
           <Button

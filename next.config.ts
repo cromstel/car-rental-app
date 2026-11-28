@@ -38,6 +38,22 @@ const nextConfig: NextConfig = {
   // Next `require` it natively.
   serverExternalPackages: ['sharp'],
 
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'http',
+        hostname: 'localhost',
+        port: '3030',
+        pathname: '/assets/images/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'cit-carrentals.africa.storage.googleapis.com',
+        pathname: '/**',
+      },
+    ],
+  },
+
   async headers() {
     const headers =
       process.env.NODE_ENV === 'production'

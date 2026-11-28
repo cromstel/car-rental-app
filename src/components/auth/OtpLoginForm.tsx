@@ -34,11 +34,6 @@ export const OtpLoginForm = () => {
     }
   }, [resendCooldown]);
 
-  // Track error state for OTP
-  useEffect(() => {
-    setError(false);
-  }, [otp]);
-
   const handleSend = async () => {
     setError(false);
     try {
@@ -46,19 +41,19 @@ export const OtpLoginForm = () => {
       setCodeSent(true);
       setResendCooldown(60);
       toast.success(`Code sent to ${email}`);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not send the code');
+    } catch (sendError) {
+      toast.error(sendError instanceof Error ? sendError.message : 'Could not send the code');
     }
   };
 
-  const handleVerify = async () => {
+  const handleVerify = async (): Promise<void> => {
     try {
       await signIn.mutateAsync({ email, otp });
       router.push('/search');
       router.refresh();
-    } catch (error) {
+    } catch (verifyError) {
       setError(true);
-      toast.error(error instanceof Error ? error.message : 'Sign-in failed');
+      toast.error(verifyError instanceof Error ? verifyError.message : 'Sign-in failed');
     }
   };
 
@@ -99,46 +94,44 @@ export const OtpLoginForm = () => {
             {sendOtp.isPending ? 'Sending…' : 'Send sign-in code'}
           </motion.button>
         ) : (
-          <>
-            <motion.div
-              key="verify"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.4, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-              className="flex flex-col gap-4"
-            >
-              <Label htmlFor="otp-code" className="block mb-2">
-                Enter the 6-digit code
-              </Label>
-              <OtpInput
-                value={otp}
-                onChange={setOtp}
-                disabled={signIn.isPending}
-                autoFocus
-                aria-label="One-time passcode"
-                error={error}
-              />
-              <div className="flex items-center justify-between mt-4">
-                <Button
-                  type="button"
-                  size="lg"
-                  onClick={handleVerify}
-                  disabled={signIn.isPending || otp.length !== 6}
-                >
-                  {signIn.isPending ? 'Signing in…' : 'Sign in'}
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={handleSend}
-                  disabled={sendOtp.isPending || resendCooldown > 0}
-                >
-                  {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend code'}
-                </Button>
-              </div>
-            </motion.div>
-          </>
+          <motion.div
+            key="verify"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.4, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col gap-4"
+          >
+            <Label htmlFor="otp-code" className="block mb-2">
+              Enter the 6-digit code
+            </Label>
+            <OtpInput
+              value={otp}
+              onChange={setOtp}
+              disabled={signIn.isPending}
+              autoFocus
+              aria-label="One-time passcode"
+              error={error}
+            />
+            <div className="flex items-center justify-between mt-4">
+              <Button
+                type="button"
+                size="lg"
+                onClick={handleVerify}
+                disabled={signIn.isPending || otp.length !== 6}
+              >
+                {signIn.isPending ? 'Signing in…' : 'Sign in'}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={handleSend}
+                disabled={sendOtp.isPending || resendCooldown > 0}
+              >
+                {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend code'}
+              </Button>
+            </div>
+          </motion.div>
         )}
       </AnimatePresence>
     </div>

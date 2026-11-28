@@ -38,7 +38,7 @@ const ProfilePage = () => {
     return (
       <main className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-2xl flex-col items-center px-4 py-12">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="mt-4 text-muted-foreground">Loading your profile…</p>
+        <p className="mt-4 text-muted-foreground">Loading your profile...</p>
       </main>
     );
   }
@@ -135,7 +135,9 @@ const ProfilePage = () => {
 
       <header className="text-center">
         <h1 className="font-display text-3xl font-semibold">Profile</h1>
-        <p className="mt-2 text-muted-foreground">Manage your account settings and verification</p>
+        <p className="mt-2 text-muted-foreground">
+          Manage your account settings and verification
+        </p>
       </header>
 
       {/* Account Info */}
@@ -229,7 +231,7 @@ const ProfilePage = () => {
                 <div className="flex items-center gap-2">
                   {!phoneOtpSent ? (
                     <Button size="sm" onClick={handleSendPhoneOtp} disabled={sendOtp.isPending}>
-                      {sendOtp.isPending ? 'Sending…' : 'Send code'}
+                      {sendOtp.isPending ? 'Sending...' : 'Send code'}
                     </Button>
                   ) : (
                     <div className="flex items-center gap-2">
@@ -248,7 +250,7 @@ const ProfilePage = () => {
                         onClick={handleVerifyPhoneOtp}
                         disabled={verifyOtp.isPending || phoneOtpCode.length !== 6}
                       >
-                        {verifyOtp.isPending ? 'Verifying…' : 'Verify'}
+                        {verifyOtp.isPending ? 'Verifying...' : 'Verify'}
                       </Button>
                       <Button
                         variant="ghost"
@@ -380,7 +382,7 @@ const ProfilePage = () => {
                 isChangingPassword || newPassword.length < 12 || newPassword !== confirmPassword
               }
             >
-              {isChangingPassword ? 'Changing…' : 'Change Password'}
+              {isChangingPassword ? 'Changing...' : 'Change Password'}
             </Button>
           </div>
         </CardContent>

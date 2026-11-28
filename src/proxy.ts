@@ -50,6 +50,7 @@ const PUBLIC_CUSTOMER_PATHS = new Set([
   '/about',
   '/faq',
   '/contact',
+  '/safety',
   '/auth/login',
   '/auth/register',
   '/auth/forgot-password',
@@ -217,6 +218,6 @@ export const config = {
      * Skip static assets and Next internals — run on everything else so
      * rate-limiting can apply broadly without re-declaring every API path here.
      */
-    '/((?!_next/static|_next/image|favicon.ico).*)',
+    '/((?!_next/static|_next/image|favicon.ico|assets/).*)',
   ],
 };

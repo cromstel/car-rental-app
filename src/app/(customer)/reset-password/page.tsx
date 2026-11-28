@@ -81,7 +81,7 @@ const ResetPasswordForm = () => {
           )}
         />
         <Button type="submit" size="lg" disabled={resetPassword.isPending}>
-          {resetPassword.isPending ? 'Updating…' : 'Update password'}
+          {resetPassword.isPending ? 'Updating...' : 'Update password'}
         </Button>
       </form>
     </Form>
@@ -94,7 +94,7 @@ const ResetPasswordPage = () => (
     <h1 className="font-display mb-8 text-center text-2xl font-semibold text-foreground">
       Choose a new password
     </h1>
-    <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
+    <Suspense fallback={<p className="text-sm text-muted-foreground">Loading...</p>}>
       <ResetPasswordForm />
     </Suspense>
   </main>

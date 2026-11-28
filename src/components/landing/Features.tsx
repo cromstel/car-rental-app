@@ -1,13 +1,14 @@
 'use client';
 
-import { Car, MapPin, Shield, Clock, Star, Heart, Navigation, FileText } from 'lucide-react';
+import { Car, MapPin, Shield, Clock, Heart, Navigation } from 'lucide-react';
 
 const features = [
   {
     id: 'wide-selection',
     icon: Car,
     title: 'Wide Fleet Selection',
-    description: 'Choose from premium salon cars and rugged SUVs meticulously maintained for your journeys.',
+    description:
+      'Choose from premium salon cars and rugged SUVs meticulously maintained for your journeys.',
   },
   {
     id: 'ghana-coverage',
@@ -19,25 +20,29 @@ const features = [
     id: 'verified-fleet',
     icon: Navigation,
     title: 'Real-Time GPS Tracking',
-    description: 'Cartrack and Tramigo dual-vendor GPS tracking with instant geofence alerts for ultimate safety.',
+    description:
+      'Cartrack and Tramigo dual-vendor GPS tracking with instant geofence alerts for ultimate safety.',
   },
   {
     id: 'transparent-pricing',
     icon: Clock,
     title: 'Transparent GHS Pricing',
-    description: 'Clear pricing with no hidden fees, dynamic discount tiers, and secure Paystack integration.',
+    description:
+      'Clear pricing with no hidden fees, dynamic discount tiers, and secure Paystack integration.',
   },
   {
     id: 'quality-assurance',
     icon: Shield,
     title: 'Smile ID Verification',
-    description: 'Seamless biometric and document KYC onboarding to verify driver identity instantly.',
+    description:
+      'Seamless biometric and document KYC onboarding to verify driver identity instantly.',
   },
   {
     id: 'support-247',
     icon: Heart,
     title: '24/7 AI & Human Support',
-    description: 'Instant AI support agent assistance backed by dedicated human response teams around the clock.',
+    description:
+      'Instant AI support agent assistance backed by dedicated human response teams around the clock.',
   },
 ];
 
@@ -49,7 +54,8 @@ export const Features = () => (
           Engineered for Safety, Reliability & Comfort
         </h2>
         <p className="text-lg text-muted-foreground">
-          Discover why CIT Car Rentals is Ghana&apos;s trusted platform for personal and corporate fleet mobility.
+          Discover why CIT Car Rentals is Ghana&apos;s trusted platform for personal and corporate
+          fleet mobility.
         </p>
       </div>
 

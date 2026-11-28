@@ -1,24 +1,27 @@
 'use client';
 
 import Link from 'next/link';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, Sun, Moon } from 'lucide-react';
 import { useState } from 'react';
 
 import { LogoFull } from '@/components/ui/LogoFull';
 import { Button } from '@/components/ui/button';
 import { ScrollProgressBar } from './ScrollProgressBar';
+import { useTheme } from '@/context/ThemeContext';
 
 const NAV_LINKS = [
-  { href: '/search', label: 'Find a Car' },
-  { href: '/safety', label: 'Safety & GPS' },
+  { href: '/', label: 'Home' },
   { href: '/about', label: 'About' },
-  { href: '/faq', label: 'FAQ' },
+  { href: '/search', label: 'Find a Car' },
+  { href: '/safety', label: 'Safety' },
   { href: '/contact', label: 'Contact' },
   { href: '/support', label: 'Support' },
+  { href: '/faq', label: 'FAQ' },
 ] as const;
 
 export const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -46,6 +49,17 @@ export const Header = () => {
           </Button>
           <Button asChild className="hidden xs:inline-flex sm:inline-flex">
             <Link href="/auth/register">Get Started</Link>
+          </Button>
+
+          {/* Theme toggle */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleTheme}
+            aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+            className="hidden sm:inline-flex"
+          >
+            {theme === 'light' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
           </Button>
 
           {/* Mobile menu toggle — shown below lg */}

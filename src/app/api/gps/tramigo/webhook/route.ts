@@ -67,7 +67,10 @@ export const POST = async (request: NextRequest) => {
   });
 
   if (!result.ingested) {
-    return NextResponse.json({ ignored: true, reason: 'reason' in result ? result.reason : 'unknown' }, { status: 202 });
+    return NextResponse.json(
+      { ignored: true, reason: 'reason' in result ? result.reason : 'unknown' },
+      { status: 202 },
+    );
   }
 
   return NextResponse.json({ ingested: true, breaches: result.breaches });

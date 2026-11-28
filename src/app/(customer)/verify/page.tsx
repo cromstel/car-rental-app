@@ -81,7 +81,7 @@ const PhoneVerificationCard = ({
 
       {!codeSent ? (
         <Button onClick={handleSend} disabled={sendOtp.isPending} size="sm">
-          {sendOtp.isPending ? 'Sending…' : 'Send verification code'}
+          {sendOtp.isPending ? 'Sending...' : 'Send verification code'}
         </Button>
       ) : (
         <div className="flex items-end gap-2">
@@ -100,7 +100,7 @@ const PhoneVerificationCard = ({
             disabled={verifyOtp.isPending || code.length !== 6}
             size="sm"
           >
-            {verifyOtp.isPending ? 'Verifying…' : 'Verify'}
+            {verifyOtp.isPending ? 'Verifying...' : 'Verify'}
           </Button>
           <Button variant="outline" onClick={handleSend} disabled={sendOtp.isPending} size="sm">
             Resend
@@ -173,7 +173,7 @@ const VerifyPage = () => {
   if (isLoading) {
     return (
       <main className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-2xl flex-col items-center px-4 py-12">
-        <p className="text-muted-foreground">Loading…</p>
+        <p className="text-muted-foreground">Loading...</p>
       </main>
     );
   }

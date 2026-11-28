@@ -12,10 +12,15 @@ export const FinalCTA = () => (
           Ready to Start Your Journey in Ghana?
         </h2>
         <p className="text-lg md:text-xl text-muted-foreground text-gray-300 leading-relaxed">
-          Book your verified vehicle today with transparent GHS pricing, advanced GPS safety, and 24/7 support.
+          Book your verified vehicle today with transparent GHS pricing, advanced GPS safety, and
+          24/7 support.
         </p>
         <div className="flex flex-col sm:flex-row justify-center gap-4 pt-4">
-          <Button size="lg" asChild className="bg-gold text-ink hover:bg-gold/90 font-semibold text-base px-8 py-6">
+          <Button
+            size="lg"
+            asChild
+            className="bg-gold text-ink hover:bg-gold/90 font-semibold text-base px-8 py-6"
+          >
             <Link href="/search">Find a car</Link>
           </Button>
           <Button

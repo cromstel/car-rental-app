@@ -47,7 +47,11 @@ export const metadata: Metadata = {
 };
 
 const RootLayout = ({ children }: { children: ReactNode }) => (
-  <html lang="en" className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
+  <html
+    lang="en"
+    className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+    suppressHydrationWarning
+  >
     <body className="antialiased flex min-h-screen flex-col" suppressHydrationWarning>
       {children}
     </body>

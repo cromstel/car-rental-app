@@ -35,7 +35,7 @@ const PaymentMethodsPage = () => {
     return (
       <main className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-2xl flex-col items-center px-4 py-12">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="mt-4 text-muted-foreground">Loading payment methods…</p>
+        <p className="mt-4 text-muted-foreground">Loading payment methods...</p>
       </main>
     );
   }

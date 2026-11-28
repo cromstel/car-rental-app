@@ -1,4 +1,4 @@
-# CIT Car Rentals Africa
+# CIT Car Rentals
 
 Car rental and fleet management platform for Ghana — customer booking, branch
 operations, and staff administration in one Next.js application, with a React

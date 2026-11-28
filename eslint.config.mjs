@@ -137,6 +137,13 @@ const eslintConfig = defineConfig([
       // Project convention (IMPLEMENT.md §1): named exports only, everywhere
       // except the small set of Next.js file conventions below.
       'no-restricted-exports': ['error', { restrictDefaultExports: { direct: true } }],
+      'jsx-a11y/label-has-associated-control': [
+        'error',
+        {
+          controlComponents: ['Input', 'Textarea', 'Select'],
+          assert: 'htmlFor',
+        },
+      ],
     },
   },
   {
