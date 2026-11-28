@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
+import { motion, AnimatePresence } from 'motion/react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,6 +20,7 @@ export const OtpLoginForm = () => {
   const [otp, setOtp] = useState('');
   const [codeSent, setCodeSent] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
+  const [error, setError] = useState(false);
   const sendOtp = useSendSignInOtp();
   const signIn = useSignInWithOtp();
 
@@ -32,7 +34,13 @@ export const OtpLoginForm = () => {
     }
   }, [resendCooldown]);
 
+  // Track error state for OTP
+  useEffect(() => {
+    setError(false);
+  }, [otp]);
+
   const handleSend = async () => {
+    setError(false);
     try {
       await sendOtp.mutateAsync(email);
       setCodeSent(true);
@@ -49,14 +57,21 @@ export const OtpLoginForm = () => {
       router.push('/search');
       router.refresh();
     } catch (error) {
+      setError(true);
       toast.error(error instanceof Error ? error.message : 'Sign-in failed');
     }
   };
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-4">
-      <div>
-        <Label htmlFor="otp-email">Email</Label>
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <Label htmlFor="otp-email" className="block mb-2">
+          Email
+        </Label>
         <Input
           id="otp-email"
           type="email"
@@ -65,45 +80,67 @@ export const OtpLoginForm = () => {
           onChange={(event) => setEmail(event.target.value)}
           disabled={codeSent}
         />
-      </div>
+      </motion.div>
 
-      {!codeSent ? (
-        <Button type="button" size="lg" onClick={handleSend} disabled={sendOtp.isPending || !email}>
-          {sendOtp.isPending ? 'Sending…' : 'Send sign-in code'}
-        </Button>
-      ) : (
-        <>
-          <Label htmlFor="otp-code" className="block mb-2">
-            Enter the 6-digit code
-          </Label>
-          <OtpInput
-            id="otp-code"
-            value={otp}
-            onChange={setOtp}
-            disabled={signIn.isPending}
-            autoFocus
-            aria-label="One-time passcode"
-          />
-          <div className="flex items-center justify-between mt-4">
-            <Button
-              type="button"
-              size="lg"
-              onClick={handleVerify}
-              disabled={signIn.isPending || otp.length !== 6}
+      <AnimatePresence mode="wait">
+        {!codeSent ? (
+          <motion.button
+            key="send"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            onClick={handleSend}
+            disabled={sendOtp.isPending || !email}
+            className="w-full"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            {sendOtp.isPending ? 'Sending…' : 'Send sign-in code'}
+          </motion.button>
+        ) : (
+          <>
+            <motion.div
+              key="verify"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.4, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col gap-4"
             >
-              {signIn.isPending ? 'Signing in…' : 'Sign in'}
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={handleSend}
-              disabled={sendOtp.isPending || resendCooldown > 0}
-            >
-              {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend code'}
-            </Button>
-          </div>
-        </>
-      )}
+              <Label htmlFor="otp-code" className="block mb-2">
+                Enter the 6-digit code
+              </Label>
+              <OtpInput
+                value={otp}
+                onChange={setOtp}
+                disabled={signIn.isPending}
+                autoFocus
+                aria-label="One-time passcode"
+                error={error}
+              />
+              <div className="flex items-center justify-between mt-4">
+                <Button
+                  type="button"
+                  size="lg"
+                  onClick={handleVerify}
+                  disabled={signIn.isPending || otp.length !== 6}
+                >
+                  {signIn.isPending ? 'Signing in…' : 'Sign in'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={handleSend}
+                  disabled={sendOtp.isPending || resendCooldown > 0}
+                >
+                  {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : 'Resend code'}
+                </Button>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

@@ -1,5 +1,5 @@
 // redis is imported lazily to avoid circular deps in metrics init
-const getRedis = () => import('@/lib/redis').then((m) => m.redis);
+const getRedis = () => import('@/lib/redis').then((m) => m.getRedis());
 
 /**
  * Metrics collector for Prometheus-format exposition.
@@ -26,7 +26,7 @@ class MetricsCollector {
    * Increment a counter metric
    */
   increment(name: string, labels?: Record<string, string>, value = 1): void {
-    const key = this.makeKey(name, labels);
+    const key = MetricsCollector.makeKey(name, labels);
     const existing = this.metrics.get(key);
     const newValue = (existing?.value ?? 0) + value;
     this.metrics.set(key, {
@@ -44,7 +44,7 @@ class MetricsCollector {
    * Set a gauge metric to a specific value
    */
   gauge(name: string, value: number, labels?: Record<string, string>, help = ''): void {
-    const key = this.makeKey(name, labels);
+    const key = MetricsCollector.makeKey(name, labels);
     this.metrics.set(key, {
       name,
       type: 'gauge',
@@ -226,10 +226,10 @@ export async function updateSystemMetrics(): Promise<void> {
   try {
     // Redis connection status only — no process internals exposed
     // via metrics to avoid information disclosure through the /metrics endpoint
-    const redisModule = await getRedis();
-    if (redisModule.redis) {
+    const client = await getRedis();
+    if (client) {
       try {
-        await redisModule.redis.ping();
+        await client.ping();
         recordRedisConnected(true);
       } catch {
         recordRedisConnected(false);

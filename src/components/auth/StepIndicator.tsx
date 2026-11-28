@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import { motion } from 'motion/react';
 
 interface StepIndicatorProps {
   steps: { label: string; href?: string }[];
@@ -23,64 +24,53 @@ export const StepIndicator = ({
     <nav className={cn('step-indicator', className)} aria-label="Progress steps">
       <ol className="flex items-center w-full" role="list">
         {steps.map((step, index) => (
-          <li key={step.label} className="step-indicator-step flex-1" role="listitem">
-            {index < currentStep ? (
-              // Completed step
-              <span
-                className={cn(
-                  'step-indicator-step completed',
-                  step.href && 'cursor-pointer hover:opacity-80'
-                )}
-                aria-current={index === currentStep ? 'step' : undefined}
-              >
-                <span className="sr-only">{step.label} — completed</span>
-              </span>
-            ) : index === currentStep ? (
-              // Current step
-              <span
-                className={cn('step-indicator-step active')}
-                aria-current="step"
-              >
-                <span className="sr-only">{step.label} — current</span>
-              </span>
-            ) : (
-              // Upcoming step
-              <span
-                className={cn('step-indicator-step')}
-                aria-disabled="true"
-              >
-                <span className="sr-only">{step.label} — pending</span>
-              </span>
-            )}
-            {index < steps.length - 1 && (
+          <motion.li
+            key={step.label}
+            className="step-indicator-step flex-1"
+            role="listitem"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <div className="flex flex-col items-center gap-2">
               <div
                 className={cn(
-                  'step-indicator-line',
-                  index < currentStep && 'bg-route',
-                  index >= currentStep && 'bg-border'
+                  'step-indicator-step',
+                  index < currentStep && 'completed',
+                  index === currentStep && 'active',
+                  index > currentStep && 'pending'
                 )}
-                aria-hidden="true"
-              />
-            )}
-            <span className="sr-only">{step.label}</span>
-          </li>
+                aria-current={index === currentStep ? 'step' : index < currentStep ? 'step' : undefined}
+              >
+                {index < currentStep ? '✓' : index + 1}
+              </div>
+              {index < steps.length - 1 && (
+                <motion.div
+                  className={cn(
+                    'step-indicator-line',
+                    index < currentStep && 'bg-route',
+                    index >= currentStep && 'bg-border'
+                  )}
+                  aria-hidden="true"
+                  initial={{ width: 0 }}
+                  animate={{ width: '100%' }}
+                  transition={{ duration: 0.5, delay: index * 0.1 + 0.2, ease: [0.22, 1, 0.36, 1] }}
+                />
+              )}
+            </div>
+            <span
+              className={cn(
+                'text-xs font-medium mt-2',
+                index === currentStep && 'text-foreground',
+                index < currentStep && 'text-route',
+                index > currentStep && 'text-muted-foreground'
+              )}
+            >
+              {step.label}
+            </span>
+          </motion.li>
         ))}
       </ol>
-      {/* Visible labels below on mobile, beside on desktop */}
-      <div className="hidden sm:flex justify-between text-xs text-muted-foreground mt-2 px-2">
-        {steps.map((step, index) => (
-          <span
-            key={step.label}
-            className={cn(
-              'flex-1 text-center',
-              index === currentStep && 'font-medium text-foreground',
-              index < currentStep && 'text-route'
-            )}
-          >
-            {step.label}
-          </span>
-        ))}
-      </div>
     </nav>
   );
 };

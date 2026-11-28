@@ -4,11 +4,6 @@ import type { ReactNode } from 'react';
 
 import './globals.css';
 
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
-import { ScrollToTop } from '@/components/layout/ScrollToTop';
-import { Providers } from './providers';
-
 /**
  * BRANDING.md §4 / IMPLEMENT.md §15 — Space Grotesk (display) + Inter
  * (body) + JetBrains Mono (codes), self-hosted and optimized by
@@ -46,17 +41,15 @@ export const metadata: Metadata = {
   },
   description:
     'Book verified, GPS-tracked rental vehicles across Ghana — Salon Cars and SUVs, transparent GHS pricing, and 24/7 support.',
+  icons: {
+    icon: '/favicon.ico',
+  },
 };
 
 const RootLayout = ({ children }: { children: ReactNode }) => (
   <html lang="en" className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
-    <body className="antialiased flex min-h-screen flex-col">
-      <Providers>
-        <Header />
-        <div className="flex-1">{children}</div>
-        <Footer />
-        <ScrollToTop />
-      </Providers>
+    <body className="antialiased flex min-h-screen flex-col" suppressHydrationWarning>
+      {children}
     </body>
   </html>
 );

@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { MfaEnrollmentForm } from '@/components/auth/MfaEnrollmentForm';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 import { StepIndicator } from '@/components/auth/StepIndicator';
+import { LogoIcon } from '@/components/ui/LogoIcon';
 
 export const metadata: Metadata = { title: 'Set up multi-factor authentication' };
 
@@ -23,12 +24,12 @@ const MfaSetupPage = async () => {
 
   return (
     <AuthLayout noBrandPanel>
-      <div className="mb-4">
-        <LogoIcon size={40} className="mx-auto mb-4" />
-        <h1 className="font-display mb-2 text-center text-2xl font-semibold text-foreground">
+      <div className="text-center mb-8">
+        <LogoIcon size={56} className="mx-auto mb-6" />
+        <h1 className="font-display mb-3 text-2xl font-semibold text-foreground">
           Set up multi-factor authentication
         </h1>
-        <p className="text-center text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground max-w-xs mx-auto">
           Required for every staff account before you can continue.
         </p>
       </div>
@@ -37,7 +38,7 @@ const MfaSetupPage = async () => {
           { label: 'Password' },
           { label: 'Verify' },
         ]}
-        currentStep={0} // MfaEnrollmentForm manages its own step internally
+        currentStep={0}
       />
       <MfaEnrollmentForm />
     </AuthLayout>

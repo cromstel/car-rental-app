@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import { Providers } from '@/providers';
 import { requireStaffSession } from '@/lib/auth/require-staff-session';
 
 /**
@@ -46,29 +47,31 @@ const AdminDashboardLayout = async ({ children }: { children: ReactNode }) => {
   const staff = await requireStaffSession();
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="flex items-center justify-between border-b border-border bg-card px-6 py-3">
-        <span className="font-display text-sm font-semibold">CIT Car Rentals — Staff</span>
-        <Link
-          href="/admin/account"
-          className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-          {staff.fullName} · {staff.role.replaceAll('_', ' ')}
-        </Link>
-      </header>
-      <nav className="flex gap-4 border-b border-border bg-card px-6 py-2">
-        {NAV_LINKS.map((link) => (
+    <Providers>
+      <div className="flex min-h-screen flex-col">
+        <header className="flex items-center justify-between border-b border-border bg-card px-6 py-3">
+          <span className="font-display text-sm font-semibold">CIT Car Rentals — Staff</span>
           <Link
-            key={link.href}
-            href={link.href}
+            href="/admin/account"
             className="text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
-            {link.label}
+            {staff.fullName} · {staff.role.replaceAll('_', ' ')}
           </Link>
-        ))}
-      </nav>
-      <main className="flex-1 p-6">{children}</main>
-    </div>
+        </header>
+        <nav className="flex gap-4 border-b border-border bg-card px-6 py-2">
+          {NAV_LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        <main className="flex-1 p-6">{children}</main>
+      </div>
+    </Providers>
   );
 };
 

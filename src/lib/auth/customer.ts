@@ -215,7 +215,8 @@ export const customerAuth = betterAuth({
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
       if (ctx.path !== '/sign-in/email') return;
-      const email = ctx.body?.email as string | undefined;
+      const body = ctx.body as Record<string, unknown> | undefined;
+      const email = body?.email as string | undefined;
       if (!email) return;
       try {
         await assertNotLockedOut(findCustomerLockState, email);
@@ -228,7 +229,8 @@ export const customerAuth = betterAuth({
     }),
     after: createAuthMiddleware(async (ctx) => {
       if (ctx.path !== '/sign-in/email') return;
-      const email = ctx.body?.email as string | undefined;
+      const body = ctx.body as Record<string, unknown> | undefined;
+      const email = body?.email as string | undefined;
       if (!email) return;
       const succeeded = Boolean(ctx.context.newSession);
       await recordLoginAttempt(findCustomerLockState, updateCustomerLockState, email, succeeded);
