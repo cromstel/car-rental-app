@@ -18,7 +18,7 @@ let redisDisabled = false;
 
 // Lazily initialize on first access — avoids failures during testing or
 // environments without Redis (e.g. CI, development without a Redis instance).
-export const getRedis = (): Redis | undefined => {
+export default function getRedis(): Redis | undefined {
   if (redisClient) return redisClient;
   if (redisDisabled) return undefined;
 
@@ -47,9 +47,6 @@ export const getRedis = (): Redis | undefined => {
     return undefined;
   }
 };
-
-export { getRedis };
-export default getRedis;
 
 /**
  * Fixed-window rate limiter (IMPLEMENT.md §10) — used on registration,
