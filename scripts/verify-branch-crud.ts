@@ -5,7 +5,7 @@ import 'dotenv/config';
 import { createHmac } from 'node:crypto';
 
 import { prisma } from '../src/lib/db/prisma';
-import { createSharedHttpClient } from './lib/verify-http';
+import { enrollMfa as _enrollMfa } from './lib/verify-mfa';
 
 /**
  * End-to-end check of branch CRUD operations — PRD §6.2,
@@ -63,22 +63,7 @@ const totp = (base32Secret: string): string => {
   return String(code).padStart(6, '0');
 };
 
-const enrollMfa = async () => {
-  const enable = await call('/api/auth/staff/two-factor/enable', {
-    method: 'POST',
-    body: JSON.stringify({ password: PASSWORD }),
-  });
-  if (enable.status !== 200) throw new Error(`MFA enable failed: ${enable.status}`);
-  const { totpURI } = (await enable.json()) as { totpURI: string };
-  const secret = /secret=([A-Z2-7]+)/i.exec(totpURI)?.[1] ?? '';
-  if (!secret) throw new Error('No TOTP secret in response');
-
-  const verify = await call('/api/auth/staff/two-factor/verify-totp', {
-    method: 'POST',
-    body: JSON.stringify({ code: totp(secret) }),
-  });
-  if (verify.status !== 200) throw new Error(`TOTP verify failed: ${verify.status}`);
-};
+const enrollMfa = async () => _enrollMfa({ call } as any, PASSWORD!);
 
 const main = async () => {
   if (!PASSWORD) {

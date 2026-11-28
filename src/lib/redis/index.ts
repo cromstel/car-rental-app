@@ -11,7 +11,7 @@ import Redis from 'ioredis';
  * when Redis is unavailable (no DATABASE_URL equivalent for Redis — the app
  * degrades functionality rather than crashing).
  */
-const redisUrl = process.env.REDIS_URL ?? 'redis://localhost:6379';
+const redisUrl = process.env.REDIS_URL;
 
 function getRedis(): Redis | undefined {
   let redisClient: Redis | undefined;
