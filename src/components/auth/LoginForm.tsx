@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'motion/react';
+import { Mail, Lock } from 'lucide-react';
 
 import {
   Form,
@@ -65,9 +66,20 @@ export const LoginForm = ({ realm }: { realm: 'customer' | 'staff' }) => {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  {realm === 'customer' && <FormLabel>Email</FormLabel>}
                   <FormControl>
-                    <Input type="email" autoComplete="email" {...field} />
+                    <div className="relative flex items-center">
+                      {realm === 'staff' && (
+                        <Mail className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                      )}
+                      <Input
+                        type="email"
+                        autoComplete="email"
+                        placeholder={realm === 'staff' ? 'Staff Email Address' : 'name@example.com'}
+                        className={realm === 'staff' ? 'pl-10 h-11' : ''}
+                        {...field}
+                      />
+                    </div>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -90,7 +102,7 @@ export const LoginForm = ({ realm }: { realm: 'customer' | 'staff' }) => {
               render={({ field }) => (
                 <FormItem>
                   <div className="flex items-center justify-between">
-                    <FormLabel>Password</FormLabel>
+                    {realm === 'customer' && <FormLabel>Password</FormLabel>}
                     {realm === 'customer' && (
                       <Link
                         href="/auth/forgot-password"
@@ -101,7 +113,18 @@ export const LoginForm = ({ realm }: { realm: 'customer' | 'staff' }) => {
                     )}
                   </div>
                   <FormControl>
-                    <Input type="password" autoComplete="current-password" {...field} />
+                    <div className="relative flex items-center">
+                      {realm === 'staff' && (
+                        <Lock className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                      )}
+                      <Input
+                        type="password"
+                        autoComplete="current-password"
+                        placeholder={realm === 'staff' ? 'Password' : '••••••••••••'}
+                        className={realm === 'staff' ? 'pl-10 h-11' : ''}
+                        {...field}
+                      />
+                    </div>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -121,7 +144,7 @@ export const LoginForm = ({ realm }: { realm: 'customer' | 'staff' }) => {
             disabled={mutation.isPending}
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            className="w-full"
+            className="w-full bg-gold text-ink hover:bg-gold/90 font-semibold h-12"
           >
             {mutation.isPending ? 'Signing in…' : 'Sign in'}
           </motion.button>

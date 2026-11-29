@@ -98,10 +98,12 @@ export const POST = async (request: NextRequest) => {
     body: {
       email: input.email,
       password: input.password,
-      name: input.fullName,
+      name: `${input.firstName} ${input.lastName}`.trim(),
       // NOT NULL, no schema default — must be present on the initial
       // create() or Better Auth's Prisma adapter throws (see the header
       // comment and lib/auth/customer.ts's additionalFields comment).
+      firstName: input.firstName,
+      lastName: input.lastName,
       dateOfBirth: input.dateOfBirth,
       phone: input.phone,
       residentialAddress: input.residentialAddress,

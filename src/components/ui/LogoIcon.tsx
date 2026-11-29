@@ -4,20 +4,20 @@ import Image from 'next/image';
 import type { ComponentProps } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 
-/**
- * BRANDING.md §2 / IMPLEMENT.md §15 — the icon mark alone (favicon, app
- * icon, anywhere the mark stands alone). Uses theme-specific logos.
- */
 export const LogoIcon = ({
   className,
   size = 32,
+  variant = 'auto',
   ...props
 }: Omit<ComponentProps<typeof Image>, 'src' | 'alt' | 'width' | 'height'> & {
   className?: string;
   size?: number;
+  variant?: 'light' | 'dark' | 'auto';
 }) => {
   const { theme } = useTheme();
-  const logoSrc = theme === 'dark' ? '/assets/logo/app_logo_dark.avif' : '/assets/logo/app_logo_light.avif';
+  let logoSrc = theme === 'dark' ? '/assets/logo/app_logo_dark.avif' : '/assets/logo/app_logo_light.avif';
+  if (variant === 'dark') logoSrc = '/assets/logo/app_logo_dark.avif';
+  if (variant === 'light') logoSrc = '/assets/logo/app_logo_light.avif';
 
   return (
     <Image

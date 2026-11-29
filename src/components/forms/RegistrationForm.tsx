@@ -4,17 +4,34 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm, type UseFormReturn } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { toast } from 'sonner';
+import {
+  Info,
+  User,
+  Calendar,
+  Phone,
+  Mail,
+  MapPin,
+  Navigation,
+  CreditCard,
+  FileText,
+  Lock,
+  Building2,
+  Receipt,
+  Shield,
+  HeartHandshake,
+  ArrowLeft,
+  ArrowRight,
+} from 'lucide-react';
 
 import { CloudflareTurnstile } from '@/components/auth/CloudflareTurnstile';
 import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -25,7 +42,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useRegisterCustomer } from '@/hooks/useRegisterCustomer';
 import { cn } from '@/lib/utils';
 import {
@@ -37,20 +53,15 @@ import {
   type IndividualRegistrationInput,
 } from '@/types/customer';
 
-/**
- * Registration — PRD §6.1. Individual and Corporate share almost every
- * field (the driver is verified the same way either way; the company is
- * verified separately, §6.6) — this renders as two tab-switched forms
- * built from the same base fields plus each account type's extras.
- */
-
 const sharedFieldDefaults = {
-  fullName: '',
+  firstName: '',
+  lastName: '',
   gender: undefined,
   nationality: '',
   phone: '',
   secondaryPhone: '',
   email: '',
+  emailConfirm: '',
   residentialAddress: '',
   city: '',
   region: '',
@@ -62,18 +73,18 @@ const sharedFieldDefaults = {
   emergencyContactPhone: '',
   emergencyContactRelation: '',
   password: '',
+  passwordConfirm: '',
   turnstileToken: '',
 } as const;
+
+const TOTAL_STEPS = 5;
 
 export const RegistrationForm = () => {
   const router = useRouter();
   const [accountType, setAccountType] = useState<'INDIVIDUAL' | 'CORPORATE'>('INDIVIDUAL');
+  const [currentStep, setCurrentStep] = useState(1);
   const registerMutation = useRegisterCustomer();
 
-  // Three generics: form field values are each schema's *input* shape
-  // (`dateOfBirth`/`licenseExpiry` as `unknown`, pre-coercion), submit
-  // handler output is its *output* shape (`Date`, post-coercion) — see
-  // IndividualRegistrationFormInput's comment in types/customer.ts.
   const individualForm = useForm<
     IndividualRegistrationFormInput,
     unknown,
@@ -81,6 +92,7 @@ export const RegistrationForm = () => {
   >({
     resolver: zodResolver(individualRegistrationFields),
     defaultValues: { accountType: 'INDIVIDUAL', ...sharedFieldDefaults } as never,
+    mode: 'onTouched',
   });
 
   const corporateForm = useForm<
@@ -97,11 +109,42 @@ export const RegistrationForm = () => {
       billingContactName: '',
       billingContactPhone: '',
     } as never,
+    mode: 'onTouched',
   });
 
   const activeForm = accountType === 'INDIVIDUAL' ? individualForm : corporateForm;
+  type SharedFieldValues = Omit<IndividualRegistrationFormInput, 'accountType'>;
+  const tabForm = accountType === 'INDIVIDUAL' ? individualForm : corporateForm;
+  const tabSharedForm = tabForm as unknown as UseFormReturn<SharedFieldValues>;
 
-  const onSubmit = (activeForm as any).handleSubmit(async (values) => {
+  const handleNextStep = async () => {
+    let fieldsToValidate: string[] = [];
+    if (currentStep === 1) {
+      fieldsToValidate = ['firstName', 'lastName', 'dateOfBirth', 'phone'];
+      if (accountType === 'CORPORATE') {
+        fieldsToValidate.push('companyName', 'tin', 'billingContactName', 'billingContactPhone');
+      }
+    } else if (currentStep === 2) {
+      fieldsToValidate = ['email', 'emailConfirm', 'residentialAddress', 'ghanaPostGpsCode'];
+    } else if (currentStep === 3) {
+      fieldsToValidate = ['idType', 'idNumber', 'licenseNumber', 'licenseExpiry'];
+    } else if (currentStep === 4) {
+      fieldsToValidate = ['emergencyContactName', 'emergencyContactPhone', 'emergencyContactRelation'];
+    }
+
+    const isValid = await activeForm.trigger(fieldsToValidate as any);
+    if (isValid) {
+      setCurrentStep((prev) => Math.min(prev + 1, TOTAL_STEPS));
+    } else {
+      toast.error('Please fill in all required fields correctly before proceeding.');
+    }
+  };
+
+  const handlePrevStep = () => {
+    setCurrentStep((prev) => Math.max(prev - 1, 1));
+  };
+
+  const onSubmit = activeForm.handleSubmit(async (values: any) => {
     try {
       await registerMutation.mutateAsync(
         values as IndividualRegistrationInput | CorporateRegistrationInput,
@@ -114,50 +157,155 @@ export const RegistrationForm = () => {
   });
 
   return (
-    <Tabs
-      value={accountType}
-      onValueChange={(value) => setAccountType(value as 'INDIVIDUAL' | 'CORPORATE')}
-      className="w-full max-w-2xl"
-    >
-      <TabsList className="grid w-full grid-cols-2">
-        <TabsTrigger value="INDIVIDUAL">Individual</TabsTrigger>
-        <TabsTrigger value="CORPORATE">Corporate</TabsTrigger>
-      </TabsList>
+    <div className="w-full space-y-6">
+      {/* Account Type Selector Dropdown */}
+      <div className="space-y-2">
+        <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Account Type</label>
+        <Select
+          value={accountType}
+          onValueChange={(value) => {
+            setAccountType(value as 'INDIVIDUAL' | 'CORPORATE');
+            setCurrentStep(1);
+          }}
+        >
+          <SelectTrigger className="w-full h-11">
+            <SelectValue placeholder="Select Account Type" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="INDIVIDUAL">Individual Account</SelectItem>
+            <SelectItem value="CORPORATE">Corporate Account</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
 
-      {(['INDIVIDUAL', 'CORPORATE'] as const).map((tab) => {
-        // Both tabs' content stay mounted (Tabs hides the inactive one via
-        // CSS rather than unmounting it), so each must render bound to ITS
-        // OWN form (individualForm for the Individual panel, corporateForm
-        // for the Corporate one) — not just whichever is `accountType`-
-        // active. `individualForm`/`corporateForm` are each independently,
-        // correctly typed (see the comment where they're declared), but
-        // that makes a form picked by `tab` a union of two `UseFormReturn`s
-        // parameterized over different field-values types. TypeScript can
-        // call a union of methods (bivariant parameter checking) but not
-        // assign a union of plain *properties* like `.control` to one
-        // concrete `Control<T>` type. The shared `FormField`s below only
-        // ever read/write fields both schemas have (everything except the
-        // Corporate-only company/TIN/billing fields, bound to
-        // `corporateForm.control` directly further down), so it's safe to
-        // view `.control` through that shared shape here.
-        type SharedFieldValues = Omit<IndividualRegistrationFormInput, 'accountType'>;
-        const tabForm = tab === 'INDIVIDUAL' ? individualForm : corporateForm;
-        const tabSharedForm = tabForm as unknown as UseFormReturn<SharedFieldValues>;
+      <Form {...tabSharedForm}>
+        <form onSubmit={onSubmit} className="space-y-6">
+          {/* Inform Bubble */}
+          <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4 text-xs text-foreground shadow-sm">
+            <Info className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+            <div>
+              <p className="font-display font-semibold text-sm text-foreground">Driver Age Requirement & Identity Verification</p>
+              <p className="text-muted-foreground mt-0.5 leading-relaxed">
+                All drivers must be at least 20 years of age (PRD §6.1) and provide valid official identification. Step {currentStep} of {TOTAL_STEPS}.
+              </p>
+            </div>
+          </div>
 
-        return (
-          <TabsContent key={tab} value={tab} className="mt-6">
-            <Form {...tabSharedForm}>
-              <form onSubmit={onSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {tab === 'CORPORATE' && (
-                  <>
+          {/* Progress Bar */}
+          <div className="space-y-2">
+            <div className="flex justify-between text-xs font-medium text-muted-foreground">
+              <span>Step {currentStep} of {TOTAL_STEPS}</span>
+              <span>{Math.round((currentStep / TOTAL_STEPS) * 100)}% Completed</span>
+            </div>
+            <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
+              <div
+                className="h-full bg-gold transition-all duration-300 ease-out"
+                style={{ width: `${(currentStep / TOTAL_STEPS) * 100}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Step 1: Personal Information & Corporate */}
+          {currentStep === 1 && (
+            <div className="space-y-4 animate-in fade-in duration-200">
+              <div className="flex items-center gap-2 border-b border-border/60 pb-2">
+                <User className="w-4 h-4 text-primary" />
+                <h3 className="font-display font-semibold text-sm text-foreground uppercase tracking-wider">1. Personal Information</h3>
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <FormField
+                  control={tabSharedForm.control}
+                  name="firstName"
+                  render={({ field }) => (
+                    <FormItem className="relative">
+                      <FormControl>
+                        <div className="relative flex items-center">
+                          <User className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                          <Input placeholder="First Name *" className="pl-10 h-11" {...field} />
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={tabSharedForm.control}
+                  name="lastName"
+                  render={({ field }) => (
+                    <FormItem className="relative">
+                      <FormControl>
+                        <div className="relative flex items-center">
+                          <User className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                          <Input placeholder="Last Name *" className="pl-10 h-11" {...field} />
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={tabSharedForm.control}
+                  name="dateOfBirth"
+                  render={({ field }) => (
+                    <FormItem className="relative">
+                      <FormControl>
+                        <div className="relative flex items-center">
+                          <Calendar className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                          <Input
+                            type={field.value ? 'date' : 'text'}
+                            placeholder="Date of Birth *"
+                            onFocus={(e) => { e.currentTarget.type = 'date'; }}
+                            onBlur={(e) => { if (!e.currentTarget.value) e.currentTarget.type = 'text'; }}
+                            className="pl-10 pr-10 h-11 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-75 hover:[&::-webkit-calendar-picker-indicator]:opacity-100"
+                            value={
+                              field.value
+                                ? new Date(field.value as string | number | Date)
+                                    .toISOString()
+                                    .slice(0, 10)
+                                : ''
+                            }
+                            onChange={(e) => field.onChange(e.target.valueAsDate ?? undefined)}
+                          />
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={tabSharedForm.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <FormItem className="relative">
+                      <FormControl>
+                        <div className="relative flex items-center">
+                          <Phone className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                          <Input placeholder="Phone (e.g. 024XXXXXXX) *" className="pl-10 h-11" {...field} />
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {accountType === 'CORPORATE' && (
+                <div className="space-y-4 pt-4 border-t border-border/60">
+                  <div className="flex items-center gap-2 pb-2">
+                    <Building2 className="w-4 h-4 text-primary" />
+                    <h4 className="font-display font-semibold text-xs text-foreground uppercase tracking-wider">Corporate Profile & Billing</h4>
+                  </div>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <FormField
                       control={corporateForm.control}
                       name="companyName"
                       render={({ field }) => (
-                        <FormItem className="sm:col-span-2">
-                          <FormLabel>Company name</FormLabel>
+                        <FormItem className="sm:col-span-2 relative">
                           <FormControl>
-                            <Input {...field} />
+                            <div className="relative flex items-center">
+                              <Building2 className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                              <Input placeholder="Company Name *" className="pl-10 h-11" {...field} />
+                            </div>
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -167,10 +315,12 @@ export const RegistrationForm = () => {
                       control={corporateForm.control}
                       name="tin"
                       render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>GRA Tax Identification Number</FormLabel>
+                        <FormItem className="sm:col-span-2 relative">
                           <FormControl>
-                            <Input {...field} />
+                            <div className="relative flex items-center">
+                              <Receipt className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                              <Input placeholder="GRA TIN Number *" className="pl-10 h-11" {...field} />
+                            </div>
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -180,10 +330,12 @@ export const RegistrationForm = () => {
                       control={corporateForm.control}
                       name="billingContactName"
                       render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Billing contact name</FormLabel>
+                        <FormItem className="relative">
                           <FormControl>
-                            <Input {...field} />
+                            <div className="relative flex items-center">
+                              <User className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                              <Input placeholder="Billing Contact Name *" className="pl-10 h-11" {...field} />
+                            </div>
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -193,130 +345,113 @@ export const RegistrationForm = () => {
                       control={corporateForm.control}
                       name="billingContactPhone"
                       render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Billing contact phone</FormLabel>
+                        <FormItem className="relative">
                           <FormControl>
-                            <Input placeholder="024XXXXXXX" {...field} />
+                            <div className="relative flex items-center">
+                              <Phone className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                              <Input placeholder="Billing Contact Phone *" className="pl-10 h-11" {...field} />
+                            </div>
                           </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
-                  </>
-                )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
-                <FormField
-                  control={tabSharedForm.control}
-                  name="fullName"
-                  render={({ field }) => (
-                    <FormItem className="sm:col-span-2">
-                      <FormLabel>
-                        {tab === 'CORPORATE' ? 'Driver full name' : 'Full legal name'}
-                      </FormLabel>
-                      <FormControl>
-                        <Input {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={tabSharedForm.control}
-                  name="dateOfBirth"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Date of birth</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="date"
-                          value={
-                            field.value
-                              ? // `field.value` is `unknown` here — these two
-                                // fields are `z.coerce.date()`, so the form's
-                                // pre-submit field-values type (see
-                                // IndividualRegistrationFormInput) can't say
-                                // more than that until Zod actually coerces it.
-                                new Date(field.value as string | number | Date)
-                                  .toISOString()
-                                  .slice(0, 10)
-                              : ''
-                          }
-                          onChange={(e) => field.onChange(e.target.valueAsDate ?? undefined)}
-                        />
-                      </FormControl>
-                      <FormDescription>Must be 20 or older (PRD §6.1)</FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={tabSharedForm.control}
-                  name="phone"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Phone</FormLabel>
-                      <FormControl>
-                        <Input placeholder="024XXXXXXX" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
+          {/* Step 2: Contact & Location */}
+          {currentStep === 2 && (
+            <div className="space-y-4 animate-in fade-in duration-200">
+              <div className="flex items-center gap-2 border-b border-border/60 pb-2">
+                <MapPin className="w-4 h-4 text-primary" />
+                <h3 className="font-display font-semibold text-sm text-foreground uppercase tracking-wider">2. Contact & Location</h3>
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormField
                   control={tabSharedForm.control}
                   name="email"
                   render={({ field }) => (
-                    <FormItem className="sm:col-span-2">
-                      <FormLabel>Email</FormLabel>
+                    <FormItem className="relative">
                       <FormControl>
-                        <Input type="email" {...field} />
+                        <div className="relative flex items-center">
+                          <Mail className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                          <Input type="email" placeholder="Email Address *" className="pl-10 h-11" {...field} />
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-
+                <FormField
+                  control={tabSharedForm.control}
+                  name="emailConfirm"
+                  render={({ field }) => (
+                    <FormItem className="relative">
+                      <FormControl>
+                        <div className="relative flex items-center">
+                          <Mail className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                          <Input type="email" placeholder="Confirm Email Address *" className="pl-10 h-11" {...field} />
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                 <FormField
                   control={tabSharedForm.control}
                   name="residentialAddress"
                   render={({ field }) => (
-                    <FormItem className="sm:col-span-2">
-                      <FormLabel>Residential address</FormLabel>
+                    <FormItem className="sm:col-span-2 relative">
                       <FormControl>
-                        <Input {...field} />
+                        <div className="relative flex items-center">
+                          <MapPin className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                          <Input placeholder="Residential Address *" className="pl-10 h-11" {...field} />
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-
                 <FormField
                   control={tabSharedForm.control}
                   name="ghanaPostGpsCode"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Ghana Post GPS code</FormLabel>
+                    <FormItem className="sm:col-span-2 relative">
                       <FormControl>
-                        <Input placeholder="GA-183-9092" {...field} />
+                        <div className="relative flex items-center">
+                          <Navigation className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                          <Input placeholder="Ghana Post GPS Code (e.g. GA-183-9092) *" className="pl-10 h-11" {...field} />
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
+              </div>
+            </div>
+          )}
 
+          {/* Step 3: Identity & Licensing */}
+          {currentStep === 3 && (
+            <div className="space-y-4 animate-in fade-in duration-200">
+              <div className="flex items-center gap-2 border-b border-border/60 pb-2">
+                <Shield className="w-4 h-4 text-primary" />
+                <h3 className="font-display font-semibold text-sm text-foreground uppercase tracking-wider">3. Identity & Licensing</h3>
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormField
                   control={tabSharedForm.control}
                   name="idType"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>ID type</FormLabel>
+                    <FormItem className="relative">
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Select ID type" />
+                          <SelectTrigger className="w-full h-11 pl-10 relative">
+                            <CreditCard className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none z-10" />
+                            <SelectValue placeholder="Select ID Type *" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
@@ -329,121 +464,175 @@ export const RegistrationForm = () => {
                     </FormItem>
                   )}
                 />
-
                 <FormField
                   control={tabSharedForm.control}
                   name="idNumber"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>ID number</FormLabel>
+                    <FormItem className="relative">
                       <FormControl>
-                        <Input {...field} />
+                        <div className="relative flex items-center">
+                          <CreditCard className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                          <Input placeholder="ID Number *" className="pl-10 h-11" {...field} />
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-
                 <FormField
                   control={tabSharedForm.control}
                   name="licenseNumber"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Driver&apos;s license number</FormLabel>
+                    <FormItem className="relative">
                       <FormControl>
-                        <Input {...field} />
+                        <div className="relative flex items-center">
+                          <FileText className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                          <Input placeholder="Driver's License Number *" className="pl-10 h-11" {...field} />
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-
                 <FormField
                   control={tabSharedForm.control}
                   name="licenseExpiry"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>License expiry</FormLabel>
+                    <FormItem className="relative">
                       <FormControl>
-                        <Input
-                          type="date"
-                          value={
-                            field.value
-                              ? // `field.value` is `unknown` here — these two
-                                // fields are `z.coerce.date()`, so the form's
-                                // pre-submit field-values type (see
-                                // IndividualRegistrationFormInput) can't say
-                                // more than that until Zod actually coerces it.
-                                new Date(field.value as string | number | Date)
-                                  .toISOString()
-                                  .slice(0, 10)
-                              : ''
-                          }
-                          onChange={(e) => field.onChange(e.target.valueAsDate ?? undefined)}
-                        />
+                        <div className="relative flex items-center">
+                          <Calendar className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                          <Input
+                            type={field.value ? 'date' : 'text'}
+                            placeholder="License Expiry Date *"
+                            onFocus={(e) => { e.currentTarget.type = 'date'; }}
+                            onBlur={(e) => { if (!e.currentTarget.value) e.currentTarget.type = 'text'; }}
+                            className="pl-10 pr-10 h-11 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-75 hover:[&::-webkit-calendar-picker-indicator]:opacity-100"
+                            value={
+                              field.value
+                                ? new Date(field.value as string | number | Date)
+                                    .toISOString()
+                                    .slice(0, 10)
+                                : ''
+                            }
+                            onChange={(e) => field.onChange(e.target.valueAsDate ?? undefined)}
+                          />
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
+              </div>
+            </div>
+          )}
 
+          {/* Step 4: Emergency Contact */}
+          {currentStep === 4 && (
+            <div className="space-y-4 animate-in fade-in duration-200">
+              <div className="flex items-center gap-2 border-b border-border/60 pb-2">
+                <HeartHandshake className="w-4 h-4 text-primary" />
+                <h3 className="font-display font-semibold text-sm text-foreground uppercase tracking-wider">4. Emergency Contact</h3>
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormField
                   control={tabSharedForm.control}
                   name="emergencyContactName"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Emergency contact name</FormLabel>
+                    <FormItem className="sm:col-span-2 relative">
                       <FormControl>
-                        <Input {...field} />
+                        <div className="relative flex items-center">
+                          <User className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                          <Input placeholder="Emergency Contact Name *" className="pl-10 h-11" {...field} />
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-
                 <FormField
                   control={tabSharedForm.control}
                   name="emergencyContactPhone"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Emergency contact phone</FormLabel>
+                    <FormItem className="relative">
                       <FormControl>
-                        <Input placeholder="024XXXXXXX" {...field} />
+                        <div className="relative flex items-center">
+                          <Phone className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                          <Input placeholder="Emergency Contact Phone *" className="pl-10 h-11" {...field} />
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-
                 <FormField
                   control={tabSharedForm.control}
                   name="emergencyContactRelation"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Relationship</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g. Spouse" {...field} />
-                      </FormControl>
+                    <FormItem className="relative">
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger className="w-full h-11 pl-10 relative">
+                            <User className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none z-10" />
+                            <SelectValue placeholder="Relationship *" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="Spouse">Spouse</SelectItem>
+                          <SelectItem value="Parent">Parent</SelectItem>
+                          <SelectItem value="Sibling">Sibling</SelectItem>
+                          <SelectItem value="Child">Child</SelectItem>
+                          <SelectItem value="Friend">Friend</SelectItem>
+                          <SelectItem value="Colleague">Colleague</SelectItem>
+                          <SelectItem value="Other">Other</SelectItem>
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
+              </div>
+            </div>
+          )}
 
+          {/* Step 5: Account Security */}
+          {currentStep === 5 && (
+            <div className="space-y-4 animate-in fade-in duration-200">
+              <div className="flex items-center gap-2 border-b border-border/60 pb-2">
+                <Lock className="w-4 h-4 text-primary" />
+                <h3 className="font-display font-semibold text-sm text-foreground uppercase tracking-wider">5. Account Security</h3>
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormField
                   control={tabSharedForm.control}
                   name="password"
                   render={({ field }) => (
-                    <FormItem className="sm:col-span-2">
-                      <FormLabel>Password</FormLabel>
+                    <FormItem className="relative">
                       <FormControl>
-                        <Input type="password" {...field} />
+                        <div className="relative flex items-center">
+                          <Lock className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                          <Input type="password" placeholder="Password (min. 12 chars) *" className="pl-10 h-11" {...field} />
+                        </div>
                       </FormControl>
-                      <FormDescription>At least 12 characters.</FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-
+                <FormField
+                  control={tabSharedForm.control}
+                  name="passwordConfirm"
+                  render={({ field }) => (
+                    <FormItem className="relative">
+                      <FormControl>
+                        <div className="relative flex items-center">
+                          <Lock className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                          <Input type="password" placeholder="Confirm Password *" className="pl-10 h-11" {...field} />
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                 <FormField
                   control={tabSharedForm.control}
                   name="turnstileToken"
@@ -454,20 +643,55 @@ export const RegistrationForm = () => {
                     </FormItem>
                   )}
                 />
+              </div>
+            </div>
+          )}
 
+          {/* Navigation Buttons */}
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-border/60">
+            <div className="flex items-center gap-4">
+              {currentStep > 1 && (
                 <Button
-                  type="submit"
-                  size="lg"
-                  disabled={registerMutation.isPending}
-                  className={cn('sm:col-span-2')}
+                  type="button"
+                  variant="outline"
+                  onClick={handlePrevStep}
+                  className="gap-2 px-6 h-12"
                 >
-                  {registerMutation.isPending ? 'Creating account…' : 'Create account'}
+                  <ArrowLeft className="w-4 h-4" /> Back
                 </Button>
-              </form>
-            </Form>
-          </TabsContent>
-        );
-      })}
-    </Tabs>
+              )}
+              <p className="text-sm text-muted-foreground">
+                Already have an account?{' '}
+                <Link
+                  href="/auth/login"
+                  className="font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  Log in
+                </Link>
+              </p>
+            </div>
+
+            {currentStep < TOTAL_STEPS ? (
+              <Button
+                type="button"
+                onClick={handleNextStep}
+                className="gap-2 bg-gold text-ink hover:bg-gold/90 font-semibold px-8 h-12"
+              >
+                Next Step <ArrowRight className="w-4 h-4" />
+              </Button>
+            ) : (
+              <Button
+                type="submit"
+                size="lg"
+                disabled={registerMutation.isPending}
+                className="gap-2 bg-gold text-ink hover:bg-gold/90 font-semibold px-8 h-12"
+              >
+                {registerMutation.isPending ? 'Creating account…' : 'Create Account'}
+              </Button>
+            )}
+          </div>
+        </form>
+      </Form>
+    </div>
   );
 };

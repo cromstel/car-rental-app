@@ -11,8 +11,8 @@ export const Footer = () => {
 
   return (
     <footer className="w-full border-t border-border/40 bg-card text-foreground">
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-border/40">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-6 border-b border-border/40">
           <div className="md:col-span-1 space-y-4">
             <Link href="/" className="inline-block" aria-label="CIT Car Rentals home">
               <LogoFull width={130} />

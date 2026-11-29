@@ -22,14 +22,21 @@ const licenseNotExpiredIssue = {
 // below; z.discriminatedUnion needs each branch to be a bare ZodObject to
 // read the discriminant key, so the licenseExpiry refine is applied
 // afterward at the union level instead of on each branch.
+// Fields shared by both account types (PRD §6.1) — a plain object schema
+// (no refinements) so it can still be used as a discriminatedUnion member
+// below; z.discriminatedUnion needs each branch to be a bare ZodObject to
+// read the discriminant key, so the licenseExpiry refine is applied
+// afterward at the union level instead of on each branch.
 const baseRegistrationFields = z.object({
-  fullName: z.string().min(2, 'Enter your full legal name'),
+  firstName: z.string().min(1, 'Enter your first name'),
+  lastName: z.string().min(1, 'Enter your last name'),
   dateOfBirth: dateOfBirthSchema,
   gender: z.enum(['MALE', 'FEMALE', 'PREFER_NOT_TO_SAY']).optional(),
   nationality: z.string().optional(),
   phone: ghanaPhoneSchema,
   secondaryPhone: ghanaPhoneSchema.optional(),
   email: z.string().email('Enter a valid email address'),
+  emailConfirm: z.string().email('Confirm your email address'),
   residentialAddress: z.string().min(5, 'Enter your residential address'),
   city: z.string().optional(),
   region: z.string().optional(),
@@ -43,7 +50,20 @@ const baseRegistrationFields = z.object({
   emergencyContactPhone: ghanaPhoneSchema,
   emergencyContactRelation: z.string().min(2, 'Enter the relationship, e.g. Spouse'),
   password: passwordSchema,
+  passwordConfirm: z.string().min(1, 'Confirm your password'),
   turnstileToken: z.string().min(1, 'Complete the verification challenge'),
+});
+
+// Refine emailConfirm to match email
+baseRegistrationFields.refine((data) => data.email === data.emailConfirm, {
+  message: 'Emails do not match',
+  path: ['emailConfirm'],
+});
+
+// Refine passwordConfirm to match password
+baseRegistrationFields.refine((data) => data.password === data.passwordConfirm, {
+  message: 'Passwords do not match',
+  path: ['passwordConfirm'],
 });
 
 /** Individual customer registration fields — PRD §6.1 (plain object; see

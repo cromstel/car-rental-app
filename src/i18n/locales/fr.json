@@ -1,0 +1,106 @@
+{
+  "common": {
+    "home": "Accueil",
+    "ourFleet": "Notre Flotte",
+    "services": "Services",
+    "aboutUs": "À Propos",
+    "contact": "Contact",
+    "loginRegister": "Connexion / Inscription",
+    "searchCars": "Rechercher des Voitures",
+    "bookYourRide": "Réservez Votre Trajet",
+    "selectLanguage": "Sélectionner la Langue"
+  },
+  "hero": {
+    "headline1": "Votre Voyage.",
+    "headline2": "À Votre Manière.",
+    "subheadline": "Voitures premium. Réservation facile. Conduites inoubliables.",
+    "trustedSecure": "Fiable & Sécurisé",
+    "support247": "Support 24/7",
+    "worldwideService": "Service Mondial"
+  },
+  "booking": {
+    "pickupLocation": "Lieu de Prise en Charge",
+    "dropoffLocation": "Lieu de Retour",
+    "pickupDate": "Date de Prise en Charge",
+    "dropoffDate": "Date de Retour",
+    "carType": "Type de Voiture",
+    "anyType": "Tout type",
+    "selectLocation": "Sélectionner le lieu",
+    "search": "Rechercher"
+  },
+  "trustBenefits": {
+    "premiumFleet": "Flotte Premium",
+    "instantBooking": "Réservation Instantanée",
+    "securePayments": "Paiements Sécurisés",
+    "support247": "Support 24/7",
+    "premiumFleetDesc": "Conduisez avec style grâce à notre sélection premium.",
+    "instantBookingDesc": "Réservez votre voiture en quelques minutes.",
+    "securePaymentsDesc": "Votre paiement est protégé.",
+    "support247Desc": "Nous sommes là pour vous aider à tout moment."
+  },
+  "fleet": {
+    "popularCars": "Voitures Populaires",
+    "ourFleet": "Notre Flotte",
+    "viewAll": "Voir Tout"
+  },
+  "whyChooseUs": {
+    "label": "Pourquoi Choisir CITGROUP",
+    "title": "Le Choix Intelligent pour la Location de Voiture",
+    "competitivePrices": "Prix Compétitifs",
+    "globalCoverage": "Couverture Mondiale",
+    "flexiblePlans": "Plans de Location Flexibles",
+    "exceptionalService": "Service Client Exceptionnel",
+    "learnMore": "EN SAVOIR PLUS"
+  },
+  "testimonials": {
+    "customerStories": "Témoignages Clients",
+    "whatOurCustomersSay": "Ce Que Disent Nos Clients"
+  },
+  "faq": {
+    "frequentlyAsked": "Questions Fréquemment Posées",
+    "haveQuestions": "Des Questions ?",
+    "cantFindAnswer": "Vous ne trouvez pas votre réponse ? Contactez notre équipe de support."
+  },
+  "newsletter": {
+    "stayUpdated": "Restez Informé",
+    "subscribeDesc": "Recevez les dernières offres et actualités dans votre boîte de réception.",
+    "emailPlaceholder": "Entrez votre email",
+    "subscribe": "S'abonner"
+  },
+  "footer": {
+    "company": "Entreprise",
+    "support": "Support",
+    "legal": "Mentions Légales",
+    "followUs": "Suivez-Nous",
+    "allRightsReserved": "Tous droits réservés."
+  },
+  "auth": {
+    "login": "Se connecter",
+    "register": "Créer un compte",
+    "forgotPassword": "Mot de passe oublié ?",
+    "resetPassword": "Réinitialiser votre mot de passe",
+    "email": "Email",
+    "password": "Mot de passe",
+    "signIn": "Se connecter",
+    "createAccount": "Créer votre compte",
+    "sendResetLink": "Envoyer le lien de réinitialisation",
+    "alreadyHaveAccount": "Vous avez déjà un compte ?",
+    "newToCIT": "Nouveau chez CIT Car Rentals ?",
+    "backToSignIn": "Retour à la connexion",
+    "customerPortal": "Portail client",
+    "staffSignIn": "Connexion personnel"
+  },
+  "search": {
+    "searchVehicles": "Rechercher des Véhicules",
+    "pickup": "Prise en charge",
+    "dropoff": "Retour",
+    "dates": "Dates",
+    "vehicleType": "Type de Véhicule"
+  },
+  "date": {
+    "today": "Aujourd'hui",
+    "tomorrow": "Demain",
+    "dayNames": ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"],
+    "monthNames": ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"]
+  }
+}

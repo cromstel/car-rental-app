@@ -1,0 +1,106 @@
+{
+  "common": {
+    "home": "Hem",
+    "ourFleet": "Vår Flotta",
+    "services": "Tjänster",
+    "aboutUs": "Om Oss",
+    "contact": "Kontakt",
+    "loginRegister": "Logga in / Registrera",
+    "searchCars": "Sök Bilar",
+    "bookYourRide": "Boka Din Resa",
+    "selectLanguage": "Välj Språk"
+  },
+  "hero": {
+    "headline1": "Din Resa.",
+    "headline2": "Ditt Sätt.",
+    "subheadline": "Premiumbilar. Enkel bokning. Oförglömliga körningar.",
+    "trustedSecure": "Betrodd & Säker",
+    "support247": "24/7 Support",
+    "worldwideService": "Global Service"
+  },
+  "booking": {
+    "pickupLocation": "Upphämtning",
+    "dropoffLocation": "Återlämning",
+    "pickupDate": "Upphämtningdatum",
+    "dropoffDate": "Återlämningsdatum",
+    "carType": "Biltyp",
+    "anyType": "Valfri typ",
+    "selectLocation": "Välj plats",
+    "search": "Sök"
+  },
+  "trustBenefits": {
+    "premiumFleet": "Premiumflotta",
+    "instantBooking": "Omgående Bokning",
+    "securePayments": "Säkra Betalningar",
+    "support247": "24/7 Support",
+    "premiumFleetDesc": "Kör med stil med vårt premiumurval.",
+    "instantBookingDesc": "Boka din bil på några minuter.",
+    "securePaymentsDesc": "Din betalning är skyddad.",
+    "support247Desc": "Vi hjälper dig dygnet runt."
+  },
+  "fleet": {
+    "popularCars": "Populära Bilar",
+    "ourFleet": "Vår Flotta",
+    "viewAll": "Visa Alla"
+  },
+  "whyChooseUs": {
+    "label": "Varför Välja CITGROUP",
+    "title": "Det Smarta Valet för Biluthyrning",
+    "competitivePrices": "Konkurrenskraftiga Priser",
+    "globalCoverage": "Global Täckning",
+    "flexiblePlans": "Flexibla Hyresplaner",
+    "exceptionalService": "Exceptionell Kundservice",
+    "learnMore": "LÄS MER"
+  },
+  "testimonials": {
+    "customerStories": "Kundberättelser",
+    "whatOurCustomersSay": "Vad Våra Kunder Säger"
+  },
+  "faq": {
+    "frequentlyAsked": "Vanliga Frågor",
+    "haveQuestions": "Har Du Frågor?",
+    "cantFindAnswer": "Hittar du inte ditt svar? Kontakta vårt supportteam."
+  },
+  "newsletter": {
+    "stayUpdated": "Håll Dig Uppdaterad",
+    "subscribeDesc": "Få de senaste erbjudandena och nyheterna i din inkorg.",
+    "emailPlaceholder": "Ange din e-post",
+    "subscribe": "Prenumerera"
+  },
+  "footer": {
+    "company": "Företag",
+    "support": "Support",
+    "legal": "Juridiskt",
+    "followUs": "Följ Oss",
+    "allRightsReserved": "Alla rättigheter förbehållna."
+  },
+  "auth": {
+    "login": "Logga in",
+    "register": "Skapa Konto",
+    "forgotPassword": "Glömt Lösenord?",
+    "resetPassword": "Återställ Ditt Lösenord",
+    "email": "E-post",
+    "password": "Lösenord",
+    "signIn": "Logga in",
+    "createAccount": "Skapa Ditt Konto",
+    "sendResetLink": "Skicka Återställningslänk",
+    "alreadyHaveAccount": "Har Du Redan Ett Konto?",
+    "newToCIT": "Ny Hos CIT Car Rentals?",
+    "backToSignIn": "Tillbaka Till Inloggning",
+    "customerPortal": "Kundportal",
+    "staffSignIn": "Personalinloggning"
+  },
+  "search": {
+    "searchVehicles": "Sök Fordon",
+    "pickup": "Upphämtning",
+    "dropoff": "Återlämning",
+    "dates": "Datum",
+    "vehicleType": "Fordonstyp"
+  },
+  "date": {
+    "today": "Idag",
+    "tomorrow": "Imorgon",
+    "dayNames": ["Sön", "Mån", "Tis", "Ons", "Tor", "Fre", "Lör"],
+    "monthNames": ["Jan", "Feb", "Mar", "Apr", "Maj", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dec"]
+  }
+}

@@ -155,7 +155,7 @@ export const SearchForm = ({ onSearch }: { onSearch: (search: AvailabilitySearch
             <FormItem>
               <FormLabel>Pickup date</FormLabel>
               <FormControl>
-                <Input type="date" min={todayIso()} {...field} />
+                <Input type="date" min={todayIso()} className="[&::-webkit-calendar-picker-indicator]:ml-auto [&::-webkit-calendar-picker-indicator]:cursor-pointer" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -169,7 +169,7 @@ export const SearchForm = ({ onSearch }: { onSearch: (search: AvailabilitySearch
             <FormItem>
               <FormLabel>Return date</FormLabel>
               <FormControl>
-                <Input type="date" min={startDate || todayIso()} {...field} />
+                <Input type="date" min={startDate || todayIso()} className="[&::-webkit-calendar-picker-indicator]:ml-auto [&::-webkit-calendar-picker-indicator]:cursor-pointer" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

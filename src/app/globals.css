@@ -47,8 +47,35 @@
   --ring: var(--color-gold);
 }
 
+.dark {
+  --background: #0b1526;
+  --foreground: var(--color-cloud);
+  --card: #16233b;
+  --card-foreground: var(--color-cloud);
+  --popover: #16233b;
+  --popover-foreground: var(--color-cloud);
+  --primary: var(--color-gold);
+  --primary-foreground: var(--color-ink);
+  --secondary: #1e2a44;
+  --secondary-foreground: var(--color-cloud);
+  --muted: #1b2740;
+  --muted-foreground: #9aa5b8;
+  --accent: var(--color-gold);
+  --accent-foreground: var(--color-ink);
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --success: #34d399;
+  --success-foreground: var(--color-ink);
+  --warning: var(--color-alert);
+  --warning-foreground: var(--color-ink);
+  --border: #263252;
+  --input: #263252;
+  --ring: var(--color-gold);
+}
+
+/* Respect OS preference before JS hydration sets the .dark/.light class */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not(.light) {
     --background: #0b1526;
     --foreground: var(--color-cloud);
     --card: #16233b;
@@ -159,7 +186,12 @@
 /* Auth pages — asymmetric split, diagonal motion line, form card */
 @layer components {
   .auth-split {
-    @apply relative flex min-h-screen;
+    @apply relative flex min-h-screen w-full h-screen overflow-hidden;
+    background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.45)), url('/assets/images/about-banner.webp');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    image-rendering: -webkit-optimize-contrast;
   }
 
   @media (min-width: 1024px) {
@@ -169,10 +201,10 @@
   }
 
   .auth-brand-panel {
-    @apply hidden items-center justify-center px-8 py-16 bg-ink text-cloud;
+    @apply hidden px-12 py-16 bg-ink text-cloud sticky top-0 h-screen min-h-screen flex-col justify-between overflow-y-auto;
     background-image:
-      radial-gradient(ellipse 80% 50% at 50% 0%, rgb(232 163 61 / 0.08), transparent),
-      radial-gradient(circle at 20% 80%, rgb(31 169 126 / 0.06), transparent);
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgb(232 163 61 / 0.12), transparent),
+      radial-gradient(circle at 20% 80%, rgb(31 169 126 / 0.08), transparent);
   }
 
   @media (min-width: 1024px) {
@@ -182,12 +214,16 @@
   }
 
   .auth-form-panel {
-    @apply flex w-full items-start justify-center px-4 py-12;
+    @apply flex w-full h-full items-center justify-center px-4 py-12 relative overflow-y-auto;
+    background: transparent;
   }
 
   @media (min-width: 1024px) {
     .auth-form-panel {
       @apply w-[55%] pt-20;
+    }
+    .auth-form-panel.\!w-full {
+      width: 100% !important;
     }
   }
 
@@ -218,7 +254,7 @@
   }
 
   .auth-form-card {
-    @apply w-full max-w-md bg-card border border-border rounded-xl shadow-[0_4px_24px_-8px_rgb(18_35_63_/_0.08)] p-6 sm:p-8;
+    @apply w-full max-w-2xl bg-card border-l border-border rounded-none !rounded-none shadow-2xl p-8 sm:p-12 overflow-y-auto min-h-screen flex flex-col justify-center;
     animation: auth-panel-in 500ms ease-out 100ms both;
   }
 
@@ -244,11 +280,11 @@
   .auth-brand-panel > *:nth-child(5) { animation-delay: 400ms; }
 
   .trust-chip {
-    @apply inline-flex items-center gap-3 rounded-full border border-gold/30 bg-transparent px-5 py-2.5 text-sm font-medium text-ink transition-all duration-200 hover:bg-gold/10 hover:border-gold/50;
+    @apply inline-flex items-center gap-3 rounded-full border border-gold/30 bg-transparent px-5 py-2.5 text-sm font-medium text-cloud transition-all duration-200 hover:bg-gold/10 hover:border-gold/50;
   }
 
   .auth-form-card {
-    @apply w-full max-w-md bg-card border border-border rounded-2xl shadow-[0_8px_32px_-12px_rgb(18_35_63_/_0.12)] p-6 sm:p-8;
+    @apply w-full max-w-md bg-card border border-border rounded-2xl shadow-[0_8px_32px_-12px_rgb(18_35_63_/_0.12)] p-6 sm:p-10;
   }
 
   /* Enhanced form field styles */

@@ -71,6 +71,7 @@ export const OtpLoginForm = () => {
           id="otp-email"
           type="email"
           autoComplete="email"
+          placeholder="name@example.com"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           disabled={codeSent}

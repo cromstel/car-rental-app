@@ -6,12 +6,37 @@ import { Button } from '@/components/ui/button';
 import { MapPin, Mail, Phone, Clock } from 'lucide-react';
 import { toast } from 'sonner';
 import { HeroSection } from '@/components/ui/HeroSection';
+import { CloudflareTurnstile } from '@/components/auth/CloudflareTurnstile';
 
 const ContactPage = () => {
   const [submitted, setSubmitted] = useState(false);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    subject: '',
+    message: '',
+  });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleInitialSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!turnstileToken) {
+      toast.error('Please complete the verification challenge');
+      return;
+    }
+    setShowConfirmModal(true);
+  };
+
+  const confirmAndSend = () => {
+    setShowConfirmModal(false);
     setSubmitted(true);
     toast.success('Message sent successfully! Our team will contact you shortly.');
   };
@@ -124,29 +149,70 @@ const ContactPage = () => {
                   </Button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-6">
+                <form onSubmit={handleInitialSubmit} className="space-y-6">
+                  {/* First & Last Name side-by-side */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <label htmlFor="name" className="text-sm font-medium text-foreground">
-                        Your Name
+                      <label htmlFor="firstName" className="text-sm font-medium text-foreground">
+                        First Name *
                       </label>
                       <input
-                        id="name"
+                        id="firstName"
+                        name="firstName"
                         type="text"
                         required
-                        placeholder="Kwame Mensah"
+                        value={formData.firstName}
+                        onChange={handleInputChange}
+                        placeholder="Kwame"
                         className="mt-1 w-full h-12 rounded-lg border border-border bg-background px-4 text-foreground focus:outline-none focus:ring-2 focus:ring-gold"
                       />
                     </div>
                     <div className="space-y-2">
+                      <label htmlFor="lastName" className="text-sm font-medium text-foreground">
+                        Last Name *
+                      </label>
+                      <input
+                        id="lastName"
+                        name="lastName"
+                        type="text"
+                        required
+                        value={formData.lastName}
+                        onChange={handleInputChange}
+                        placeholder="Mensah"
+                        className="mt-1 w-full h-12 rounded-lg border border-border bg-background px-4 text-foreground focus:outline-none focus:ring-2 focus:ring-gold"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Email & Phone Number side-by-side */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div className="space-y-2">
                       <label htmlFor="email" className="text-sm font-medium text-foreground">
-                        Email Address
+                        Email Address *
                       </label>
                       <input
                         id="email"
+                        name="email"
                         type="email"
                         required
+                        value={formData.email}
+                        onChange={handleInputChange}
                         placeholder="kwame@example.com"
+                        className="mt-1 w-full h-12 rounded-lg border border-border bg-background px-4 text-foreground focus:outline-none focus:ring-2 focus:ring-gold"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label htmlFor="phone" className="text-sm font-medium text-foreground">
+                        Contact Number *
+                      </label>
+                      <input
+                        id="phone"
+                        name="phone"
+                        type="tel"
+                        required
+                        value={formData.phone}
+                        onChange={handleInputChange}
+                        placeholder="024XXXXXXX"
                         className="mt-1 w-full h-12 rounded-lg border border-border bg-background px-4 text-foreground focus:outline-none focus:ring-2 focus:ring-gold"
                       />
                     </div>
@@ -154,12 +220,15 @@ const ContactPage = () => {
 
                   <div className="space-y-2">
                     <label htmlFor="subject" className="text-sm font-medium text-foreground">
-                      Subject
+                      Subject *
                     </label>
                     <input
                       id="subject"
+                      name="subject"
                       type="text"
                       required
+                      value={formData.subject}
+                      onChange={handleInputChange}
                       placeholder="Corporate Fleet Inquiry / Booking Assistance"
                       className="mt-1 w-full h-12 rounded-lg border border-border bg-background px-4 text-foreground focus:outline-none focus:ring-2 focus:ring-gold"
                     />
@@ -167,15 +236,23 @@ const ContactPage = () => {
 
                   <div className="space-y-2">
                     <label htmlFor="message" className="text-sm font-medium text-foreground">
-                      Message
+                      Message *
                     </label>
                     <textarea
                       id="message"
+                      name="message"
                       rows={5}
                       required
+                      value={formData.message}
+                      onChange={handleInputChange}
                       placeholder="Tell us how we can help you..."
                       className="mt-1 w-full rounded-lg border border-border bg-background p-4 text-foreground focus:outline-none focus:ring-2 focus:ring-gold resize-none"
                     />
+                  </div>
+
+                  {/* Cloudflare Turnstile */}
+                  <div>
+                    <CloudflareTurnstile onVerify={(token) => setTurnstileToken(token)} />
                   </div>
 
                   <Button
@@ -191,6 +268,39 @@ const ContactPage = () => {
           </div>
         </div>
       </div>
+
+      {/* Confirmation Modal */}
+      {showConfirmModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <div className="bg-card border border-border/80 rounded-2xl shadow-2xl p-6 sm:p-8 max-w-md w-full space-y-4 animate-in fade-in zoom-in-95">
+            <h3 className="font-display text-xl font-semibold text-foreground">Confirm Submission</h3>
+            <p className="text-sm text-muted-foreground">
+              Are you sure you want to send this message to CIT Car Rentals? Our team will review your inquiry and reach out via your provided contact details.
+            </p>
+            <div className="bg-muted/40 p-4 rounded-xl text-xs space-y-1 text-muted-foreground">
+              <p><strong className="text-foreground">Name:</strong> {formData.firstName} {formData.lastName}</p>
+              <p><strong className="text-foreground">Email:</strong> {formData.email}</p>
+              <p><strong className="text-foreground">Phone:</strong> {formData.phone}</p>
+              <p><strong className="text-foreground">Subject:</strong> {formData.subject}</p>
+            </div>
+            <div className="flex gap-3 pt-2">
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={() => setShowConfirmModal(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                className="flex-1 bg-gold text-ink hover:bg-gold/90 font-semibold"
+                onClick={confirmAndSend}
+              >
+                Confirm & Send
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 };
