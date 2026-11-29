@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -75,7 +76,7 @@ const ForgotPasswordPage = () => {
                     <FormItem>
                       <FormLabel>Email</FormLabel>
                       <FormControl>
-                        <Input type="email" autoComplete="email" {...field} />
+                        <Input type="email" autoComplete="email" placeholder="name@example.com" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -86,6 +87,20 @@ const ForgotPasswordPage = () => {
                 </Button>
               </form>
             </Form>
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-6 text-center text-sm text-muted-foreground"
+            >
+              Remember your password?{' '}
+              <Link
+                href="/auth/login"
+                className="font-medium text-primary underline-offset-4 hover:underline"
+              >
+                Log in
+              </Link>
+            </motion.p>
           </motion.div>
         ) : (
           <motion.div
@@ -137,10 +152,26 @@ const ForgotPasswordPage = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
             >
-              <Button variant="outline" onClick={() => setSent(false)}>
-                Back to sign in
-              </Button>
+              <Link href="/auth/login">
+                <Button variant="outline">
+                  Back to sign in
+                </Button>
+              </Link>
             </motion.div>
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-4 text-center text-sm text-muted-foreground"
+            >
+              Don&apos;t have an account?{' '}
+              <Link
+                href="/auth/register"
+                className="font-medium text-primary underline-offset-4 hover:underline"
+              >
+                Create one
+              </Link>
+            </motion.p>
           </motion.div>
         )}
       </AnimatePresence>

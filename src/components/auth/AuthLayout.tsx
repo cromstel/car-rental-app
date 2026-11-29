@@ -1,7 +1,10 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { LogoIcon } from '@/components/ui/LogoIcon';
+import Link from 'next/link';
+import Image from 'next/image';
+import { Sun, Moon } from 'lucide-react';
+import { useTheme } from '@/context/ThemeContext';
 import { motion } from 'motion/react';
 
 interface AuthLayoutProps {
@@ -9,6 +12,7 @@ interface AuthLayoutProps {
   brandPanel?: ReactNode;
   noBrandPanel?: boolean;
   className?: string;
+  formCardClassName?: string;
 }
 
 const TrustChip = ({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) => (
@@ -16,56 +20,85 @@ const TrustChip = ({ icon, children }: { icon: React.ReactNode; children: React.
     <span className="flex items-center justify-center w-8 h-8 rounded-full bg-gold/10 text-gold">
       {icon}
     </span>
-    <span className="font-medium text-sm text-ink">{children}</span>
+    <span className="font-medium text-sm text-cloud">{children}</span>
   </span>
 );
 
+const ThemeToggle = () => {
+  const { theme, toggleTheme } = useTheme();
+  return (
+    <button
+      onClick={toggleTheme}
+      aria-label="Toggle theme"
+      className="fixed top-6 right-6 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-background/90 backdrop-blur-md border border-border shadow-2xl hover:bg-muted transition-all duration-200 text-foreground hover:scale-110"
+    >
+      {theme === 'dark' ? <Sun className="h-5 w-5 text-gold" /> : <Moon className="h-5 w-5 text-ink" />}
+    </button>
+  );
+};
+
+const AuthLogo = () => {
+  const { theme } = useTheme();
+  const logoSrc = theme === 'dark' ? '/assets/logo/app_logo_dark.avif' : '/assets/logo/app_logo_light.avif';
+  return (
+    <Link href="/" className="flex flex-col items-center gap-1.5 group">
+      <Image
+        src={logoSrc}
+        alt="CIT Car Rentals"
+        width={140}
+        height={40}
+        priority
+        style={{ width: 'auto', height: 'auto', maxHeight: '40px' }}
+      />
+      <span className="font-display text-xs font-semibold uppercase tracking-widest text-muted-foreground group-hover:text-foreground transition-colors">
+        CIT Car Rentals Africa
+      </span>
+    </Link>
+  );
+};
+
 /**
  * Asymmetric split layout for customer auth pages.
- * Desktop: brand panel (45%) + form panel (55%) with diagonal motion line.
+ * Desktop: sticky brand panel (45%) + form panel (55%) with diagonal motion line.
  * Mobile: stacked — brand content above form card.
+ * Logo and app name on form card responsive across all screen sizes and theme-aware.
  */
 export const AuthLayout = ({
   children,
   brandPanel,
   noBrandPanel = false,
   className,
+  formCardClassName = 'max-w-md',
 }: AuthLayoutProps) => (
   <div className={`auth-split ${className ?? ''}`}>
+    <ThemeToggle />
     {!noBrandPanel && (
       <aside className="auth-brand-panel" aria-hidden="true">
-        <div className="w-full max-w-xs">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <LogoIcon size={56} className="mb-8" />
-          </motion.div>
+        <div className="w-full max-w-md space-y-12 my-auto">
           {brandPanel ?? (
-            <>
+            <div className="space-y-8">
               <motion.h2
                 initial={{ opacity: 0, x: -30 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-                className="font-display text-3xl sm:text-4xl font-light text-cloud mb-4 tracking-tight leading-tight"
+                className="font-display text-3xl sm:text-4xl font-light text-cloud tracking-tight leading-tight"
               >
-                Start your journey
+                Start your journey across Africa
               </motion.h2>
               <motion.p
                 initial={{ opacity: 0, x: -30 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                className="text-gold/90 text-lg mb-10 max-w-xs leading-relaxed"
+                className="text-gold/90 text-base sm:text-lg leading-relaxed max-w-md"
               >
                 Verified drivers. GPS-tracked fleet. Transparent pricing in GHS. 24/7 support —
-                every kilometre.
+                every kilometre of the way.
               </motion.p>
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                className="flex flex-wrap gap-3"
+                className="flex flex-wrap gap-3 pt-2"
                 role="list"
                 aria-label="Trust signals"
               >
@@ -125,8 +158,11 @@ export const AuthLayout = ({
                   24/7 support
                 </TrustChip>
               </motion.div>
-            </>
+            </div>
           )}
+        </div>
+        <div className="text-xs text-muted-foreground pt-8 border-t border-white/10">
+          &copy; 2026 CIT Car Rentals Africa. All rights reserved.
         </div>
       </aside>
     )}
@@ -135,13 +171,16 @@ export const AuthLayout = ({
         <line x1="0" y1="0" x2="100" y2="100" />
       </svg>
     </div>
-    <main className="auth-form-panel" role="main">
+    <main className={`auth-form-panel ${noBrandPanel ? '!w-full' : ''}`} role="main">
       <motion.div
         initial={{ opacity: 0, x: 30 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.5, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-        className="auth-form-card"
+        className={`auth-form-card ${formCardClassName}`}
       >
+        <div className="sticky top-0 bg-card/95 backdrop-blur-md z-20 mb-6 pb-4 border-b border-border/60 flex items-center justify-center pt-2">
+          <AuthLogo />
+        </div>
         {children}
       </motion.div>
     </main>

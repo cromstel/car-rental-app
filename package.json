@@ -133,5 +133,8 @@
   },
   "allowScripts": {
     "better-sqlite3@13.0.3": true
+  },
+  "prisma": {
+    "schema": "prisma/schema.prisma"
   }
 }

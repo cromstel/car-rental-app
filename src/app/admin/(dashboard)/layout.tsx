@@ -31,6 +31,7 @@ const NAV_LINKS = [
   { href: '/admin/no-shows', label: 'No-shows' },
   { href: '/admin/incidents', label: 'Incidents' },
   { href: '/admin/tax', label: 'Tax' },
+  { href: '/admin/settings', label: 'Site Settings' },
 ];
 
 /**

@@ -88,6 +88,436 @@ export const getDiditSessionDecision = async (sessionId: string) => {
   return await response.json();
 };
 
+// ==========================================
+// Standalone Verification APIs
+// ==========================================
+
+export const verifyIdDocument = async (formData: FormData, saveApiRequest = true, vendorData?: string) => {
+  const config = getDiditConfig();
+  if (saveApiRequest !== undefined) {
+    formData.append('save_api_request', String(saveApiRequest));
+  }
+  if (vendorData) {
+    formData.append('vendor_data', vendorData);
+  }
+
+  const response = await fetch(`${config.verificationBaseUrl}/v3/id-verification/`, {
+    method: 'POST',
+    headers: {
+      'x-api-key': config.apiKey,
+    },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Didit ID Verification failed: ${response.status} ${errText}`);
+  }
+
+  return await response.json();
+};
+
+export const verifyProofOfAddress = async (formData: FormData, saveApiRequest = true, vendorData?: string) => {
+  const config = getDiditConfig();
+  if (saveApiRequest !== undefined) {
+    formData.append('save_api_request', String(saveApiRequest));
+  }
+  if (vendorData) {
+    formData.append('vendor_data', vendorData);
+  }
+
+  const response = await fetch(`${config.verificationBaseUrl}/v3/poa/`, {
+    method: 'POST',
+    headers: {
+      'x-api-key': config.apiKey,
+    },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Didit POA Verification failed: ${response.status} ${errText}`);
+  }
+
+  return await response.json();
+};
+
+export const verifyDatabaseValidation = async (payload: Record<string, any>) => {
+  const config = getDiditConfig();
+  const response = await fetch(`${config.verificationBaseUrl}/v3/database-validation/`, {
+    method: 'POST',
+    headers: {
+      'x-api-key': config.apiKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Didit Database Validation failed: ${response.status} ${errText}`);
+  }
+
+  return await response.json();
+};
+
+export const verifyDocumentAI = async (formData: FormData) => {
+  const config = getDiditConfig();
+  const response = await fetch(`${config.verificationBaseUrl}/v3/document-ai/`, {
+    method: 'POST',
+    headers: {
+      'x-api-key': config.apiKey,
+    },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Didit Document AI failed: ${response.status} ${errText}`);
+  }
+
+  return await response.json();
+};
+
+export const verifyPassiveLiveness = async (formData: FormData) => {
+  const config = getDiditConfig();
+  const response = await fetch(`${config.verificationBaseUrl}/v3/passive-liveness/`, {
+    method: 'POST',
+    headers: {
+      'x-api-key': config.apiKey,
+    },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Didit Passive Liveness failed: ${response.status} ${errText}`);
+  }
+
+  return await response.json();
+};
+
+export const verifyFaceMatch = async (formData: FormData) => {
+  const config = getDiditConfig();
+  const response = await fetch(`${config.verificationBaseUrl}/v3/face-match/`, {
+    method: 'POST',
+    headers: {
+      'x-api-key': config.apiKey,
+    },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Didit Face Match failed: ${response.status} ${errText}`);
+  }
+
+  return await response.json();
+};
+
+export const verifyFaceSearch = async (formData: FormData) => {
+  const config = getDiditConfig();
+  const response = await fetch(`${config.verificationBaseUrl}/v3/face-search/`, {
+    method: 'POST',
+    headers: {
+      'x-api-key': config.apiKey,
+    },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Didit Face Search failed: ${response.status} ${errText}`);
+  }
+
+  return await response.json();
+};
+
+export const verifyAgeEstimation = async (formData: FormData) => {
+  const config = getDiditConfig();
+  const response = await fetch(`${config.verificationBaseUrl}/v3/age-estimation/`, {
+    method: 'POST',
+    headers: {
+      'x-api-key': config.apiKey,
+    },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Didit Age Estimation failed: ${response.status} ${errText}`);
+  }
+
+  return await response.json();
+};
+
+export const verifyAML = async (payload: {
+  full_name: string;
+  entity_type: string;
+  date_of_birth?: string;
+  nationality?: string;
+  document_number?: string;
+  include_adverse_media?: boolean;
+  include_ongoing_monitoring?: boolean;
+}) => {
+  const config = getDiditConfig();
+  const response = await fetch(`${config.verificationBaseUrl}/v3/aml/`, {
+    method: 'POST',
+    headers: {
+      'x-api-key': config.apiKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Didit AML screening failed: ${response.status} ${errText}`);
+  }
+
+  return await response.json();
+};
+
+export const kybSearch = async (payload: {
+  country_code: string;
+  name?: string;
+  registration_number?: string;
+  tier?: 'basic' | 'shareholders' | 'ubo';
+  search_type?: 'contains';
+  webhook_url?: string;
+  vendor_data?: string;
+  metadata?: Record<string, any>;
+}) => {
+  const config = getDiditConfig();
+  const response = await fetch(`${config.verificationBaseUrl}/v3/kyb/search/`, {
+    method: 'POST',
+    headers: {
+      'x-api-key': config.apiKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Didit KYB Search failed: ${response.status} ${errText}`);
+  }
+
+  return await response.json();
+};
+
+export const kybSelect = async (payload: {
+  kyb_response_id: string;
+  save_api_request?: boolean;
+  vendor_data?: string;
+  metadata?: Record<string, any>;
+}) => {
+  const config = getDiditConfig();
+  const response = await fetch(`${config.verificationBaseUrl}/v3/kyb/select/`, {
+    method: 'POST',
+    headers: {
+      'x-api-key': config.apiKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Didit KYB Select failed: ${response.status} ${errText}`);
+  }
+
+  return await response.json();
+};
+
+export const kybShareholders = async (payload: {
+  kyb_response_id: string;
+  save_api_request?: boolean;
+  vendor_data?: string;
+  metadata?: Record<string, any>;
+}) => {
+  const config = getDiditConfig();
+  const response = await fetch(`${config.verificationBaseUrl}/v3/kyb/shareholders/`, {
+    method: 'POST',
+    headers: {
+      'x-api-key': config.apiKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Didit KYB Shareholders failed: ${response.status} ${errText}`);
+  }
+
+  return await response.json();
+};
+
+export const kybUbo = async (payload: {
+  kyb_response_id: string;
+  save_api_request?: boolean;
+  vendor_data?: string;
+  metadata?: Record<string, any>;
+}) => {
+  const config = getDiditConfig();
+  const response = await fetch(`${config.verificationBaseUrl}/v3/kyb/ubo/`, {
+    method: 'POST',
+    headers: {
+      'x-api-key': config.apiKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Didit KYB UBO failed: ${response.status} ${errText}`);
+  }
+
+  return await response.json();
+};
+
+export const sendEmailOtp = async (email: string) => {
+  const config = getDiditConfig();
+  const response = await fetch(`${config.verificationBaseUrl}/v3/email/send/`, {
+    method: 'POST',
+    headers: {
+      'x-api-key': config.apiKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ email }),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Didit Send Email OTP failed: ${response.status} ${errText}`);
+  }
+
+  return await response.json();
+};
+
+export const checkEmailOtp = async (email: string, code: string) => {
+  const config = getDiditConfig();
+  const response = await fetch(`${config.verificationBaseUrl}/v3/email/check/`, {
+    method: 'POST',
+    headers: {
+      'x-api-key': config.apiKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ email, code }),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Didit Check Email OTP failed: ${response.status} ${errText}`);
+  }
+
+  return await response.json();
+};
+
+export const sendPhoneOtp = async (phone: string, channel: string = 'sms') => {
+  const config = getDiditConfig();
+  const response = await fetch(`${config.verificationBaseUrl}/v3/phone/send/`, {
+    method: 'POST',
+    headers: {
+      'x-api-key': config.apiKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ phone, channel }),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Didit Send Phone OTP failed: ${response.status} ${errText}`);
+  }
+
+  return await response.json();
+};
+
+export const checkPhoneOtp = async (phone: string, code: string) => {
+  const config = getDiditConfig();
+  const response = await fetch(`${config.verificationBaseUrl}/v3/phone/check/`, {
+    method: 'POST',
+    headers: {
+      'x-api-key': config.apiKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ phone, code }),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Didit Check Phone OTP failed: ${response.status} ${errText}`);
+  }
+
+  return await response.json();
+};
+
+export const checkBankAccount = async (payload: {
+  country: string;
+  account: Record<string, any>;
+  holder: Record<string, any>;
+  vendor_data?: string;
+}) => {
+  const config = getDiditConfig();
+  const response = await fetch(`${config.verificationBaseUrl}/v3/bank/account-check/`, {
+    method: 'POST',
+    headers: {
+      'x-api-key': config.apiKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Didit Bank Account Check failed: ${response.status} ${errText}`);
+  }
+
+  return await response.json();
+};
+
+export const getMessagesConversations = async (status?: string, assignee?: string) => {
+  const config = getDiditConfig();
+  const params = new URLSearchParams();
+  if (status) params.append('status', status);
+  if (assignee) params.append('assignee', assignee);
+
+  const response = await fetch(`${config.verificationBaseUrl}/v3/messages/conversations/?${params.toString()}`, {
+    method: 'GET',
+    headers: {
+      'x-api-key': config.apiKey,
+    },
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Didit Get Conversations failed: ${response.status} ${errText}`);
+  }
+
+  return await response.json();
+};
+
+export const updateMessageConversation = async (conversationId: string, payload: Record<string, any>) => {
+  const config = getDiditConfig();
+  const response = await fetch(`${config.verificationBaseUrl}/v3/messages/conversations/${conversationId}/`, {
+    method: 'PATCH',
+    headers: {
+      'x-api-key': config.apiKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Didit Update Conversation failed: ${response.status} ${errText}`);
+  }
+
+  return await response.json();
+};
+
 export const verifyDiditWebhookSignature = (
   rawBody: string,
   signatureHeader: string | null,

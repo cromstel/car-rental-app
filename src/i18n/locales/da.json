@@ -1,0 +1,106 @@
+{
+  "common": {
+    "home": "Hjem",
+    "ourFleet": "Vores flåde",
+    "services": "Services",
+    "aboutUs": "Om os",
+    "contact": "Kontakt",
+    "loginRegister": "Log ind / Tilmelding",
+    "searchCars": "Bil søgning",
+    "bookYourRide": "Biludlejning",
+    "selectLanguage": "Vælg sprog"
+  },
+  "hero": {
+    "headline1": "Din rejse.",
+    "headline2": "Din vej.",
+    "subheadline": "Premiebiler. Nem booking. Uforglemmelige køreture.",
+    "trustedSecure": "Trygt & sikkert",
+    "support247": "Support døgnet rundt",
+    "worldwideService": "Verden over"
+  },
+  "booking": {
+    "pickupLocation": "Hentested",
+    "dropoffLocation": " afleveringssted",
+    "pickupDate": "Hentedato",
+    "dropoffDate": " afleveringsdato",
+    "carType": "Biltype",
+    "anyType": "Valfri type",
+    "selectLocation": "Vælg sted",
+    "search": "Søg"
+  },
+  "trustBenefits": {
+    "premiumFleet": "Premiumflåde",
+    "instantBooking": "Øjeblikkelig booking",
+    "securePayments": "Sikre betalinger",
+    "support247": "Support døgnet rundt",
+    "premiumFleetDesc": "Kør stil med vores premiumudvalg.",
+    "instantBookingDesc": "Lej en bil på få minutter.",
+    "securePaymentsDesc": "Din betaling er beskyttet.",
+    "support247Desc": "Vi hjælper dig altid."
+  },
+  "fleet": {
+    "popularCars": "Populære biler",
+    "ourFleet": "Vores flåde",
+    "viewAll": "Se alle"
+  },
+  "whyChooseUs": {
+    "label": "Hvorfor CITGROUP",
+    "title": "Det kloge valg til biludlejning",
+    "competitivePrices": "Konkurrencedyblige priser",
+    "globalCoverage": "Global dækning",
+    "flexiblePlans": "Fleksible lejeaftaler",
+    "exceptionalService": "Exceptionel service",
+    "learnMore": "Læs mere"
+  },
+  "testimonials": {
+    "customerStories": "Kundehistorier",
+    "whatOurCustomersSay": "Hvad vores kunder siger"
+  },
+  "faq": {
+    "frequentlyAsked": "Ofte stillede spørgsmål",
+    "haveQuestions": "Har du spørgsmål?",
+    "cantFindAnswer": "Finder du ikke dit svar? Kontakt vores supportteam."
+  },
+  "newsletter": {
+    "stayUpdated": "Bliv ved med at holde dig opdateret",
+    "subscribeDesc": "Få de seneste tilbud og nyheder i din indbakke.",
+    "emailPlaceholder": "Indtast din e-mail",
+    "subscribe": "Tilmeld"
+  },
+  "footer": {
+    "company": "Virksomhed",
+    "support": "Support",
+    "legal": "Legal",
+    "followUs": "Følger os",
+    "allRightsReserved": "Alle rettigheder forbeholdes."
+  },
+  "auth": {
+    "login": "Log ind",
+    "register": "Tilmeld",
+    "forgotPassword": "Glemt adgangskode?",
+    "resetPassword": "Nulstil adgangskode",
+    "email": "E-mail",
+    "password": "Adgangskode",
+    "signIn": "Log ind",
+    "createAccount": "Opret en konto",
+    "sendResetLink": "Send nulstillingslink",
+    "alreadyHaveAccount": "Har allerede en konto?",
+    "newToCIT": "Ny hos CIT Biludlejning?",
+    "backToSignIn": "Tilbage til log ind",
+    "customerPortal": "Kundeportal",
+    "staffSignIn": "Medarbejderlogin"
+  },
+  "search": {
+    "searchVehicles": "Bil søgning",
+    "pickup": "Hentning",
+    "dropoff": "Levering",
+    "dates": "Datoer",
+    "vehicleType": "Biltype"
+  },
+  "date": {
+    "today": "I dag",
+    "tomorrow": "I morgen",
+    "dayNames": ["Søn", "Man", "Tir", "Ons", "Tor", "Fre", "Lør"],
+    "monthNames": ["Jan", "Feb", "Mar", "Apr", "Maj", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dec"]
+  }
+}

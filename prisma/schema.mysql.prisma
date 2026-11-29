@@ -237,6 +237,9 @@ model Customer {
 
   // --- Account authentication & security (PRD §6.1, distinct from KYC above) ---
   emailVerified       Boolean   @default(false)
+  image               String?
+  image               String?
+  image               String?
   phoneVerified       Boolean   @default(false)
   // Hashed (never plaintext at rest, same defensive posture as a password)
   // one-time code for phone verification — a dedicated pair of columns
@@ -720,6 +723,17 @@ model SupportMessage {
   createdAt      DateTime @default(now())
 
   @@index([conversationId])
+}
+
+model SiteSettings {
+  id               String   @id @default("default")
+  facebookUrl      String   @default("https://facebook.com/citcarrentals")
+  instagramUrl     String   @default("https://instagram.com/citcarrentals")
+  whatsappNumber   String   @default("+233302000000")
+  whatsappMessage  String   @default("Hello CIT Car Rentals, I would like to inquire about renting a vehicle.")
+  supportPhone     String   @default("+233 (0) 30 200 0000")
+  supportEmail     String   @default("support@citcarrentals.com")
+  updatedAt        DateTime @updatedAt
 }
 
 model User {

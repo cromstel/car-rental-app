@@ -83,6 +83,7 @@ export const customerAuth = betterAuth({
       email: 'email',
       emailVerified: 'emailVerified',
       name: 'fullName',
+      image: 'image',
       // twoFactor plugin's flag lives directly on Customer.mfaEnabled —
       // one column, no duplicate "is MFA on" state (see schema.prisma).
       twoFactorEnabled: 'mfaEnabled',
@@ -90,6 +91,8 @@ export const customerAuth = betterAuth({
     additionalFields: {
       accountType: { type: 'string', input: false },
       verificationStatus: { type: 'string', input: false },
+      firstName: { type: 'string', input: true },
+      lastName: { type: 'string', input: true },
       // `input: true` below is load-bearing, not decorative: Customer has
       // eight NOT NULL columns with no schema default (dateOfBirth, phone,
       // residentialAddress, ghanaPostGpsCode, idType, idNumber,

@@ -203,7 +203,9 @@ model StaffTwoFactor {
 model Customer {
   id                 String   @id @default(cuid())
   accountType         AccountType @default(INDIVIDUAL)
-  fullName            String
+  firstName           String
+  lastName            String
+  fullName            String   // Derived: firstName + ' ' + lastName, for Better Auth compatibility
   dateOfBirth         DateTime
   gender              String?
   nationality         String?

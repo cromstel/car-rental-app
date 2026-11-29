@@ -6,7 +6,7 @@ import { AuthLayout } from '@/components/auth/AuthLayout';
 export const metadata: Metadata = { title: 'Create your account' };
 
 const AuthRegisterPage = () => (
-  <AuthLayout>
+  <AuthLayout formCardClassName="max-w-2xl">
     <h1 className="font-display mb-3 text-2xl font-semibold text-foreground">
       Create your account
     </h1>
