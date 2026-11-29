@@ -2,11 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { UserRound, Menu, X, Globe, ChevronDown, Check } from 'lucide-react';
+import { UserRound, Menu, X, Globe, ChevronDown, Check, Sun, Moon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { LogoFull } from '@/components/ui/LogoFull';
 import { ScrollProgressBar } from './ScrollProgressBar';
+import { useTheme } from '@/context/ThemeContext';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,6 +24,14 @@ const NAV_LINKS = [
   { href: '/contact', label: 'Contact' },
 ] as const;
 
+const SERVICES_ITEMS = [
+  { href: '/services#car-rental', label: 'Car Rental' },
+  { href: '/services#airport-transfer', label: 'Airport Transfer' },
+  { href: '/services#corporate-rental', label: 'Corporate Rental' },
+  { href: '/services#chauffeur-service', label: 'Chauffeur Service' },
+  { href: '/services#travel-solutions', label: 'Travel Solutions' },
+] as const;
+
 const LANGUAGE_OPTIONS = [
   { code: 'en', label: 'English' },
   { code: 'fr', label: 'Français' },
@@ -32,19 +41,20 @@ const LANGUAGE_OPTIONS = [
   { code: 'es', label: 'Español' },
 ] as const;
 
-const LANGUAGES: Record<string, { short: string; label: string }> = {
-  en: { short: 'EN', label: 'English' },
-  fr: { short: 'FR', label: 'Français' },
-  de: { short: 'DE', label: 'Deutsch' },
-  sv: { short: 'SV', label: 'Svenska' },
-  da: { short: 'DA', label: 'Dansk' },
-  es: { short: 'ES', label: 'Español' },
+const LANGUAGES: Record<string, string> = {
+  en: 'English',
+  fr: 'Français',
+  de: 'Deutsch',
+  sv: 'Svenska',
+  da: 'Dansk',
+  es: 'Español',
 };
 
 export const Header = () => {
+  const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [language, setLanguage] = useState<string>('en');
-  const pathname = usePathname();
+  const { theme, toggleTheme } = useTheme();
 
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname.startsWith(href);
@@ -72,31 +82,78 @@ export const Header = () => {
         </Link>
 
         <nav className="hidden items-center gap-10 text-[15px] font-semibold text-foreground lg:flex">
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={`relative flex items-center gap-1 pb-1 transition-colors hover:text-accent ${
-                isActive(link.href) ? 'text-accent' : ''
-              }`}
-            >
-              {link.label}
-              {'dropdown' in link && link.dropdown && (
-                <ChevronDown className="h-4 w-4" aria-hidden="true" />
-              )}
-              {isActive(link.href) && (
-                <span className="absolute -bottom-1 left-0 h-[3px] w-full rounded-full bg-accent" />
-              )}
-            </Link>
-          ))}
+          {NAV_LINKS.map((link) => {
+            if (link.href === '/services') {
+              return (
+                <DropdownMenu key={link.href}>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className={`relative flex items-center gap-1 pb-1 transition-colors hover:text-accent font-semibold bg-transparent border-0 cursor-pointer ${
+                        isActive(link.href) ? 'text-accent' : 'text-foreground'
+                      }`}
+                    >
+                      {link.label}
+                      <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                      {isActive(link.href) && (
+                        <span className="absolute -bottom-1 left-0 h-[3px] w-full rounded-full bg-accent" />
+                      )}
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-52">
+                    <DropdownMenuItem asChild>
+                      <Link href="/services" className="w-full font-semibold">
+                        All Services
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    {SERVICES_ITEMS.map((item) => (
+                      <DropdownMenuItem key={item.href} asChild>
+                        <Link href={item.href} className="w-full">
+                          {item.label}
+                        </Link>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              );
+            }
+
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`relative flex items-center gap-1 pb-1 transition-colors hover:text-accent ${
+                  isActive(link.href) ? 'text-accent' : ''
+                }`}
+              >
+                {link.label}
+                {'dropdown' in link && link.dropdown && (
+                  <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                )}
+                {isActive(link.href) && (
+                  <span className="absolute -bottom-1 left-0 h-[3px] w-full rounded-full bg-accent" />
+                )}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-accent/10"
+            aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+          >
+            {theme === 'light' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+          </button>
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="flex items-center gap-1.5 px-2 py-2 text-sm font-medium text-foreground transition-colors hover:text-accent"
+                className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-foreground transition-colors hover:text-accent"
                 aria-label="Select language"
               >
                 <Globe className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -122,6 +179,22 @@ export const Header = () => {
 
           <span className="hidden h-7 w-px border-border lg:block" aria-hidden="true" />
 
+          {/* Desktop Auth Buttons */}
+          <div className="hidden md:flex items-center gap-2">
+            <Link
+              href="/auth/login"
+              className="inline-flex h-9 items-center justify-center px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:text-accent"
+            >
+              Sign In
+            </Link>
+            <Link
+              href="/auth/register"
+              className="inline-flex h-9 items-center justify-center rounded-full bg-[#0866F5] px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#0B57D0]"
+            >
+              Get Started
+            </Link>
+          </div>
+
           <button
             type="button"
             className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-accent/10 lg:hidden"
@@ -137,35 +210,56 @@ export const Header = () => {
 
       <div
         id="mobile-menu"
-        className={`overflow-hidden border-t border-border bg-background transition-[max-height,opacity] duration-300 ease-in-out lg:hidden ${
-          isMenuOpen ? 'max-h-[calc(100dvh-4.75rem)] opacity-100' : 'max-h-0 opacity-0'
+        className={`border-b border-border bg-background transition-all duration-300 overflow-hidden lg:hidden ${
+          isMenuOpen ? 'max-h-[600px] py-4' : 'max-h-0 py-0 border-b-0'
         }`}
       >
-        <nav className="mx-auto flex max-w-[1400px] flex-col gap-1 px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-[1400px] flex-col gap-3 px-4">
           {NAV_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={`flex items-center justify-between rounded-lg px-3 py-3 text-base font-medium transition-colors hover:bg-accent/10 hover:text-accent ${
-                isActive(link.href) ? 'text-accent' : 'text-foreground'
-              }`}
-              onClick={() => setIsMenuOpen(false)}
-            >
-              {link.label}
-              {'dropdown' in link && link.dropdown && (
-                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+            <div key={link.href} className="flex flex-col">
+              <Link
+                href={link.href}
+                onClick={() => setIsMenuOpen(false)}
+                className={`py-2 text-base font-medium transition-colors hover:text-accent ${
+                  isActive(link.href) ? 'text-accent font-semibold' : 'text-foreground'
+                }`}
+              >
+                {link.label}
+              </Link>
+              {link.href === '/services' && (
+                <div className="pl-4 flex flex-col gap-2 py-1 border-l-2 border-accent/30 my-1">
+                  {SERVICES_ITEMS.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setIsMenuOpen(false)}
+                      className="text-sm text-muted-foreground hover:text-foreground transition-colors py-1"
+                    >
+                      - {item.label}
+                    </Link>
+                  ))}
+                </div>
               )}
-            </Link>
+            </div>
           ))}
-          <Link
-            href="/auth/login"
-            className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-base font-semibold text-primary-foreground"
-            onClick={() => setIsMenuOpen(false)}
-          >
-            <UserRound className="h-[18px] w-[18px]" aria-hidden="true" />
-            Login / Register
-          </Link>
-        </nav>
+
+          <div className="flex items-center gap-3 pt-4 mt-2 border-t border-border">
+            <Link
+              href="/auth/login"
+              onClick={() => setIsMenuOpen(false)}
+              className="flex-1 inline-flex h-11 items-center justify-center rounded-xl border border-border px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+            >
+              Sign In
+            </Link>
+            <Link
+              href="/auth/register"
+              onClick={() => setIsMenuOpen(false)}
+              className="flex-1 inline-flex h-11 items-center justify-center rounded-xl bg-[#0866F5] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#0B57D0]"
+            >
+              Get Started
+            </Link>
+          </div>
+        </div>
       </div>
     </header>
   );

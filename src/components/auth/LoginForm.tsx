@@ -133,6 +133,18 @@ export const LoginForm = ({ realm }: { realm: 'customer' | 'staff' }) => {
           </motion.div>
         </AnimatePresence>
 
+        {/* Remember me checkbox */}
+        <div className="flex items-center text-sm">
+          <label className="flex items-center gap-2.5 cursor-pointer select-none text-muted-foreground hover:text-foreground transition-colors">
+            <input
+              type="checkbox"
+              defaultChecked
+              className="h-4 w-4 rounded border-border text-primary accent-primary focus:ring-primary/40 cursor-pointer"
+            />
+            <span>Remember me</span>
+          </label>
+        </div>
+
         <AnimatePresence mode="wait">
           <motion.button
             key="submit"

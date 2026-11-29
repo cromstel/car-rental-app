@@ -41,16 +41,16 @@ const AuthLogo = () => {
   const { theme } = useTheme();
   const logoSrc = theme === 'dark' ? '/assets/logo/app_logo_dark.avif' : '/assets/logo/app_logo_light.avif';
   return (
-    <Link href="/" className="flex flex-col items-center gap-1.5 group">
+    <Link href="/" className="flex flex-col items-center gap-1 group">
       <Image
         src={logoSrc}
         alt="CIT Car Rentals"
-        width={140}
-        height={40}
+        width={120}
+        height={32}
         priority
-        style={{ width: 'auto', height: 'auto', maxHeight: '40px' }}
+        className="w-auto h-[32px] sm:h-[40px]"
       />
-      <span className="font-display text-xs font-semibold uppercase tracking-widest text-muted-foreground group-hover:text-foreground transition-colors">
+      <span className="font-display text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-muted-foreground group-hover:text-foreground transition-colors">
         CIT Car Rentals Africa
       </span>
     </Link>
@@ -162,7 +162,7 @@ export const AuthLayout = ({
           )}
         </div>
         <div className="text-xs text-muted-foreground pt-8 border-t border-white/10">
-          &copy; 2026 CIT Car Rentals Africa. All rights reserved.
+          &copy; {new Date().getFullYear()} CIT Car Rentals. All rights reserved.
         </div>
       </aside>
     )}
