@@ -64,6 +64,29 @@ export const POST = async (request: NextRequest) => {
     );
   }
 
+  if (method === 'BANK_TRANSFER') {
+    if (booking.customer.accountType !== 'CORPORATE') {
+      return NextResponse.json(
+        { error: 'Bank transfer is available exclusively for corporate accounts.' },
+        { status: 403 },
+      );
+    }
+    const amountGhs = Number(booking.totalGhs) + Number(booking.depositGhs);
+    const payment = await prisma.payment.create({
+      data: {
+        bookingId: booking.id,
+        method: 'BANK_TRANSFER',
+        amountGhs,
+        status: 'PENDING',
+      },
+    });
+    return NextResponse.json({
+      success: true,
+      paymentId: payment.id,
+      message: 'Bank transfer instructions generated. Please transfer funds to our corporate bank account and notify billing.',
+    });
+  }
+
   // Amount comes from the booking, plus the refundable deposit that is
   // collected up front (lib/pricing's totalDueAtBookingGhs).
   const amountGhs = Number(booking.totalGhs) + Number(booking.depositGhs);

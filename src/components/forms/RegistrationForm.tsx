@@ -644,6 +644,17 @@ export const RegistrationForm = () => {
                   )}
                 />
               </div>
+              <p className="text-xs text-muted-foreground text-center pt-2">
+                By creating an account, you agree to our{' '}
+                <Link href="/terms" target="_blank" className="text-primary underline hover:underline font-medium">
+                  Terms of Service
+                </Link>{' '}
+                and{' '}
+                <Link href="/privacy" target="_blank" className="text-primary underline hover:underline font-medium">
+                  Privacy Policy
+                </Link>
+                .
+              </p>
             </div>
           )}
 

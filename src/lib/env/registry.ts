@@ -138,13 +138,20 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
     prodPlaceholder: 'whsec_XXXXXXXXXXXXXXXXXXXXXXXX',
   },
   {
-    name: 'PAYSTACK_API_VERSION',
+    name: 'STRIPE_SECRET_KEY',
     group: 'Payments',
     requirement: 'optional',
-    description:
-      "Pin to Paystack's current stable API version at integration time; review on each dependency pass (IMPLEMENT.md §11).",
-    devDefault: '2014-10-01',
-    prodPlaceholder: '2014-10-01',
+    secret: true,
+    description: 'Optional Stripe secret key for card payments and refunds.',
+    prodPlaceholder: 'sk_live_XXXXXXXXXXXXXXXXXXXXXXXX',
+  },
+  {
+    name: 'STRIPE_WEBHOOK_SECRET',
+    group: 'Payments',
+    requirement: 'optional',
+    secret: true,
+    description: 'Optional Stripe webhook signing secret for event verification.',
+    prodPlaceholder: 'whsec_XXXXXXXXXXXXXXXXXXXXXXXX',
   },
 
   // --- Identity verification -------------------------------------------

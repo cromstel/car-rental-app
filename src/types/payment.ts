@@ -3,7 +3,7 @@ import { z } from 'zod';
 /** Payments — PRD §6.6. Invoice is gated server-side (IMPLEMENT.md §5, §12)
  * — this schema only describes the shape; eligibility is re-checked in the
  * route handler regardless of what the client submits. */
-export const paymentMethodSchema = z.enum(['CARD', 'CASH', 'MOMO', 'INVOICE']);
+export const paymentMethodSchema = z.enum(['CARD', 'CASH', 'MOMO', 'INVOICE', 'BANK_TRANSFER']);
 export type PaymentMethodName = z.infer<typeof paymentMethodSchema>;
 
 export const momoProviderSchema = z.enum(['MTN', 'AIRTELTIGO', 'TELECEL']);
