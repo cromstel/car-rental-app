@@ -34,7 +34,7 @@ const benefits = [
  * Four equally spaced benefit cards with blue outline icons.
  */
 export const TrustBenefits = () => (
-  <section className="py-20 bg-[#F5F8FC]">
+  <section className="py-20 bg-muted">
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
         {benefits.map((benefit) => {
@@ -42,13 +42,13 @@ export const TrustBenefits = () => (
           return (
             <div
               key={benefit.id}
-              className="bg-white rounded-2xl p-8 border border-[#E5EAF2] shadow-sm hover:shadow-md transition-all duration-300 group"
+              className="bg-card rounded-2xl p-8 border border-border shadow-sm hover:shadow-md transition-all duration-300 group"
             >
-              <div className="flex items-center justify-center w-14 h-14 rounded-xl border border-[#0866F5]/30 text-[#0866F5] mb-6 group-hover:border-[#0866F5] transition-colors">
+              <div className="flex items-center justify-center w-14 h-14 rounded-xl border border-brand/30 text-brand mb-6 group-hover:border-brand transition-colors">
                 <Icon className="h-6 w-6" />
               </div>
-              <h3 className="text-xl font-bold text-[#172B4D] mb-3">{benefit.title}</h3>
-              <p className="text-sm text-[#475467] leading-relaxed">
+              <h3 className="text-xl font-bold text-heading mb-3">{benefit.title}</h3>
+              <p className="text-sm text-subtle leading-relaxed">
                 {benefit.description}
               </p>
             </div>

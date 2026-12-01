@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { VerificationStatus } from '@prisma/client';
 import { prisma } from '@/lib/db/prisma';
 import { verifyDiditWebhookSignature } from '@/lib/didit';
 
@@ -42,11 +43,11 @@ export const POST = async (request: NextRequest) => {
   const status = ((payload.status ?? (payload.decision as Record<string, unknown>)?.status) as string) ?? 'Approved';
 
   // Map Didit status ('Approved', 'Declined', 'In Review')
-  let verificationStatus = 'PENDING';
+  let verificationStatus: VerificationStatus = VerificationStatus.PENDING;
   if (status === 'Approved' || status === 'APPROVED') {
-    verificationStatus = 'VERIFIED';
+    verificationStatus = VerificationStatus.VERIFIED;
   } else if (status === 'Declined' || status === 'DECLINED') {
-    verificationStatus = 'REJECTED';
+    verificationStatus = VerificationStatus.REJECTED;
   }
 
   await prisma.$transaction(async (tx) => {

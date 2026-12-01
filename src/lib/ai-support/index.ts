@@ -24,9 +24,28 @@ import { searchPolicyKnowledgeBase } from '@/lib/ai-support/policy-knowledge-bas
 let anthropicClient: Anthropic | null = null;
 const getClient = (): Anthropic => {
   if (!anthropicClient) {
-    const apiKey = process.env.ANTHROPIC_API_KEY;
-    if (!apiKey) throw new Error('ANTHROPIC_API_KEY is not set (.env.example, IMPLEMENT.md §4)');
-    anthropicClient = new Anthropic({ apiKey });
+    const useOpenRouter = Boolean(process.env.OPENROUTER_API_KEY);
+    const apiKey = useOpenRouter ? process.env.OPENROUTER_API_KEY : process.env.OPENAI_API_KEY;
+    const baseURL = useOpenRouter
+      ? 'https://openrouter.ai/api/v1'
+      : process.env.OPENAI_BASE_URL || 'http://127.0.0.1:3001/v1';
+
+    if (!apiKey) {
+      throw new Error('OPENAI_API_KEY or OPENROUTER_API_KEY is not set (.env.example)');
+    }
+
+    anthropicClient = new Anthropic({
+      apiKey,
+      baseURL,
+      ...(useOpenRouter
+        ? {
+            defaultHeaders: {
+              'HTTP-Referer': process.env.BETTER_AUTH_URL || 'http://localhost:3030',
+              'X-Title': 'CIT Car Rentals Africa',
+            },
+          }
+        : {}),
+    });
   }
   return anthropicClient;
 };

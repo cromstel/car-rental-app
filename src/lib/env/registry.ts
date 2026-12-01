@@ -177,6 +177,31 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
     devDefault: 'sandbox',
     prodPlaceholder: 'production',
   },
+  {
+    name: 'DIDIT_API_KEY',
+    group: 'Identity verification',
+    requirement: 'feature',
+    secret: true,
+    description:
+      'Didit API key — the alternative KYC provider (src/lib/didit). Required for the Didit verification session and webhook routes to function; the Smile ID variables above cover the primary provider. Server-side only — must never reach the client.',
+  },
+  {
+    name: 'DIDIT_ENV',
+    group: 'Identity verification',
+    requirement: 'optional',
+    description:
+      'sandbox | production for Didit. Defaults to sandbox in code (src/lib/didit/index.ts), which is the safe default.',
+    devDefault: 'sandbox',
+    prodPlaceholder: 'production',
+  },
+  {
+    name: 'DIDIT_WEBHOOK_SECRET',
+    group: 'Identity verification',
+    requirement: 'feature',
+    secret: true,
+    description:
+      'Didit webhook signing secret. Without it every Didit webhook is rejected — the same fail-loudly rule as PAYSTACK_WEBHOOK_SECRET (CLAUDE.md §12).',
+  },
 
   // --- GPS tracking -----------------------------------------------------
   {
@@ -225,11 +250,25 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
 
   // --- AI support agent -------------------------------------------------
   {
-    name: 'ANTHROPIC_API_KEY',
+    name: 'OPENAI_API_KEY',
     group: 'AI support agent',
     requirement: 'feature',
     secret: true,
-    description: 'Claude API — first-line customer support agent (PRD §6.16, IMPLEMENT.md §13).',
+    description: 'Unified FreeLLMAPI proxy API key (authenticated via OpenAI-compatible endpoint).',
+  },
+  {
+    name: 'OPENAI_BASE_URL',
+    group: 'AI support agent',
+    requirement: 'optional',
+    description: 'OpenAI-compatible base URL for the local FreeLLMAPI proxy.',
+    devDefault: 'http://127.0.0.1:3001/v1',
+  },
+  {
+    name: 'OPENROUTER_API_KEY',
+    group: 'AI support agent',
+    requirement: 'optional',
+    secret: true,
+    description: 'OpenRouter API key — optional alternative gateway for free and open models (https://openrouter.ai).',
   },
   {
     name: 'AI_SUPPORT_MODEL',
@@ -237,7 +276,7 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
     requirement: 'optional',
     description:
       'Model identifier. Defaults in code; review against current recommendations on each dependency pass (IMPLEMENT.md §11).',
-    devDefault: 'claude-sonnet-4-5',
+    devDefault: 'gpt-4o-mini',
   },
 
   // --- Media ------------------------------------------------------------

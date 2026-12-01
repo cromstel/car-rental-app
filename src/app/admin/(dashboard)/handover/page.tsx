@@ -16,11 +16,13 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { VehicleInspectionCameraCapture } from '@/components/booking/VehicleInspectionCameraCapture';
 import {
   type HandoverBooking,
   useHandoverList,
   usePickupInspection,
   useReturnInspection,
+  useUploadInspectionPhoto,
 } from '@/hooks/useInspections';
 
 const PickupDialog = ({ booking }: { booking: HandoverBooking }) => {
@@ -28,8 +30,10 @@ const PickupDialog = ({ booking }: { booking: HandoverBooking }) => {
   const [mileage, setMileage] = useState(String(booking.vehicle.mileage));
   const [fuelLevel, setFuelLevel] = useState('FULL');
   const [notes, setNotes] = useState('');
+  const [photos, setPhotos] = useState<string[]>([]);
 
   const pickup = usePickupInspection();
+  const uploadPhoto = useUploadInspectionPhoto();
 
   const handleSubmit = async () => {
     try {
@@ -38,11 +42,12 @@ const PickupDialog = ({ booking }: { booking: HandoverBooking }) => {
         mileage: Number(mileage),
         fuelLevel,
         notes,
-        photos: [],
+        photos,
       });
       toast.success(`${booking.vehicle.plateNumber} handed over to ${booking.customer.fullName}`);
       setOpen(false);
       setNotes('');
+      setPhotos([]);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to record pickup');
     }
@@ -90,6 +95,17 @@ const PickupDialog = ({ booking }: { booking: HandoverBooking }) => {
               rows={3}
             />
           </div>
+          <VehicleInspectionCameraCapture
+            label="Pickup photos"
+            onPhotosCaptured={setPhotos}
+            uploadPhoto={async (file) => {
+              const { fullUrl } = await uploadPhoto.mutateAsync({
+                bookingId: booking.id,
+                file,
+              });
+              return fullUrl;
+            }}
+          />
         </div>
         <div className="flex justify-end gap-3">
           <Button variant="outline" onClick={() => setOpen(false)}>
@@ -111,8 +127,10 @@ const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
   const [notes, setNotes] = useState('');
   const [needsCleaning, setNeedsCleaning] = useState(false);
   const [fuelShortfallLitres, setFuelShortfallLitres] = useState('0');
+  const [photos, setPhotos] = useState<string[]>([]);
 
   const returnInspection = useReturnInspection();
+  const uploadPhoto = useUploadInspectionPhoto();
 
   const handleSubmit = async () => {
     try {
@@ -121,7 +139,7 @@ const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
         mileage: Number(mileage),
         fuelLevel,
         notes,
-        photos: [],
+        photos,
         needsCleaning,
         fuelShortfallLitres: Number(fuelShortfallLitres),
       });
@@ -138,6 +156,7 @@ const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
       }
       setOpen(false);
       setNotes('');
+      setPhotos([]);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to record return');
     }
@@ -203,6 +222,17 @@ const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
               rows={3}
             />
           </div>
+          <VehicleInspectionCameraCapture
+            label="Return photos"
+            onPhotosCaptured={setPhotos}
+            uploadPhoto={async (file) => {
+              const { fullUrl } = await uploadPhoto.mutateAsync({
+                bookingId: booking.id,
+                file,
+              });
+              return fullUrl;
+            }}
+          />
         </div>
         <div className="flex justify-end gap-3">
           <Button variant="outline" onClick={() => setOpen(false)}>

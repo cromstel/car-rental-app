@@ -4,17 +4,25 @@
  */
 
 import { sendEmail, type EmailTemplate } from '@/lib/notifications/email';
+import type { TemplateDataMap } from '@/lib/notifications/templates';
 import { sendSms, type SmsTemplate } from '@/lib/notifications/sms';
 
-export type DispatchReminderInput = {
+/**
+ * The email template and the data that goes with it are tied together, so
+ * dispatching a template without its required fields is a compile error
+ * rather than an email containing "undefined".
+ */
+export type DispatchReminderInput<T extends EmailTemplate = EmailTemplate> = {
   recipientEmail: string;
   recipientPhone?: string;
-  template: EmailTemplate;
+  template: T;
   smsTemplate?: SmsTemplate;
-  data: Record<string, unknown>;
+  data: TemplateDataMap[T];
 };
 
-export const dispatchNotification = async (input: DispatchReminderInput): Promise<void> => {
+export const dispatchNotification = async <T extends EmailTemplate>(
+  input: DispatchReminderInput<T>,
+): Promise<void> => {
   // Send email notification
   await sendEmail({
     to: input.recipientEmail,

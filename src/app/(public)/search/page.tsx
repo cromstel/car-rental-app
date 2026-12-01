@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 
 import { SearchForm } from '@/components/booking/SearchForm';
@@ -28,7 +29,12 @@ import { HeroSection } from '@/components/ui/HeroSection';
  * Search is public: you can see what's available and what it costs before
  * signing in.
  */
-const SearchPage = () => {
+const SearchPageContent = () => {
+  // `useSearchParams` requires a Suspense boundary during SSR — the page
+  // component below is the boundary.
+  const searchParams = useSearchParams();
+  const initialVehicleTypeId = searchParams.get('vehicleTypeId') ?? undefined;
+
   const [search, setSearch] = useState<AvailabilitySearch | null>(null);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodName>('CARD');
@@ -91,6 +97,7 @@ const SearchPage = () => {
       <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-8 px-4 sm:px-6 lg:px-8 py-12">
         <div className="bg-card border border-border/60 rounded-2xl p-6 sm:p-8 shadow-sm">
           <SearchForm
+            initialVehicleTypeId={initialVehicleTypeId}
             onSearch={(next) => {
               setSearch(next);
               setRefusals([]);
@@ -178,5 +185,34 @@ const SearchPage = () => {
     </main>
   );
 };
+
+const SearchPageSkeleton = () => (
+  <main className="flex flex-col min-h-screen">
+    <HeroSection
+      backgroundImage="/assets/images/hero-banner.webp"
+      backgroundAlt="Premium car rental services in Ghana"
+      badge="Find a Car"
+      title="Find a Vehicle"
+      description="Salon cars and SUVs across our branches, with the full price shown before you commit — no charges added at the counter."
+      minHeight="py-16 md:py-24"
+    />
+    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-8 px-4 sm:px-6 lg:px-8 py-12">
+      <div className="bg-card border border-border/60 rounded-2xl p-6 sm:p-8 shadow-sm animate-pulse">
+        <div className="h-11 rounded-md bg-muted" />
+      </div>
+    </div>
+  </main>
+);
+
+/**
+ * `useSearchParams` (reading ?vehicleTypeId= from /fleet) forces a
+ * client-side de-opt of the whole route unless it sits inside a Suspense
+ * boundary — this wrapper is that boundary.
+ */
+const SearchPage = () => (
+  <Suspense fallback={<SearchPageSkeleton />}>
+    <SearchPageContent />
+  </Suspense>
+);
 
 export default SearchPage;

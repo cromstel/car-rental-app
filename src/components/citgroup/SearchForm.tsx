@@ -88,7 +88,7 @@ export const CITGroupSearchForm = ({
               <FormLabel>Pick-up Location</FormLabel>
               <Select onValueChange={field.onChange} value={field.value}>
                 <FormControl>
-                  <SelectTrigger className="w-full h-12">
+                  <SelectTrigger className="w-full h-12" aria-label="Pick-up location">
                     <SelectValue placeholder="Select location" />
                   </SelectTrigger>
                 </FormControl>
@@ -141,7 +141,7 @@ export const CITGroupSearchForm = ({
               <FormLabel>Car Type</FormLabel>
               <Select onValueChange={field.onChange} value={field.value}>
                 <FormControl>
-                  <SelectTrigger className="w-full h-12">
+                  <SelectTrigger className="w-full h-12" aria-label="Car type selection">
                     <SelectValue placeholder="Any type" />
                   </SelectTrigger>
                 </FormControl>
