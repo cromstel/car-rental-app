@@ -24,7 +24,7 @@ export const FleetCard = ({
 }: FleetCardProps) => (
   <Link
     href={href}
-    className="group relative flex flex-col rounded-2xl overflow-hidden border border-[#E5EAF2] bg-white shadow-sm hover:shadow-xl transition-all duration-300"
+    className="group relative flex flex-col rounded-2xl overflow-hidden border border-border bg-card shadow-sm hover:shadow-xl transition-all duration-300"
   >
     <div className="relative h-48 lg:h-56 w-full overflow-hidden">
       <Image
@@ -39,18 +39,18 @@ export const FleetCard = ({
 
     <div className="p-4 flex flex-col justify-between h-full">
       <div className="space-y-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-[#0866F5]">
+        <span className="text-xs font-semibold uppercase tracking-wider text-brand">
           {category}
         </span>
         {price ? (
-          <span className="text-xl font-bold text-[#172B4D]">From {price}/day</span>
+          <span className="text-xl font-bold text-heading">From {price}/day</span>
         ) : (
-          <span className="text-sm font-medium text-[#667085]">Price on request</span>
+          <span className="text-sm font-medium text-subtle">Price on request</span>
         )}
       </div>
 
       <div className="mt-4">
-        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-[#0866F5] text-[#0866F5] text-xs font-semibold hover:bg-[#0866F5] hover:text-white transition-colors">
+        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-brand text-brand text-xs font-semibold hover:bg-brand hover:text-brand-foreground transition-colors">
           View details →
         </span>
       </div>

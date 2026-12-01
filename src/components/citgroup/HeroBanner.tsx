@@ -36,7 +36,7 @@ export const CITGroupHeroBanner = () => (
         <h1 className="font-display text-[2.75rem] font-extrabold uppercase leading-[1.02] tracking-tight text-white sm:text-6xl lg:text-[5.25rem]">
           Your Journey.
           <br />
-          <span className="text-[#38BDF8]">
+          <span className="text-white">
             Your Way.
           </span>
         </h1>

@@ -9,6 +9,7 @@ export const userRoleSchema = z.enum([
   'FLEET_MANAGER',
   'FINANCE_ADMIN',
   'ADMIN',
+  'CUSTOMER_SUPPORT',
 ]);
 export type UserRole = z.infer<typeof userRoleSchema>;
 

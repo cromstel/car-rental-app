@@ -44,12 +44,12 @@ const vehicles = [
  * Four premium vehicle cards with images, categories, and prices.
  */
 export const FleetSection = () => (
-  <section id="fleet" className="py-20 bg-white">
+  <section id="fleet" className="py-20 bg-card">
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
       <div className="text-center mb-16">
-        <h2 className="text-3xl font-bold text-[#172B4D] mb-2">OUR FLEET</h2>
-        <h3 className="text-xl font-bold text-[#00B9F2] mb-4">Popular Cars</h3>
-        <p className="text-sm text-[#667085] max-w-2xl mx-auto leading-relaxed">
+        <h2 className="text-3xl font-bold text-heading mb-2">OUR FLEET</h2>
+        <h3 className="text-xl font-bold text-heading mb-4">Popular Cars</h3>
+        <p className="text-sm text-subtle max-w-2xl mx-auto leading-relaxed">
           Choose from our wide range of vehicles.
         </p>
       </div>

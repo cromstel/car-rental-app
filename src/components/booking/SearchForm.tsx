@@ -54,7 +54,14 @@ const ANY_TYPE = 'ANY';
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
-export const SearchForm = ({ onSearch }: { onSearch: (search: AvailabilitySearch) => void }) => {
+export const SearchForm = ({
+  onSearch,
+  initialVehicleTypeId,
+}: {
+  onSearch: (search: AvailabilitySearch) => void;
+  /** Pre-selects a vehicle type — used when arriving from /fleet. */
+  initialVehicleTypeId?: string;
+}) => {
   const { data: branchData } = useBranches();
   const { data: vehicleTypeData } = useVehicleTypes();
 
@@ -63,7 +70,7 @@ export const SearchForm = ({ onSearch }: { onSearch: (search: AvailabilitySearch
     defaultValues: {
       branchId: '',
       dropoffBranchId: '',
-      vehicleTypeId: ANY_TYPE,
+      vehicleTypeId: initialVehicleTypeId || ANY_TYPE,
       startDate: '',
       endDate: '',
     },
@@ -155,7 +162,12 @@ export const SearchForm = ({ onSearch }: { onSearch: (search: AvailabilitySearch
             <FormItem>
               <FormLabel>Pickup date</FormLabel>
               <FormControl>
-                <Input type="date" min={todayIso()} className="[&::-webkit-calendar-picker-indicator]:ml-auto [&::-webkit-calendar-picker-indicator]:cursor-pointer" {...field} />
+                <Input
+                  type="date"
+                  min={todayIso()}
+                  className="[&::-webkit-calendar-picker-indicator]:ml-auto [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -169,7 +181,12 @@ export const SearchForm = ({ onSearch }: { onSearch: (search: AvailabilitySearch
             <FormItem>
               <FormLabel>Return date</FormLabel>
               <FormControl>
-                <Input type="date" min={startDate || todayIso()} className="[&::-webkit-calendar-picker-indicator]:ml-auto [&::-webkit-calendar-picker-indicator]:cursor-pointer" {...field} />
+                <Input
+                  type="date"
+                  min={startDate || todayIso()}
+                  className="[&::-webkit-calendar-picker-indicator]:ml-auto [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

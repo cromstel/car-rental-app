@@ -208,7 +208,9 @@ model StaffTwoFactor {
 model Customer {
   id                 String   @id @default(cuid())
   accountType         AccountType @default(INDIVIDUAL)
-  fullName            String
+  firstName           String
+  lastName            String
+  fullName            String   // Derived: firstName + ' ' + lastName, for Better Auth compatibility
   dateOfBirth         DateTime
   gender              String?
   nationality         String?
@@ -237,9 +239,6 @@ model Customer {
 
   // --- Account authentication & security (PRD §6.1, distinct from KYC above) ---
   emailVerified       Boolean   @default(false)
-  image               String?
-  image               String?
-  image               String?
   phoneVerified       Boolean   @default(false)
   // Hashed (never plaintext at rest, same defensive posture as a password)
   // one-time code for phone verification — a dedicated pair of columns
@@ -274,6 +273,25 @@ model Customer {
   @@index([accountType])
 }
 
+model EmailTemplateSetting {
+  id        String   @id @default(cuid())
+  templateKey String @unique // e.g. "verify-email", "booking-confirmation"
+  subject   String
+  htmlBody  String
+  updatedAt DateTime @updatedAt
+}
+
+model SiteSettings {
+  id               String   @id @default("default")
+  facebookUrl      String   @default("https://facebook.com/citcarrentals")
+  instagramUrl     String   @default("https://instagram.com/citcarrentals")
+  whatsappNumber   String   @default("+233302000000")
+  whatsappMessage  String   @default("Hello CIT Car Rentals, I would like to inquire about renting a vehicle.")
+  supportPhone     String   @default("+233 (0) 30 200 0000")
+  supportEmail     String   @default("support@citcarrentals.com")
+  updatedAt        DateTime @updatedAt
+}
+
 model CorporateProfile {
   id                  String   @id @default(cuid())
   customerId          String   @unique
@@ -298,10 +316,11 @@ model VerificationRecord {
   id           String   @id @default(cuid())
   customerId   String
   customer     Customer @relation(fields: [customerId], references: [id])
-  documentType String
+  documentType String   @default("N/A")
   provider     String   @default("SMILE_ID")
-  result       String
+  result       String   @default("")
   status       VerificationStatus
+  rawResponse  String?
   reviewedById String?  // User.id if a staff manual review resolved this
   createdAt    DateTime @default(now())
 
@@ -725,17 +744,6 @@ model SupportMessage {
   @@index([conversationId])
 }
 
-model SiteSettings {
-  id               String   @id @default("default")
-  facebookUrl      String   @default("https://facebook.com/citcarrentals")
-  instagramUrl     String   @default("https://instagram.com/citcarrentals")
-  whatsappNumber   String   @default("+233302000000")
-  whatsappMessage  String   @default("Hello CIT Car Rentals, I would like to inquire about renting a vehicle.")
-  supportPhone     String   @default("+233 (0) 30 200 0000")
-  supportEmail     String   @default("support@citcarrentals.com")
-  updatedAt        DateTime @updatedAt
-}
-
 model User {
   id         String   @id @default(cuid())
   fullName   String
@@ -822,4 +830,5 @@ enum PaymentMethod {
   CASH
   MOMO
   INVOICE
+  BANK_TRANSFER
 }

@@ -10,7 +10,11 @@ describe('Automated Notification & Reminder Dispatcher', () => {
       recipientPhone: '+233200000000',
       template: 'booking-confirmation',
       smsTemplate: 'phone-verification-otp',
-      data: { bookingId: 'bk_123' },
+      data: {
+        bookingId: 'bk_123',
+        startDate: '2026-01-01',
+        endDate: '2026-01-05',
+      },
     });
 
     expect(consoleSpy).toHaveBeenCalled();

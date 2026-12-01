@@ -52,6 +52,7 @@ const PUBLIC_CUSTOMER_PATHS = new Set([
   '/contact',
   '/safety',
   '/services',
+  '/fleet',
   '/privacy',
   '/terms',
   '/auth/login',

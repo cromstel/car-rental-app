@@ -23,8 +23,7 @@ const I18N_KEYS = [
 ];
 
 // Translation messages loaded per locale — accessed via getMessages(locale) below
-// @ts-expect-error — loaded at runtime from JSON files
-const locales: Record<string, Record<string, string>> = {};
+const locales: Record<string, Record<string, any>> = {};
 
 /**
  * Load all translation JSON files server-side.

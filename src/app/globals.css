@@ -7,6 +7,12 @@
  * (IMPLEMENT.md §15) instead of every usage hardcoding a hex value.
  * Font variables (--font-display, --font-sans) are set by next/font/google
  * in src/app/layout.tsx.
+ *
+ * The semantic layer below is declared on :root/.dark and mapped into
+ * Tailwind via `@theme inline`, so the utilities (bg-card, text-foreground,
+ * …) resolve to the *runtime* variable. That indirection is what makes the
+ * dark-mode toggle work — a plain `@theme` block would bake the light
+ * values into the generated utilities and freeze them.
  */
 :root {
   --radius: 0.625rem;
@@ -20,6 +26,12 @@
   --color-signal: #dc2626;
   --color-cloud: #f7f7f5;
   --color-slate: #64748b;
+
+  /* CITGROUP landing-page palette (see components/citgroup/*). */
+  --color-brand: #0866f5;
+  --color-brand-foreground: #ffffff;
+  --color-heading: #172b4d;
+  --color-subtle: #667085;
 
   /* shadcn/ui semantic tokens, mapped onto the brand palette */
   --background: var(--color-cloud);
@@ -58,11 +70,11 @@
   --primary-foreground: var(--color-ink);
   --secondary: #1e2a44;
   --secondary-foreground: var(--color-cloud);
-  --muted: #1b2740;
+  --muted: #1e2a44;
   --muted-foreground: #9aa5b8;
   --accent: var(--color-gold);
   --accent-foreground: var(--color-ink);
-  --destructive: #ef4444;
+  --destructive: var(--color-signal);
   --destructive-foreground: #ffffff;
   --success: #34d399;
   --success-foreground: var(--color-ink);
@@ -71,35 +83,11 @@
   --border: #263252;
   --input: #263252;
   --ring: var(--color-gold);
-}
 
-/* Respect OS preference before JS hydration sets the .dark/.light class */
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    --background: #0b1526;
-    --foreground: var(--color-cloud);
-    --card: #16233b;
-    --card-foreground: var(--color-cloud);
-    --popover: #16233b;
-    --popover-foreground: var(--color-cloud);
-    --primary: var(--color-gold);
-    --primary-foreground: var(--color-ink);
-    --secondary: #1e2a44;
-    --secondary-foreground: var(--color-cloud);
-    --muted: #1b2740;
-    --muted-foreground: #9aa5b8;
-    --accent: var(--color-gold);
-    --accent-foreground: var(--color-ink);
-    --destructive: #ef4444;
-    --destructive-foreground: #ffffff;
-    --success: #34d399;
-    --success-foreground: var(--color-ink);
-    --warning: var(--color-alert);
-    --warning-foreground: var(--color-ink);
-    --border: #263252;
-    --input: #263252;
-    --ring: var(--color-gold);
-  }
+  --color-brand: #60a5fa;
+  --color-brand-foreground: #0b1a30;
+  --color-heading: var(--color-cloud);
+  --color-subtle: #b6c2d4;
 }
 
 @theme inline {
@@ -139,6 +127,12 @@
   --color-signal: var(--color-signal);
   --color-cloud: var(--color-cloud);
   --color-slate: var(--color-slate);
+
+  /* CITGROUP landing-page palette. */
+  --color-brand: var(--color-brand);
+  --color-brand-foreground: var(--color-brand-foreground);
+  --color-heading: var(--color-heading);
+  --color-subtle: var(--color-subtle);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -183,7 +177,6 @@
   }
 }
 
-/* Auth pages — asymmetric split, diagonal motion line, form card */
 @layer components {
   .auth-split {
     @apply relative flex min-h-screen w-full h-screen overflow-hidden;
@@ -220,7 +213,7 @@
 
   @media (min-width: 1024px) {
     .auth-form-panel {
-      @apply w-[55%] pt-20;
+      @apply w-[55%] pt-0;
     }
     .auth-form-panel.\!w-full {
       width: 100% !important;
@@ -281,10 +274,6 @@
 
   .trust-chip {
     @apply inline-flex items-center gap-3 rounded-full border border-gold/30 bg-transparent px-5 py-2.5 text-sm font-medium text-cloud transition-all duration-200 hover:bg-gold/10 hover:border-gold/50;
-  }
-
-  .auth-form-card {
-    @apply w-full max-w-md bg-card border border-border rounded-2xl shadow-[0_8px_32px_-12px_rgb(18_35_63_/_0.12)] p-6 sm:p-10;
   }
 
   /* Enhanced form field styles */
