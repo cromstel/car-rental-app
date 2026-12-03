@@ -61,6 +61,10 @@ IMPLEMENTATION_SUMMARY.md
 *.tsbuildinfo
 next-env.d.ts
 
+# editor / IDE settings — machine-local, never shared
+.vscode/
+mobile/.vscode/
+
 # claude / AI-agent files (repo-wide, including mobile/ without touching its own .gitignore)
 .claude/*
 CLAUDE.md
