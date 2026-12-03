@@ -19,7 +19,7 @@ const faqs = [
   {
     id: 'gps-coverage',
     question: 'What GPS tracking do you offer?',
-    answer: 'We use a dual-vendor GPS system with Cartrack and Tramigo tracking. Vehicles are equipped with real-time tracking that allows you to monitor your vehicle’s location and receive geofence breach breach alerts for added safety.',
+    answer: 'We use a dual-vendor GPS system with Cartrack and Tramigo tracking. Vehicles are equipped with real-time tracking that allows you to monitor your vehicle’s location and receive geofence breach alerts for added safety.',
   },
   {
     id: 'kyc-process',
