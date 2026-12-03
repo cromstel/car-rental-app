@@ -4,14 +4,17 @@ import { CITGroupHeroBanner } from './HeroBanner';
 import { CITGroupSearchForm } from './SearchForm';
 import { TrustBenefits } from './TrustBenefits';
 import { FleetSection } from './FleetSection';
+import { HowItWorks } from './HowItWorks';
 import { WhyChooseUs } from './WhyChooseUs';
+import { Showcase } from './Showcase';
 import { TestimonialsSection } from './Testimonials';
 import { CITGroupFAQ } from './FAQ';
 import { NewsletterSection } from './Newsletter';
 
 /**
  * CITGROUP Landing Page — full assembly of all sections per the spec.
- * Sections are ordered: Hero → Booking Widget → Trust → Fleet → Why Choose → Testimonials → FAQ → Newsletter.
+ * Sections are ordered: Hero → Booking Widget → Trust → Fleet → How It
+ * Works → Why Choose → Showcase → Testimonials → FAQ → Newsletter.
  */
 export const CITGroupLandingPage = () => {
   return (
@@ -34,16 +37,22 @@ export const CITGroupLandingPage = () => {
       {/* Section 4 – Popular Cars / Our Fleet */}
       <FleetSection />
 
-      {/* Section 5 – Why Choose CITGROUP */}
+      {/* Section 5 – How It Works */}
+      <HowItWorks />
+
+      {/* Section 6 – Why Choose CITGROUP */}
       <WhyChooseUs />
 
-      {/* Section 6 – Customer Testimonials */}
+      {/* Section 7 – Fleet Showcase */}
+      <Showcase />
+
+      {/* Section 8 – Customer Testimonials */}
       <TestimonialsSection />
 
-      {/* Section 7 – FAQ */}
+      {/* Section 9 – FAQ */}
       <CITGroupFAQ />
 
-      {/* Section 8 – Newsletter */}
+      {/* Section 10 – Newsletter */}
       <NewsletterSection />
     </main>
   );
