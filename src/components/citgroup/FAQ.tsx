@@ -31,6 +31,30 @@ const faqs = [
     question: 'What are your support hours?',
     answer: 'Our AI support agent is available 24/7. For complex issues, our human support team is available Monday to Friday, 8:00 AM to 8:00 PM GMT.',
   },
+  {
+    id: 'booking-process',
+    question: 'How do I book a car on CIT Car Rentals?',
+    answer:
+      'Search for an available vehicle by branch and dates, review the full price breakdown with no hidden fees, then complete payment via Paystack. Corporate customers on an approved account can select Invoice instead.',
+  },
+  {
+    id: 'pickup-requirements',
+    question: 'What requirements are needed for vehicle pickup?',
+    answer:
+      'A valid driver’s licence, a Ghana Card or Passport, and a completed KYC verification (document and selfie via Smile ID) are required before handover. Staff verify all documents and record vehicle condition at pickup.',
+  },
+  {
+    id: 'corporate-invoicing',
+    question: 'Do you offer corporate invoicing and fleet accounts?',
+    answer:
+      'Yes. Approved corporate accounts receive a credit limit, agreed payment terms, and consolidated monthly invoices instead of one-off payments. Approval is reviewed by our Finance team.',
+  },
+  {
+    id: 'loyalty-points',
+    question: 'How does the customer loyalty points system work?',
+    answer:
+      'You earn loyalty points on completed rentals and redeem them against future bookings. Points are credited once a booking is completed, and your current balance and tier are shown in your loyalty dashboard.',
+  },
 ];
 
 export const CITGroupFAQ = () => (
