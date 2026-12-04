@@ -158,6 +158,7 @@ const seedVehicleTypesAndFleet = async () => {
               plateNumber,
               color: ['White', 'Black', 'Silver', 'Blue'][i % 4],
               status: 'AVAILABLE',
+              vin: `GHV${plateNumber.replace(/[^A-Z0-9]/g, '')}${i}`,
             },
           });
         }
