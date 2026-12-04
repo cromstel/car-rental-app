@@ -65,7 +65,9 @@
     "source-map-js": "^1.2.4",
     "glob": "^14.0.6",
     "minimatch": "^11.0.9",
-    "cross-spawn": "^7.1.0"
+    "cross-spawn": "^7.1.0",
+    "terser": "^5.51.3",
+    "ws": "^7.5.14"
   },
   "scripts": {
     "start": "expo start",
