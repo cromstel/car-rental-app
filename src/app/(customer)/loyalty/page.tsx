@@ -8,7 +8,21 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { LogoIcon } from '@/components/ui/LogoIcon';
 import { Loader2, Award, Star, ArrowLeft, TrendingUp } from 'lucide-react';
 import { useMyLoyalty } from '@/hooks/useMyLoyalty';
+import {
+  POINTS_PER_GHS,
+  REDEMPTION_RATE_GHS_PER_POINT,
+  TIER_MULTIPLIERS,
+  TIER_THRESHOLDS,
+  type LoyaltyTier,
+} from '@/lib/loyalty';
 
+/**
+ * Tier presentation. The descriptions state only what the platform
+ * actually does today — a bonus points multiplier. (An earlier version
+ * of this file also promised "Free additional driver" and "Dedicated
+ * support line" for GOLD; neither exists anywhere in the codebase, so
+ * the promises were removed rather than left standing.)
+ */
 const TIER_CONFIG: Record<string, { color: string; icon: string; description: string }> = {
   BRONZE: {
     color: 'from-amber-600 to-amber-800',
@@ -18,12 +32,12 @@ const TIER_CONFIG: Record<string, { color: string; icon: string; description: st
   SILVER: {
     color: 'from-slate-400 to-slate-600',
     icon: '🥈',
-    description: '5% bonus points on rentals · Priority support',
+    description: `${(TIER_MULTIPLIERS.SILVER - 1) * 100}% bonus points on rentals`,
   },
   GOLD: {
     color: 'from-yellow-400 to-amber-600',
     icon: '🥇',
-    description: '10% bonus points · Free additional driver · Dedicated support line',
+    description: `${(TIER_MULTIPLIERS.GOLD - 1) * 100}% bonus points on rentals`,
   },
 };
 
@@ -67,22 +81,26 @@ const LoyaltyPage = () => {
   const { loyalty, history, total, page, pageSize } = data!;
   const tierConfig = TIER_CONFIG[loyalty.tier] || TIER_CONFIG.BRONZE;
 
-  let nextTier: 'SILVER' | 'GOLD' | null = null;
+  let nextTier: LoyaltyTier | null = null;
   if (loyalty.tier === 'BRONZE') {
     nextTier = 'SILVER';
   } else if (loyalty.tier === 'SILVER') {
     nextTier = 'GOLD';
   }
-  const nextTierThreshold = nextTier === 'SILVER' ? 0 : 5000;
-  const nextTierMax = nextTier ? ({ SILVER: 5000, GOLD: 20000 }[nextTier] ?? 0) : 0;
-  const pointsToNextTier = nextTier ? nextTierMax - loyalty.pointsBalance : 0;
+  // Thresholds come from lib/loyalty so the progress bar and the tier
+  // definition can never drift apart.
+  const nextTierThreshold = nextTier ? TIER_THRESHOLDS[nextTier] : 0;
+  const currentTierThreshold = TIER_THRESHOLDS[loyalty.tier as LoyaltyTier] ?? 0;
+  const pointsToNextTier = nextTier ? TIER_THRESHOLDS[nextTier] - loyalty.pointsBalance : 0;
   const progressPercent =
     nextTier && pointsToNextTier > 0
       ? Math.max(
           0,
           Math.min(
             100,
-            ((loyalty.pointsBalance - nextTierThreshold) / (nextTierMax - nextTierThreshold)) * 100,
+            ((loyalty.pointsBalance - currentTierThreshold) /
+              (TIER_THRESHOLDS[nextTier] - currentTierThreshold)) *
+              100,
           ),
         )
       : 0;
@@ -192,7 +210,7 @@ const LoyaltyPage = () => {
                 <div>
                   <p className="font-medium">Complete a rental</p>
                   <p className="text-sm text-muted-foreground">
-                    Earn 1 point per GHS 1 spent on rentals (excluding deposit)
+                    Earn 1 point per GHS {1 / POINTS_PER_GHS} spent on rentals (excluding deposit)
                   </p>
                 </div>
               </div>
@@ -203,7 +221,8 @@ const LoyaltyPage = () => {
                 <div>
                   <p className="font-medium">Tier bonuses</p>
                   <p className="text-sm text-muted-foreground">
-                    SILVER: +5% bonus points · GOLD: +10% bonus points on every rental
+                    SILVER: +{(TIER_MULTIPLIERS.SILVER - 1) * 100}% bonus points · GOLD: +
+                    {(TIER_MULTIPLIERS.GOLD - 1) * 100}% bonus points on every rental
                   </p>
                 </div>
               </div>
@@ -234,18 +253,14 @@ const LoyaltyPage = () => {
                 Points can be redeemed for rental discounts at checkout. Redemption rates:
               </p>
               <ul className="space-y-2 pl-4 list-disc">
-                <li className="flex items-center justify-between">
-                  <span>1,000 points</span>
-                  <span className="font-medium text-primary">GHS 10 discount</span>
-                </li>
-                <li className="flex items-center justify-between">
-                  <span>5,000 points</span>
-                  <span className="font-medium text-primary">GHS 55 discount (10% bonus)</span>
-                </li>
-                <li className="flex items-center justify-between">
-                  <span>10,000 points</span>
-                  <span className="font-medium text-primary">GHS 120 discount (20% bonus)</span>
-                </li>
+                {[1000, 5000, 10000].map((pts) => (
+                  <li key={pts} className="flex items-center justify-between">
+                    <span>{pts.toLocaleString()} points</span>
+                    <span className="font-medium text-primary">
+                      GHS {(pts * REDEMPTION_RATE_GHS_PER_POINT).toLocaleString()} discount
+                    </span>
+                  </li>
+                ))}
               </ul>
               <p className="text-xs text-muted-foreground">
                 Select 'Use points' at checkout on your next booking. Points never expire

@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/db/prisma';
 import { refundTransaction } from '@/lib/paystack';
 import { calculateInvoiceDueDate } from '@/lib/payments/invoice';
-import { pointsForBooking } from '@/lib/loyalty';
+import { calculateTier, pointsForBooking } from '@/lib/loyalty';
 import {
   buildReturnCondition,
   isPickupEligibleStatus,
@@ -257,13 +257,45 @@ export const executeReturnInspection = async (args: ExecuteReturnArgs): Promise<
     // The account is upserted rather than assumed: nothing creates a
     // LoyaltyAccount at registration, so a customer's first completed
     // rental is what brings theirs into existence.
-    const pointsEarned = pointsForBooking(Number(booking.totalGhs));
+    //
+    // Points are earned at the multiplier for the tier the customer was
+    // in BEFORE this booking (the tier is derived from the balance at
+    // award time, not the balance after it — otherwise the first
+    // booking that crosses a threshold would be paid at the rate it
+    // just unlocked, not the rate it was earned at).
+    const accountBefore = await tx.loyaltyAccount.findUnique({
+      where: { customerId: booking.customerId },
+      select: { pointsBalance: true, tier: true },
+    });
+    const tierBefore = calculateTier(accountBefore?.pointsBalance ?? 0);
+    const pointsEarned = pointsForBooking(Number(booking.totalGhs), tierBefore);
     if (pointsEarned > 0) {
       const account = await tx.loyaltyAccount.upsert({
         where: { customerId: booking.customerId },
         create: { customerId: booking.customerId, pointsBalance: pointsEarned },
         update: { pointsBalance: { increment: pointsEarned } },
       });
+
+      // Tier is derived from the balance, not stored and trusted: a
+      // manual admin adjustment to the balance can move a customer
+      // across a threshold, and recomputing here keeps the stored tier
+      // from drifting away from the points it claims to describe.
+      const newBalance = account.pointsBalance;
+      const newTier = calculateTier(newBalance);
+      if (newTier !== account.tier) {
+        await tx.loyaltyAccount.update({
+          where: { id: account.id },
+          data: { tier: newTier },
+        });
+        await tx.loyaltyLedgerEntry.create({
+          data: {
+            loyaltyAccountId: account.id,
+            points: 0,
+            reason: `Tier upgraded to ${newTier}`,
+          },
+        });
+      }
+
       await tx.loyaltyLedgerEntry.create({
         data: {
           loyaltyAccountId: account.id,
