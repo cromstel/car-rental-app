@@ -247,6 +247,33 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
     description:
       'Same role as CARTRACK_WEBHOOK_SECRET for the Tramigo push webhook (x-tramigo-signature). Get from the Tramigo webhook configuration.',
   },
+  {
+    name: 'CARTRACK_API_URL',
+    group: 'GPS tracking',
+    requirement: 'optional',
+    description:
+      'The regional API base URL for Cartrack, including the /rest suffix (e.g. https://fleetapi-ng.cartrack.com/rest). Cartrack is regional: a credential from one region is rejected by another, so this must name the region that issued the account. Defaults to fleetapi-za in code.',
+    devDefault: 'https://fleetapi-za.cartrack.com/rest',
+    prodPlaceholder: 'https://fleetapi-ng.cartrack.com/rest',
+  },
+  {
+    name: 'TRAMIGO_API_URL',
+    group: 'GPS tracking',
+    requirement: 'optional',
+    description:
+      'The Tramigo API base URL. Immobilisation commands are sent to a different host (tramigocloud.com, not this one), which TRAMIGO_COMMAND_BASE_URL overrides if Tramigo provisions you on another.',
+    devDefault: 'https://api.tracking.tramigocloud.com',
+    prodPlaceholder: 'https://api.tracking.tramigocloud.com',
+  },
+  {
+    name: 'TRAMIGO_COMMAND_BASE_URL',
+    group: 'GPS tracking',
+    requirement: 'optional',
+    description:
+      "The host Tramigo accepts remote commands on (immobilisation). Differs from TRAMIGO_API_URL in the vendor's own setup, so it is a separate variable rather than an assumption baked into code. Defaults to https://tramigocloud.com.",
+    devDefault: 'https://tramigocloud.com',
+    prodPlaceholder: 'https://tramigocloud.com',
+  },
 
   // --- AI support agent -------------------------------------------------
   {
@@ -268,7 +295,8 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
     group: 'AI support agent',
     requirement: 'optional',
     secret: true,
-    description: 'OpenRouter API key — optional alternative gateway for free and open models (https://openrouter.ai).',
+    description:
+      'OpenRouter API key — optional alternative gateway for free and open models (https://openrouter.ai).',
   },
   {
     name: 'AI_SUPPORT_MODEL',
@@ -309,19 +337,81 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
 
   // --- Notifications ----------------------------------------------------
   {
+    name: 'NOTIFICATION_EMAIL_PROVIDER',
+    group: 'Notifications',
+    requirement: 'optional',
+    description:
+      'Which transactional email transport to use: "resend" (default) or "sendgrid". Both are implemented against their own published API references — see src/lib/notifications/providers/.',
+    devDefault: 'resend',
+    prodPlaceholder: 'resend',
+  },
+  {
     name: 'NOTIFICATION_EMAIL_PROVIDER_KEY',
     group: 'Notifications',
     requirement: 'feature',
     secret: true,
     description:
-      'Transactional email: booking confirmations, verification outcomes, invoice reminders, password resets (PRD §6.15).',
+      'Transactional email: booking confirmations, verification outcomes, invoice reminders, password resets (PRD §6.15). A Resend API key (re_…) or a SendGrid API key (SG.…).',
+  },
+  {
+    name: 'NOTIFICATION_EMAIL_FROM',
+    group: 'Notifications',
+    requirement: 'feature',
+    description:
+      'The sending address for transactional email, e.g. "CIT Car Rentals <bookings@citgroup.com>". The domain must be verified with the provider, or every send is rejected with a 403.',
+    devDefault: 'CIT Car Rentals <no-reply@example.com>',
+    prodPlaceholder: 'CIT Car Rentals <bookings@YOUR-VERIFIED-DOMAIN>',
+  },
+  {
+    name: 'NOTIFICATION_EMAIL_FROM_NAME',
+    group: 'Notifications',
+    requirement: 'optional',
+    description:
+      'Display name used by SendGrid only (Resend takes the name from NOTIFICATION_EMAIL_FROM). Defaults to "CIT Car Rentals".',
+    devDefault: 'CIT Car Rentals',
+  },
+  {
+    name: 'NOTIFICATION_SMS_PROVIDER',
+    group: 'Notifications',
+    requirement: 'optional',
+    description:
+      'Which SMS transport to use: "africastalking" (default) or "arkesel". Both cover Ghana; Arkesel is Ghana-native and registers sender IDs over its API.',
+    devDefault: 'africastalking',
+    prodPlaceholder: 'africastalking',
   },
   {
     name: 'NOTIFICATION_SMS_PROVIDER_KEY',
     group: 'Notifications',
     requirement: 'feature',
     secret: true,
-    description: 'Transactional SMS, including phone-verification OTP (PRD §6.1, §6.15).',
+    description:
+      "Transactional SMS, including phone-verification OTP (PRD §6.1, §6.15). An Africa's Talking apiKey or an Arkesel api-key.",
+  },
+  {
+    name: 'NOTIFICATION_SMS_USERNAME',
+    group: 'Notifications',
+    requirement: 'feature',
+    description:
+      'Africa\'s Talking app username (the account that owns the API key). Use "sandbox" to send to the free sandbox environment instead of the live network.',
+    devDefault: 'sandbox',
+    prodPlaceholder: 'YOUR_AFRICAS_TALKING_USERNAME',
+  },
+  {
+    name: 'NOTIFICATION_SMS_SENDER_ID',
+    group: 'Notifications',
+    requirement: 'feature',
+    description:
+      "The registered sender ID shown on the recipient's handset — alphanumeric or shortcode. Ghana REQUIRES a registered sender ID: Africa's Talking's default sender only works in Kenya, and Arkesel caps senders at 11 characters.",
+    devDefault: 'CITGROUP',
+    prodPlaceholder: 'CITGROUP',
+  },
+  {
+    name: 'NOTIFICATION_SMS_SANDBOX',
+    group: 'Notifications',
+    requirement: 'optional',
+    description:
+      'Set to "true" to send Arkesel messages to its sandbox instead of the live network. Ignored by Africa\'s Talking, which selects its sandbox by username instead.',
+    devDefault: 'true',
   },
   {
     name: 'PUSH_NOTIFICATION_KEY',

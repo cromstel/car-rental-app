@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { Wallet, ShieldCheck, MapPin, Headphones, Star, Percent, Radio, Clock } from 'lucide-react';
+import { Wallet, ShieldCheck, MapPin, Star, Percent, Radio, Clock } from 'lucide-react';
 
 /**
  * Section 6 – Why Choose CITGROUP.
@@ -97,8 +97,8 @@ export const WhyChooseUs = () => (
           </h2>
 
           <p className="text-base text-[#D8E2F3] leading-relaxed">
-            One platform for verified vehicles, transparent pricing, tracked journeys and round-the-clock
-            support — built for individuals and corporate fleets alike.
+            One platform for verified vehicles, transparent pricing, tracked journeys and
+            round-the-clock support — built for individuals and corporate fleets alike.
           </p>
 
           <ul className="space-y-6">

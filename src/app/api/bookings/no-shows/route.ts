@@ -11,6 +11,7 @@ import {
   selectNoShowBookings,
 } from '@/lib/booking/cancellation';
 import { executeCancellation } from '@/lib/booking/execute-cancellation';
+import { notifyNoShow } from '@/lib/notifications/events';
 
 /**
  * No-show sweep — PRD §6.7.
@@ -125,6 +126,11 @@ export const POST = async (request: NextRequest) => {
           noShow: true,
           now,
         });
+        // After the cancellation has committed and the Paystack reversal has
+        // been attempted — `executeCancellation` does both before it
+        // returns. `notifyNoShow` is best-effort and swallows its own
+        // failures, so a provider outage cannot fail the sweep.
+        await notifyNoShow({ bookingId: booking.id, feeGhs: outcome.feeGhs });
         marked.push({ ...outcome, customer: booking.customer, vehicle: booking.vehicle });
       }),
     Promise.resolve(),

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 import { prisma } from '@/lib/db/prisma';
 import { verifyPaystackWebhookSignature } from '@/lib/paystack';
+import { notifyBookingConfirmed } from '@/lib/notifications/events';
 import type { PrismaTransactionClient } from '@/lib/pricing/audit';
 
 /**
@@ -140,6 +141,13 @@ export const POST = async (request: NextRequest) => {
       data: { status: 'CONFIRMED' },
     });
   });
+
+  // Told after the transaction commits, never inside it — an outbound HTTP
+  // call to the mail provider holds database locks for as long as the
+  // provider takes to answer, and a provider timeout would roll back a
+  // payment the customer has already made. `notifyBookingConfirmed` is
+  // itself best-effort: a mail outage cannot un-confirm a paid booking.
+  await notifyBookingConfirmed(payment.bookingId);
 
   return NextResponse.json({ received: true, handled: true, paymentStatus: 'PAID' });
 };

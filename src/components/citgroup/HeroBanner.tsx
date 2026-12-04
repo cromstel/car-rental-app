@@ -33,12 +33,10 @@ export const CITGroupHeroBanner = () => (
 
     <div className="relative z-20 mx-auto w-full max-w-[1400px] px-4 pb-24 pt-36 sm:px-6 lg:px-8 lg:pt-40">
       <div className="max-w-3xl">
-        <h1 className="font-display text-[2.75rem] font-extrabold uppercase leading-[1.02] tracking-tight text-white sm:text-6xl lg:text-[5.25rem]">
-          Your Journey.
+        <h1 className="font-display text-[2.75rem] font-extrabold uppercase leading-[1.02] tracking-tight text-white sm:text-6xl lg:text-[3.25rem]">
+          Premium Car Rental & Fleet
           <br />
-          <span className="text-white">
-            Your Way.
-          </span>
+          <span className="text-white">Management Across Ghana</span>
         </h1>
 
         <p className="mt-7 max-w-xl text-lg font-normal leading-relaxed text-zinc-300 sm:text-xl">

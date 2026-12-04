@@ -14,6 +14,7 @@ import {
   type ExtraFeeResult,
 } from '@/lib/pricing';
 import type { PrismaTransactionClient } from '@/lib/pricing/audit';
+import { notifyLoyaltyTierUp } from '@/lib/notifications/events';
 
 /**
  * The one place a pickup or return is actually recorded — PRD §6.10.
@@ -225,7 +226,7 @@ export const executeReturnInspection = async (args: ExecuteReturnArgs): Promise<
   const refundStatus: ReturnOutcome['refundStatus'] =
     billingRoute === 'PAYSTACK_REFUND' ? 'PENDING' : 'NOT_APPLICABLE';
 
-  const inspectionReportId = await prisma.$transaction(async (tx: PrismaTransactionClient) => {
+  const txResult = await prisma.$transaction(async (tx: PrismaTransactionClient) => {
     const created = await tx.inspectionReport.create({
       data: {
         bookingId: booking.id,
@@ -269,6 +270,9 @@ export const executeReturnInspection = async (args: ExecuteReturnArgs): Promise<
     });
     const tierBefore = calculateTier(accountBefore?.pointsBalance ?? 0);
     const pointsEarned = pointsForBooking(Number(booking.totalGhs), tierBefore);
+    // Captured here and reported back to the caller so the tier-up notice
+    // can be sent after the transaction commits — never from inside it.
+    let tierUpgrade: { customerId: string; newTier: string } | null = null;
     if (pointsEarned > 0) {
       const account = await tx.loyaltyAccount.upsert({
         where: { customerId: booking.customerId },
@@ -294,6 +298,7 @@ export const executeReturnInspection = async (args: ExecuteReturnArgs): Promise<
             reason: `Tier upgraded to ${newTier}`,
           },
         });
+        tierUpgrade = { customerId: booking.customerId, newTier };
       }
 
       await tx.loyaltyLedgerEntry.create({
@@ -346,8 +351,21 @@ export const executeReturnInspection = async (args: ExecuteReturnArgs): Promise<
     // after the transaction commits (see the header note on why).
     // CASH_COUNTER for a refund is handed back in person; nothing to record.
 
-    return created.id;
+    return { inspectionReportId: created.id, tierUpgrade };
   });
+
+  const { inspectionReportId, tierUpgrade } = txResult;
+
+  // The tier-up notice goes out AFTER the transaction commits: an
+  // outbound HTTP call inside the transaction would hold locks for as
+  // long as the provider takes to answer, and would roll the committed
+  // points back if it failed.
+  if (tierUpgrade) {
+    await notifyLoyaltyTierUp({
+      customerId: tierUpgrade.customerId,
+      newTier: tierUpgrade.newTier,
+    });
+  }
 
   const outcome: ReturnOutcome = {
     bookingId: booking.id,

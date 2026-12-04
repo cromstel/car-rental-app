@@ -32,6 +32,7 @@ import {
   FormControl,
   FormField,
   FormItem,
+  FormLabel,
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -180,17 +181,6 @@ export const RegistrationForm = () => {
 
       <Form {...tabSharedForm}>
         <form onSubmit={onSubmit} className="space-y-6">
-          {/* Inform Bubble */}
-          <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4 text-xs text-foreground shadow-sm">
-            <Info className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-            <div>
-              <p className="font-display font-semibold text-sm text-foreground">Driver Age Requirement & Identity Verification</p>
-              <p className="text-muted-foreground mt-0.5 leading-relaxed">
-                All drivers must be at least 20 years of age (PRD §6.1) and provide valid official identification. Step {currentStep} of {TOTAL_STEPS}.
-              </p>
-            </div>
-          </div>
-
           {/* Progress Bar */}
           <div className="space-y-2">
             <div className="flex justify-between text-xs font-medium text-muted-foreground">
@@ -218,12 +208,18 @@ export const RegistrationForm = () => {
                   name="firstName"
                   render={({ field }) => (
                     <FormItem className="relative">
-                      <FormControl>
-                        <div className="relative flex items-center">
-                          <User className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
-                          <Input placeholder="First Name *" className="pl-10 h-11" {...field} />
-                        </div>
-                      </FormControl>
+                      <FormLabel>First Name</FormLabel>
+                      <div className="relative flex items-center">
+                        <User className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                        <FormControl>
+                          <Input
+                            placeholder="Kwame"
+                            className="pl-10 h-11"
+                            autoComplete="given-name"
+                            {...field}
+                          />
+                        </FormControl>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -233,12 +229,18 @@ export const RegistrationForm = () => {
                   name="lastName"
                   render={({ field }) => (
                     <FormItem className="relative">
-                      <FormControl>
-                        <div className="relative flex items-center">
-                          <User className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
-                          <Input placeholder="Last Name *" className="pl-10 h-11" {...field} />
-                        </div>
-                      </FormControl>
+                      <FormLabel>Last Name</FormLabel>
+                      <div className="relative flex items-center">
+                        <User className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                        <FormControl>
+                          <Input
+                            placeholder="Mensah"
+                            className="pl-10 h-11"
+                            autoComplete="family-name"
+                            {...field}
+                          />
+                        </FormControl>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -248,15 +250,17 @@ export const RegistrationForm = () => {
                   name="dateOfBirth"
                   render={({ field }) => (
                     <FormItem className="relative">
-                      <FormControl>
-                        <div className="relative flex items-center">
-                          <Calendar className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                      <FormLabel>Date of Birth</FormLabel>
+                      <div className="relative flex items-center">
+                        <Calendar className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                        <FormControl>
                           <Input
                             type={field.value ? 'date' : 'text'}
                             placeholder="Date of Birth *"
                             onFocus={(e) => { e.currentTarget.type = 'date'; }}
                             onBlur={(e) => { if (!e.currentTarget.value) e.currentTarget.type = 'text'; }}
                             className="pl-10 pr-10 h-11 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-75 hover:[&::-webkit-calendar-picker-indicator]:opacity-100"
+                            autoComplete="bday"
                             value={
                               field.value
                                 ? new Date(field.value as string | number | Date)
@@ -266,8 +270,8 @@ export const RegistrationForm = () => {
                             }
                             onChange={(e) => field.onChange(e.target.valueAsDate ?? undefined)}
                           />
-                        </div>
-                      </FormControl>
+                        </FormControl>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -277,12 +281,18 @@ export const RegistrationForm = () => {
                   name="phone"
                   render={({ field }) => (
                     <FormItem className="relative">
-                      <FormControl>
-                        <div className="relative flex items-center">
-                          <Phone className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
-                          <Input placeholder="Phone (e.g. 024XXXXXXX) *" className="pl-10 h-11" {...field} />
-                        </div>
-                      </FormControl>
+                      <FormLabel>Phone</FormLabel>
+                      <div className="relative flex items-center">
+                        <Phone className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                        <FormControl>
+                          <Input
+                            placeholder="Phone (e.g. 024XXXXXXX) *"
+                            className="pl-10 h-11"
+                            autoComplete="tel"
+                            {...field}
+                          />
+                        </FormControl>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -301,12 +311,18 @@ export const RegistrationForm = () => {
                       name="companyName"
                       render={({ field }) => (
                         <FormItem className="sm:col-span-2 relative">
-                          <FormControl>
-                            <div className="relative flex items-center">
-                              <Building2 className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
-                              <Input placeholder="Company Name *" className="pl-10 h-11" {...field} />
-                            </div>
-                          </FormControl>
+                          <FormLabel>Company Name</FormLabel>
+                          <div className="relative flex items-center">
+                            <Building2 className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                            <FormControl>
+                              <Input
+                                placeholder="Company Name *"
+                                className="pl-10 h-11"
+                                autoComplete="organization"
+                                {...field}
+                              />
+                            </FormControl>
+                          </div>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -316,12 +332,18 @@ export const RegistrationForm = () => {
                       name="tin"
                       render={({ field }) => (
                         <FormItem className="sm:col-span-2 relative">
-                          <FormControl>
-                            <div className="relative flex items-center">
-                              <Receipt className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
-                              <Input placeholder="GRA TIN Number *" className="pl-10 h-11" {...field} />
-                            </div>
-                          </FormControl>
+                          <FormLabel>GRA TIN Number</FormLabel>
+                          <div className="relative flex items-center">
+                            <Receipt className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                            <FormControl>
+                              <Input
+                                placeholder="GRA TIN Number *"
+                                className="pl-10 h-11"
+                                autoComplete="off"
+                                {...field}
+                              />
+                            </FormControl>
+                          </div>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -331,12 +353,18 @@ export const RegistrationForm = () => {
                       name="billingContactName"
                       render={({ field }) => (
                         <FormItem className="relative">
-                          <FormControl>
-                            <div className="relative flex items-center">
-                              <User className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
-                              <Input placeholder="Billing Contact Name *" className="pl-10 h-11" {...field} />
-                            </div>
-                          </FormControl>
+                          <FormLabel>Billing Contact Name</FormLabel>
+                          <div className="relative flex items-center">
+                            <User className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                            <FormControl>
+                              <Input
+                                placeholder="Billing Contact Name *"
+                                className="pl-10 h-11"
+                                autoComplete="name"
+                                {...field}
+                              />
+                            </FormControl>
+                          </div>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -346,12 +374,18 @@ export const RegistrationForm = () => {
                       name="billingContactPhone"
                       render={({ field }) => (
                         <FormItem className="relative">
-                          <FormControl>
-                            <div className="relative flex items-center">
-                              <Phone className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
-                              <Input placeholder="Billing Contact Phone *" className="pl-10 h-11" {...field} />
-                            </div>
-                          </FormControl>
+                          <FormLabel>Billing Contact Phone</FormLabel>
+                          <div className="relative flex items-center">
+                            <Phone className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                            <FormControl>
+                              <Input
+                                placeholder="Billing Contact Phone *"
+                                className="pl-10 h-11"
+                                autoComplete="tel"
+                                {...field}
+                              />
+                            </FormControl>
+                          </div>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -375,12 +409,19 @@ export const RegistrationForm = () => {
                   name="email"
                   render={({ field }) => (
                     <FormItem className="relative">
-                      <FormControl>
-                        <div className="relative flex items-center">
-                          <Mail className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
-                          <Input type="email" placeholder="Email Address *" className="pl-10 h-11" {...field} />
-                        </div>
-                      </FormControl>
+                      <FormLabel>Email Address</FormLabel>
+                      <div className="relative flex items-center">
+                        <Mail className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                        <FormControl>
+                          <Input
+                            type="email"
+                            placeholder="Email Address *"
+                            className="pl-10 h-11"
+                            autoComplete="email"
+                            {...field}
+                          />
+                        </FormControl>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -390,12 +431,19 @@ export const RegistrationForm = () => {
                   name="emailConfirm"
                   render={({ field }) => (
                     <FormItem className="relative">
-                      <FormControl>
-                        <div className="relative flex items-center">
-                          <Mail className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
-                          <Input type="email" placeholder="Confirm Email Address *" className="pl-10 h-11" {...field} />
-                        </div>
-                      </FormControl>
+                      <FormLabel>Confirm Email Address</FormLabel>
+                      <div className="relative flex items-center">
+                        <Mail className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                        <FormControl>
+                          <Input
+                            type="email"
+                            placeholder="Confirm Email Address *"
+                            className="pl-10 h-11"
+                            autoComplete="email"
+                            {...field}
+                          />
+                        </FormControl>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -405,12 +453,18 @@ export const RegistrationForm = () => {
                   name="residentialAddress"
                   render={({ field }) => (
                     <FormItem className="sm:col-span-2 relative">
-                      <FormControl>
-                        <div className="relative flex items-center">
-                          <MapPin className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
-                          <Input placeholder="Residential Address *" className="pl-10 h-11" {...field} />
-                        </div>
-                      </FormControl>
+                      <FormLabel>Residential Address</FormLabel>
+                      <div className="relative flex items-center">
+                        <MapPin className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                        <FormControl>
+                          <Input
+                            placeholder="Residential Address *"
+                            className="pl-10 h-11"
+                            autoComplete="street-address"
+                            {...field}
+                          />
+                        </FormControl>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -420,12 +474,18 @@ export const RegistrationForm = () => {
                   name="ghanaPostGpsCode"
                   render={({ field }) => (
                     <FormItem className="sm:col-span-2 relative">
-                      <FormControl>
-                        <div className="relative flex items-center">
-                          <Navigation className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
-                          <Input placeholder="Ghana Post GPS Code (e.g. GA-183-9092) *" className="pl-10 h-11" {...field} />
-                        </div>
-                      </FormControl>
+                      <FormLabel>Ghana Post GPS Code</FormLabel>
+                      <div className="relative flex items-center">
+                        <Navigation className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                        <FormControl>
+                          <Input
+                            placeholder="Ghana Post GPS Code (e.g. GA-183-9092) *"
+                            className="pl-10 h-11"
+                            autoComplete="off"
+                            {...field}
+                          />
+                        </FormControl>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -447,6 +507,7 @@ export const RegistrationForm = () => {
                   name="idType"
                   render={({ field }) => (
                     <FormItem className="relative">
+                      <FormLabel>ID Type</FormLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger className="w-full h-11 pl-10 relative">
@@ -469,12 +530,18 @@ export const RegistrationForm = () => {
                   name="idNumber"
                   render={({ field }) => (
                     <FormItem className="relative">
-                      <FormControl>
-                        <div className="relative flex items-center">
-                          <CreditCard className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
-                          <Input placeholder="ID Number *" className="pl-10 h-11" {...field} />
-                        </div>
-                      </FormControl>
+                      <FormLabel>ID Number</FormLabel>
+                      <div className="relative flex items-center">
+                        <CreditCard className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                        <FormControl>
+                          <Input
+                            placeholder="ID Number *"
+                            className="pl-10 h-11"
+                            autoComplete="off"
+                            {...field}
+                          />
+                        </FormControl>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -484,12 +551,18 @@ export const RegistrationForm = () => {
                   name="licenseNumber"
                   render={({ field }) => (
                     <FormItem className="relative">
-                      <FormControl>
-                        <div className="relative flex items-center">
-                          <FileText className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
-                          <Input placeholder="Driver's License Number *" className="pl-10 h-11" {...field} />
-                        </div>
-                      </FormControl>
+                      <FormLabel>Driver's License Number</FormLabel>
+                      <div className="relative flex items-center">
+                        <FileText className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                        <FormControl>
+                          <Input
+                            placeholder="Driver's License Number *"
+                            className="pl-10 h-11"
+                            autoComplete="off"
+                            {...field}
+                          />
+                        </FormControl>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -499,15 +572,17 @@ export const RegistrationForm = () => {
                   name="licenseExpiry"
                   render={({ field }) => (
                     <FormItem className="relative">
-                      <FormControl>
-                        <div className="relative flex items-center">
-                          <Calendar className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                      <FormLabel>License Expiry Date</FormLabel>
+                      <div className="relative flex items-center">
+                        <Calendar className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                        <FormControl>
                           <Input
                             type={field.value ? 'date' : 'text'}
                             placeholder="License Expiry Date *"
                             onFocus={(e) => { e.currentTarget.type = 'date'; }}
                             onBlur={(e) => { if (!e.currentTarget.value) e.currentTarget.type = 'text'; }}
                             className="pl-10 pr-10 h-11 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-75 hover:[&::-webkit-calendar-picker-indicator]:opacity-100"
+                            autoComplete="off"
                             value={
                               field.value
                                 ? new Date(field.value as string | number | Date)
@@ -517,8 +592,8 @@ export const RegistrationForm = () => {
                             }
                             onChange={(e) => field.onChange(e.target.valueAsDate ?? undefined)}
                           />
-                        </div>
-                      </FormControl>
+                        </FormControl>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -540,12 +615,18 @@ export const RegistrationForm = () => {
                   name="emergencyContactName"
                   render={({ field }) => (
                     <FormItem className="sm:col-span-2 relative">
-                      <FormControl>
-                        <div className="relative flex items-center">
-                          <User className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
-                          <Input placeholder="Emergency Contact Name *" className="pl-10 h-11" {...field} />
-                        </div>
-                      </FormControl>
+                      <FormLabel>Emergency Contact Name</FormLabel>
+                      <div className="relative flex items-center">
+                        <User className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                        <FormControl>
+                          <Input
+                            placeholder="Emergency Contact Name *"
+                            className="pl-10 h-11"
+                            autoComplete="name"
+                            {...field}
+                          />
+                        </FormControl>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -555,12 +636,18 @@ export const RegistrationForm = () => {
                   name="emergencyContactPhone"
                   render={({ field }) => (
                     <FormItem className="relative">
-                      <FormControl>
-                        <div className="relative flex items-center">
-                          <Phone className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
-                          <Input placeholder="Emergency Contact Phone *" className="pl-10 h-11" {...field} />
-                        </div>
-                      </FormControl>
+                      <FormLabel>Emergency Contact Phone</FormLabel>
+                      <div className="relative flex items-center">
+                        <Phone className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                        <FormControl>
+                          <Input
+                            placeholder="Emergency Contact Phone *"
+                            className="pl-10 h-11"
+                            autoComplete="tel"
+                            {...field}
+                          />
+                        </FormControl>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -570,6 +657,7 @@ export const RegistrationForm = () => {
                   name="emergencyContactRelation"
                   render={({ field }) => (
                     <FormItem className="relative">
+                      <FormLabel>Relationship</FormLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger className="w-full h-11 pl-10 relative">
@@ -608,12 +696,19 @@ export const RegistrationForm = () => {
                   name="password"
                   render={({ field }) => (
                     <FormItem className="relative">
-                      <FormControl>
-                        <div className="relative flex items-center">
-                          <Lock className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
-                          <Input type="password" placeholder="Password (min. 12 chars) *" className="pl-10 h-11" {...field} />
-                        </div>
-                      </FormControl>
+                      <FormLabel>Password</FormLabel>
+                      <div className="relative flex items-center">
+                        <Lock className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                        <FormControl>
+                          <Input
+                            type="password"
+                            placeholder="Password (min. 12 chars) *"
+                            className="pl-10 h-11"
+                            autoComplete="new-password"
+                            {...field}
+                          />
+                        </FormControl>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -623,12 +718,19 @@ export const RegistrationForm = () => {
                   name="passwordConfirm"
                   render={({ field }) => (
                     <FormItem className="relative">
-                      <FormControl>
-                        <div className="relative flex items-center">
-                          <Lock className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
-                          <Input type="password" placeholder="Confirm Password *" className="pl-10 h-11" {...field} />
-                        </div>
-                      </FormControl>
+                      <FormLabel>Confirm Password</FormLabel>
+                      <div className="relative flex items-center">
+                        <Lock className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                        <FormControl>
+                          <Input
+                            type="password"
+                            placeholder="Confirm Password *"
+                            className="pl-10 h-11"
+                            autoComplete="new-password"
+                            {...field}
+                          />
+                        </FormControl>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}

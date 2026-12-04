@@ -66,12 +66,12 @@ export const LoginForm = ({ realm }: { realm: 'customer' | 'staff' }) => {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  {realm === 'customer' && <FormLabel>Email</FormLabel>}
-                  <FormControl>
-                    <div className="relative flex items-center">
-                      {realm === 'staff' && (
-                        <Mail className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
-                      )}
+                  <FormLabel>{realm === 'staff' ? 'Staff Email Address' : 'Email'}</FormLabel>
+                  <div className="relative flex items-center">
+                    {realm === 'staff' && (
+                      <Mail className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                    )}
+                    <FormControl>
                       <Input
                         type="email"
                         autoComplete="email"
@@ -79,8 +79,8 @@ export const LoginForm = ({ realm }: { realm: 'customer' | 'staff' }) => {
                         className={realm === 'staff' ? 'pl-10 h-11' : ''}
                         {...field}
                       />
-                    </div>
-                  </FormControl>
+                    </FormControl>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
@@ -102,7 +102,7 @@ export const LoginForm = ({ realm }: { realm: 'customer' | 'staff' }) => {
               render={({ field }) => (
                 <FormItem>
                   <div className="flex items-center justify-between">
-                    {realm === 'customer' && <FormLabel>Password</FormLabel>}
+                    <FormLabel>Password</FormLabel>
                     {realm === 'customer' && (
                       <Link
                         href="/auth/forgot-password"
@@ -112,11 +112,11 @@ export const LoginForm = ({ realm }: { realm: 'customer' | 'staff' }) => {
                       </Link>
                     )}
                   </div>
-                  <FormControl>
-                    <div className="relative flex items-center">
-                      {realm === 'staff' && (
-                        <Lock className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
-                      )}
+                  <div className="relative flex items-center">
+                    {realm === 'staff' && (
+                      <Lock className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                    )}
+                    <FormControl>
                       <Input
                         type="password"
                         autoComplete="current-password"
@@ -124,8 +124,8 @@ export const LoginForm = ({ realm }: { realm: 'customer' | 'staff' }) => {
                         className={realm === 'staff' ? 'pl-10 h-11' : ''}
                         {...field}
                       />
-                    </div>
-                  </FormControl>
+                    </FormControl>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
@@ -139,6 +139,7 @@ export const LoginForm = ({ realm }: { realm: 'customer' | 'staff' }) => {
             <input
               type="checkbox"
               defaultChecked
+              name="remember"
               className="h-4 w-4 rounded border-border text-primary accent-primary focus:ring-primary/40 cursor-pointer"
             />
             <span>Remember me</span>
