@@ -25,6 +25,8 @@ export type SmsTemplateName =
   | 'mfa-otp'
   | 'sos-alert'
   | 'overdue-return'
+  | 'pickup-reminder'
+  | 'return-reminder'
   | 'incident-alert'
   | 'no-show-notice';
 
@@ -39,6 +41,20 @@ export type SmsTemplateDataMap = {
     incidentRef: string;
   };
   'overdue-return': { vehicle: string; returnDate: string; branchName: string };
+  /**
+   * A pre-pickup reminder. Distinct from `overdue-return` on purpose: the
+   * return template says the car "was due for return ... Please return it
+   * now", which is the wrong message entirely to a customer who has not
+   * yet collected the vehicle.
+   */
+  'pickup-reminder': { vehicle: string; pickupDate: string; branchName: string };
+  /**
+   * A pre-due return reminder. Distinct from `overdue-return`, whose
+   * "was due for return ... Please return it now" wording is written for
+   * a car that is already late and reads as premature before the due
+   * date has arrived.
+   */
+  'return-reminder': { vehicle: string; returnDate: string; branchName: string };
   'incident-alert': {
     incidentType: string;
     vehicle: string;
@@ -76,6 +92,12 @@ const SMS_RENDERERS: {
 
   'overdue-return': ({ vehicle, returnDate, branchName }) =>
     `${SMS_BRAND}: ${vehicle} was due for return on ${returnDate} at ${branchName}. Please return it now or contact the branch.`,
+
+  'pickup-reminder': ({ vehicle, pickupDate, branchName }) =>
+    `${SMS_BRAND}: your pickup of ${vehicle} is on ${pickupDate} at ${branchName}. Bring your licence and Ghana Card.`,
+
+  'return-reminder': ({ vehicle, returnDate, branchName }) =>
+    `${SMS_BRAND}: ${vehicle} is due back on ${returnDate} at ${branchName}. Contact the branch if you need more time.`,
 
   'incident-alert': ({ incidentType, vehicle, location, incidentRef }) =>
     `${SMS_BRAND} ALERT: ${incidentType} — ${vehicle}. ${location}. Ref ${incidentRef}. Open the admin dashboard.`,

@@ -138,6 +138,14 @@ export const POST = async (
       bookingId: booking.id,
       policyTier: outcome.policyTier,
       refundAmountGhs: outcome.refundGhs,
+      // The status and the route are carried through so the customer is
+      // told the refund is being processed and HOW it reaches them,
+      // rather than being shown a bare number. `executeCancellation`
+      // promises exactly this ("the customer is told the refund is being
+      // processed rather than that it has landed") — the email has to
+      // keep that promise or it is worse than not mentioning it.
+      refundStatus: outcome.refundStatus,
+      refundInstruction: outcome.refundInstruction,
     });
 
     // Surface the customer's no-show history to staff on the same response

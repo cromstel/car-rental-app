@@ -150,18 +150,23 @@ model StaffSession {
 }
 
 model StaffAccount {
-  id         String   @id @default(cuid())
-  userId     String
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                    String    @id @default(cuid())
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   // See the note on CustomerAccount.issuer — same requirement, same
   // failure mode if it is missing.
-  issuer     String
-  providerId String   // "credential" only — staff never use passwordless login
-  accountId  String
-  password   String?
-  idToken    String?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  issuer                String
+  providerId            String   // "credential" only — staff never use passwordless login
+  accountId             String
+  password              String?
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
   @@unique([issuer, accountId])
   @@index([userId])
@@ -206,6 +211,10 @@ model Customer {
   firstName           String
   lastName            String
   fullName            String   // Derived: firstName + ' ' + lastName, for Better Auth compatibility
+  // Profile image URL — Better Auth's core user model expects an `image`
+  // column; mapped in lib/auth/customer.ts. Without it Better Auth's schema
+  // check fails every auth request.
+  image               String?
   dateOfBirth         DateTime
   gender              String?
   nationality         String?
@@ -514,6 +523,12 @@ model Booking {
   // has not contacted the branch"). Staff stamp this when a customer rings
   // ahead, which takes the booking out of the no-show sweep.
   customerContactedAt DateTime?
+  // PRD §6.15 (pickup/return reminders). The sweep endpoint stamps these so
+  // a repeated run does not re-send: the reminder is a courtesy, not a
+  // state change, so the send itself cannot be rolled back — the stamp is
+  // what makes the sweep idempotent instead of merely "narrow".
+  pickupReminderSentAt DateTime?
+  returnReminderSentAt DateTime?
   payments        Payment[]
   inspectionReports InspectionReport[]
   cancellationRecord CancellationRecord?
@@ -747,6 +762,7 @@ model User {
   branchId   String?
   branch     Branch?  @relation(fields: [branchId], references: [id])
   email      String   @unique
+  image      String?
   // --- Account authentication & security (PRD §6.1) ---
   emailVerified       Boolean   @default(true) // internal accounts are provisioned pre-verified by an Administrator
   // MANDATORY for every internal role — never disable. Enrollment secret
