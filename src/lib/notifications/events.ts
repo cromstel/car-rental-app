@@ -57,11 +57,8 @@ const bestEffort = async (
 
 const formatDate = (date: Date): string => date.toISOString().slice(0, 10);
 
-const vehicleLabel = (vehicle: {
-  make: string;
-  model: string;
-  plateNumber: string;
-}): string => `${vehicle.make} ${vehicle.model} (${vehicle.plateNumber})`;
+const vehicleLabel = (vehicle: { make: string; model: string; plateNumber: string }): string =>
+  `${vehicle.make} ${vehicle.model} (${vehicle.plateNumber})`;
 
 /**
  * The customer and vehicle a booking concerns, loaded once.
