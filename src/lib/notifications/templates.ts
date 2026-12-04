@@ -115,9 +115,19 @@ export type TemplateDataMap = {
     bookingId: string;
     policyTier: string;
     refundAmountGhs?: number;
+    /**
+     * `PENDING` while the money is in flight, `COMPLETED` once it has
+     * landed, `NOT_APPLICABLE` when there was nothing to refund. The
+     * customer is told the refund is being processed, not that it has
+     * landed — `execute-cancellation.ts` makes the same promise.
+     */
+    refundStatus?: string;
+    /** How the refund reaches the customer (Paystack reversal, cash at
+     * branch, invoice credit), or an empty string when there is no refund. */
+    refundInstruction?: string;
   };
-  'invoice-due': { invoiceId: string; amountGhs: number };
-  'invoice-overdue': { invoiceId: string; amountGhs: number };
+  'invoice-due': { invoiceId: string; amountGhs: number; dueDate?: string };
+  'invoice-overdue': { invoiceId: string; amountGhs: number; dueDate?: string };
   'loyalty-tier-up': { newTier: string };
   /**
    * A staff-facing incident alert (geofence breach, theft, SOS escalation).
@@ -267,6 +277,8 @@ export const renderEmailTemplate = (
           <p>Your booking #${escapeHtml(data.bookingId)} has been successfully cancelled.</p>
           <p>Refund Policy Tier: ${escapeHtml(data.policyTier)}</p>
           <p>Refund Amount: GH₵ ${escapeHtml(data.refundAmountGhs ?? 0)}</p>
+          ${data.refundStatus ? `<p>Refund Status: ${escapeHtml(data.refundStatus)}</p>` : ''}
+          ${data.refundInstruction ? `<p>${escapeHtml(data.refundInstruction)}</p>` : ''}
         `),
       };
 
@@ -278,6 +290,7 @@ export const renderEmailTemplate = (
         html: shell(`
           <h2 style="color: ${BRAND.ink};">Corporate Billing Notice</h2>
           <p>Your corporate invoice #${escapeHtml(data.invoiceId)} for <strong>GH₵ ${escapeHtml(data.amountGhs)}</strong> is ${overdue ? 'OVERDUE' : 'due'}.</p>
+          ${data.dueDate ? `<p>Due Date: <strong>${escapeHtml(data.dueDate)}</strong></p>` : ''}
           <p>Please settle this invoice to maintain your corporate credit privileges.</p>
         `),
       };

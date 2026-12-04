@@ -19,11 +19,26 @@
  * long as a third party takes to answer, and a provider timeout would
  * roll back a cancellation the customer has already been told about.
  * The same rule as lib/booking/execute-cancellation.ts.
+ *
+ * **"Best-effort" covers the whole function, not just the send.** The
+ * database reads that load a notification's context are inside the
+ * protected region too. That distinction is load-bearing: a DB blip
+ * during a context read would otherwise reject out of `notifyX()` and
+ * into the calling route, turning an already-committed state change
+ * into a 500. The concrete damage is not hypothetical — the Paystack
+ * webhook would 500, Paystack would retry, the retry would hit the
+ * "already processed" branch and return 200, and the customer's
+ * confirmation email would be lost permanently. The no-show sweep would
+ * abort half-way, and the return-inspection route would skip the
+ * deposit refund that runs after the loyalty notice. So every exported
+ * function wraps its ENTIRE body — context load and send alike — in the
+ * guard below, and never lets anything escape.
  */
 
 import { prisma } from '@/lib/db/prisma';
 import { getLogger } from '@/lib/logger';
 import { dispatchNotification } from '@/lib/notifications/dispatcher';
+import { gradeBreachSeverity } from '@/lib/notifications/severity';
 import { sendSms } from '@/lib/notifications/sms';
 
 const log = getLogger();
@@ -39,6 +54,44 @@ const bestEffort = async (
   label: string,
   context: Record<string, unknown>,
   task: () => Promise<unknown>,
+): Promise<void> => {
+  try {
+    await task();
+  } catch (error) {
+    log.error(
+      {
+        notification: label,
+        ...context,
+        errorName: error instanceof Error ? error.name : 'Error',
+        errorMessage: error instanceof Error ? error.message : String(error),
+      },
+      `Notification failed: ${label}`,
+    );
+  }
+};
+
+/**
+ * The outer guard every exported notification function runs inside.
+ *
+ * This is deliberately separate from `bestEffort` above. `bestEffort`
+ * protects ONE send; this protects the WHOLE function — the database
+ * reads that assemble the payload as much as the HTTP call that
+ * delivers it. A transient database error during a context read must
+ * not reject out of `notifyX()` and into the calling route, because
+ * the calling route has already committed its state change and will
+ * answer 500 for work that actually succeeded — and, worse, a retry
+ * will then short-circuit on an idempotency check and skip the
+ * notification for good.
+ *
+ * The inner `bestEffort` calls remain, because within a single
+ * notification there may be several independent sends (an email per
+ * staff recipient, an email plus an SMS) and one failing recipient
+ * must not stop the others.
+ */
+const guarded = async (
+  label: string,
+  context: Record<string, unknown>,
+  task: () => Promise<void>,
 ): Promise<void> => {
   try {
     await task();
@@ -110,27 +163,29 @@ const loadBookingContext = async (bookingId: string) => {
  * them. This is called from all three confirmation paths.
  */
 export const notifyBookingConfirmed = async (bookingId: string): Promise<void> => {
-  const context = await loadBookingContext(bookingId);
-  if (!context) {
-    log.warn({ bookingId }, 'Booking confirmation notification skipped — booking not found');
-    return;
-  }
+  await guarded('booking-confirmation', { bookingId }, async () => {
+    const context = await loadBookingContext(bookingId);
+    if (!context) {
+      log.warn({ bookingId }, 'Booking confirmation notification skipped — booking not found');
+      return;
+    }
 
-  const { booking, customer, vehicle } = context;
+    const { booking, customer, vehicle } = context;
 
-  await bestEffort('booking-confirmation', { bookingId }, () =>
-    dispatchNotification({
-      recipientEmail: customer.email,
-      recipientPhone: customer.phone,
-      template: 'booking-confirmation',
-      data: {
-        bookingId: booking.id,
-        vehicleName: vehicleLabel(vehicle),
-        startDate: formatDate(booking.startDate),
-        endDate: formatDate(booking.endDate),
-      },
-    }),
-  );
+    await bestEffort('booking-confirmation', { bookingId }, () =>
+      dispatchNotification({
+        recipientEmail: customer.email,
+        recipientPhone: customer.phone,
+        template: 'booking-confirmation',
+        data: {
+          bookingId: booking.id,
+          vehicleName: vehicleLabel(vehicle),
+          startDate: formatDate(booking.startDate),
+          endDate: formatDate(booking.endDate),
+        },
+      }),
+    );
+  });
 };
 
 /**
@@ -141,59 +196,73 @@ export const notifyBookingConfirmed = async (bookingId: string): Promise<void> =
  * only exists in an inbox is a reminder that gets missed.
  */
 export const notifyPickupReminder = async (bookingId: string): Promise<void> => {
-  const context = await loadBookingContext(bookingId);
-  if (!context) {
-    log.warn({ bookingId }, 'Pickup reminder skipped — booking not found');
-    return;
-  }
+  await guarded('pickup-reminder', { bookingId }, async () => {
+    const context = await loadBookingContext(bookingId);
+    if (!context) {
+      log.warn({ bookingId }, 'Pickup reminder skipped — booking not found');
+      return;
+    }
 
-  const { booking, customer, vehicle, branch } = context;
+    const { booking, customer, vehicle, branch } = context;
 
-  await bestEffort('pickup-reminder', { bookingId }, () =>
-    dispatchNotification({
-      recipientEmail: customer.email,
-      recipientPhone: customer.phone,
-      template: 'pickup-reminder',
-      data: {
-        pickupDate: formatDate(booking.startDate),
-        branchName: branch?.name ?? 'our Accra branch',
-      },
-      smsTemplate: 'overdue-return',
-      smsData: {
-        vehicle: vehicleLabel(vehicle),
-        returnDate: formatDate(booking.endDate),
-        branchName: branch?.name ?? 'our Accra branch',
-      },
-    }),
-  );
+    await bestEffort('pickup-reminder', { bookingId }, () =>
+      dispatchNotification({
+        recipientEmail: customer.email,
+        recipientPhone: customer.phone,
+        template: 'pickup-reminder',
+        data: {
+          pickupDate: formatDate(booking.startDate),
+          branchName: branch?.name ?? 'our Accra branch',
+        },
+        // The `pickup-reminder` SMS, NOT `overdue-return`. The return
+        // template reads "was due for return ... Please return it now",
+        // which told a customer who had not yet collected the car that
+        // the car was overdue — telling them the opposite of what they
+        // needed to know, and risking their not turning up for pickup.
+        smsTemplate: 'pickup-reminder',
+        smsData: {
+          vehicle: vehicleLabel(vehicle),
+          pickupDate: formatDate(booking.startDate),
+          branchName: branch?.name ?? 'our Accra branch',
+        },
+      }),
+    );
+  });
 };
 
 /**
  * A vehicle is due back soon (PRD §6.15 "return reminder").
  */
 export const notifyReturnReminder = async (bookingId: string): Promise<void> => {
-  const context = await loadBookingContext(bookingId);
-  if (!context) {
-    log.warn({ bookingId }, 'Return reminder skipped — booking not found');
-    return;
-  }
+  await guarded('return-reminder', { bookingId }, async () => {
+    const context = await loadBookingContext(bookingId);
+    if (!context) {
+      log.warn({ bookingId }, 'Return reminder skipped — booking not found');
+      return;
+    }
 
-  const { booking, customer, vehicle, branch } = context;
+    const { booking, customer, vehicle, branch } = context;
 
-  await bestEffort('return-reminder', { bookingId }, () =>
-    dispatchNotification({
-      recipientEmail: customer.email,
-      recipientPhone: customer.phone,
-      template: 'return-reminder',
-      data: { returnDate: formatDate(booking.endDate) },
-      smsTemplate: 'overdue-return',
-      smsData: {
-        vehicle: vehicleLabel(vehicle),
-        returnDate: formatDate(booking.endDate),
-        branchName: branch?.name ?? 'our Accra branch',
-      },
-    }),
-  );
+    await bestEffort('return-reminder', { bookingId }, () =>
+      dispatchNotification({
+        recipientEmail: customer.email,
+        recipientPhone: customer.phone,
+        template: 'return-reminder',
+        data: { returnDate: formatDate(booking.endDate) },
+        // `return-reminder`, NOT `overdue-return`: the overdue template
+        // reads "was due for return ... Please return it now", which is
+        // the wrong tone for a car that is not yet late. It is also the
+        // wrong direction — a pre-due reminder is telling the customer
+        // when to bring the car BACK, not that they must return it now.
+        smsTemplate: 'return-reminder',
+        smsData: {
+          vehicle: vehicleLabel(vehicle),
+          returnDate: formatDate(booking.endDate),
+          branchName: branch?.name ?? 'our Accra branch',
+        },
+      }),
+    );
+  });
 };
 
 /**
@@ -208,31 +277,47 @@ export const notifyBookingCancelled = async ({
   bookingId,
   policyTier,
   refundAmountGhs,
+  refundStatus,
+  refundInstruction,
 }: {
   bookingId: string;
   policyTier: string;
   refundAmountGhs: number;
+  /**
+   * `PENDING` while the money is in flight, `COMPLETED` once it has
+   * landed, `NOT_APPLICABLE` when there was nothing to refund. The
+   * customer is told the refund is being processed, not that it has
+   * landed — `execute-cancellation.ts` makes the same promise.
+   */
+  refundStatus?: string;
+  /** How the refund reaches the customer (Paystack reversal, cash at
+   * branch, invoice credit), or an empty string when there is no refund. */
+  refundInstruction?: string;
 }): Promise<void> => {
-  const context = await loadBookingContext(bookingId);
-  if (!context) {
-    log.warn({ bookingId }, 'Cancellation notification skipped — booking not found');
-    return;
-  }
+  await guarded('cancellation-confirmation', { bookingId }, async () => {
+    const context = await loadBookingContext(bookingId);
+    if (!context) {
+      log.warn({ bookingId }, 'Cancellation notification skipped — booking not found');
+      return;
+    }
 
-  const { booking, customer } = context;
+    const { booking, customer } = context;
 
-  await bestEffort('cancellation-confirmation', { bookingId }, () =>
-    dispatchNotification({
-      recipientEmail: customer.email,
-      recipientPhone: customer.phone,
-      template: 'cancellation-confirmation',
-      data: {
-        bookingId: booking.id,
-        policyTier,
-        refundAmountGhs,
-      },
-    }),
-  );
+    await bestEffort('cancellation-confirmation', { bookingId }, () =>
+      dispatchNotification({
+        recipientEmail: customer.email,
+        recipientPhone: customer.phone,
+        template: 'cancellation-confirmation',
+        data: {
+          bookingId: booking.id,
+          policyTier,
+          refundAmountGhs,
+          refundStatus,
+          refundInstruction,
+        },
+      }),
+    );
+  });
 };
 
 /**
@@ -249,36 +334,38 @@ export const notifyNoShow = async ({
   bookingId: string;
   feeGhs: number;
 }): Promise<void> => {
-  const context = await loadBookingContext(bookingId);
-  if (!context) {
-    log.warn({ bookingId }, 'No-show notification skipped — booking not found');
-    return;
-  }
+  await guarded('no-show-notice', { bookingId }, async () => {
+    const context = await loadBookingContext(bookingId);
+    if (!context) {
+      log.warn({ bookingId }, 'No-show notification skipped — booking not found');
+      return;
+    }
 
-  const { booking, customer, vehicle, branch } = context;
+    const { booking, customer, vehicle, branch } = context;
 
-  await bestEffort('no-show-notice', { bookingId }, () =>
-    dispatchNotification({
-      recipientEmail: customer.email,
-      recipientPhone: customer.phone,
-      template: 'no-show-notice',
-      data: {
-        bookingId: booking.id,
-        vehicle: vehicleLabel(vehicle),
-        feeGhs,
-        // A branch with no published phone number still needs something to
-        // quote, so the phrase stands in rather than leaving a blank the
-        // customer cannot act on.
-        contactNumber: branch?.contactPhone ?? 'the CIT Car Rentals branch',
-      },
-      smsTemplate: 'no-show-notice',
-      smsData: {
-        vehicle: vehicleLabel(vehicle),
-        feeGhs,
-        contactNumber: branch?.contactPhone ?? 'the CIT Car Rentals branch',
-      },
-    }),
-  );
+    await bestEffort('no-show-notice', { bookingId }, () =>
+      dispatchNotification({
+        recipientEmail: customer.email,
+        recipientPhone: customer.phone,
+        template: 'no-show-notice',
+        data: {
+          bookingId: booking.id,
+          vehicle: vehicleLabel(vehicle),
+          feeGhs,
+          // A branch with no published phone number still needs something to
+          // quote, so the phrase stands in rather than leaving a blank the
+          // customer cannot act on.
+          contactNumber: branch?.contactPhone ?? 'the CIT Car Rentals branch',
+        },
+        smsTemplate: 'no-show-notice',
+        smsData: {
+          vehicle: vehicleLabel(vehicle),
+          feeGhs,
+          contactNumber: branch?.contactPhone ?? 'the CIT Car Rentals branch',
+        },
+      }),
+    );
+  });
 };
 
 /**
@@ -297,23 +384,25 @@ export const notifyVerificationStatus = async ({
   status: string;
   reason?: string;
 }): Promise<void> => {
-  const customer = await prisma.customer.findUnique({
-    where: { id: customerId },
-    select: { id: true, email: true, phone: true },
-  });
-  if (!customer) {
-    log.warn({ customerId }, 'Verification notification skipped — customer not found');
-    return;
-  }
+  await guarded('verification-status', { customerId, status }, async () => {
+    const customer = await prisma.customer.findUnique({
+      where: { id: customerId },
+      select: { id: true, email: true, phone: true },
+    });
+    if (!customer) {
+      log.warn({ customerId }, 'Verification notification skipped — customer not found');
+      return;
+    }
 
-  await bestEffort('verification-status', { customerId, status }, () =>
-    dispatchNotification({
-      recipientEmail: customer.email,
-      recipientPhone: customer.phone,
-      template: 'verification-status',
-      data: { status, reason },
-    }),
-  );
+    await bestEffort('verification-status', { customerId, status }, () =>
+      dispatchNotification({
+        recipientEmail: customer.email,
+        recipientPhone: customer.phone,
+        template: 'verification-status',
+        data: { status, reason },
+      }),
+    );
+  });
 };
 
 /**
@@ -335,37 +424,46 @@ export const notifyInvoiceIssued = async ({
   amountGhs: number;
   dueDate: Date;
 }): Promise<void> => {
-  const invoice = await prisma.invoice.findUnique({
-    where: { id: invoiceId },
-    include: {
-      corporateProfile: {
-        include: {
-          customer: { select: { email: true, phone: true, fullName: true } },
+  await guarded('invoice-due', { invoiceId }, async () => {
+    const invoice = await prisma.invoice.findUnique({
+      where: { id: invoiceId },
+      include: {
+        corporateProfile: {
+          include: {
+            customer: { select: { email: true, phone: true, fullName: true } },
+          },
         },
       },
-    },
+    });
+    if (!invoice) {
+      log.warn({ invoiceId }, 'Invoice notification skipped — invoice not found');
+      return;
+    }
+
+    const { corporateProfile } = invoice;
+    const contactPhone = corporateProfile.billingContactPhone ?? corporateProfile.customer.phone;
+
+    await bestEffort('invoice-due', { invoiceId }, () =>
+      dispatchNotification({
+        recipientEmail: corporateProfile.customer.email,
+        recipientPhone: contactPhone,
+        template: 'invoice-due',
+        // The due date goes IN the email, not just into the log line.
+        // `calculateInvoiceDueDate` (lib/payments/invoice.ts) makes the
+        // date business-day-aware — an invoice issued the Wednesday before
+        // Christmas is due on the 31st, not the 28th — so the date is
+        // the substantive part of "your invoice is due", and telling the
+        // billing contact the amount without the date left them with
+        // nothing to pay against.
+        data: { invoiceId: invoice.id, amountGhs, dueDate: formatDate(dueDate) },
+      }),
+    );
+
+    log.info(
+      { invoiceId, dueDate: dueDate.toISOString(), companyName: corporateProfile.companyName },
+      'Corporate invoice issued',
+    );
   });
-  if (!invoice) {
-    log.warn({ invoiceId }, 'Invoice notification skipped — invoice not found');
-    return;
-  }
-
-  const { corporateProfile } = invoice;
-  const contactPhone = corporateProfile.billingContactPhone ?? corporateProfile.customer.phone;
-
-  await bestEffort('invoice-due', { invoiceId }, () =>
-    dispatchNotification({
-      recipientEmail: corporateProfile.customer.email,
-      recipientPhone: contactPhone,
-      template: 'invoice-due',
-      data: { invoiceId: invoice.id, amountGhs },
-    }),
-  );
-
-  log.info(
-    { invoiceId, dueDate: dueDate.toISOString(), companyName: corporateProfile.companyName },
-    'Corporate invoice issued',
-  );
 };
 
 /**
@@ -383,32 +481,37 @@ export const notifyInvoiceOverdue = async ({
   invoiceId: string;
   amountGhs: number;
 }): Promise<void> => {
-  const invoice = await prisma.invoice.findUnique({
-    where: { id: invoiceId },
-    include: {
-      corporateProfile: {
-        include: {
-          customer: { select: { email: true, phone: true } },
+  await guarded('invoice-overdue', { invoiceId }, async () => {
+    const invoice = await prisma.invoice.findUnique({
+      where: { id: invoiceId },
+      include: {
+        corporateProfile: {
+          include: {
+            customer: { select: { email: true, phone: true } },
+          },
         },
       },
-    },
+    });
+    if (!invoice) {
+      log.warn({ invoiceId }, 'Overdue notification skipped — invoice not found');
+      return;
+    }
+
+    const { corporateProfile } = invoice;
+    const contactPhone = corporateProfile.billingContactPhone ?? corporateProfile.customer.phone;
+
+    await bestEffort('invoice-overdue', { invoiceId }, () =>
+      dispatchNotification({
+        recipientEmail: corporateProfile.customer.email,
+        recipientPhone: contactPhone,
+        template: 'invoice-overdue',
+        // The due date is carried here too: an overdue notice that does
+        // not say WHEN the invoice was due gives the billing contact no
+        // way to tell a genuine query from a late payment.
+        data: { invoiceId: invoice.id, amountGhs, dueDate: formatDate(invoice.dueDate) },
+      }),
+    );
   });
-  if (!invoice) {
-    log.warn({ invoiceId }, 'Overdue notification skipped — invoice not found');
-    return;
-  }
-
-  const { corporateProfile } = invoice;
-  const contactPhone = corporateProfile.billingContactPhone ?? corporateProfile.customer.phone;
-
-  await bestEffort('invoice-overdue', { invoiceId }, () =>
-    dispatchNotification({
-      recipientEmail: corporateProfile.customer.email,
-      recipientPhone: contactPhone,
-      template: 'invoice-overdue',
-      data: { invoiceId: invoice.id, amountGhs },
-    }),
-  );
 };
 
 /**
@@ -421,23 +524,25 @@ export const notifyLoyaltyTierUp = async ({
   customerId: string;
   newTier: string;
 }): Promise<void> => {
-  const customer = await prisma.customer.findUnique({
-    where: { id: customerId },
-    select: { id: true, email: true, phone: true },
-  });
-  if (!customer) {
-    log.warn({ customerId }, 'Loyalty notification skipped — customer not found');
-    return;
-  }
+  await guarded('loyalty-tier-up', { customerId, newTier }, async () => {
+    const customer = await prisma.customer.findUnique({
+      where: { id: customerId },
+      select: { id: true, email: true, phone: true },
+    });
+    if (!customer) {
+      log.warn({ customerId }, 'Loyalty notification skipped — customer not found');
+      return;
+    }
 
-  await bestEffort('loyalty-tier-up', { customerId, newTier }, () =>
-    dispatchNotification({
-      recipientEmail: customer.email,
-      recipientPhone: customer.phone,
-      template: 'loyalty-tier-up',
-      data: { newTier },
-    }),
-  );
+    await bestEffort('loyalty-tier-up', { customerId, newTier }, () =>
+      dispatchNotification({
+        recipientEmail: customer.email,
+        recipientPhone: customer.phone,
+        template: 'loyalty-tier-up',
+        data: { newTier },
+      }),
+    );
+  });
 };
 
 /**
@@ -454,91 +559,123 @@ export const notifyGeofenceBreach = async ({
   lat,
   lng,
   fenceName,
+  breachDistanceKm,
 }: {
   incidentId: string;
   vehicleId: string;
   lat: number | null;
   lng: number | null;
   fenceName: string;
+  /**
+   * How far outside the fence the vehicle was when the breach was
+   * detected, in kilometres. Null when the provider could not compute
+   * it. Used to grade the alert so that a car parked a short way over
+   * the line does not read the same as one that has been driven to
+   * Kumasi.
+   */
+  breachDistanceKm?: number | null;
 }): Promise<void> => {
-  const vehicle = await prisma.vehicle.findUnique({
-    where: { id: vehicleId },
-    include: { branch: { select: { id: true, name: true, contactPhone: true } } },
-  });
-  if (!vehicle) {
-    log.warn({ incidentId, vehicleId }, 'Geofence notification skipped — vehicle not found');
-    return;
-  }
+  await guarded('incident-alert', { incidentId, vehicleId }, async () => {
+    const vehicle = await prisma.vehicle.findUnique({
+      where: { id: vehicleId },
+      include: { branch: { select: { id: true, name: true, contactPhone: true } } },
+    });
+    if (!vehicle) {
+      log.warn({ incidentId, vehicleId }, 'Geofence notification skipped — vehicle not found');
+      return;
+    }
 
-  const label = vehicleLabel(vehicle);
-  const location =
-    lat !== null && lng !== null
-      ? `https://maps.google.com/?q=${lat},${lng}`
-      : 'location unavailable';
+    const label = vehicleLabel(vehicle);
+    const location =
+      lat !== null && lng !== null
+        ? `https://maps.google.com/?q=${lat},${lng}`
+        : 'location unavailable';
 
-  // The branch contact and the fleet managers / admins who cover that
-  // branch. The role filter is done in the query rather than in code so
-  // a customer is never handed a list of staff email addresses.
-  const [branchStaff, fleetManagers, admins] = await Promise.all([
-    prisma.user.findMany({
-      where: { branchId: vehicle.branch.id, active: true },
-      select: { email: true, fullName: true },
-    }),
-    prisma.user.findMany({
-      where: { role: { in: ['FLEET_MANAGER', 'BRANCH_MANAGER'] }, active: true },
-      select: { email: true, fullName: true },
-    }),
-    prisma.user.findMany({
-      where: { role: 'ADMIN', active: true },
-      select: { email: true, fullName: true },
-    }),
-  ]);
+    // The branch contact and the managers who cover that branch. The
+    // role filter is done in the query rather than in code so a customer
+    // is never handed a list of staff email addresses.
+    //
+    // The fleet/branch-manager query IS branch-scoped: a manager
+    // attached to another branch has no vehicle in the estate to chase
+    // and would only learn the alert as noise. A manager with no branch
+    // assigned (`branchId: null`) is estate-wide and is included for
+    // every breach.
+    const [branchStaff, coveringManagers, admins] = await Promise.all([
+      prisma.user.findMany({
+        where: { branchId: vehicle.branch.id, active: true },
+        select: { email: true, fullName: true },
+      }),
+      prisma.user.findMany({
+        where: {
+          role: { in: ['FLEET_MANAGER', 'BRANCH_MANAGER'] },
+          active: true,
+          OR: [{ branchId: vehicle.branch.id }, { branchId: null }],
+        },
+        select: { email: true, fullName: true },
+      }),
+      prisma.user.findMany({
+        where: { role: 'ADMIN', active: true },
+        select: { email: true, fullName: true },
+      }),
+    ]);
 
-  // De-duplicated: a branch manager who covers the branch appears in both
-  // the branch list and the fleet-manager list, and must not be emailed
-  // twice about the same breach.
-  const recipients = [...branchStaff, ...fleetManagers, ...admins].reduce<
-    { email: string; fullName: string }[]
-  >((unique, person) => {
-    if (!unique.some((entry) => entry.email === person.email)) unique.push(person);
-    return unique;
-  }, []);
+    // De-duplicated: a branch manager who covers the branch appears in both
+    // the branch list and the fleet-manager list, and must not be emailed
+    // twice about the same breach.
+    const recipients = [...branchStaff, ...coveringManagers, ...admins].reduce<
+      { email: string; fullName: string }[]
+    >((unique, person) => {
+      if (!unique.some((entry) => entry.email === person.email)) unique.push(person);
+      return unique;
+    }, []);
 
-  await Promise.all(
-    recipients.map((recipient) =>
-      bestEffort('incident-alert', { incidentId, vehicleId, recipient: recipient.email }, () =>
-        dispatchNotification({
-          recipientEmail: recipient.email,
+    // Graded rather than hard-coded. `Incident` has no severity column
+    // (prisma/schema.prisma), so severity is free-form template data —
+    // and it is the first thing staff read, so it has to discriminate.
+    // The bands below are ENGINEERING DEFAULTS to confirm with
+    // operations, not PRD-defined thresholds: the PRD requires real-time
+    // alerts on breach, but says nothing about how far out counts as
+    // critical. A car two kilometres outside the fence and one a hundred
+    // kilometres outside it are different situations and should not read
+    // identically.
+    const severity = gradeBreachSeverity(breachDistanceKm);
+
+    await Promise.all(
+      recipients.map((recipient) =>
+        bestEffort('incident-alert', { incidentId, vehicleId, recipient: recipient.email }, () =>
+          dispatchNotification({
+            recipientEmail: recipient.email,
+            template: 'incident-alert',
+            data: {
+              incidentType: 'GEOFENCE',
+              severity,
+              vehicle: label,
+              location,
+              reference: incidentId,
+              headline: `A vehicle has left "${fenceName}".`,
+            },
+          }),
+        ),
+      ),
+    );
+
+    // The branch also gets an SMS, because a breach is one of the few
+    // events worth interrupting someone for — email sits unread in an
+    // inbox, and the branch's phone is the number already on the vehicle.
+    // SMS only: there is no email address for a branch in this schema.
+    if (vehicle.branch.contactPhone) {
+      await bestEffort('incident-alert-sms', { incidentId, vehicleId }, () =>
+        sendSms({
+          to: vehicle.branch.contactPhone,
           template: 'incident-alert',
           data: {
             incidentType: 'GEOFENCE',
-            severity: 'HIGH',
             vehicle: label,
             location,
-            reference: incidentId,
-            headline: `A vehicle has left "${fenceName}".`,
+            incidentRef: incidentId,
           },
         }),
-      ),
-    ),
-  );
-
-  // The branch also gets an SMS, because a breach is one of the few
-  // events worth interrupting someone for — email sits unread in an
-  // inbox, and the branch's phone is the number already on the vehicle.
-  // SMS only: there is no email address for a branch in this schema.
-  if (vehicle.branch.contactPhone) {
-    await bestEffort('incident-alert-sms', { incidentId, vehicleId }, () =>
-      sendSms({
-        to: vehicle.branch.contactPhone,
-        template: 'incident-alert',
-        data: {
-          incidentType: 'GEOFENCE',
-          vehicle: label,
-          location,
-          incidentRef: incidentId,
-        },
-      }),
-    );
-  }
+      );
+    }
+  });
 };

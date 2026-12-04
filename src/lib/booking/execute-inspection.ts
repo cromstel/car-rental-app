@@ -356,17 +356,6 @@ export const executeReturnInspection = async (args: ExecuteReturnArgs): Promise<
 
   const { inspectionReportId, tierUpgrade } = txResult;
 
-  // The tier-up notice goes out AFTER the transaction commits: an
-  // outbound HTTP call inside the transaction would hold locks for as
-  // long as the provider takes to answer, and would roll the committed
-  // points back if it failed.
-  if (tierUpgrade) {
-    await notifyLoyaltyTierUp({
-      customerId: tierUpgrade.customerId,
-      newTier: tierUpgrade.newTier,
-    });
-  }
-
   const outcome: ReturnOutcome = {
     bookingId: booking.id,
     inspectionReportId,
@@ -377,6 +366,14 @@ export const executeReturnInspection = async (args: ExecuteReturnArgs): Promise<
   };
 
   // --- Paystack reversal, outside the transaction (see execute-cancellation.ts) ---
+  //
+  // BEFORE the loyalty notification, deliberately. Returning a customer's
+  // deposit is money leaving the business; the tier-up notice is a
+  // courtesy. If a notification provider were slow or failing, the
+  // notification must not be the thing that delays or skips the
+  // customer's money. (`notifyLoyaltyTierUp` is best-effort and swallows
+  // its own failures, so it cannot actually throw — but the ordering
+  // means the refund no longer depends on that guarantee at all.)
   if (billingRoute === 'PAYSTACK_REFUND' && paidPayment?.paystackReference) {
     try {
       await refundTransaction({
@@ -389,6 +386,17 @@ export const executeReturnInspection = async (args: ExecuteReturnArgs): Promise<
       // Left PENDING on purpose — Finance can retry or refund manually.
       outcome.refundError = error instanceof Error ? error.message : 'Paystack reversal failed';
     }
+  }
+
+  // The tier-up notice goes out AFTER the transaction commits: an
+  // outbound HTTP call inside the transaction would hold locks for as
+  // long as the provider takes to answer, and would roll the committed
+  // points back if it failed.
+  if (tierUpgrade) {
+    await notifyLoyaltyTierUp({
+      customerId: tierUpgrade.customerId,
+      newTier: tierUpgrade.newTier,
+    });
   }
 
   return outcome;

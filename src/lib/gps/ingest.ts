@@ -98,6 +98,7 @@ export const ingestVehicleFix = async (fix: IncomingFix): Promise<IngestResult> 
     lat: number | null;
     lng: number | null;
     fenceName: string;
+    breachDistanceKm: number | null;
   }[] = [];
 
   // Sequential on purpose — a handful of fences per vehicle at most, and
@@ -154,25 +155,12 @@ export const ingestVehicleFix = async (fix: IncomingFix): Promise<IngestResult> 
         lat: breach.location.lat,
         lng: breach.location.lng,
         fenceName: breach.fenceName,
+        // How far out the vehicle was — used to grade the staff alert.
+        // `evaluateGeofence` computed it a few lines above.
+        breachDistanceKm: evaluation.breachDistanceKm,
       });
     }
   }, Promise.resolve());
-
-  // Notifications go out after the state change and outside the fence
-  // loop, so no outbound call is interleaved with the per-fence state
-  // read/write. `notifyGeofenceBreach` is best-effort by design — it
-  // logs and swallows its own failures, so ingestion carries on.
-  await Promise.all(
-    breaches.map((recorded) =>
-      notifyGeofenceBreach({
-        incidentId: recorded.incidentId,
-        vehicleId: recorded.vehicleId,
-        lat: recorded.lat,
-        lng: recorded.lng,
-        fenceName: recorded.fenceName,
-      }),
-    ),
-  );
 
   await prisma.gPSTrackingLog.create({
     data: {
@@ -184,6 +172,32 @@ export const ingestVehicleFix = async (fix: IncomingFix): Promise<IngestResult> 
       geofenceBreach: breachCount > 0,
     },
   });
+
+  // Notifications go out after EVERY state change this function owns —
+  // the incident rows, the per-fence state, and now the tracking log —
+  // and outside the fence loop, so no outbound call is interleaved with
+  // a per-fence state read/write.
+  //
+  // The tracking log comes first deliberately: it is the durable record
+  // of the fix that triggered the alert. If it fails, staff have not
+  // been emailed about a breach that the tracking history does not
+  // contain, and the audit trail for the alert is not missing the
+  // position that caused it.
+  //
+  // `notifyGeofenceBreach` is best-effort by design — it logs and
+  // swallows its own failures, so ingestion carries on.
+  await Promise.all(
+    breaches.map((recorded) =>
+      notifyGeofenceBreach({
+        incidentId: recorded.incidentId,
+        vehicleId: recorded.vehicleId,
+        lat: recorded.lat,
+        lng: recorded.lng,
+        fenceName: recorded.fenceName,
+        breachDistanceKm: recorded.breachDistanceKm,
+      }),
+    ),
+  );
 
   return { ingested: true, vehicleId: vehicle.id, breaches: breachCount };
 };
