@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { prisma } from '@/lib/db/prisma';
 import { requireRole } from '@/lib/auth/require-staff-session';
+import { notifyVerificationStatus } from '@/lib/notifications/events';
 
 /**
  * Staff decision on a pending verification — PRD §6.1. Writes a
@@ -53,6 +54,14 @@ export const POST = async (
       },
     }),
   ]);
+
+  // After the transaction commits: the notification must never run inside
+  // it, and it must never fail the decision (it is best-effort by design).
+  await notifyVerificationStatus({
+    customerId: id,
+    status: parsed.data.status,
+    reason: parsed.data.note,
+  });
 
   return NextResponse.json({ status: parsed.data.status, record });
 };

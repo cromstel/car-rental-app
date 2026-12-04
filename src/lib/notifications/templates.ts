@@ -119,6 +119,32 @@ export type TemplateDataMap = {
   'invoice-due': { invoiceId: string; amountGhs: number };
   'invoice-overdue': { invoiceId: string; amountGhs: number };
   'loyalty-tier-up': { newTier: string };
+  /**
+   * A staff-facing incident alert (geofence breach, theft, SOS escalation).
+   * PRD §6.9 requires staff to be woken with the live location; the
+   * reference is the incident id, so the email and the incident row on the
+   * dashboard refer to the same thing.
+   */
+  'incident-alert': {
+    incidentType: string;
+    severity: string;
+    vehicle: string;
+    location: string;
+    reference: string;
+    headline: string;
+  };
+  /**
+   * The customer has been recorded as a no-show and charged the late
+   * cancellation fee (PRD §6.7). The contact number is in the message so
+   * the customer can reach the branch immediately — a 5% fee that arrives
+   * without a way to query it is how a dispute becomes a complaint.
+   */
+  'no-show-notice': {
+    bookingId: string;
+    vehicle: string;
+    feeGhs: number;
+    contactNumber: string;
+  };
 };
 
 export type RenderedEmail = { subject: string; html: string };
@@ -264,6 +290,37 @@ export const renderEmailTemplate = (
           <h2 style="color: ${BRAND.ink};">Loyalty Tier Upgrade!</h2>
           <p>Congratulations! You have been upgraded to the <strong>${escapeHtml(data.newTier)}</strong> loyalty tier.</p>
           <p>Enjoy exclusive discounts and priority support on your future bookings.</p>
+        `),
+      };
+
+    case 'incident-alert':
+      return {
+        subject: `[${sanitizeSubject(data.severity, 12)}] ${sanitizeSubject(
+          data.incidentType,
+          12,
+        )} — ${sanitizeSubject(data.vehicle, 60)} — CIT Car Rentals`,
+        html: shell(`
+          <h2 style="color: ${BRAND.ink};">${escapeHtml(data.headline)}</h2>
+          <p><strong>Severity:</strong> ${escapeHtml(data.severity)}</p>
+          <p><strong>Type:</strong> ${escapeHtml(data.incidentType)}</p>
+          <p><strong>Vehicle:</strong> ${escapeHtml(data.vehicle)}</p>
+          <p><strong>Location:</strong> ${escapeHtml(data.location)}</p>
+          <p><strong>Reference:</strong> ${escapeHtml(data.reference)}</p>
+          <p style="margin-top: 30px;">Open the Admin dashboard to acknowledge and resolve this incident.</p>
+        `),
+      };
+
+    case 'no-show-notice':
+      return {
+        subject: `Booking #${sanitizeSubject(data.bookingId, 40)} Recorded as No-Show — CIT Car Rentals`,
+        html: shell(`
+          <h2 style="color: ${BRAND.ink};">Booking Recorded as a No-Show</h2>
+          <p>Your booking #${escapeHtml(data.bookingId)} for <strong>${escapeHtml(
+            data.vehicle,
+          )}</strong> was recorded as a no-show and the late-cancellation fee of
+          <strong>GH₵ ${escapeHtml(data.feeGhs)}</strong> has been applied (PRD §6.7).</p>
+          <p>If you believe this is wrong, or you have already spoken to the branch,
+          call <strong>${escapeHtml(data.contactNumber)}</strong> and quote the booking id above.</p>
         `),
       };
 

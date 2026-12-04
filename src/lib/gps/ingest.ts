@@ -26,6 +26,7 @@ import {
   type Geofence as DomainGeofence,
   type GpsProviderName,
 } from '@/lib/gps/telemetry';
+import { notifyGeofenceBreach } from '@/lib/notifications/events';
 
 export type IncomingFix = {
   gpsDeviceId: string;
@@ -91,6 +92,13 @@ export const ingestVehicleFix = async (fix: IncomingFix): Promise<IngestResult> 
   });
 
   let breachCount = 0;
+  const breaches: {
+    incidentId: string;
+    vehicleId: string;
+    lat: number | null;
+    lng: number | null;
+    fenceName: string;
+  }[] = [];
 
   // Sequential on purpose — a handful of fences per vehicle at most, and
   // each fence's state read/write must not race the next fence's.
@@ -130,7 +138,7 @@ export const ingestVehicleFix = async (fix: IncomingFix): Promise<IngestResult> 
 
     if (breach) {
       breachCount += 1;
-      await prisma.incident.create({
+      const incident = await prisma.incident.create({
         data: {
           type: 'GEOFENCE',
           vehicleId: vehicle.id,
@@ -140,8 +148,31 @@ export const ingestVehicleFix = async (fix: IncomingFix): Promise<IngestResult> 
           resolutionNotes: `Left "${breach.fenceName}"`,
         },
       });
+      breaches.push({
+        incidentId: incident.id,
+        vehicleId: vehicle.id,
+        lat: breach.location.lat,
+        lng: breach.location.lng,
+        fenceName: breach.fenceName,
+      });
     }
   }, Promise.resolve());
+
+  // Notifications go out after the state change and outside the fence
+  // loop, so no outbound call is interleaved with the per-fence state
+  // read/write. `notifyGeofenceBreach` is best-effort by design — it
+  // logs and swallows its own failures, so ingestion carries on.
+  await Promise.all(
+    breaches.map((recorded) =>
+      notifyGeofenceBreach({
+        incidentId: recorded.incidentId,
+        vehicleId: recorded.vehicleId,
+        lat: recorded.lat,
+        lng: recorded.lng,
+        fenceName: recorded.fenceName,
+      }),
+    ),
+  );
 
   await prisma.gPSTrackingLog.create({
     data: {

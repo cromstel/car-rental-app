@@ -15,6 +15,7 @@ import {
   resolveRefundRoute,
   reviewRepeatNoShows,
 } from '@/lib/booking/cancellation';
+import { notifyBookingCancelled } from '@/lib/notifications/events';
 
 /**
  * Cancel a booking — PRD §6.7.
@@ -126,6 +127,17 @@ export const POST = async (
       bookingId: booking.id,
       initiatedBy,
       cancelledById: staffSession?.id ?? null,
+    });
+
+    // Told after the cancellation has committed — `executeCancellation`
+    // returns only once its transaction has committed and any Paystack
+    // reversal has been attempted, so the customer is never notified of a
+    // cancellation that then rolled back. `notifyBookingCancelled` is
+    // best-effort: a mail outage cannot un-cancel a booking.
+    await notifyBookingCancelled({
+      bookingId: booking.id,
+      policyTier: outcome.policyTier,
+      refundAmountGhs: outcome.refundGhs,
     });
 
     // Surface the customer's no-show history to staff on the same response

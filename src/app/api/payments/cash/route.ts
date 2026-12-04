@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { prisma } from '@/lib/db/prisma';
 import { requireRole } from '@/lib/auth/require-staff-session';
+import { notifyBookingConfirmed } from '@/lib/notifications/events';
 import type { PrismaTransactionClient } from '@/lib/pricing/audit';
 
 /**
@@ -85,6 +86,11 @@ export const POST = async (request: NextRequest) => {
     });
     return { payment, booking: updated };
   });
+
+  // After the transaction commits — the customer is told their booking is
+  // confirmed once it actually is, and a provider outage cannot undo the
+  // cash payment staff just took.
+  await notifyBookingConfirmed(booking.id);
 
   return NextResponse.json({
     recorded: true,

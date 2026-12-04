@@ -103,7 +103,7 @@ export const OtpLoginForm = () => {
             transition={{ duration: 0.4, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col gap-4"
           >
-            <Label htmlFor="otp-code" className="block mb-2">
+            <Label className="block mb-2">
               Enter the 6-digit code
             </Label>
             <OtpInput

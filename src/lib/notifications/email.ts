@@ -1,10 +1,17 @@
 /**
  * Notifications — PRD §6.15. Thin provider-agnostic wrapper so
  * NOTIFICATION_EMAIL_PROVIDER_KEY (.env.example) can be swapped for a
- * concrete provider (Resend, SES, Postmark, …) without touching every
- * call site. No commercial provider is confirmed yet — this ships as a
- * console-logging stub in development and throws clearly if invoked
- * without NOTIFICATION_EMAIL_PROVIDER_KEY set outside development.
+ * concrete provider (Resend, SendGrid, …) without touching every call
+ * site.
+ *
+ * **Provider selection.** `NOTIFICATION_EMAIL_PROVIDER` names the
+ * transport — `resend` (default) or `sendgrid`. Both were implemented
+ * against their own published API references; see
+ * `lib/notifications/providers/*.ts` for the exact endpoints and the
+ * docs each was confirmed from.
+ *
+ * With no provider key set, this stays a console-logging stub in
+ * development and throws clearly outside it, exactly as before.
  */
 
 import {
@@ -13,6 +20,13 @@ import {
   type TemplateDataMap,
   type TemplateRequest,
 } from './templates';
+import { getResendConfig, sendViaResend } from './providers/resend';
+import { getSendGridConfig, sendViaSendGrid } from './providers/sendgrid';
+import {
+  NotificationProviderError,
+  type EmailProviderName,
+  type EmailSendResult,
+} from './providers/types';
 
 export type EmailTemplate = {
   [K in keyof TemplateDataMap]: K;
@@ -61,11 +75,36 @@ const resolveTemplateOverride = async (
   }
 };
 
+/** The plain-text alternative to the HTML body, for clients that need one. */
+const toPlainText = (html: string): string =>
+  html
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|h[1-6]|li|tr)>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .replace(/"/g, '"')
+    .replace(/'/g, "'")
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+const resolveProviderName = (): EmailProviderName => {
+  const configured = (process.env.NOTIFICATION_EMAIL_PROVIDER ?? 'resend').toLowerCase();
+  if (configured === 'sendgrid') return 'sendgrid';
+  if (configured === 'resend') return 'resend';
+  throw new NotificationProviderError(
+    'email',
+    `NOTIFICATION_EMAIL_PROVIDER="${configured}" is not a supported provider (resend | sendgrid)`,
+  );
+};
+
 export const sendEmail = async <T extends EmailTemplate>({
   to,
   template,
   data,
-}: SendEmailInput<T>): Promise<void> => {
+}: SendEmailInput<T>): Promise<EmailSendResult> => {
   const providerKey = process.env.NOTIFICATION_EMAIL_PROVIDER_KEY;
 
   // Built-in template first, so the returned html is always well-formed
@@ -85,11 +124,19 @@ export const sendEmail = async <T extends EmailTemplate>({
     }
     // eslint-disable-next-line no-console
     console.info(`[dev email] to=${to} subject="${rendered.subject}" template=${template}`, data);
-    return;
+    return { id: null };
   }
 
-  // TODO: wire the confirmed email provider here (Resend / SendGrid /
-  // Postmark) — this stays the single call site. `rendered.subject` and
-  // `rendered.html` above are what that provider should send.
-  throw new Error('Email provider integration not yet implemented — see TODO above');
+  const provider = resolveProviderName();
+  const request = {
+    to,
+    subject: rendered.subject,
+    html: rendered.html,
+    text: toPlainText(rendered.html),
+  };
+
+  if (provider === 'sendgrid') {
+    return sendViaSendGrid(getSendGridConfig(), request);
+  }
+  return sendViaResend(getResendConfig(), request);
 };

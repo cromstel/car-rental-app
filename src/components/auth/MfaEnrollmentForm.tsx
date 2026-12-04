@@ -159,7 +159,7 @@ export const MfaEnrollmentForm = () => {
       )}
 
       <div>
-        <Label htmlFor="mfa-code" className="block mb-2">
+        <Label className="block mb-2">
           6-digit code from your authenticator app
         </Label>
         <OtpInput

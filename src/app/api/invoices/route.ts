@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/db/prisma';
 import { requireRole } from '@/lib/auth/require-staff-session';
 import { calculateInvoiceDueDate, isInvoiceOverdue } from '@/lib/payments/invoice';
+import { notifyBookingConfirmed, notifyInvoiceIssued } from '@/lib/notifications/events';
 import { paginationQuerySchema } from '@/types/common';
 import type { PrismaTransactionClient } from '@/lib/pricing/audit';
 
@@ -122,6 +123,17 @@ export const POST = async (request: NextRequest) => {
       },
     });
     return created;
+  });
+
+  // Both notifications go out after the transaction commits. The customer
+  // hears about the booking and the invoice separately because they are
+  // separate facts: the booking is confirmed on the company's credit, the
+  // invoice is what the company now owes and when.
+  await notifyBookingConfirmed(booking.id);
+  await notifyInvoiceIssued({
+    invoiceId: invoice.id,
+    amountGhs: Number(invoice.amountGhs),
+    dueDate,
   });
 
   return NextResponse.json({ invoice, dueDate }, { status: 201 });
