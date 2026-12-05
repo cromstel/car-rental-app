@@ -208,7 +208,8 @@ export type BookingDetail = BookingSummary & {
 export const useBooking = (id: string) =>
   useQuery({
     queryKey: queryKeys.booking(id),
-    queryFn: () => apiJson<{ booking: BookingDetail }>(`/api/bookings/${id}`).then((r) => r.booking),
+    queryFn: () =>
+      apiJson<{ booking: BookingDetail }>(`/api/bookings/${id}`).then((r) => r.booking),
     enabled: Boolean(id),
   });
 
@@ -374,6 +375,35 @@ export const useVerifyPhoneOtp = () => {
   });
 };
 
+// --- Push notifications ------------------------------------------------
+
+/**
+ * Register / deregister this device for push notifications.
+ *
+ * Mirrors src/app/api/customers/me/push-token/route.ts. The customer is
+ * derived from the session server-side, so neither call carries an id.
+ */
+export const useRegisterPushToken = () =>
+  useMutation({
+    mutationFn: (input: { token: string; platform: 'ANDROID' | 'IOS' }) =>
+      apiJson<{ device: { id: string; token: string; platform: string } }>(
+        '/api/customers/me/push-token',
+        {
+          method: 'POST',
+          body: JSON.stringify(input),
+        },
+      ),
+  });
+
+export const useUnregisterPushToken = () =>
+  useMutation({
+    mutationFn: (token: string) =>
+      apiJson<{ removed: number }>('/api/customers/me/push-token', {
+        method: 'DELETE',
+        body: JSON.stringify({ token }),
+      }),
+  });
+
 // --- SOS ---------------------------------------------------------------
 
 export type SosResponse = {
@@ -428,9 +458,14 @@ export const useConversation = (id: string | null) =>
     queryKey: queryKeys.conversation(id ?? ''),
     enabled: Boolean(id),
     queryFn: () =>
-      apiJson<{ conversationId: string; status: string; messages: ConversationMessage[] }>(
-        `/api/support/conversations/${id}`,
-      ),
+      apiJson<{
+        conversationId: string;
+        status: string;
+        messages: ConversationMessage[];
+        /** True once a staff member has taken the thread over — the server
+         * is the only source of this flag. */
+        takenOver?: boolean;
+      }>(`/api/support/conversations/${id}`),
   });
 
 /**

@@ -30,6 +30,7 @@ export const ScrollToTop = () => {
 
   return (
     <button
+      type="button"
       onClick={scrollToTop}
       aria-label="Scroll to top"
       className="fixed bottom-24 right-6 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-gold text-ink shadow-lg hover:bg-gold/90 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-ring"

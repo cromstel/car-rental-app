@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   bookingBlocksPeriod,
+  bookingConflictReason,
   buildAvailabilityCalendar,
   checkVehicleAvailability,
   filterAvailableVehicles,
   isBlockingStatus,
   periodsOverlap,
+  resolveTurnaroundMinutes,
+  TURNAROUND_MINUTES,
+  TURNAROUND_MINUTES_ENV_VAR,
   type ExistingBooking,
 } from '@/lib/booking/availability';
 
@@ -78,6 +82,117 @@ describe('bookingBlocksPeriod', () => {
     expect(bookingBlocksPeriod(earlier, period('2026-09-10', '2026-09-12'), 0)).toBe(false);
     // …but not if the vehicle needs 3 hours to be cleaned and inspected.
     expect(bookingBlocksPeriod(earlier, period('2026-09-10', '2026-09-12'), 180)).toBe(true);
+  });
+});
+
+describe('turnaround buffer', () => {
+  // The buffer is CIT's decision and defaults to 0 — see the module header
+  // and TODO-CHECKLIST.md §16 "also outstanding" item 5. These tests pin
+  // BOTH behaviours: the default (back-to-back allowed) and what happens
+  // once a duration is configured.
+  const existing = booking('b1', 'car-1', '2026-09-07', '2026-09-10');
+
+  it('defaults to zero, so a back-to-back booking is allowed', () => {
+    // The documented default — CIT has not set a duration, so a vehicle can
+    // be re-let the instant it is returned.
+    expect(TURNAROUND_MINUTES).toBe(0);
+    expect(resolveTurnaroundMinutes({})).toBe(0);
+    expect(bookingBlocksPeriod(existing, period('2026-09-10', '2026-09-12'), 0)).toBe(false);
+  });
+
+  it('blocks a back-to-back booking when a non-zero buffer is configured', () => {
+    const next = period('2026-09-10', '2026-09-12');
+    expect(bookingBlocksPeriod(existing, next, 0)).toBe(false);
+    expect(bookingBlocksPeriod(existing, next, 60)).toBe(true);
+    expect(bookingBlocksPeriod(existing, next, 180)).toBe(true);
+  });
+
+  it('applies the buffer AFTER the booking ends, not before it starts', () => {
+    // The buffer extends the END of the occupied window. A request that
+    // starts BEFORE the existing booking is unaffected by the buffer — it
+    // conflicts on the booking's own dates, not on the buffer.
+    const before = period('2026-09-05', '2026-09-08');
+    expect(bookingBlocksPeriod(existing, before, 180)).toBe(true);
+    expect(bookingConflictReason(existing, before, 180)).toBe('ALREADY_BOOKED');
+  });
+
+  it('blocks a request starting during the buffer window', () => {
+    // The existing booking ends at 2026-09-10T00:00Z. With a 3-hour
+    // buffer the vehicle is occupied until 03:00, so a collection at 01:00
+    // conflicts…
+    const duringBuffer = {
+      startDate: new Date('2026-09-10T01:00:00Z'),
+      endDate: new Date('2026-09-12T00:00:00Z'),
+    };
+    expect(bookingBlocksPeriod(existing, duringBuffer, 180)).toBe(true);
+    // …and it is a TURNAROUND conflict, not a true overlap of the rental.
+    expect(bookingConflictReason(existing, duringBuffer, 180)).toBe('TURNAROUND');
+  });
+
+  it('allows a request starting after the buffer window', () => {
+    // Collection at 04:00 — the 3-hour buffer (ending 03:00) is over.
+    const afterBuffer = {
+      startDate: new Date('2026-09-10T04:00:00Z'),
+      endDate: new Date('2026-09-12T00:00:00Z'),
+    };
+    expect(bookingBlocksPeriod(existing, afterBuffer, 180)).toBe(false);
+    expect(bookingConflictReason(existing, afterBuffer, 180)).toBe(false);
+  });
+
+  it('reports TURNAROUND rather than ALREADY_BOOKED for a buffer-only conflict', () => {
+    const duringBuffer = {
+      startDate: new Date('2026-09-10T01:00:00Z'),
+      endDate: new Date('2026-09-12T00:00:00Z'),
+    };
+    // With no buffer the same request is simply free.
+    expect(bookingConflictReason(existing, duringBuffer, 0)).toBe(false);
+    // A true overlap stays ALREADY_BOOKED even with a buffer configured.
+    expect(bookingConflictReason(existing, period('2026-09-09', '2026-09-11'), 180)).toBe(
+      'ALREADY_BOOKED',
+    );
+  });
+
+  it('excludes a buffer-only conflict from the available fleet', () => {
+    const fleet = [{ id: 'car-1', status: 'AVAILABLE' }];
+    const duringBuffer = {
+      startDate: new Date('2026-09-10T01:00:00Z'),
+      endDate: new Date('2026-09-12T00:00:00Z'),
+    };
+    expect(filterAvailableVehicles(fleet, duringBuffer, [existing], 0)).toHaveLength(1);
+    expect(filterAvailableVehicles(fleet, duringBuffer, [existing], 180)).toHaveLength(0);
+  });
+
+  it('reports the turnaround reason and the blocked-until time to the caller', () => {
+    const duringBuffer = {
+      startDate: new Date('2026-09-10T01:00:00Z'),
+      endDate: new Date('2026-09-12T00:00:00Z'),
+    };
+    const result = checkVehicleAvailability(AVAILABLE_CAR, duringBuffer, [existing], 180);
+    expect(result.available).toBe(false);
+    expect(result.reason).toBe('TURNAROUND');
+    // The vehicle is back in the fleet when the buffer expires.
+    expect(result.blockedUntil?.toISOString()).toBe('2026-09-10T03:00:00.000Z');
+  });
+});
+
+describe('resolveTurnaroundMinutes', () => {
+  it('reads the configured duration from the environment', () => {
+    expect(resolveTurnaroundMinutes({ [TURNAROUND_MINUTES_ENV_VAR]: '120' })).toBe(120);
+    expect(TURNAROUND_MINUTES_ENV_VAR).toBe('BOOKING_TURNAROUND_MINUTES');
+  });
+
+  it('falls back to the default of 0 when unset or blank', () => {
+    expect(resolveTurnaroundMinutes({})).toBe(0);
+    expect(resolveTurnaroundMinutes({ [TURNAROUND_MINUTES_ENV_VAR]: '' })).toBe(0);
+    expect(resolveTurnaroundMinutes({ [TURNAROUND_MINUTES_ENV_VAR]: '   ' })).toBe(0);
+  });
+
+  it('falls back to the default of 0 for an invalid value', () => {
+    // A malformed config must not take the booking endpoint down; the safe
+    // fallback is the documented default.
+    expect(resolveTurnaroundMinutes({ [TURNAROUND_MINUTES_ENV_VAR]: 'soon' })).toBe(0);
+    expect(resolveTurnaroundMinutes({ [TURNAROUND_MINUTES_ENV_VAR]: '-30' })).toBe(0);
+    expect(resolveTurnaroundMinutes({ [TURNAROUND_MINUTES_ENV_VAR]: '1.5' })).toBe(0);
   });
 });
 

@@ -24,11 +24,12 @@ export type AvailabilitySearch = {
   vehicleTypeId?: string;
   startDate: string;
   endDate: string;
+  pointsToRedeem?: number;
 };
 
 const fetchAvailability = async (
   search: AvailabilitySearch,
-): Promise<{ results: AvailabilityResult[]; totalAvailable: number; totalInFleet: number }> => {
+): Promise<{ results: AvailabilityResult[]; totalAvailable: number; totalInFleet: number; loyaltyRedemptionError?: string | null }> => {
   const params = new URLSearchParams({
     branchId: search.branchId,
     startDate: search.startDate,
@@ -36,6 +37,9 @@ const fetchAvailability = async (
   });
   if (search.dropoffBranchId) params.set('dropoffBranchId', search.dropoffBranchId);
   if (search.vehicleTypeId) params.set('vehicleTypeId', search.vehicleTypeId);
+  if (search.pointsToRedeem && search.pointsToRedeem > 0) {
+    params.set('pointsToRedeem', String(search.pointsToRedeem));
+  }
 
   const response = await fetch(`/api/availability?${params.toString()}`);
   if (!response.ok) {

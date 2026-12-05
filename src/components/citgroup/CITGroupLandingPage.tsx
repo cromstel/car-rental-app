@@ -16,44 +16,42 @@ import { NewsletterSection } from './Newsletter';
  * Sections are ordered: Hero → Booking Widget → Trust → Fleet → How It
  * Works → Why Choose → Showcase → Testimonials → FAQ → Newsletter.
  */
-export const CITGroupLandingPage = () => {
-  return (
-    <main className="flex min-h-screen flex-col bg-[#F5F8FC]">
-      {/* Section 1 – Hero Banner */}
-      <CITGroupHeroBanner />
+export const CITGroupLandingPage = () => (
+  <main className="flex min-h-screen flex-col bg-[#F5F8FC]">
+    {/* Section 1 – Hero Banner */}
+    <CITGroupHeroBanner />
 
-      {/* Section 2 – Booking Search Engine (floats over the hero base) */}
-      <section id="booking" className="relative z-20 -mt-24 scroll-mt-24 pb-24">
-        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-[#E5EAF2] bg-white p-6 shadow-xl sm:p-8">
-            <CITGroupSearchForm onSearch={() => {}} />
-          </div>
+    {/* Section 2 – Booking Search Engine (floats over the hero base) */}
+    <section id="booking" className="relative z-20 -mt-24 scroll-mt-24 pb-24">
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+        <div className="rounded-2xl border border-[#E5EAF2] bg-white p-6 shadow-xl sm:p-8">
+          <CITGroupSearchForm onSearch={() => {}} />
         </div>
-      </section>
+      </div>
+    </section>
 
-      {/* Section 3 – Trust / Service Benefits */}
-      <TrustBenefits />
+    {/* Section 3 – Trust / Service Benefits */}
+    <TrustBenefits />
 
-      {/* Section 4 – Popular Cars / Our Fleet */}
-      <FleetSection />
+    {/* Section 4 – Popular Cars / Our Fleet */}
+    <FleetSection />
 
-      {/* Section 5 – How It Works */}
-      <HowItWorks />
+    {/* Section 5 – How It Works */}
+    <HowItWorks />
 
-      {/* Section 6 – Why Choose CITGROUP */}
-      <WhyChooseUs />
+    {/* Section 6 – Why Choose CITGROUP */}
+    <WhyChooseUs />
 
-      {/* Section 7 – Fleet Showcase */}
-      <Showcase />
+    {/* Section 7 – Fleet Showcase */}
+    <Showcase />
 
-      {/* Section 8 – Customer Testimonials */}
-      <TestimonialsSection />
+    {/* Section 8 – Customer Testimonials */}
+    <TestimonialsSection />
 
-      {/* Section 9 – FAQ */}
-      <CITGroupFAQ />
+    {/* Section 9 – FAQ */}
+    <CITGroupFAQ />
 
-      {/* Section 10 – Newsletter */}
-      <NewsletterSection />
-    </main>
-  );
-};
+    {/* Section 10 – Newsletter */}
+    <NewsletterSection />
+  </main>
+);

@@ -38,6 +38,7 @@
 import { prisma } from '@/lib/db/prisma';
 import { getLogger } from '@/lib/logger';
 import { dispatchNotification } from '@/lib/notifications/dispatcher';
+import { sendPushToCustomer } from '@/lib/notifications/push';
 import { gradeBreachSeverity } from '@/lib/notifications/severity';
 import { sendSms } from '@/lib/notifications/sms';
 
@@ -185,6 +186,23 @@ export const notifyBookingConfirmed = async (bookingId: string): Promise<void> =
         },
       }),
     );
+
+    // Push alongside the email. A confirmation is worth interrupting for:
+    // the customer has just paid for a car, and knowing it is confirmed
+    // while they are still on the booking screen is worth more than
+    // finding an email later. Its own `bestEffort` so a push failure
+    // cannot affect the email above.
+    await bestEffort('booking-confirmation-push', { bookingId }, () =>
+      sendPushToCustomer({
+        customerId: customer.id,
+        template: 'booking-confirmed',
+        data: {
+          bookingId: booking.id,
+          vehicleName: vehicleLabel(vehicle),
+          startDate: formatDate(booking.startDate),
+        },
+      }),
+    );
   });
 };
 
@@ -227,6 +245,22 @@ export const notifyPickupReminder = async (bookingId: string): Promise<void> => 
         },
       }),
     );
+
+    // Push: a pickup reminder is exactly the kind of time-boxed fact a
+    // push is for — the customer is about to travel to the branch, and
+    // the date and place are on their lock screen when they leave.
+    await bestEffort('pickup-reminder-push', { bookingId }, () =>
+      sendPushToCustomer({
+        customerId: customer.id,
+        template: 'pickup-reminder',
+        data: {
+          bookingId: booking.id,
+          vehicleName: vehicleLabel(vehicle),
+          pickupDate: formatDate(booking.startDate),
+          branchName: branch?.name ?? 'our Accra branch',
+        },
+      }),
+    );
   });
 };
 
@@ -259,6 +293,20 @@ export const notifyReturnReminder = async (bookingId: string): Promise<void> => 
           vehicle: vehicleLabel(vehicle),
           returnDate: formatDate(booking.endDate),
           branchName: branch?.name ?? 'our Accra branch',
+        },
+      }),
+    );
+
+    // Push: same reasoning as the pickup reminder — the due date is
+    // time-boxed, and the customer is holding the phone.
+    await bestEffort('return-reminder-push', { bookingId }, () =>
+      sendPushToCustomer({
+        customerId: customer.id,
+        template: 'return-reminder',
+        data: {
+          bookingId: booking.id,
+          vehicleName: vehicleLabel(vehicle),
+          returnDate: formatDate(booking.endDate),
         },
       }),
     );
@@ -317,6 +365,20 @@ export const notifyBookingCancelled = async ({
         },
       }),
     );
+
+    // Push: a cancellation with a refund is a money event, and the
+    // customer has just acted on it — confirming on the lock screen is
+    // reassurance, not noise.
+    await bestEffort('cancellation-confirmation-push', { bookingId }, () =>
+      sendPushToCustomer({
+        customerId: customer.id,
+        template: 'booking-cancelled',
+        data: {
+          bookingId: booking.id,
+          refundAmountGhs,
+        },
+      }),
+    );
   });
 };
 
@@ -362,6 +424,22 @@ export const notifyNoShow = async ({
           vehicle: vehicleLabel(vehicle),
           feeGhs,
           contactNumber: branch?.contactPhone ?? 'the CIT Car Rentals branch',
+        },
+      }),
+    );
+
+    // Push: a no-show fee is a charge the customer did not expect, and
+    // it is contestable — the notice carries the branch's number, and a
+    // push puts it in front of them immediately rather than in an inbox
+    // they may not open for days.
+    await bestEffort('no-show-notice-push', { bookingId }, () =>
+      sendPushToCustomer({
+        customerId: customer.id,
+        template: 'no-show',
+        data: {
+          bookingId: booking.id,
+          vehicleName: vehicleLabel(vehicle),
+          feeGhs,
         },
       }),
     );
@@ -542,6 +620,18 @@ export const notifyLoyaltyTierUp = async ({
         data: { newTier },
       }),
     );
+
+    // Push: a tier-up is good news the customer has been working towards,
+    // and it happens rarely — exactly the shape of a notification worth
+    // interrupting for. It also has no booking to deep-link to, so the
+    // app opens the loyalty screen instead.
+    await bestEffort('loyalty-tier-up-push', { customerId, newTier }, () =>
+      sendPushToCustomer({
+        customerId: customer.id,
+        template: 'loyalty-tier-up',
+        data: { newTier },
+      }),
+    );
   });
 };
 
@@ -677,5 +767,74 @@ export const notifyGeofenceBreach = async ({
         }),
       );
     }
+  });
+};
+
+/**
+ * Corporate accounts are due their quarterly review (PRD §6.6,
+ * TODO-CHECKLIST.md §6: "Quarterly review job/reminder for
+ * Finance/Billing Admin to review all corporate accounts").
+ *
+ * **Who is told.** The Finance/Billing Admin — the role that owns
+ * corporate billing and the credit limit (FINANCE_ADMIN, plus ADMIN).
+ * The recipients are enumerated by querying `User` for those roles, the
+ * same mechanism `notifyGeofenceBreach` uses to find admins: the role
+ * filter is done in the query rather than in code, so a customer's email
+ * address is never handed to another party.
+ *
+ * **The customer is NOT told.** A due review is CIT's own housekeeping,
+ * not a complaint about the account — the account is not delinquent, and
+ * an email to a company saying "your account is overdue for review" would
+ * read as an accusation.
+ *
+ * **Best-effort, like every other notification here.** The whole body —
+ * the recipient lookup and the sends — is inside `guarded`, so a provider
+ * outage or a database blip cannot reject out of `notifyX()` and into the
+ * calling route.
+ */
+export const notifyCorporateReviewDue = async ({
+  dueCount,
+  companyNames,
+  oldestLastReviewedAt,
+  reviewIntervalDays,
+}: {
+  dueCount: number;
+  companyNames: string[];
+  oldestLastReviewedAt?: Date | null;
+  reviewIntervalDays: number;
+}): Promise<void> => {
+  await guarded('corporate-review-due', { dueCount }, async () => {
+    if (dueCount <= 0) return;
+
+    // The same role filter as `notifyGeofenceBreach`: done in the query,
+    // not in code, so no customer address is ever exposed here.
+    const recipients = await prisma.user.findMany({
+      where: { role: { in: ['FINANCE_ADMIN', 'ADMIN'] }, active: true },
+      select: { email: true, fullName: true },
+    });
+
+    if (recipients.length === 0) {
+      log.warn({ dueCount }, 'Corporate review notification skipped — no active finance admin');
+      return;
+    }
+
+    const data = {
+      dueCount,
+      companyNames,
+      oldestLastReviewedAt: oldestLastReviewedAt ? formatDate(oldestLastReviewedAt) : undefined,
+      reviewIntervalDays,
+    };
+
+    await Promise.all(
+      recipients.map((recipient) =>
+        bestEffort('corporate-review-due', { dueCount, recipient: recipient.email }, () =>
+          dispatchNotification({
+            recipientEmail: recipient.email,
+            template: 'corporate-review-due',
+            data,
+          }),
+        ),
+      ),
+    );
   });
 };

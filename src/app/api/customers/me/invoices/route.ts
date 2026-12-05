@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/db/prisma';
 import { getCustomerSession } from '@/lib/auth/require-customer-session';
 import { isInvoiceOverdue } from '@/lib/payments/invoice';
+import { legacyInvoiceLines } from '@/lib/payments/invoice-lines';
 import { paginationQuerySchema } from '@/types/common';
 
 /**
@@ -50,6 +51,8 @@ export const GET = async (request: NextRequest) => {
         corporateProfile: {
           select: { id: true, companyName: true, tin: true, invoiceSuspended: true },
         },
+        // The itemised breakdown behind each total — TODO-CHECKLIST.md §4.
+        lineItems: { orderBy: { position: 'asc' } },
       },
     }),
     prisma.invoice.count({ where }),
@@ -60,6 +63,13 @@ export const GET = async (request: NextRequest) => {
     invoices: invoices.map((invoice) => ({
       ...invoice,
       overdue: isInvoiceOverdue(invoice, now),
+      // An invoice issued before line-item storage existed has no stored
+      // breakdown, and its historical lines are NOT fabricated: it renders
+      // as a single aggregate line equal to its total.
+      lineItems:
+        invoice.lineItems.length > 0
+          ? invoice.lineItems
+          : legacyInvoiceLines(Number(invoice.amountGhs)),
     })),
     total,
     page,

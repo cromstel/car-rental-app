@@ -37,7 +37,9 @@ export type DiditSessionResult = {
   status: string;
 };
 
-export const createDiditSession = async (input: CreateDiditSessionInput): Promise<DiditSessionResult> => {
+export const createDiditSession = async (
+  input: CreateDiditSessionInput,
+): Promise<DiditSessionResult> => {
   const config = getDiditConfig();
 
   const response = await fetch(`${config.verificationBaseUrl}/v3/session/`, {
@@ -70,7 +72,9 @@ export const createDiditSession = async (input: CreateDiditSessionInput): Promis
   };
 };
 
-export const getDiditSessionDecision = async (sessionId: string) => {
+export const getDiditSessionDecision = async (
+  sessionId: string,
+): Promise<Record<string, unknown>> => {
   const config = getDiditConfig();
 
   const response = await fetch(`${config.verificationBaseUrl}/v3/session/${sessionId}/decision/`, {
@@ -85,14 +89,19 @@ export const getDiditSessionDecision = async (sessionId: string) => {
     throw new Error(`Didit session decision check failed: ${response.status} ${errorText}`);
   }
 
-  return await response.json();
+  const data = (await response.json()) as Record<string, unknown>;
+  return data;
 };
 
 // ==========================================
 // Standalone Verification APIs
 // ==========================================
 
-export const verifyIdDocument = async (formData: FormData, saveApiRequest = true, vendorData?: string) => {
+export const verifyIdDocument = async (
+  formData: FormData,
+  saveApiRequest = true,
+  vendorData?: string,
+): Promise<Record<string, unknown>> => {
   const config = getDiditConfig();
   if (saveApiRequest !== undefined) {
     formData.append('save_api_request', String(saveApiRequest));
@@ -114,10 +123,15 @@ export const verifyIdDocument = async (formData: FormData, saveApiRequest = true
     throw new Error(`Didit ID Verification failed: ${response.status} ${errText}`);
   }
 
-  return await response.json();
+  const data = (await response.json()) as Record<string, unknown>;
+  return data;
 };
 
-export const verifyProofOfAddress = async (formData: FormData, saveApiRequest = true, vendorData?: string) => {
+export const verifyProofOfAddress = async (
+  formData: FormData,
+  saveApiRequest = true,
+  vendorData?: string,
+): Promise<Record<string, unknown>> => {
   const config = getDiditConfig();
   if (saveApiRequest !== undefined) {
     formData.append('save_api_request', String(saveApiRequest));
@@ -139,10 +153,13 @@ export const verifyProofOfAddress = async (formData: FormData, saveApiRequest = 
     throw new Error(`Didit POA Verification failed: ${response.status} ${errText}`);
   }
 
-  return await response.json();
+  const data = (await response.json()) as Record<string, unknown>;
+  return data;
 };
 
-export const verifyDatabaseValidation = async (payload: Record<string, any>) => {
+export const verifyDatabaseValidation = async (
+  payload: Record<string, unknown>,
+): Promise<Record<string, unknown>> => {
   const config = getDiditConfig();
   const response = await fetch(`${config.verificationBaseUrl}/v3/database-validation/`, {
     method: 'POST',
@@ -158,10 +175,11 @@ export const verifyDatabaseValidation = async (payload: Record<string, any>) => 
     throw new Error(`Didit Database Validation failed: ${response.status} ${errText}`);
   }
 
-  return await response.json();
+  const data = (await response.json()) as Record<string, unknown>;
+  return data;
 };
 
-export const verifyDocumentAI = async (formData: FormData) => {
+export const verifyDocumentAI = async (formData: FormData): Promise<Record<string, unknown>> => {
   const config = getDiditConfig();
   const response = await fetch(`${config.verificationBaseUrl}/v3/document-ai/`, {
     method: 'POST',
@@ -176,10 +194,13 @@ export const verifyDocumentAI = async (formData: FormData) => {
     throw new Error(`Didit Document AI failed: ${response.status} ${errText}`);
   }
 
-  return await response.json();
+  const data = (await response.json()) as Record<string, unknown>;
+  return data;
 };
 
-export const verifyPassiveLiveness = async (formData: FormData) => {
+export const verifyPassiveLiveness = async (
+  formData: FormData,
+): Promise<Record<string, unknown>> => {
   const config = getDiditConfig();
   const response = await fetch(`${config.verificationBaseUrl}/v3/passive-liveness/`, {
     method: 'POST',
@@ -194,10 +215,11 @@ export const verifyPassiveLiveness = async (formData: FormData) => {
     throw new Error(`Didit Passive Liveness failed: ${response.status} ${errText}`);
   }
 
-  return await response.json();
+  const data = (await response.json()) as Record<string, unknown>;
+  return data;
 };
 
-export const verifyFaceMatch = async (formData: FormData) => {
+export const verifyFaceMatch = async (formData: FormData): Promise<Record<string, unknown>> => {
   const config = getDiditConfig();
   const response = await fetch(`${config.verificationBaseUrl}/v3/face-match/`, {
     method: 'POST',
@@ -212,10 +234,11 @@ export const verifyFaceMatch = async (formData: FormData) => {
     throw new Error(`Didit Face Match failed: ${response.status} ${errText}`);
   }
 
-  return await response.json();
+  const data = (await response.json()) as Record<string, unknown>;
+  return data;
 };
 
-export const verifyFaceSearch = async (formData: FormData) => {
+export const verifyFaceSearch = async (formData: FormData): Promise<Record<string, unknown>> => {
   const config = getDiditConfig();
   const response = await fetch(`${config.verificationBaseUrl}/v3/face-search/`, {
     method: 'POST',
@@ -230,10 +253,11 @@ export const verifyFaceSearch = async (formData: FormData) => {
     throw new Error(`Didit Face Search failed: ${response.status} ${errText}`);
   }
 
-  return await response.json();
+  const data = (await response.json()) as Record<string, unknown>;
+  return data;
 };
 
-export const verifyAgeEstimation = async (formData: FormData) => {
+export const verifyAgeEstimation = async (formData: FormData): Promise<Record<string, unknown>> => {
   const config = getDiditConfig();
   const response = await fetch(`${config.verificationBaseUrl}/v3/age-estimation/`, {
     method: 'POST',
@@ -248,7 +272,8 @@ export const verifyAgeEstimation = async (formData: FormData) => {
     throw new Error(`Didit Age Estimation failed: ${response.status} ${errText}`);
   }
 
-  return await response.json();
+  const data = (await response.json()) as Record<string, unknown>;
+  return data;
 };
 
 export const verifyAML = async (payload: {
@@ -259,7 +284,7 @@ export const verifyAML = async (payload: {
   document_number?: string;
   include_adverse_media?: boolean;
   include_ongoing_monitoring?: boolean;
-}) => {
+}): Promise<Record<string, unknown>> => {
   const config = getDiditConfig();
   const response = await fetch(`${config.verificationBaseUrl}/v3/aml/`, {
     method: 'POST',
@@ -275,7 +300,8 @@ export const verifyAML = async (payload: {
     throw new Error(`Didit AML screening failed: ${response.status} ${errText}`);
   }
 
-  return await response.json();
+  const data = (await response.json()) as Record<string, unknown>;
+  return data;
 };
 
 export const kybSearch = async (payload: {
@@ -286,8 +312,8 @@ export const kybSearch = async (payload: {
   search_type?: 'contains';
   webhook_url?: string;
   vendor_data?: string;
-  metadata?: Record<string, any>;
-}) => {
+  metadata?: Record<string, unknown>;
+}): Promise<Record<string, unknown>> => {
   const config = getDiditConfig();
   const response = await fetch(`${config.verificationBaseUrl}/v3/kyb/search/`, {
     method: 'POST',
@@ -303,15 +329,16 @@ export const kybSearch = async (payload: {
     throw new Error(`Didit KYB Search failed: ${response.status} ${errText}`);
   }
 
-  return await response.json();
+  const data = (await response.json()) as Record<string, unknown>;
+  return data;
 };
 
 export const kybSelect = async (payload: {
   kyb_response_id: string;
   save_api_request?: boolean;
   vendor_data?: string;
-  metadata?: Record<string, any>;
-}) => {
+  metadata?: Record<string, unknown>;
+}): Promise<Record<string, unknown>> => {
   const config = getDiditConfig();
   const response = await fetch(`${config.verificationBaseUrl}/v3/kyb/select/`, {
     method: 'POST',
@@ -327,15 +354,16 @@ export const kybSelect = async (payload: {
     throw new Error(`Didit KYB Select failed: ${response.status} ${errText}`);
   }
 
-  return await response.json();
+  const data = (await response.json()) as Record<string, unknown>;
+  return data;
 };
 
 export const kybShareholders = async (payload: {
   kyb_response_id: string;
   save_api_request?: boolean;
   vendor_data?: string;
-  metadata?: Record<string, any>;
-}) => {
+  metadata?: Record<string, unknown>;
+}): Promise<Record<string, unknown>> => {
   const config = getDiditConfig();
   const response = await fetch(`${config.verificationBaseUrl}/v3/kyb/shareholders/`, {
     method: 'POST',
@@ -351,15 +379,16 @@ export const kybShareholders = async (payload: {
     throw new Error(`Didit KYB Shareholders failed: ${response.status} ${errText}`);
   }
 
-  return await response.json();
+  const data = (await response.json()) as Record<string, unknown>;
+  return data;
 };
 
 export const kybUbo = async (payload: {
   kyb_response_id: string;
   save_api_request?: boolean;
   vendor_data?: string;
-  metadata?: Record<string, any>;
-}) => {
+  metadata?: Record<string, unknown>;
+}): Promise<Record<string, unknown>> => {
   const config = getDiditConfig();
   const response = await fetch(`${config.verificationBaseUrl}/v3/kyb/ubo/`, {
     method: 'POST',
@@ -375,10 +404,11 @@ export const kybUbo = async (payload: {
     throw new Error(`Didit KYB UBO failed: ${response.status} ${errText}`);
   }
 
-  return await response.json();
+  const data = (await response.json()) as Record<string, unknown>;
+  return data;
 };
 
-export const sendEmailOtp = async (email: string) => {
+export const sendEmailOtp = async (email: string): Promise<Record<string, unknown>> => {
   const config = getDiditConfig();
   const response = await fetch(`${config.verificationBaseUrl}/v3/email/send/`, {
     method: 'POST',
@@ -394,10 +424,14 @@ export const sendEmailOtp = async (email: string) => {
     throw new Error(`Didit Send Email OTP failed: ${response.status} ${errText}`);
   }
 
-  return await response.json();
+  const data = (await response.json()) as Record<string, unknown>;
+  return data;
 };
 
-export const checkEmailOtp = async (email: string, code: string) => {
+export const checkEmailOtp = async (
+  email: string,
+  code: string,
+): Promise<Record<string, unknown>> => {
   const config = getDiditConfig();
   const response = await fetch(`${config.verificationBaseUrl}/v3/email/check/`, {
     method: 'POST',
@@ -413,10 +447,14 @@ export const checkEmailOtp = async (email: string, code: string) => {
     throw new Error(`Didit Check Email OTP failed: ${response.status} ${errText}`);
   }
 
-  return await response.json();
+  const data = (await response.json()) as Record<string, unknown>;
+  return data;
 };
 
-export const sendPhoneOtp = async (phone: string, channel: string = 'sms') => {
+export const sendPhoneOtp = async (
+  phone: string,
+  channel = 'sms',
+): Promise<Record<string, unknown>> => {
   const config = getDiditConfig();
   const response = await fetch(`${config.verificationBaseUrl}/v3/phone/send/`, {
     method: 'POST',
@@ -432,10 +470,14 @@ export const sendPhoneOtp = async (phone: string, channel: string = 'sms') => {
     throw new Error(`Didit Send Phone OTP failed: ${response.status} ${errText}`);
   }
 
-  return await response.json();
+  const data = (await response.json()) as Record<string, unknown>;
+  return data;
 };
 
-export const checkPhoneOtp = async (phone: string, code: string) => {
+export const checkPhoneOtp = async (
+  phone: string,
+  code: string,
+): Promise<Record<string, unknown>> => {
   const config = getDiditConfig();
   const response = await fetch(`${config.verificationBaseUrl}/v3/phone/check/`, {
     method: 'POST',
@@ -451,15 +493,16 @@ export const checkPhoneOtp = async (phone: string, code: string) => {
     throw new Error(`Didit Check Phone OTP failed: ${response.status} ${errText}`);
   }
 
-  return await response.json();
+  const data = (await response.json()) as Record<string, unknown>;
+  return data;
 };
 
 export const checkBankAccount = async (payload: {
   country: string;
-  account: Record<string, any>;
-  holder: Record<string, any>;
+  account: Record<string, unknown>;
+  holder: Record<string, unknown>;
   vendor_data?: string;
-}) => {
+}): Promise<Record<string, unknown>> => {
   const config = getDiditConfig();
   const response = await fetch(`${config.verificationBaseUrl}/v3/bank/account-check/`, {
     method: 'POST',
@@ -475,47 +518,62 @@ export const checkBankAccount = async (payload: {
     throw new Error(`Didit Bank Account Check failed: ${response.status} ${errText}`);
   }
 
-  return await response.json();
+  const data = (await response.json()) as Record<string, unknown>;
+  return data;
 };
 
-export const getMessagesConversations = async (status?: string, assignee?: string) => {
+export const getMessagesConversations = async (
+  status?: string,
+  assignee?: string,
+): Promise<Record<string, unknown>> => {
   const config = getDiditConfig();
   const params = new URLSearchParams();
   if (status) params.append('status', status);
   if (assignee) params.append('assignee', assignee);
 
-  const response = await fetch(`${config.verificationBaseUrl}/v3/messages/conversations/?${params.toString()}`, {
-    method: 'GET',
-    headers: {
-      'x-api-key': config.apiKey,
+  const response = await fetch(
+    `${config.verificationBaseUrl}/v3/messages/conversations/?${params.toString()}`,
+    {
+      method: 'GET',
+      headers: {
+        'x-api-key': config.apiKey,
+      },
     },
-  });
+  );
 
   if (!response.ok) {
     const errText = await response.text();
     throw new Error(`Didit Get Conversations failed: ${response.status} ${errText}`);
   }
 
-  return await response.json();
+  const data = (await response.json()) as Record<string, unknown>;
+  return data;
 };
 
-export const updateMessageConversation = async (conversationId: string, payload: Record<string, any>) => {
+export const updateMessageConversation = async (
+  conversationId: string,
+  payload: Record<string, unknown>,
+): Promise<Record<string, unknown>> => {
   const config = getDiditConfig();
-  const response = await fetch(`${config.verificationBaseUrl}/v3/messages/conversations/${conversationId}/`, {
-    method: 'PATCH',
-    headers: {
-      'x-api-key': config.apiKey,
-      'Content-Type': 'application/json',
+  const response = await fetch(
+    `${config.verificationBaseUrl}/v3/messages/conversations/${conversationId}/`,
+    {
+      method: 'PATCH',
+      headers: {
+        'x-api-key': config.apiKey,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
     },
-    body: JSON.stringify(payload),
-  });
+  );
 
   if (!response.ok) {
     const errText = await response.text();
     throw new Error(`Didit Update Conversation failed: ${response.status} ${errText}`);
   }
 
-  return await response.json();
+  const data = (await response.json()) as Record<string, unknown>;
+  return data;
 };
 
 export const verifyDiditWebhookSignature = (
@@ -526,7 +584,7 @@ export const verifyDiditWebhookSignature = (
   if (!signatureHeader || !timestampHeader) return false;
 
   const timestamp = Number(timestampHeader);
-  if (isNaN(timestamp)) return false;
+  if (Number.isNaN(timestamp)) return false;
 
   const now = Math.floor(Date.now() / 1000);
   if (Math.abs(now - timestamp) > 300) {

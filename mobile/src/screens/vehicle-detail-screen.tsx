@@ -2,14 +2,17 @@ import { useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Switch, View } from 'react-native';
 
+import { ThemedText } from '@/components/themed-text';
 import { DetailLine } from '@/components/ui/detail-line';
 import { Button } from '@/components/ui/button';
 import { ErrorState, LoadingState } from '@/components/ui/screen-state';
 import { SelectField } from '@/components/ui/select-field';
+import { TextField } from '@/components/ui/text-field';
 import { useTheme } from '@/hooks/use-theme';
-import { useAvailability, useCreateBooking, type AvailabilityParams } from '@/hooks/use-api';
+import { useAvailability, useCreateBooking, useLoyalty, type AvailabilityParams } from '@/hooks/use-api';
 import { BookingRefusedError } from '@/lib/api/client';
 import { ghs, shortDate } from '@shared/format';
+import { calculateRedemptionDiscountGhs, validatePointsRedemption } from '@shared/loyalty';
 
 /**
  * Vehicle detail + booking confirmation.
@@ -47,11 +50,22 @@ export const VehicleDetailScreen = () => {
 
   const availability = useAvailability(search);
   const createBooking = useCreateBooking();
+  const loyaltyQuery = useLoyalty();
 
   const [childSeat, setChildSeat] = useState(false);
   const [additionalDriver, setAdditionalDriver] = useState(false);
   const [insuranceUpgrade, setInsuranceUpgrade] = useState(false);
+  const [gpsConsent, setGpsConsent] = useState(false);
+  const [pointsInput, setPointsInput] = useState('0');
   const [paymentMethod, setPaymentMethod] = useState<'CARD' | 'MOMO' | 'CASH'>('CARD');
+
+  const pointsBalance = loyaltyQuery.data?.loyalty.pointsBalance ?? 0;
+  const parsedPoints = parseInt(pointsInput, 10) || 0;
+  const match = availability.data?.results.find((r) => r.vehicle.id === params.vehicleId);
+  const subtotal = match?.quote.subtotalGhs ?? 0;
+
+  const redemptionValidation = validatePointsRedemption(parsedPoints, pointsBalance, subtotal);
+  const loyaltyDiscount = redemptionValidation.valid ? redemptionValidation.discountGhs : 0;
 
   if (!search) {
     return (
@@ -68,7 +82,6 @@ export const VehicleDetailScreen = () => {
     );
   }
 
-  const match = availability.data?.results.find((r) => r.vehicle.id === params.vehicleId);
   if (!match) {
     return (
       <ErrorState
@@ -94,6 +107,8 @@ export const VehicleDetailScreen = () => {
         endDate: new Date(search.endDate),
         addOns: { childSeat, additionalDriver, insuranceUpgrade },
         paymentMethod,
+        pointsToRedeem: redemptionValidation.valid ? parsedPoints : 0,
+        gpsTrackingConsent: gpsConsent,
       },
       {
         onSuccess: ({ booking }) => {
@@ -148,11 +163,30 @@ export const VehicleDetailScreen = () => {
         ))}
 
         <View style={[styles.total, { borderTopColor: theme.border }]}>
-          <DetailLine label="Total" value={ghs(quote.totalGhs)} bold />
+          <DetailLine label="Total" value={ghs(Math.max(0, quote.totalGhs - loyaltyDiscount))} bold />
           <DetailLine label="Refundable deposit" value={ghs(quote.depositGhs)} />
-          <DetailLine label="Due at booking" value={ghs(quote.totalDueAtBookingGhs)} bold />
+          <DetailLine label="Due at booking" value={ghs(Math.max(0, quote.totalDueAtBookingGhs - loyaltyDiscount))} bold />
         </View>
       </View>
+
+      {pointsBalance > 0 ? (
+        <View style={[styles.card, { borderColor: theme.border }]}>
+          <ThemedText type="smallBold">Loyalty Points Redemption</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            You have {pointsBalance.toLocaleString()} points available (1 pt = GHS 0.05). Max 50% of subtotal.
+          </ThemedText>
+          <TextField
+            label="Points to redeem"
+            keyboardType="numeric"
+            value={pointsInput}
+            onChangeText={setPointsInput}
+            error={!redemptionValidation.valid && parsedPoints > 0 ? redemptionValidation.error : undefined}
+          />
+          {loyaltyDiscount > 0 ? (
+            <DetailLine label="Loyalty discount" value={`− ${ghs(loyaltyDiscount)}`} />
+          ) : null}
+        </View>
+      ) : null}
 
       <ThemedText type="subtitle">Extras</ThemedText>
       <Toggle label="Child seat" value={childSeat} onChange={setChildSeat} />
@@ -165,6 +199,16 @@ export const VehicleDetailScreen = () => {
       <ThemedText type="small" themeColor="textSecondary">
         Extras are recorded on the booking and settled with the branch — they are not included in
         the total above.
+      </ThemedText>
+
+      <ThemedText type="subtitle">GPS Tracking Consent (Act 843)</ThemedText>
+      <Toggle
+        label="I consent to real-time GPS tracking"
+        value={gpsConsent}
+        onChange={setGpsConsent}
+      />
+      <ThemedText type="small" themeColor="textSecondary">
+        Required to view live vehicle location during your rental.
       </ThemedText>
 
       <SelectField

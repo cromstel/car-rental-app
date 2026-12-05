@@ -1,0 +1,91 @@
+name: Scheduled sweeps
+
+# Drives the idempotent sweep endpoints over HTTP on a schedule.
+#
+# WHY GITHUB ACTIONS AND NOT AN IN-PROCESS TIMER OR VERCEL CRON:
+# the repo's own docs do not pin a hosting platform. README.md says
+# "npm run build && npm start" on any host, and SETUP.md says "Deploy to
+# your hosting (Vercel, AWS, Railway, etc.)" — i.e. the deployment target
+# is deliberately left open, so a platform-specific scheduler (vercel.json,
+# railway.json, Procfile, docker-compose) would be a guess. GitHub Actions
+# needs no hosting assumption at all: it runs on GitHub's runners and
+# calls the app over the internet. If the app is NOT reachable from a
+# public runner (e.g. a local/dev database), switch this workflow to a
+# self-hosted runner on the same network — the calls below are unchanged.
+#
+# Every endpoint it calls is idempotent by design (see the doc-comments in
+# each route under src/app/api/), so a missed or retried run is safe.
+#
+# AUTHENTICATION: the sweeps are staff-role-gated for humans, but a cron
+# cannot hold a session. The workflow therefore sends CRON_SECRET as a
+# Bearer token, which the server checks against a FIXED ALLOWLIST of sweep
+# routes only (src/lib/auth/cron-auth.ts) — the secret cannot be used on
+# any other route. CRON_SECRET must be set as a repository variable
+# (Settings > Secrets and variables > Actions > Variables), and must match
+# the value in the app's environment. APP_BASE_URL is the app's public
+# origin, e.g. https://booking.example.com (defaults to http://localhost:3030
+# for a self-hosted runner driving a local dev server).
+
+on:
+  schedule:
+    # Booking pickup/return reminders — every 30 minutes. The reminder
+    # windows are 24h lead / 24h stale, so 30min granularity cannot miss
+    # a window and cannot double-send (the stamp makes it idempotent).
+    - cron: '*/30 * * * *'
+    # Invoice overdue sweep — hourly. An invoice becomes overdue at the
+    # end of its due date, so hourly is finer than the state change.
+    - cron: '7 * * * *'
+    # No-show detection — every 15 minutes. The grace window is 2h past
+    # scheduled pickup, so 15min keeps the marking close to the lapse.
+    - cron: '*/15 * * * *'
+    # Licence expiry re-verification sweep — daily at 06:00 UTC (Ghana is
+    # GMT+0, so this is 06:00 local).
+    - cron: '0 6 * * *'
+    # Quarterly corporate account review — daily at 07:00 UTC. The route
+    # itself decides which accounts are due (lastReviewedAt null or older
+    # than 90 days), so running it daily just means the reminder is never
+    # late by more than a day.
+    - cron: '0 7 * * *'
+  workflow_dispatch: # manual trigger from the Actions tab
+
+jobs:
+  sweeps:
+    runs-on: ubuntu-latest
+    env:
+      APP_BASE_URL: ${{ vars.APP_BASE_URL || 'http://localhost:3030' }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      - name: Booking reminders (pickup/return)
+        if: github.event_name == 'schedule' && github.event.schedule == '*/30 * * * *' || github.event_name == 'workflow_dispatch'
+        run: |
+          curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" \
+            -H 'Content-Type: application/json' -d '{}' \
+            "$APP_BASE_URL/api/bookings/reminders"
+
+      - name: Invoice overdue sweep
+        if: github.event_name == 'schedule' && github.event.schedule == '7 * * * *' || github.event_name == 'workflow_dispatch'
+        run: |
+          curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" \
+            -H 'Content-Type: application/json' -d '{}' \
+            "$APP_BASE_URL/api/invoices/reminders"
+
+      - name: No-show sweep
+        if: github.event_name == 'schedule' && github.event.schedule == '*/15 * * * *' || github.event_name == 'workflow_dispatch'
+        run: |
+          curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" \
+            -H 'Content-Type: application/json' -d '{}' \
+            "$APP_BASE_URL/api/bookings/no-shows"
+
+      - name: Licence expiry sweep
+        if: github.event_name == 'schedule' && github.event.schedule == '0 6 * * *' || github.event_name == 'workflow_dispatch'
+        run: |
+          curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" \
+            -H 'Content-Type: application/json' -d '{}' \
+            "$APP_BASE_URL/api/verifications/expiry-sweep"
+
+      - name: Quarterly corporate review
+        if: github.event_name == 'schedule' && github.event.schedule == '0 7 * * *' || github.event_name == 'workflow_dispatch'
+        run: |
+          curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" \
+            -H 'Content-Type: application/json' -d '{}' \
+            "$APP_BASE_URL/api/corporate-accounts/review"

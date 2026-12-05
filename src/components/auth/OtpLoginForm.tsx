@@ -26,12 +26,15 @@ export const OtpLoginForm = () => {
 
   // Resend countdown timer
   useEffect(() => {
+    let timer: NodeJS.Timeout | undefined;
     if (resendCooldown > 0) {
-      const timer = setInterval(() => {
+      timer = setInterval(() => {
         setResendCooldown((prev) => prev - 1);
       }, 1000);
-      return () => clearInterval(timer);
     }
+    return () => {
+      if (timer) clearInterval(timer);
+    };
   }, [resendCooldown]);
 
   const handleSend = async () => {
@@ -103,9 +106,7 @@ export const OtpLoginForm = () => {
             transition={{ duration: 0.4, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col gap-4"
           >
-            <Label className="block mb-2">
-              Enter the 6-digit code
-            </Label>
+            <Label className="block mb-2">Enter the 6-digit code</Label>
             <OtpInput
               value={otp}
               onChange={setOtp}

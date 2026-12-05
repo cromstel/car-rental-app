@@ -12,7 +12,8 @@
       "deploymentTarget": "16.4",
       "infoPlist": {
         "NSCameraUsageDescription": "We use the camera to capture your selfie and ID document for identity verification.",
-        "NSLocationWhenInUseUsageDescription": "We use your location to show your rental vehicle on the map and to tell our team where you are if you raise an emergency alert."
+        "NSLocationWhenInUseUsageDescription": "We use your location to show your rental vehicle on the map and to tell our team where you are if you raise an emergency alert.",
+        "UIBackgroundModes": ["remote-notification"]
       }
     },
     "android": {
@@ -28,7 +29,8 @@
       "permissions": [
         "CAMERA",
         "ACCESS_FINE_LOCATION",
-        "ACCESS_COARSE_LOCATION"
+        "ACCESS_COARSE_LOCATION",
+        "POST_NOTIFICATIONS"
       ],
       "config": {
         "googleMaps": {
@@ -61,6 +63,14 @@
         "expo-location",
         {
           "locationWhenInUsePermission": "We use your location to show your rental vehicle on the map and to tell our team where you are if you raise an emergency alert."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#208AEF",
+          "defaultChannel": "bookings",
+          "enableBackgroundRemoteNotifications": true
         }
       ]
     ],

@@ -185,6 +185,7 @@ const main = async () => {
         baseAmountGhs: 500,
         depositGhs: 200,
         totalGhs: 500,
+        gpsConsentAcceptedAt: new Date(),
       },
     });
 

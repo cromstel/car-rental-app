@@ -1,6 +1,8 @@
 'use client';
 
+import { Fragment, useState } from 'react';
 import { toast } from 'sonner';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { InvoiceLineItems } from '@/components/invoices/InvoiceLineItems';
 import { useInvoices, useUpdateInvoice, type Invoice } from '@/hooks/useInvoices';
 import { ghs, shortDate } from '@/lib/format';
 
@@ -27,6 +30,10 @@ import { ghs, shortDate } from '@/lib/format';
 export const InvoicesPanel = () => {
   const { data, isLoading } = useInvoices();
   const updateInvoice = useUpdateInvoice();
+  // Which invoice's breakdown is expanded — Finance/Billing Admin needs to
+  // see the individual lines (each levy is remitted on its own) without
+  // a separate screen for it.
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const markPaid = (invoice: Invoice) =>
     updateInvoice.mutate(
@@ -113,47 +120,77 @@ export const InvoicesPanel = () => {
               </TableCell>
             </TableRow>
           )}
-          {data?.invoices.map((invoice) => (
-            <TableRow key={invoice.id}>
-              <TableCell className="font-medium">{invoice.corporateProfile.companyName}</TableCell>
-              <TableCell>{ghs(invoice.amountGhs)}</TableCell>
-              <TableCell className="text-sm text-muted-foreground">
-                {shortDate(invoice.createdAt)}
-              </TableCell>
-              <TableCell className="text-sm">{shortDate(invoice.dueDate)}</TableCell>
-              <TableCell>
-                {invoice.status === 'PAID' ? (
-                  <Badge variant="success">Paid</Badge>
-                ) : (
-                  <Badge variant={invoice.overdue ? 'destructive' : 'warning'}>
-                    {invoice.overdue ? 'Overdue' : 'Issued'}
-                  </Badge>
+          {data?.invoices.map((invoice) => {
+            const isExpanded = expandedId === invoice.id;
+            return (
+              <Fragment key={invoice.id}>
+                <TableRow>
+                  <TableCell className="font-medium">
+                    {invoice.corporateProfile.companyName}
+                  </TableCell>
+                  <TableCell>{ghs(invoice.amountGhs)}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {shortDate(invoice.createdAt)}
+                  </TableCell>
+                  <TableCell className="text-sm">{shortDate(invoice.dueDate)}</TableCell>
+                  <TableCell>
+                    {invoice.status === 'PAID' ? (
+                      <Badge variant="success">Paid</Badge>
+                    ) : (
+                      <Badge variant={invoice.overdue ? 'destructive' : 'warning'}>
+                        {invoice.overdue ? 'Overdue' : 'Issued'}
+                      </Badge>
+                    )}
+                  </TableCell>
+                  <TableCell className="flex gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-expanded={isExpanded}
+                      aria-label={isExpanded ? 'Hide breakdown' : 'Show breakdown'}
+                      onClick={() => setExpandedId(isExpanded ? null : invoice.id)}
+                    >
+                      {isExpanded ? (
+                        <ChevronUp className="h-4 w-4" />
+                      ) : (
+                        <ChevronDown className="h-4 w-4" />
+                      )}
+                    </Button>
+                    {invoice.status !== 'PAID' && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={updateInvoice.isPending}
+                        onClick={() => markPaid(invoice)}
+                      >
+                        Mark paid
+                      </Button>
+                    )}
+                    {invoice.corporateProfile.invoiceSuspended && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={updateInvoice.isPending}
+                        onClick={() => clearSuspension(invoice)}
+                      >
+                        Clear suspension
+                      </Button>
+                    )}
+                  </TableCell>
+                </TableRow>
+                {isExpanded && (
+                  <TableRow>
+                    <TableCell colSpan={6} className="bg-muted/20">
+                      <InvoiceLineItems
+                        lineItems={invoice.lineItems}
+                        amountGhs={invoice.amountGhs}
+                      />
+                    </TableCell>
+                  </TableRow>
                 )}
-              </TableCell>
-              <TableCell className="flex gap-1">
-                {invoice.status !== 'PAID' && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={updateInvoice.isPending}
-                    onClick={() => markPaid(invoice)}
-                  >
-                    Mark paid
-                  </Button>
-                )}
-                {invoice.corporateProfile.invoiceSuspended && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={updateInvoice.isPending}
-                    onClick={() => clearSuspension(invoice)}
-                  >
-                    Clear suspension
-                  </Button>
-                )}
-              </TableCell>
-            </TableRow>
-          ))}
+              </Fragment>
+            );
+          })}
         </TableBody>
       </Table>
     </div>

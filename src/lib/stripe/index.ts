@@ -1,15 +1,35 @@
 import crypto from 'node:crypto';
 
 /**
- * Stripe integration — optional payment gateway (PRD / payment extensibility).
+ * ============================================================================
+ * NOT WIRED INTO ANY ROUTE — RETAINED AS AN OPTIONAL ALTERNATIVE GATEWAY.
+ * ============================================================================
+ *
+ * Nothing in this repository imports this module: no API route, no server
+ * action, no script, no test. The `stripe` npm package is NOT a dependency
+ * either — the calls below hand-roll the Stripe REST API with `fetch`.
+ *
+ * The live payment gateway is PAYSTACK (src/lib/paystack/index.ts, verified
+ * by src/app/api/payments/paystack/webhook/route.ts). TODO-CHECKLIST.md does
+ * not list Stripe as a requirement anywhere, and no checkout flow should be
+ * changed to use it.
+ *
+ * It is kept, rather than deleted, because "the vendor we might switch to
+ * later" is a real possibility and a ~150-line hand-written client is
+ * cheaper to keep than to rebuild. But treat it as DEAD CODE until someone
+ * deliberately wires it: if you are reading this while debugging a payment,
+ * this file is not your problem — look at the Paystack path instead.
+ *
+ * The corresponding env vars (STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET) are
+ * registered as `optional` in src/lib/env/registry.ts precisely because
+ * nothing here needs them to be set.
+ *
  * Server-side only — STRIPE_SECRET_KEY never reaches the client.
  */
 
 const STRIPE_BASE_URL = 'https://api.stripe.com/v1';
 
-const getSecretKey = (): string | null => {
-  return process.env.STRIPE_SECRET_KEY ?? null;
-};
+const getSecretKey = (): string | null => process.env.STRIPE_SECRET_KEY ?? null;
 
 export type InitializeStripeInput = {
   email: string;
@@ -43,14 +63,20 @@ export const initializeStripeCheckout = async (
   params.append('cancel_url', input.cancelUrl);
   params.append('payment_method_types[0]', 'card');
   params.append('line_items[0][price_data][currency]', 'ghs');
-  params.append('line_items[0][price_data][unit_amount]', String(Math.round(input.amountGhs * 100)));
-  params.append('line_items[0][price_data][product_data][name]', `CIT Car Rentals Booking #${input.reference}`);
+  params.append(
+    'line_items[0][price_data][unit_amount]',
+    String(Math.round(input.amountGhs * 100)),
+  );
+  params.append(
+    'line_items[0][price_data][product_data][name]',
+    `CIT Car Rentals Booking #${input.reference}`,
+  );
   params.append('line_items[0][quantity]', '1');
 
   if (input.metadata) {
-    for (const [key, val] of Object.entries(input.metadata)) {
+    Object.entries(input.metadata).forEach(([key, val]) => {
       params.append(`metadata[${key}]`, String(val));
-    }
+    });
   }
 
   const response = await fetch(`${STRIPE_BASE_URL}/checkout/sessions`, {

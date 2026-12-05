@@ -66,6 +66,8 @@ export const POST = async (request: NextRequest) => {
     timestamp: parsed.data.timestamp ?? new Date(),
   });
 
+  // Same as the Cartrack route: an unknown device or a fix with no Act 843
+  // consent for its covering booking is acknowledged 202, not retried.
   if (!result.ingested) {
     return NextResponse.json(
       { ignored: true, reason: 'reason' in result ? result.reason : 'unknown' },

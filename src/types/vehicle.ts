@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { paginationQuerySchema } from '@/types/common';
+
 /** Vehicle types at launch: Salon, SUV — extensible without a code change
  * (PRD §6.3), so this is a free-form name, not an enum of two literals. */
 export const vehicleTypeSchema = z.object({
@@ -19,12 +21,57 @@ export type VehicleTypeInput = z.infer<typeof vehicleTypeSchema>;
 // BranchForm.tsx's identical comment for the general pattern.
 export type VehicleTypeFormInput = z.input<typeof vehicleTypeSchema>;
 
+/**
+ * Multi-day discount tier — PRD §4/§6.4 ("7+ days" style discounts), managed
+ * per vehicle type from the admin Pricing screen (TODO-CHECKLIST.md §4).
+ *
+ * `discountPct` is in (0, 100]: 0% would be indistinguishable from having no
+ * tier at all, and anything above 100% would make the rental charge negative
+ * (a refund the booking flow never asked for) — both rejected here and
+ * re-validated server-side in the discount-tiers API route via
+ * lib/pricing/tiers.validateTierFields.
+ */
 export const discountTierSchema = z.object({
-  minDays: z.coerce.number().int().positive(),
-  discountPct: z.coerce.number().min(0).max(100),
+  minDays: z.coerce.number().int().positive('Minimum days must be a positive whole number'),
+  discountPct: z.coerce
+    .number()
+    .gt(0, 'Discount must be greater than 0%')
+    .max(100, 'Discount cannot exceed 100% — that would make the charge negative'),
 });
 export type DiscountTierInput = z.infer<typeof discountTierSchema>;
 export type DiscountTierFormInput = z.input<typeof discountTierSchema>;
+
+/**
+ * Create payload for POST /api/discount-tiers — a tier belongs to exactly one
+ * vehicle type, so `vehicleTypeId` is required (and checked for existence
+ * server-side). Duplicate `minDays` within the same type is rejected with a
+ * 409 by the route: `resolveDiscountPct` picks the highest qualifying
+ * `minDays`, so two tiers at the same threshold would be ambiguous.
+ */
+export const discountTierCreateSchema = discountTierSchema.extend({
+  vehicleTypeId: z.string().min(1, 'Select a vehicle type'),
+});
+export type DiscountTierCreateInput = z.infer<typeof discountTierCreateSchema>;
+export type DiscountTierCreateFormInput = z.input<typeof discountTierCreateSchema>;
+
+/**
+ * Update payload for PATCH /api/discount-tiers/[id]. Every field is
+ * optional; `vehicleTypeId` may be changed to move a tier between types,
+ * in which case the duplicate-`minDays` check runs against the target type.
+ */
+export const discountTierUpdateSchema = discountTierSchema
+  .partial()
+  .extend({ vehicleTypeId: z.string().min(1, 'Select a vehicle type').optional() });
+export type DiscountTierUpdateInput = z.infer<typeof discountTierUpdateSchema>;
+
+/**
+ * List query for GET /api/discount-tiers — the shared pagination window plus
+ * an optional vehicle-type filter.
+ */
+export const discountTierListQuerySchema = paginationQuerySchema.extend({
+  vehicleTypeId: z.string().min(1).optional(),
+});
+export type DiscountTierListQuery = z.infer<typeof discountTierListQuerySchema>;
 
 export const vehicleStatusSchema = z.enum(['AVAILABLE', 'BOOKED', 'MAINTENANCE', 'OUT_OF_SERVICE']);
 export type VehicleStatus = z.infer<typeof vehicleStatusSchema>;

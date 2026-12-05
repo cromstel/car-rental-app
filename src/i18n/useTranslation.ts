@@ -23,7 +23,7 @@ const I18N_KEYS = [
 ];
 
 // Translation messages loaded per locale — accessed via getMessages(locale) below
-const locales: Record<string, Record<string, any>> = {};
+const locales: Record<string, Record<string, unknown>> = {};
 
 /**
  * Load all translation JSON files server-side.
@@ -39,7 +39,7 @@ function loadLocales(): void {
  * Get translation messages for a given locale.
  * Falls back to English if the locale is not found.
  */
-function getMessages(locale: string): Record<string, string> {
+function getMessages(locale: string): Record<string, unknown> {
   // In a real implementation, this would read from the JSON files.
   // For now, return English as default.
   return locales[locale] ?? locales.en ?? {};
@@ -81,7 +81,10 @@ export const formatTimeAgo = (iso: string | Date | null): string => {
  * Format a number with locale-specific grouping and decimals.
  * Server-side only.
  */
-export const formatNumber = (value: number | string | null, localeLang: string = 'en-GH'): string => {
+export const formatNumber = (
+  value: number | string | null,
+  localeLang: string = 'en-GH',
+): string => {
   if (value == null) return '—';
   const num = typeof value === 'string' ? Number(value) : value;
   if (!Number.isFinite(num)) return '—';
@@ -100,29 +103,45 @@ export const translate = (key: string, locale: string = 'en'): string => {
   // Check if this is a known nested key (e.g., "common.home")
   const parts = key.split('.');
   let value: unknown = messages;
-  for (const part of parts) {
-    if (value && typeof value === 'object' && part in value) {
+  let found = true;
+  parts.forEach((part) => {
+    if (found && value && typeof value === 'object' && part in value) {
       value = (value as Record<string, unknown>)[part];
     } else {
-      value = key; // fall back to the key itself
-      break;
+      found = false;
     }
-  }
-  return typeof value === 'string' ? value : key;
+  });
+  const finalVal = found ? value : key;
+  return typeof finalVal === 'string' ? finalVal : key;
 };
 
 /**
  * Get localized day names for the given locale.
  */
 export const dayNames = (locale: string = 'en'): string[] => {
-  const m = locales[locale]?.date;
-  return m ? m.dayNames : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const m = locales[locale]?.date as { dayNames?: string[] } | undefined;
+  return m?.dayNames ?? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 };
 
 /**
  * Get localized month names for the given locale.
  */
 export const monthNames = (locale: string = 'en'): string[] => {
-  const m = locales[locale]?.date;
-  return m ? m.monthNames : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const m = locales[locale]?.date as { monthNames?: string[] } | undefined;
+  return (
+    m?.monthNames ?? [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ]
+  );
 };

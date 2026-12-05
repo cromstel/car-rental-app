@@ -69,6 +69,17 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
     prodPlaceholder: '3030',
   },
 
+  // --- Bookings ---------------------------------------------------------
+  {
+    name: 'BOOKING_TURNAROUND_MINUTES',
+    group: 'Bookings',
+    requirement: 'optional',
+    description:
+      'Turnaround buffer between bookings, in whole minutes, for cleaning and return inspection (PRD §6.10). Each existing booking blocks its vehicle for its own window PLUS this many minutes afterwards. Defaults to 0 in code (src/lib/booking/availability.ts TURNAROUND_MINUTES) — CIT has not decided a duration, so 0 preserves current behaviour: a vehicle can be re-let the instant it is returned. Set e.g. 120 for a 2-hour gap. Both /api/availability and /api/bookings read this, so search and booking can never disagree. Open decision: TODO-CHECKLIST.md §16 "also outstanding" item 5.',
+    devDefault: '0',
+    prodPlaceholder: '0',
+  },
+
   // --- Authentication ---------------------------------------------------
   {
     name: 'BETTER_AUTH_SECRET',
@@ -142,7 +153,8 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
     group: 'Payments',
     requirement: 'optional',
     secret: true,
-    description: 'Optional Stripe secret key for card payments and refunds.',
+    description:
+      'OPTIONAL, UNUSED: Stripe is a retained alternative gateway only — src/lib/stripe/index.ts is not imported by any route, action or script, and the stripe npm package is not a dependency (the file hand-rolls the API with fetch). Paystack is the live gateway (PAYSTACK_* above); nothing reads this key on any live code path. Do not set it expecting a Stripe checkout to appear.',
     prodPlaceholder: 'sk_live_XXXXXXXXXXXXXXXXXXXXXXXX',
   },
   {
@@ -150,7 +162,8 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
     group: 'Payments',
     requirement: 'optional',
     secret: true,
-    description: 'Optional Stripe webhook signing secret for event verification.',
+    description:
+      'OPTIONAL, UNUSED: same status as STRIPE_SECRET_KEY — only src/lib/stripe/index.ts (unwired, see the header of that file) would read it. Paystack webhooks are verified with PAYSTACK_WEBHOOK_SECRET.',
     prodPlaceholder: 'whsec_XXXXXXXXXXXXXXXXXXXXXXXX',
   },
 
@@ -418,7 +431,19 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
     group: 'Notifications',
     requirement: 'feature',
     secret: true,
-    description: 'Push notifications for the Android companion app (PRD §6.15).',
+    description:
+      'Expo push access token for the mobile companion app (PRD §6.15). Sent as "Authorization: Bearer <token>" to the Expo push service; required when enhanced push security is enabled on the Expo project.',
+  },
+
+  // --- Scheduler -------------------------------------------------------
+  {
+    name: 'CRON_SECRET',
+    group: 'Scheduler',
+    requirement: 'feature',
+    secret: true,
+    description:
+      'Bearer credential the scheduled job presents to the sweep endpoints (booking reminders, invoice reminders, no-shows, licence expiry sweep, quarterly corporate review). Authorises ONLY those allowlisted routes — it is not a general API key. Compared in constant time and never logged, never placed in a URL. Generate with `openssl rand -hex 32`. Unset means the sweeps can only be driven by a staff member pressing the button in the admin UI.',
+    prodPlaceholder: 'replace-with-a-long-random-value',
   },
 
   // --- Tooling ----------------------------------------------------------

@@ -26,6 +26,9 @@ const FIELD_LABELS: Record<string, string> = {
   depositGhs: 'Deposit',
   weekendMultiplier: 'Weekend multiplier',
   holidayMultiplier: 'Holiday multiplier',
+  minDays: 'Minimum days',
+  discountPct: 'Discount (%)',
+  vehicleTypeId: 'Vehicle type',
 };
 
 const displayValue = (field: string, value: string) => {

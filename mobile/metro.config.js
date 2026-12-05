@@ -16,6 +16,7 @@ config.watchFolders = [
   path.resolve(__dirname, '../src/lib/booking'),
   path.resolve(__dirname, '../src/lib/pricing'),
   path.resolve(__dirname, '../src/lib/tax'),
+  path.resolve(__dirname, '../src/lib/loyalty'),
   path.resolve(__dirname, '../src/lib/holidays'),
   path.resolve(__dirname, '../src/lib/payments'),
   // src/lib/gps is the LEAST safe directory in this list and is watched for

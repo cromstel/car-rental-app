@@ -1,7 +1,16 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { getCustomerSession } from '@/lib/auth/require-customer-session';
-import { handleSupportChatMessage } from '@/lib/ai-support';
+import {
+  handleSupportChatMessage,
+  SupportConversationForbiddenError,
+  SupportConversationNotFoundError,
+} from '@/lib/ai-support';
+// SupportConversationTakenOverError is intentionally NOT mapped to a
+// distinct status: a taken-over conversation is not an error for the
+// customer, it is the normal "a human has this" state, and
+// handleSupportChatMessage answers it with the fixed takeover notice
+// rather than throwing.
 import { z } from 'zod';
 
 /**
@@ -42,7 +51,21 @@ export const POST = async (request: NextRequest) => {
 
   const { content, conversationId } = parsed.data;
 
-  const result = await handleSupportChatMessage(customer.id, content, conversationId);
+  let result;
+  try {
+    result = await handleSupportChatMessage(customer.id, content, conversationId);
+  } catch (error) {
+    // A conversation belonging to another customer is a 403, and one that
+    // does not exist is a 404 — the same statuses the read route returns,
+    // so the two halves of the conversation API cannot disagree.
+    if (error instanceof SupportConversationNotFoundError) {
+      return NextResponse.json({ error: 'Conversation not found' }, { status: 404 });
+    }
+    if (error instanceof SupportConversationForbiddenError) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+    }
+    throw error;
+  }
 
   return NextResponse.json({
     conversationId: result.conversationId,

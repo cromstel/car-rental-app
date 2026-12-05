@@ -15,13 +15,7 @@ interface FleetCardProps {
  * Individual vehicle fleet card (Section 5 – Popular Cars / Our Fleet).
  * Shows vehicle image, category, price, and a View details button.
  */
-export const FleetCard = ({
-  image,
-  alt,
-  category,
-  price,
-  href,
-}: FleetCardProps) => (
+export const FleetCard = ({ image, alt, category, price, href }: FleetCardProps) => (
   <Link
     href={href}
     className="group relative flex flex-col rounded-2xl overflow-hidden border border-border bg-card shadow-sm hover:shadow-xl transition-all duration-300"

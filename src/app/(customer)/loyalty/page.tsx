@@ -89,7 +89,6 @@ const LoyaltyPage = () => {
   }
   // Thresholds come from lib/loyalty so the progress bar and the tier
   // definition can never drift apart.
-  const nextTierThreshold = nextTier ? TIER_THRESHOLDS[nextTier] : 0;
   const currentTierThreshold = TIER_THRESHOLDS[loyalty.tier as LoyaltyTier] ?? 0;
   const pointsToNextTier = nextTier ? TIER_THRESHOLDS[nextTier] - loyalty.pointsBalance : 0;
   const progressPercent =
@@ -263,7 +262,7 @@ const LoyaltyPage = () => {
                 ))}
               </ul>
               <p className="text-xs text-muted-foreground">
-                Select 'Use points' at checkout on your next booking. Points never expire
+                Select &apos;Use points&apos; at checkout on your next booking. Points never expire
                 while your account is active.
               </p>
             </CardContent>

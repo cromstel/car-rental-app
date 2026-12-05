@@ -155,6 +155,23 @@ export type TemplateDataMap = {
     feeGhs: number;
     contactNumber: string;
   };
+  /**
+   * A staff-facing reminder that corporate accounts are due their quarterly
+   * review (PRD §6.6 / TODO-CHECKLIST.md §6). Addressed to the
+   * Finance/Billing Admin, NOT to the customer — the review is CIT's own
+   * housekeeping, and the account is not in trouble simply because its
+   * review is due.
+   */
+  'corporate-review-due': {
+    /** How many accounts are waiting for a review. */
+    dueCount: number;
+    /** The companies, one per line, so the admin can act without opening a tab. */
+    companyNames: string[];
+    /** The date the oldest overdue account was last reviewed, if known. */
+    oldestLastReviewedAt?: string;
+    /** The review cadence, in days — 90, because the review is quarterly. */
+    reviewIntervalDays: number;
+  };
 };
 
 export type RenderedEmail = { subject: string; html: string };
@@ -336,6 +353,39 @@ export const renderEmailTemplate = (
           call <strong>${escapeHtml(data.contactNumber)}</strong> and quote the booking id above.</p>
         `),
       };
+
+    case 'corporate-review-due': {
+      const companies = data.companyNames
+        .map((name) => `<li style="margin: 4px 0;">${escapeHtml(name)}</li>`)
+        .join('');
+      return {
+        subject: `${sanitizeSubject(
+          String(data.dueCount),
+          10,
+        )} Corporate Account(s) Due For Review — CIT Car Rentals`,
+        html: shell(`
+          <h2 style="color: ${BRAND.ink};">Quarterly Corporate Account Review</h2>
+          <p>
+            <strong>${escapeHtml(data.dueCount)}</strong> corporate account(s) are due for
+            their ${escapeHtml(data.reviewIntervalDays)}-day (quarterly) review.
+          </p>
+          ${
+            data.oldestLastReviewedAt
+              ? `<p>The oldest overdue account was last reviewed on <strong>${escapeHtml(
+                  data.oldestLastReviewedAt,
+                )}</strong>.</p>`
+              : ''
+          }
+          <ul style="margin: 20px 0; padding-left: 20px;">
+            ${companies}
+          </ul>
+          <p style="margin-top: 30px;">
+            Open the Admin dashboard &rarr; Corporate Accounts to review each account and
+            record the review.
+          </p>
+        `),
+      };
+    }
 
     default: {
       // Exhaustiveness guard: if a new template is added to `EmailTemplate`

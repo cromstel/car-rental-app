@@ -68,7 +68,12 @@ export type RentalQuote = {
   /** Sum of the per-day rates, before any discount. */
   subtotalGhs: number;
   appliedDiscountPct: number;
+  /** Multi-day discount-tier amount only (PRD §6.4) — NOT loyalty. */
   discountGhs: number;
+  /** Loyalty-points redemption, applied on top of `discountGhs` (§6.11). */
+  loyaltyDiscountGhs: number;
+  /** discountGhs + loyaltyDiscountGhs — every price reduction on the rental. */
+  totalDiscountGhs: number;
   oneWayFeeGhs: number;
   /** What tax is charged on — discounted rental + one-way fee (PRD §6.4a). */
   taxableAmountGhs: number;
@@ -90,6 +95,18 @@ export type QuoteRentalArgs = {
   oneWayFeeGhs?: number;
   /** Only rules with `active = true`. Empty for CIT's current state (§6.4a). */
   activeTaxRules?: ActiveTaxRule[];
+  /**
+   * Loyalty redemption applied ON TOP of the multi-day discount — PRD §6.11
+   * / TODO-CHECKLIST.md §10. The two discounts compose additively and both
+   * reduce the same taxable base (see the header note on composition):
+   *   taxable = subtotal − multiDayDiscount − loyaltyDiscount + oneWayFee
+   * A `loyaltyDiscountGhs` above `subtotalGhs − discountGhs` would make the
+   * taxable base negative; callers are expected to have validated the
+   * redemption against the cap (lib/loyalty `validatePointsRedemption`)
+   * before calling, and this function clamps at zero rather than producing a
+   * negative charge.
+   */
+  loyaltyDiscountGhs?: number;
 };
 
 /**
@@ -139,9 +156,11 @@ export const quoteRental = ({
   rates,
   oneWayFeeGhs = 0,
   activeTaxRules = [],
+  loyaltyDiscountGhs = 0,
 }: QuoteRentalArgs): RentalQuote => {
   if (rates.baseDailyRateGhs < 0) throw new Error('baseDailyRateGhs must not be negative');
   if (oneWayFeeGhs < 0) throw new Error('oneWayFeeGhs must not be negative');
+  if (loyaltyDiscountGhs < 0) throw new Error('loyaltyDiscountGhs must not be negative');
 
   const days = rentalDayCount(startDate, endDate);
 
@@ -160,10 +179,19 @@ export const quoteRental = ({
   const appliedDiscountPct = resolveDiscountPct(days, rates.discountTiers);
   const discountGhs = round2(subtotalGhs * (appliedDiscountPct / 100));
 
+  // Loyalty redemption composes ON TOP of the multi-day discount: both are
+  // subtracted from the same subtotal, and the redemption is capped at the
+  // subtotal less the tier discount so the taxable base can never go
+  // negative (the caller's cap check in lib/loyalty is the real guard; this
+  // clamp only keeps the arithmetic sane).
+  const loyaltyDiscount = round2(
+    Math.min(loyaltyDiscountGhs, Math.max(0, subtotalGhs - discountGhs)),
+  );
+
   // Tax applies to the discounted rental plus the one-way service fee.
   // The deposit is refundable — held, not earned — so it is never part of
   // the taxable value and never part of revenue.
-  const taxableAmountGhs = round2(subtotalGhs - discountGhs + oneWayFeeGhs);
+  const taxableAmountGhs = round2(subtotalGhs - discountGhs - loyaltyDiscount + oneWayFeeGhs);
   const tax = calculateTax(taxableAmountGhs, activeTaxRules);
   const { totalGhs } = tax;
 
@@ -173,6 +201,8 @@ export const quoteRental = ({
     subtotalGhs,
     appliedDiscountPct,
     discountGhs,
+    loyaltyDiscountGhs: loyaltyDiscount,
+    totalDiscountGhs: round2(discountGhs + loyaltyDiscount),
     oneWayFeeGhs: round2(oneWayFeeGhs),
     taxableAmountGhs,
     taxLines: tax.taxLines,

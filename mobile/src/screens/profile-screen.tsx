@@ -10,6 +10,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useMe, useSendPhoneOtp, useVerifyPhoneOtp } from '@/hooks/use-api';
 import { customerAuthClient } from '@/lib/auth/client';
 import { shortDate } from '@/lib/format';
+import { unregisterPushToken } from '@/lib/push/notifications';
 
 /**
  * Account screen — verification state, and the one place the app can be
@@ -71,6 +72,12 @@ export const ProfileScreen = () => {
   const signOut = async () => {
     setSigningOut(true);
     try {
+      // Deregister this device FIRST — while the session is still live,
+      // because the server derives the customer from the session and
+      // cannot accept an unregister request afterwards. A phone that
+      // changes hands must not keep receiving the previous owner's
+      // booking notifications.
+      await unregisterPushToken();
       await customerAuthClient.signOut();
     } catch {
       // Offline, or the session was already gone server-side. The local

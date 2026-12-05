@@ -48,9 +48,7 @@ export const TrustBenefits = () => (
                 <Icon className="h-6 w-6" />
               </div>
               <h3 className="text-xl font-bold text-heading mb-3">{benefit.title}</h3>
-              <p className="text-sm text-subtle leading-relaxed">
-                {benefit.description}
-              </p>
+              <p className="text-sm text-subtle leading-relaxed">{benefit.description}</p>
             </div>
           );
         })}

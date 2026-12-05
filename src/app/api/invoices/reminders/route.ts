@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { prisma } from '@/lib/db/prisma';
-import { requireRole } from '@/lib/auth/require-staff-session';
+import { requireSweepAccess } from '@/lib/auth/sweep-auth';
 import { isInvoiceOverdue } from '@/lib/payments/invoice';
 import { notifyInvoiceOverdue } from '@/lib/notifications/events';
 import type { PrismaTransactionClient } from '@/lib/pricing/audit';
@@ -60,8 +60,14 @@ const loadCandidates = async () =>
 
 type Candidate = Awaited<ReturnType<typeof loadCandidates>>[number];
 
-export const GET = async () => {
-  await requireRole('FINANCE_ADMIN', 'ADMIN');
+export const GET = async (request: NextRequest) => {
+  const denied = await requireSweepAccess(
+    request,
+    '/api/invoices/reminders',
+    'FINANCE_ADMIN',
+    'ADMIN',
+  );
+  if (denied.denied) return denied.denied;
   const now = new Date();
 
   const candidates = await loadCandidates();
@@ -81,7 +87,13 @@ export const GET = async () => {
 };
 
 export const POST = async (request: NextRequest) => {
-  await requireRole('FINANCE_ADMIN', 'ADMIN');
+  const denied = await requireSweepAccess(
+    request,
+    '/api/invoices/reminders',
+    'FINANCE_ADMIN',
+    'ADMIN',
+  );
+  if (denied.denied) return denied.denied;
   const now = new Date();
 
   const body = await request.json().catch(() => ({}));

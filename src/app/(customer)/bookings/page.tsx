@@ -90,6 +90,17 @@ const BookingRow = ({ booking }: { booking: MyBooking }) => {
           <p className="text-sm text-muted-foreground">
             {dateRange(booking.startDate, booking.endDate)} · {booking.vehicle.vehicleType.name}
           </p>
+          <p className="text-xs text-muted-foreground mt-1">
+            {booking.gpsConsentAcceptedAt ? (
+              <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                GPS tracking consent active (recorded on {new Date(booking.gpsConsentAcceptedAt).toLocaleDateString()})
+              </span>
+            ) : (
+              <span className="text-amber-600 dark:text-amber-400">
+                GPS tracking consent not given (live location tracking is disabled for this booking)
+              </span>
+            )}
+          </p>
         </div>
         <Badge variant={STATUS_VARIANT[booking.status] ?? 'outline'}>
           {booking.status.replace('_', ' ').toLowerCase()}

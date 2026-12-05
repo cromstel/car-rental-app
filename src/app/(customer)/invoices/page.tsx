@@ -18,6 +18,7 @@ import {
   ChevronUp,
 } from 'lucide-react';
 import { useMyInvoices } from '@/hooks/useMyInvoices';
+import { InvoiceLineItems } from '@/components/invoices/InvoiceLineItems';
 import { ghs, shortDate } from '@/lib/format';
 
 const INVOICE_STATUS_VARIANT: Record<
@@ -190,6 +191,10 @@ const InvoicesPage = () => {
                           <p className="font-medium">{shortDate(invoice.createdAt)}</p>
                         </div>
                       </div>
+                      <InvoiceLineItems
+                        lineItems={invoice.lineItems}
+                        amountGhs={invoice.amountGhs}
+                      />
                       {invoice.corporateProfile && (
                         <div className="rounded-lg bg-muted/50 p-3">
                           <p className="text-xs text-muted-foreground">Corporate Account</p>
