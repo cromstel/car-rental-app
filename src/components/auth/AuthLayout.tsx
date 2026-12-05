@@ -28,18 +28,24 @@ const ThemeToggle = () => {
   const { theme, toggleTheme } = useTheme();
   return (
     <button
+      type="button"
       onClick={toggleTheme}
       aria-label="Toggle theme"
       className="fixed top-6 right-6 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-background/90 backdrop-blur-md border border-border shadow-2xl hover:bg-muted transition-all duration-200 text-foreground hover:scale-110"
     >
-      {theme === 'dark' ? <Sun className="h-5 w-5 text-gold" /> : <Moon className="h-5 w-5 text-ink" />}
+      {theme === 'dark' ? (
+        <Sun className="h-5 w-5 text-gold" />
+      ) : (
+        <Moon className="h-5 w-5 text-ink" />
+      )}
     </button>
   );
 };
 
 const AuthLogo = () => {
   const { theme } = useTheme();
-  const logoSrc = theme === 'dark' ? '/assets/logo/app_logo_dark.avif' : '/assets/logo/app_logo_light.avif';
+  const logoSrc =
+    theme === 'dark' ? '/assets/logo/app_logo_dark.avif' : '/assets/logo/app_logo_light.avif';
   return (
     <Link href="/" className="flex flex-col items-center gap-1 group">
       <Image

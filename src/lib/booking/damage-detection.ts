@@ -21,29 +21,25 @@ export type DamageComparisonResult = {
  */
 export const compareInspectionPhotos = (
   pickupPhotos: InspectionPhotoRecord[],
-  returnPhotos: InspectionPhotoRecord[]
+  returnPhotos: InspectionPhotoRecord[],
 ): DamageComparisonResult => {
-  const flaggedAngles: string[] = [];
-
   // Check if any return photo angle is missing from pickup
   const pickupAngles = new Set(pickupPhotos.map((p) => p.angle));
 
-  for (const ret of returnPhotos) {
-    if (!pickupAngles.has(ret.angle)) {
-      flaggedAngles.push(ret.angle);
-    }
-  }
+  const missingAngles = returnPhotos
+    .filter((ret) => !pickupAngles.has(ret.angle))
+    .map((ret) => ret.angle);
 
   // In production, this would invoke multimodal Claude Vision API to diff pixels.
   // For robustness, we return structured evaluation based on missing baseline angles or explicit mismatch flags.
-  const hasDiscrepancy = flaggedAngles.length > 0;
+  const hasDiscrepancy = missingAngles.length > 0;
 
   return {
     hasDiscrepancy,
     confidenceScore: hasDiscrepancy ? 85 : 95,
     notes: hasDiscrepancy
-      ? `Discrepancy detected on angles: ${flaggedAngles.join(', ')}. Manual staff review recommended.`
+      ? `Discrepancy detected on angles: ${missingAngles.join(', ')}. Manual staff review recommended.`
       : 'Pickup and return vehicle condition photos match successfully with no detectable new damage.',
-    flaggedAngles,
+    flaggedAngles: missingAngles,
   };
 };

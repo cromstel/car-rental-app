@@ -27,6 +27,7 @@ import {
   type GpsProviderName,
 } from '@/lib/gps/telemetry';
 import { notifyGeofenceBreach } from '@/lib/notifications/events';
+import { getLogger } from '@/lib/logger';
 
 export type IncomingFix = {
   gpsDeviceId: string;
@@ -38,8 +39,52 @@ export type IncomingFix = {
 };
 
 export type IngestResult =
-  | { ingested: false; reason: 'UNKNOWN_DEVICE' }
+  | { ingested: false; reason: 'UNKNOWN_DEVICE' | 'NO_CONSENT' }
   | { ingested: true; vehicleId: string; breaches: number };
+
+/**
+ * Data Protection Act, 2012 (Act 843): a GPS fix is the location of a
+ * person's vehicle, which is personal data, and it may only be stored when
+ * the customer whose booking covers the fix consented to tracking.
+ *
+ * The consent flag lives on `Booking` (gpsConsentAcceptedAt), and a vehicle
+ * has several bookings over its life, so the booking that covers the FIX
+ * TIMESTAMP is the one whose consent matters. We look for any booking of
+ * this vehicle whose [startDate, endDate) window contains `at` —
+ * including non-blocking statuses (a fix arriving just after a COMPLETED
+ * booking's end, or during a CANCELLED one, is outside any rental and
+ * therefore not attributable to a consenting renter) — and require at
+ * least one such booking with a consent stamp.
+ *
+ * KNOWN LIMITATION (deliberate, and the reason the check is written this
+ * way rather than against "the current booking" alone): the schema has no
+ * link from GPSTrackingLog to Booking, and Booking rows do not record
+ * whether consent was given at the time of an OLDER fix — the timestamp on
+ * the booking that covers the fix is the best available proxy. If the
+ * vehicle is rented back-to-back by two customers, one consenting and one
+ * not, a fix inside the non-consenting rental's window is skipped only if
+ * no OTHER overlapping consented booking exists; in practice the
+ * half-open windows of blocking bookings do not overlap (the availability
+ * rule prevents it), so the covering booking is unique. Fixes arriving
+ * while the vehicle is between rentals (no booking covers `at`) are also
+ * skipped — with no rental there is no data subject to consent to, and
+ * storing the position would be processing personal data with no lawful
+ * basis. If CIT later wants per-fix consent, the schema change to make is
+ * a nullable `bookingId` on GPSTrackingLog, captured at ingest time;
+ * that is deliberately NOT invented here (TODO-CHECKLIST.md §15.9).
+ */
+const hasBookingConsentAt = async (vehicleId: string, at: Date): Promise<boolean> => {
+  const covering = await prisma.booking.findFirst({
+    where: {
+      vehicleId,
+      startDate: { lte: at },
+      endDate: { gt: at },
+      gpsConsentAcceptedAt: { not: null },
+    },
+    select: { id: true },
+  });
+  return covering !== null;
+};
 
 const toDomainGeofence = (row: {
   id: string;
@@ -84,6 +129,21 @@ const findVehicleByDevice = (gpsDeviceId: string, provider: GpsProviderName) =>
 export const ingestVehicleFix = async (fix: IncomingFix): Promise<IngestResult> => {
   const vehicle = await findVehicleByDevice(fix.gpsDeviceId, fix.provider);
   if (!vehicle) return { ingested: false, reason: 'UNKNOWN_DEVICE' };
+
+  // Act 843 — no covering booking with a recorded consent, no stored fix.
+  // Checked BEFORE the geofence work so that a refused fix leaves no trace:
+  // no tracking log row, no geofence state change, no incident.
+  if (!(await hasBookingConsentAt(vehicle.id, fix.timestamp))) {
+    getLogger().info(
+      {
+        vehicleId: vehicle.id,
+        provider: fix.provider,
+        at: fix.timestamp.toISOString(),
+      },
+      'GPS fix skipped — no Act 843 tracking consent for the booking covering this fix',
+    );
+    return { ingested: false, reason: 'NO_CONSENT' };
+  }
 
   const point: Coordinate = { lat: fix.lat, lng: fix.lng };
 

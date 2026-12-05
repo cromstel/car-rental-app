@@ -1,5 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+/**
+ * One line of an invoice's breakdown — TODO-CHECKLIST.md §4.
+ * `amountGhs` is a Prisma Decimal, so it arrives as a string.
+ */
+export type InvoiceLineItem = {
+  id: string;
+  description: string;
+  lineType: string;
+  quantity: string;
+  unitAmountGhs: string;
+  amountGhs: string;
+  countsTowardsTotal: boolean;
+  position: number;
+};
+
 export type Invoice = {
   id: string;
   amountGhs: string;
@@ -7,6 +22,7 @@ export type Invoice = {
   status: string;
   overdue: boolean;
   createdAt: string;
+  lineItems?: InvoiceLineItem[];
   corporateProfile: { id: string; companyName: string; invoiceSuspended: boolean };
 };
 

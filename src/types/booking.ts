@@ -9,6 +9,10 @@ export const availabilitySearchSchema = z
     vehicleTypeId: z.string().optional(),
     startDate: z.coerce.date(),
     endDate: z.coerce.date(),
+    // Optional loyalty-points preview (PRD §6.11). The route is public, so
+    // this only has an effect for a signed-in customer; the balance and the
+    // 50%-of-base cap are re-checked server-side either way.
+    pointsToRedeem: z.coerce.number().int().min(0).default(0),
   })
   .refine((data) => data.endDate > data.startDate, {
     message: 'Return date must be after the pickup date',
@@ -36,6 +40,20 @@ export const createBookingSchema = z
     // approval status, suspension flag and credit limit — never trusted
     // from the client (PRD §6.6, IMPLEMENT.md §12).
     paymentMethod: paymentMethodSchema,
+    // Loyalty points to redeem against this booking (PRD §6.11). Optional and
+    // defaulted to 0; the balance, the 50%-of-base cap and the rate are ALL
+    // re-validated server-side inside the booking transaction — the client
+    // value is only ever a request (TODO-CHECKLIST.md §10).
+    pointsToRedeem: z.coerce.number().int().min(0).default(0),
+    // Data Protection Act, 2012 (Act 843) — GPS location is personal data,
+    // so consent must be an EXPLICIT, recorded act, never a default. A
+    // boolean with no default makes a MISSING field a hard validation error
+    // rather than a silent `false`: the customer has to say yes or no. The
+    // route stamps `Booking.gpsConsentAcceptedAt` only when this is true
+    // (TODO-CHECKLIST.md §15.9).
+    gpsTrackingConsent: z.boolean({
+      error: 'You must explicitly accept or decline GPS tracking for this rental.',
+    }),
   })
   .refine((data) => data.endDate > data.startDate, {
     message: 'Return date must be after the pickup date',

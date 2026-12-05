@@ -4,7 +4,13 @@ import { getCustomerSession } from '@/lib/auth/require-customer-session';
 
 /**
  * Get the signed-in customer's saved payment methods.
- * Returns both cards (from Paystack customers) and MoMo accounts.
+ *
+ * `cards` is always empty: CIT has no saved-card feature and stores no card
+ * details. Cards are entered on Paystack's hosted checkout at payment time
+ * (TODO-CHECKLIST.md §15.8). Populating this array would require a
+ * PaymentMethod table holding a server-side tokenization reference, which is
+ * a schema change owned elsewhere — until that exists, an empty array is the
+ * honest answer, not a placeholder for a PAN.
  */
 export const GET = async () => {
   const customerSession = await getCustomerSession();
@@ -15,8 +21,6 @@ export const GET = async () => {
     );
   }
 
-  // For now, return empty arrays since we don't have a PaymentMethod table yet
-  // This would be populated from Paystack customer tokens in a real implementation
   return NextResponse.json({
     cards: [],
     momo: [],

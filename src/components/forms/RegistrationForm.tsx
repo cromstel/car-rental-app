@@ -7,7 +7,6 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import {
-  Info,
   User,
   Calendar,
   Phone,
@@ -44,7 +43,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useRegisterCustomer } from '@/hooks/useRegisterCustomer';
-import { cn } from '@/lib/utils';
 import {
   corporateRegistrationFields,
   individualRegistrationFields,
@@ -130,10 +128,14 @@ export const RegistrationForm = () => {
     } else if (currentStep === 3) {
       fieldsToValidate = ['idType', 'idNumber', 'licenseNumber', 'licenseExpiry'];
     } else if (currentStep === 4) {
-      fieldsToValidate = ['emergencyContactName', 'emergencyContactPhone', 'emergencyContactRelation'];
+      fieldsToValidate = [
+        'emergencyContactName',
+        'emergencyContactPhone',
+        'emergencyContactRelation',
+      ];
     }
 
-    const isValid = await activeForm.trigger(fieldsToValidate as any);
+    const isValid = await activeForm.trigger(fieldsToValidate as never);
     if (isValid) {
       setCurrentStep((prev) => Math.min(prev + 1, TOTAL_STEPS));
     } else {
@@ -145,23 +147,30 @@ export const RegistrationForm = () => {
     setCurrentStep((prev) => Math.max(prev - 1, 1));
   };
 
-  const onSubmit = activeForm.handleSubmit(async (values: any) => {
-    try {
-      await registerMutation.mutateAsync(
-        values as IndividualRegistrationInput | CorporateRegistrationInput,
-      );
-      toast.success('Account created — check your email to verify your address.');
-      router.push('/verify');
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Registration failed');
-    }
-  });
+  const onSubmit = activeForm.handleSubmit(
+    async (values: IndividualRegistrationFormInput | CorporateRegistrationFormInput) => {
+      try {
+        await registerMutation.mutateAsync(
+          values as IndividualRegistrationInput | CorporateRegistrationInput,
+        );
+        toast.success('Account created — check your email to verify your address.');
+        router.push('/verify');
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : 'Registration failed');
+      }
+    },
+  );
 
   return (
     <div className="w-full space-y-6">
       {/* Account Type Selector Dropdown */}
       <div className="space-y-2">
-        <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Account Type</label>
+        <label
+          htmlFor="account-type-select"
+          className="text-xs font-semibold text-muted-foreground uppercase tracking-wider"
+        >
+          Account Type
+        </label>
         <Select
           value={accountType}
           onValueChange={(value) => {
@@ -169,7 +178,7 @@ export const RegistrationForm = () => {
             setCurrentStep(1);
           }}
         >
-          <SelectTrigger className="w-full h-11">
+          <SelectTrigger id="account-type-select" className="w-full h-11">
             <SelectValue placeholder="Select Account Type" />
           </SelectTrigger>
           <SelectContent>
@@ -184,7 +193,9 @@ export const RegistrationForm = () => {
           {/* Progress Bar */}
           <div className="space-y-2">
             <div className="flex justify-between text-xs font-medium text-muted-foreground">
-              <span>Step {currentStep} of {TOTAL_STEPS}</span>
+              <span>
+                Step {currentStep} of {TOTAL_STEPS}
+              </span>
               <span>{Math.round((currentStep / TOTAL_STEPS) * 100)}% Completed</span>
             </div>
             <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
@@ -200,7 +211,9 @@ export const RegistrationForm = () => {
             <div className="space-y-4 animate-in fade-in duration-200">
               <div className="flex items-center gap-2 border-b border-border/60 pb-2">
                 <User className="w-4 h-4 text-primary" />
-                <h3 className="font-display font-semibold text-sm text-foreground uppercase tracking-wider">1. Personal Information</h3>
+                <h3 className="font-display font-semibold text-sm text-foreground uppercase tracking-wider">
+                  1. Personal Information
+                </h3>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormField
@@ -257,8 +270,12 @@ export const RegistrationForm = () => {
                           <Input
                             type={field.value ? 'date' : 'text'}
                             placeholder="Date of Birth *"
-                            onFocus={(e) => { e.currentTarget.type = 'date'; }}
-                            onBlur={(e) => { if (!e.currentTarget.value) e.currentTarget.type = 'text'; }}
+                            onFocus={(e) => {
+                              e.currentTarget.type = 'date';
+                            }}
+                            onBlur={(e) => {
+                              if (!e.currentTarget.value) e.currentTarget.type = 'text';
+                            }}
                             className="pl-10 pr-10 h-11 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-75 hover:[&::-webkit-calendar-picker-indicator]:opacity-100"
                             autoComplete="bday"
                             value={
@@ -303,7 +320,9 @@ export const RegistrationForm = () => {
                 <div className="space-y-4 pt-4 border-t border-border/60">
                   <div className="flex items-center gap-2 pb-2">
                     <Building2 className="w-4 h-4 text-primary" />
-                    <h4 className="font-display font-semibold text-xs text-foreground uppercase tracking-wider">Corporate Profile & Billing</h4>
+                    <h4 className="font-display font-semibold text-xs text-foreground uppercase tracking-wider">
+                      Corporate Profile & Billing
+                    </h4>
                   </div>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <FormField
@@ -401,7 +420,9 @@ export const RegistrationForm = () => {
             <div className="space-y-4 animate-in fade-in duration-200">
               <div className="flex items-center gap-2 border-b border-border/60 pb-2">
                 <MapPin className="w-4 h-4 text-primary" />
-                <h3 className="font-display font-semibold text-sm text-foreground uppercase tracking-wider">2. Contact & Location</h3>
+                <h3 className="font-display font-semibold text-sm text-foreground uppercase tracking-wider">
+                  2. Contact & Location
+                </h3>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormField
@@ -499,7 +520,9 @@ export const RegistrationForm = () => {
             <div className="space-y-4 animate-in fade-in duration-200">
               <div className="flex items-center gap-2 border-b border-border/60 pb-2">
                 <Shield className="w-4 h-4 text-primary" />
-                <h3 className="font-display font-semibold text-sm text-foreground uppercase tracking-wider">3. Identity & Licensing</h3>
+                <h3 className="font-display font-semibold text-sm text-foreground uppercase tracking-wider">
+                  3. Identity & Licensing
+                </h3>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormField
@@ -551,7 +574,7 @@ export const RegistrationForm = () => {
                   name="licenseNumber"
                   render={({ field }) => (
                     <FormItem className="relative">
-                      <FormLabel>Driver's License Number</FormLabel>
+                      <FormLabel>Driver&apos;s License Number</FormLabel>
                       <div className="relative flex items-center">
                         <FileText className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
                         <FormControl>
@@ -579,8 +602,12 @@ export const RegistrationForm = () => {
                           <Input
                             type={field.value ? 'date' : 'text'}
                             placeholder="License Expiry Date *"
-                            onFocus={(e) => { e.currentTarget.type = 'date'; }}
-                            onBlur={(e) => { if (!e.currentTarget.value) e.currentTarget.type = 'text'; }}
+                            onFocus={(e) => {
+                              e.currentTarget.type = 'date';
+                            }}
+                            onBlur={(e) => {
+                              if (!e.currentTarget.value) e.currentTarget.type = 'text';
+                            }}
                             className="pl-10 pr-10 h-11 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-75 hover:[&::-webkit-calendar-picker-indicator]:opacity-100"
                             autoComplete="off"
                             value={
@@ -607,7 +634,9 @@ export const RegistrationForm = () => {
             <div className="space-y-4 animate-in fade-in duration-200">
               <div className="flex items-center gap-2 border-b border-border/60 pb-2">
                 <HeartHandshake className="w-4 h-4 text-primary" />
-                <h3 className="font-display font-semibold text-sm text-foreground uppercase tracking-wider">4. Emergency Contact</h3>
+                <h3 className="font-display font-semibold text-sm text-foreground uppercase tracking-wider">
+                  4. Emergency Contact
+                </h3>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormField
@@ -688,7 +717,9 @@ export const RegistrationForm = () => {
             <div className="space-y-4 animate-in fade-in duration-200">
               <div className="flex items-center gap-2 border-b border-border/60 pb-2">
                 <Lock className="w-4 h-4 text-primary" />
-                <h3 className="font-display font-semibold text-sm text-foreground uppercase tracking-wider">5. Account Security</h3>
+                <h3 className="font-display font-semibold text-sm text-foreground uppercase tracking-wider">
+                  5. Account Security
+                </h3>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormField
@@ -748,11 +779,19 @@ export const RegistrationForm = () => {
               </div>
               <p className="text-xs text-muted-foreground text-center pt-2">
                 By creating an account, you agree to our{' '}
-                <Link href="/terms" target="_blank" className="text-primary underline hover:underline font-medium">
+                <Link
+                  href="/terms"
+                  target="_blank"
+                  className="text-primary underline hover:underline font-medium"
+                >
                   Terms of Service
                 </Link>{' '}
                 and{' '}
-                <Link href="/privacy" target="_blank" className="text-primary underline hover:underline font-medium">
+                <Link
+                  href="/privacy"
+                  target="_blank"
+                  className="text-primary underline hover:underline font-medium"
+                >
                   Privacy Policy
                 </Link>
                 .

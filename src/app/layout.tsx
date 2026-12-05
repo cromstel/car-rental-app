@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 
+import { WebVitals } from '@/components/web-vitals/WebVitals';
+
 import './globals.css';
 
 /**
@@ -53,6 +55,7 @@ const RootLayout = ({ children }: { children: ReactNode }) => (
     suppressHydrationWarning
   >
     <body className="antialiased flex min-h-screen flex-col" suppressHydrationWarning>
+      <WebVitals />
       {children}
     </body>
   </html>

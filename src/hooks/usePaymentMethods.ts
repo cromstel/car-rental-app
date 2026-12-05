@@ -1,18 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 
 /**
- * Payment method types
+ * Payment method types.
+ *
+ * There is no SavedCard shape on purpose: CIT has no saved-card feature and
+ * must not define a type that implies one. Cards are entered on Paystack's
+ * hosted checkout at payment time (TODO-CHECKLIST.md §15.8); the API returns
+ * an empty `cards` array until a real, server-side tokenized payment method
+ * exists (which would require a schema change owned elsewhere).
  */
-export type SavedCard = {
-  id: string;
-  brand: string;
-  last4: string;
-  expMonth: number;
-  expYear: number;
-  name: string | null;
-  isDefault: boolean;
-};
-
 export type SavedMomo = {
   id: string;
   provider: 'MTN' | 'AIRTELTIGO' | 'TELECEL';
@@ -21,7 +17,8 @@ export type SavedMomo = {
 };
 
 export type PaymentMethodsResponse = {
-  cards: SavedCard[];
+  /** Always empty — CIT stores no card details (see the note above). */
+  cards: never[];
   momo: SavedMomo[];
 };
 

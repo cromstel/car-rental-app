@@ -79,8 +79,11 @@ export const POST = async (request: NextRequest) => {
     timestamp: parsed.data.timestamp ?? new Date(),
   });
 
-  // A device this fleet doesn't recognize is not something the vendor
-  // should retry over — acknowledge with 202 rather than error.
+  // A device this fleet doesn't recognize, or a fix whose covering booking
+  // has no Act 843 tracking consent, is not something the vendor should
+  // retry over — acknowledge with 202 rather than error. The vendor has done
+  // its job (delivered the fix); what happens to it is our policy decision,
+  // and retrying would not change it.
   if (!result.ingested) {
     return NextResponse.json(
       { ignored: true, reason: 'reason' in result ? result.reason : 'unknown' },

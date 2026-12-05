@@ -5,7 +5,14 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -68,7 +75,9 @@ export const CITGroupSearchForm = ({
     onSearch({
       branchId: values.branchId,
       vehicleTypeId:
-        values.vehicleTypeId && values.vehicleTypeId !== ANY_TYPE ? values.vehicleTypeId : undefined,
+        values.vehicleTypeId && values.vehicleTypeId !== ANY_TYPE
+          ? values.vehicleTypeId
+          : undefined,
       startDate: values.startDate,
       endDate: values.endDate,
     });
@@ -76,10 +85,7 @@ export const CITGroupSearchForm = ({
 
   return (
     <Form {...form}>
-      <form
-        onSubmit={onSubmit}
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5"
-      >
+      <form onSubmit={onSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <FormField
           control={form.control}
           name="branchId"
@@ -112,7 +118,12 @@ export const CITGroupSearchForm = ({
             <FormItem>
               <FormLabel>Pick-up Date</FormLabel>
               <FormControl>
-                <Input type="date" min={todayIso()} className="h-12 [&::-webkit-calendar-picker-indicator]:ml-auto [&::-webkit-calendar-picker-indicator]:cursor-pointer" {...field} />
+                <Input
+                  type="date"
+                  min={todayIso()}
+                  className="h-12 [&::-webkit-calendar-picker-indicator]:ml-auto [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -126,7 +137,12 @@ export const CITGroupSearchForm = ({
             <FormItem>
               <FormLabel>Drop-off Date</FormLabel>
               <FormControl>
-                <Input type="date" min={field.value || todayIso()} className="h-12 [&::-webkit-calendar-picker-indicator]:ml-auto [&::-webkit-calendar-picker-indicator]:cursor-pointer" {...field} />
+                <Input
+                  type="date"
+                  min={field.value || todayIso()}
+                  className="h-12 [&::-webkit-calendar-picker-indicator]:ml-auto [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

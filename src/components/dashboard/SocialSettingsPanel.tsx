@@ -83,14 +83,18 @@ export const SocialSettingsPanel = () => {
             <Globe className="w-5 h-5 text-gold" /> Social Links & Contact Channels
           </CardTitle>
           <CardDescription>
-            Configure the Facebook, Instagram, WhatsApp, and support channels shown across the floating widget and public website footer.
+            Configure the Facebook, Instagram, WhatsApp, and support channels shown across the
+            floating widget and public website footer.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">Facebook URL</label>
+              <label htmlFor="facebook-url" className="text-sm font-medium text-foreground">
+                Facebook URL
+              </label>
               <Input
+                id="facebook-url"
                 value={formData.facebookUrl}
                 onChange={(e) => setFormData({ ...formData, facebookUrl: e.target.value })}
                 placeholder="https://facebook.com/citcarrentals"
@@ -98,8 +102,11 @@ export const SocialSettingsPanel = () => {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">Instagram URL</label>
+              <label htmlFor="instagram-url" className="text-sm font-medium text-foreground">
+                Instagram URL
+              </label>
               <Input
+                id="instagram-url"
                 value={formData.instagramUrl}
                 onChange={(e) => setFormData({ ...formData, instagramUrl: e.target.value })}
                 placeholder="https://instagram.com/citcarrentals"
@@ -110,20 +117,30 @@ export const SocialSettingsPanel = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground flex items-center gap-1.5">
-                <MessageSquare className="w-4 h-4 text-emerald-600" /> WhatsApp Number (International format)
+              <label
+                htmlFor="whatsapp-number"
+                className="text-sm font-medium text-foreground flex items-center gap-1.5"
+              >
+                <MessageSquare className="w-4 h-4 text-emerald-600" /> WhatsApp Number
+                (International format)
               </label>
               <Input
+                id="whatsapp-number"
                 value={formData.whatsappNumber}
                 onChange={(e) => setFormData({ ...formData, whatsappNumber: e.target.value })}
                 placeholder="+233302000000"
                 required
               />
-              <p className="text-xs text-muted-foreground">Include country code without spaces or symbols (+ sign is OK).</p>
+              <p className="text-xs text-muted-foreground">
+                Include country code without spaces or symbols (+ sign is OK).
+              </p>
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">Default WhatsApp Greeting Message</label>
+              <label htmlFor="whatsapp-message" className="text-sm font-medium text-foreground">
+                Default WhatsApp Greeting Message
+              </label>
               <Input
+                id="whatsapp-message"
                 value={formData.whatsappMessage}
                 onChange={(e) => setFormData({ ...formData, whatsappMessage: e.target.value })}
                 placeholder="Hello CIT Car Rentals, I would like to inquire about..."
@@ -134,10 +151,14 @@ export const SocialSettingsPanel = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-border">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground flex items-center gap-1.5">
+              <label
+                htmlFor="support-phone"
+                className="text-sm font-medium text-foreground flex items-center gap-1.5"
+              >
                 <Phone className="w-4 h-4 text-blue-600" /> Support Phone Number
               </label>
               <Input
+                id="support-phone"
                 value={formData.supportPhone}
                 onChange={(e) => setFormData({ ...formData, supportPhone: e.target.value })}
                 placeholder="+233 (0) 30 200 0000"
@@ -145,10 +166,14 @@ export const SocialSettingsPanel = () => {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground flex items-center gap-1.5">
+              <label
+                htmlFor="support-email"
+                className="text-sm font-medium text-foreground flex items-center gap-1.5"
+              >
                 <Mail className="w-4 h-4 text-purple-600" /> Support Email
               </label>
               <Input
+                id="support-email"
                 type="email"
                 value={formData.supportEmail}
                 onChange={(e) => setFormData({ ...formData, supportEmail: e.target.value })}
@@ -159,7 +184,11 @@ export const SocialSettingsPanel = () => {
           </div>
 
           <div className="flex justify-end pt-4">
-            <Button type="submit" disabled={mutation.isPending} className="bg-gold text-ink hover:bg-gold/90 font-semibold">
+            <Button
+              type="submit"
+              disabled={mutation.isPending}
+              className="bg-gold text-ink hover:bg-gold/90 font-semibold"
+            >
               {mutation.isPending ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Saving...

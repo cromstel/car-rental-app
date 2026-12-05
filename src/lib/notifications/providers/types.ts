@@ -48,6 +48,61 @@ export type SmsSendResult = {
   detail?: string | null;
 };
 
+export type PushProviderName = 'expo-push';
+
+/**
+ * One push message, addressed to a single device token.
+ *
+ * Deliberately NOT a "to" list: the Expo push service returns one ticket
+ * per message, and a ticket that fails names the token that failed, so
+ * keeping one message per token is what makes a partial failure
+ * attributable. A device that cannot receive the push must not drag the
+ * other devices' pushes down with it.
+ */
+export type PushMessage = {
+  /** The device's push token (`ExponentPushToken[…]` / `ExpoPushToken[…]`). */
+  to: string;
+  title: string;
+  body: string;
+  /**
+   * Arbitrary JSON carried alongside the notification. The mobile app
+   * reads this to deep-link — e.g. `{ screen: 'booking', bookingId: '…' }`.
+   */
+  data?: Record<string, string | number | boolean | null>;
+  /** The device's notification sound, when the platform configures one. */
+  sound?: string | null;
+  /** Android notification channel — required on Android 8+ for the
+   *  notification to be shown at all. */
+  channelId?: string | null;
+  /** Expo delivery priority: `default` | `normal` | `high`. */
+  priority?: 'default' | 'normal' | 'high';
+  /** Seconds the message may sit in Expo's queue before being dropped. */
+  ttl?: number;
+};
+
+export type PushSendRequest = {
+  messages: PushMessage[];
+};
+
+export type PushSendError = {
+  /** The token the failure belongs to. */
+  token: string;
+  /** The provider's machine-readable reason, e.g. `DeviceNotRegistered`. */
+  code: string | null;
+  message: string;
+};
+
+export type PushSendResult = {
+  /** How many messages the provider accepted. */
+  sent: number;
+  /** How many messages the provider refused. */
+  failed: number;
+  /** The provider's ticket ids for the accepted messages. */
+  ids: string[];
+  /** One entry per refused message. Empty on a clean send. */
+  errors: PushSendError[];
+};
+
 /**
  * A provider failure that carries enough context to be actionable without
  * leaking the credential that caused it.

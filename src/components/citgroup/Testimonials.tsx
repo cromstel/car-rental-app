@@ -18,7 +18,8 @@ const testimonials: Testimonial[] = [
     image: '/assets/citgroup/11-testimonial-portrait-1.png',
     name: 'Maria Johnson',
     country: 'Sweden',
-    review: 'Excellent service! The booking process was smooth and the car was in perfect condition.',
+    review:
+      'Excellent service! The booking process was smooth and the car was in perfect condition.',
     rating: 5,
   },
   {
@@ -89,10 +90,10 @@ export const TestimonialsSection = () => {
                     &ldquo;{t.review}&rdquo;
                   </p>
                   <div className="flex justify-center gap-1 text-[#E8A33D]">
-                    {[...Array(5)].map((_, i) => (
+                    {[1, 2, 3, 4, 5].map((star) => (
                       <svg
-                        key={i}
-                        className={`h-5 w-5 ${i < t.rating ? 'fill-current' : 'text-[#E5EAF2]'}`}
+                        key={star}
+                        className={`h-5 w-5 ${star <= t.rating ? 'fill-current' : 'text-[#E5EAF2]'}`}
                         fill="currentColor"
                         viewBox="0 0 20 20"
                       >
@@ -107,9 +108,10 @@ export const TestimonialsSection = () => {
 
           {/* Mobile indicators */}
           <div className="flex justify-center gap-2 mt-8">
-            {testimonials.map((_, index) => (
+            {testimonials.map((t, index) => (
               <button
-                key={index}
+                type="button"
+                key={t.id}
                 onClick={() => setCurrentIndex(index)}
                 className={`w-3 h-3 rounded-full transition-colors ${
                   currentIndex === index ? 'bg-[#0866F5]' : 'bg-[#E5EAF2]'
@@ -122,20 +124,41 @@ export const TestimonialsSection = () => {
 
           {/* Prev/Next controls */}
           <button
-            onClick={() => setCurrentIndex((prev) => (prev === 0 ? testimonials.length - 1 : prev - 1))}
+            type="button"
+            onClick={() =>
+              setCurrentIndex((prev) => (prev === 0 ? testimonials.length - 1 : prev - 1))
+            }
             className="absolute -left-6 top-1/2 -translate-y-1/2 z-10 p-3 bg-white border border-[#E5EAF2] rounded-full shadow-md hover:bg-[#F5F8FC] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5]"
             aria-label="Previous testimonial"
           >
-            <svg className="w-5 h-5 text-[#172B4D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
+            <svg
+              className="w-5 h-5 text-[#172B4D]"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M15 19l-7-7 7-7"
+              />
             </svg>
           </button>
           <button
-            onClick={() => setCurrentIndex((prev) => (prev === testimonials.length - 1 ? 0 : prev + 1))}
+            type="button"
+            onClick={() =>
+              setCurrentIndex((prev) => (prev === testimonials.length - 1 ? 0 : prev + 1))
+            }
             className="absolute -right-6 top-1/2 -translate-y-1/2 z-10 p-3 bg-white border border-[#E5EAF2] rounded-full shadow-md hover:bg-[#F5F8FC] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5]"
             aria-label="Next testimonial"
           >
-            <svg className="w-5 h-5 text-[#172B4D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg
+              className="w-5 h-5 text-[#172B4D]"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
             </svg>
           </button>

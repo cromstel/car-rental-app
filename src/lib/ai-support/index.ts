@@ -1,3 +1,7 @@
+/* eslint-disable max-classes-per-file -- Two sentinel error classes below
+   (not-found vs forbidden) so the route can answer 404 vs 403 without
+   leaking which ids are real. They are deliberate, tiny, and are this
+   module's public error surface. */
 import Anthropic from '@anthropic-ai/sdk';
 
 import { prisma } from '@/lib/db/prisma';
@@ -56,6 +60,37 @@ export type SupportChatResult = {
   escalated: boolean;
 };
 
+/**
+ * Thrown when a conversation id does not exist. Distinct from the
+ * forbidden case so the route can answer 404 rather than 403 — and so a
+ * caller cannot use the status code to probe which ids are real.
+ */
+export class SupportConversationNotFoundError extends Error {
+  constructor(conversationId: string) {
+    super(`Support conversation not found: ${conversationId}`);
+    this.name = 'SupportConversationNotFoundError';
+  }
+}
+
+/**
+ * Thrown when the conversation exists but belongs to another customer.
+ * The message names no owner and leaks no detail beyond "not yours".
+ */
+export class SupportConversationForbiddenError extends Error {
+  constructor(conversationId: string) {
+    super(`Support conversation ${conversationId} does not belong to this customer`);
+    this.name = 'SupportConversationForbiddenError';
+  }
+}
+
+/**
+ * The reply the customer sees when their thread has been taken over by a
+ * human. This is a fixed, hand-written sentence — NOT model output — so a
+ * taken-over conversation never gets a second, competing AI answer.
+ */
+export const TAKEN_OVER_RESPONSE =
+  'A member of our staff has taken over this conversation and will reply here shortly. The assistant is stepping back so you get one clear answer from a person.';
+
 /** Read-only lookups the agent is allowed to perform — always scoped to
  * the authenticated customer's own id (PRD §6.16). No other query shape
  * is exposed to the model. */
@@ -79,13 +114,60 @@ export const handleSupportChatMessage = async (
   content: string,
   conversationId?: string,
 ): Promise<SupportChatResult> => {
-  const conversation = conversationId
-    ? await prisma.supportConversation.findUniqueOrThrow({ where: { id: conversationId } })
-    : await prisma.supportConversation.create({ data: { customerId, status: 'OPEN' } });
+  // Ownership is checked HERE, at the module boundary, rather than in the
+  // route handler. The route used to look the conversation up by id alone,
+  // so a customer who guessed (or leaked) another customer's conversation
+  // id could append their own messages to that thread — a cross-customer
+  // write. The read path (/api/support/conversations/[id]) has always
+  // checked ownership; the write path has to check it too, and checking it
+  // here means no future caller can forget.
+  let conversation;
+  let takenOver = false;
+  if (conversationId) {
+    // Ownership is checked HERE, at the module boundary, rather than in the
+    // route handler. The route used to look the conversation up by id alone,
+    // so a customer who guessed (or leaked) another customer's conversation
+    // id could append their own messages to that thread — a cross-customer
+    // write. The read path (/api/support/conversations/[id]) has always
+    // checked ownership; the write path has to check it too, and checking it
+    // here means no future caller can forget.
+    //
+    // `assignedStaffId` is read in the SAME query: a conversation assigned
+    // to a staff member is human-handled, and the AI must not generate
+    // another answer into a staff-owned thread. The ownership assertion in
+    // tests/unit/ai-support-ownership.test.ts pins this exact select shape.
+    const existing = await prisma.supportConversation.findUnique({
+      where: { id: conversationId },
+      select: { id: true, customerId: true, assignedStaffId: true },
+    });
+    if (!existing) {
+      throw new SupportConversationNotFoundError(conversationId);
+    }
+    if (existing.customerId !== customerId) {
+      throw new SupportConversationForbiddenError(conversationId);
+    }
+    // The customer's message is still recorded even when a human has taken
+    // over (they said it, it happened) — but the reply is the fixed takeover
+    // notice below, not a model response.
+    takenOver = existing.assignedStaffId !== null;
+    conversation = existing;
+  } else {
+    conversation = await prisma.supportConversation.create({
+      data: { customerId, status: 'OPEN' },
+      select: { id: true, customerId: true, assignedStaffId: true },
+    });
+  }
 
   await prisma.supportMessage.create({
     data: { conversationId: conversation.id, sender: 'CUSTOMER', content },
   });
+
+  if (takenOver) {
+    await prisma.supportMessage.create({
+      data: { conversationId: conversation.id, sender: 'AI_AGENT', content: TAKEN_OVER_RESPONSE },
+    });
+    return { conversationId: conversation.id, reply: TAKEN_OVER_RESPONSE, escalated: false };
+  }
 
   const trigger = detectEscalationTrigger(content);
   if (trigger) {

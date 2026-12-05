@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { prisma } from '@/lib/db/prisma';
-import { requireRole } from '@/lib/auth/require-staff-session';
+import { requireSweepAccess } from '@/lib/auth/sweep-auth';
 import {
   CANCELLABLE_BOOKING_STATUSES,
   NO_SHOW_GRACE_HOURS,
@@ -57,8 +57,16 @@ const loadCandidates = async (now: Date) => {
   });
 };
 
-export const GET = async () => {
-  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'ADMIN');
+export const GET = async (request: NextRequest) => {
+  const denied = await requireSweepAccess(
+    request,
+    '/api/bookings/no-shows',
+    'STAFF',
+    'BRANCH_MANAGER',
+    'FLEET_MANAGER',
+    'ADMIN',
+  );
+  if (denied.denied) return denied.denied;
   const now = new Date();
 
   const candidates = await loadCandidates(now);
@@ -81,7 +89,15 @@ export const GET = async () => {
 };
 
 export const POST = async (request: NextRequest) => {
-  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'ADMIN');
+  const denied = await requireSweepAccess(
+    request,
+    '/api/bookings/no-shows',
+    'STAFF',
+    'BRANCH_MANAGER',
+    'FLEET_MANAGER',
+    'ADMIN',
+  );
+  if (denied.denied) return denied.denied;
   const now = new Date();
 
   const body = await request.json().catch(() => ({}));

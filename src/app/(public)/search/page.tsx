@@ -7,6 +7,8 @@ import { toast } from 'sonner';
 import { SearchForm } from '@/components/booking/SearchForm';
 import { VehicleResultCard } from '@/components/booking/VehicleResultCard';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Select,
   SelectContent,
@@ -20,6 +22,8 @@ import {
   useCreateBooking,
   type AvailabilitySearch,
 } from '@/hooks/useAvailability';
+import { useMyLoyalty } from '@/hooks/useMyLoyalty';
+import { validatePointsRedemption } from '@/lib/loyalty';
 import type { PaymentMethodName } from '@/types/payment';
 import { HeroSection } from '@/components/ui/HeroSection';
 
@@ -38,24 +42,37 @@ const SearchPageContent = () => {
   const [search, setSearch] = useState<AvailabilitySearch | null>(null);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodName>('CARD');
+  const [gpsConsent, setGpsConsent] = useState<boolean>(false);
+  const [pointsInput, setPointsInput] = useState<string>('0');
   const [refusals, setRefusals] = useState<string[]>([]);
 
-  const { data, isFetching, error } = useAvailability(search);
-  const createBooking = useCreateBooking();
+  const parsedPoints = parseInt(pointsInput, 10) || 0;
+  const searchWithPoints: AvailabilitySearch | null = search
+    ? { ...search, pointsToRedeem: parsedPoints > 0 ? parsedPoints : undefined }
+    : null;
 
-  const book = (vehicleId: string) => {
-    if (!search) return;
+  const { data, isFetching, error } = useAvailability(searchWithPoints);
+  const createBooking = useCreateBooking();
+  const loyaltyQuery = useMyLoyalty();
+  const pointsBalance = loyaltyQuery.data?.loyalty.pointsBalance ?? 0;
+
+  const book = (vehicleId: string, sampleSubtotal?: number) => {
+    if (!searchWithPoints) return;
     setSelectedVehicleId(vehicleId);
     setRefusals([]);
+
+    const validation = validatePointsRedemption(parsedPoints, pointsBalance, sampleSubtotal ?? 0);
 
     createBooking.mutate(
       {
         vehicleId,
-        pickupBranchId: search.branchId,
-        dropoffBranchId: search.dropoffBranchId ?? search.branchId,
-        startDate: new Date(`${search.startDate}T00:00:00Z`),
-        endDate: new Date(`${search.endDate}T00:00:00Z`),
+        pickupBranchId: searchWithPoints.branchId,
+        dropoffBranchId: searchWithPoints.dropoffBranchId ?? searchWithPoints.branchId,
+        startDate: new Date(`${searchWithPoints.startDate}T00:00:00Z`),
+        endDate: new Date(`${searchWithPoints.endDate}T00:00:00Z`),
         paymentMethod,
+        pointsToRedeem: validation.valid ? parsedPoints : 0,
+        gpsTrackingConsent: gpsConsent,
       },
       {
         onSuccess: () => {
@@ -120,31 +137,73 @@ const SearchPageContent = () => {
 
         {search && (
           <section className="flex flex-col gap-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 bg-card border border-border/60 rounded-xl p-4 sm:p-6 shadow-sm">
-              <h2 className="font-display text-xl font-semibold">
-                {isFetching
-                  ? 'Checking availability...'
-                  : `${data?.totalAvailable ?? 0} of ${data?.totalInFleet ?? 0} vehicles available`}
-              </h2>
-              <div className="flex items-center gap-3 text-sm">
-                <span id="pay-by-label" className="text-muted-foreground font-medium">
-                  Pay by
-                </span>
-                <Select
-                  value={paymentMethod}
-                  onValueChange={(value) => setPaymentMethod(value as PaymentMethodName)}
-                >
-                  <SelectTrigger size="sm" className="w-[190px]" aria-labelledby="pay-by-label">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="CARD">Card</SelectItem>
-                    <SelectItem value="MOMO">Mobile Money</SelectItem>
-                    <SelectItem value="CASH">Cash on pickup</SelectItem>
-                    <SelectItem value="INVOICE">Invoice (corporate)</SelectItem>
-                  </SelectContent>
-                </Select>
+            <div className="flex flex-col gap-4 bg-card border border-border/60 rounded-xl p-4 sm:p-6 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <h2 className="font-display text-xl font-semibold">
+                  {isFetching
+                    ? 'Checking availability...'
+                    : `${data?.totalAvailable ?? 0} of ${data?.totalInFleet ?? 0} vehicles available`}
+                </h2>
+                <div className="flex items-center gap-3 text-sm">
+                  <span id="pay-by-label" className="text-muted-foreground font-medium">
+                    Pay by
+                  </span>
+                  <Select
+                    value={paymentMethod}
+                    onValueChange={(value) => setPaymentMethod(value as PaymentMethodName)}
+                  >
+                    <SelectTrigger size="sm" className="w-[190px]" aria-labelledby="pay-by-label">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="CARD">Card</SelectItem>
+                      <SelectItem value="MOMO">Mobile Money</SelectItem>
+                      <SelectItem value="CASH">Cash on pickup</SelectItem>
+                      <SelectItem value="INVOICE">Invoice (corporate)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
+
+              <div className="flex items-start space-x-3 pt-3 border-t border-border/60">
+                <Checkbox
+                  id="gps-consent"
+                  checked={gpsConsent}
+                  onCheckedChange={(checked) => setGpsConsent(checked === true)}
+                />
+                <div className="grid gap-1.5 leading-none">
+                  <label
+                    htmlFor="gps-consent"
+                    className="text-sm font-medium leading-none cursor-pointer peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                  >
+                    I consent to real-time GPS tracking of the rental vehicle for safety and fleet management (Data Protection Act, 2012 / Act 843)
+                  </label>
+                  <p className="text-xs text-muted-foreground">
+                    Required to view live vehicle location during your rental. You may decline, but live tracking will be unavailable.
+                  </p>
+                </div>
+              </div>
+
+              {pointsBalance > 0 && (
+                <div className="pt-3 border-t border-border/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div>
+                    <p className="text-sm font-medium">Use loyalty points</p>
+                    <p className="text-xs text-muted-foreground">
+                      You have {pointsBalance.toLocaleString()} points available (1 pt = GHS 0.05). Max 50% of subtotal.
+                    </p>
+                  </div>
+                  <div className="w-full sm:w-44">
+                    <Input
+                      type="number"
+                      min="0"
+                      max={pointsBalance}
+                      value={pointsInput}
+                      onChange={(e) => setPointsInput(e.target.value)}
+                      placeholder="0 points"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
 
             {error && (
@@ -175,7 +234,7 @@ const SearchPageContent = () => {
                   index={index}
                   isSelected={selectedVehicleId === result.vehicle.id}
                   isBooking={createBooking.isPending}
-                  onSelect={() => book(result.vehicle.id)}
+                  onSelect={() => book(result.vehicle.id, result.quote.subtotalGhs)}
                 />
               ))}
             </div>

@@ -135,8 +135,12 @@ export const LoginForm = ({ realm }: { realm: 'customer' | 'staff' }) => {
 
         {/* Remember me checkbox */}
         <div className="flex items-center text-sm">
-          <label className="flex items-center gap-2.5 cursor-pointer select-none text-muted-foreground hover:text-foreground transition-colors">
+          <label
+            htmlFor="remember"
+            className="flex items-center gap-2.5 cursor-pointer select-none text-muted-foreground hover:text-foreground transition-colors"
+          >
             <input
+              id="remember"
               type="checkbox"
               defaultChecked
               name="remember"

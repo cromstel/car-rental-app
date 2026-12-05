@@ -275,11 +275,47 @@ model Customer {
   sessions            CustomerSession[]
   accounts            CustomerAccount[]
   twoFactor           CustomerTwoFactor[]
+  pushDevices         PushDevice[]
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 
   @@index([verificationStatus])
   @@index([accountType])
+}
+
+/// A device registered to receive push notifications for a customer —
+/// PRD §6.15 (push notifications for the mobile app).
+///
+/// One row per (customer, token) pair. A customer may have several
+/// devices — a phone and a tablet, or a phone that was re-registered
+/// after a reinstall — and each of them is a separate destination, so
+/// the token (not the customer) is what is unique.
+///
+/// The token is an Expo push token (`ExponentPushToken[...]` or
+/// `ExpoPushToken[...]`) obtained by the mobile app from
+/// `expo-notifications`' `getExpoPushTokenAsync()` and handed to
+/// `POST /api/customers/me/push-token`. It is a routing address, not a
+/// secret, but it is also a live handle on a customer's handset, so it
+/// is treated like one: unique, indexed, and removed the moment the
+/// customer asks for it to be removed.
+///
+/// `platform` is `ANDROID` or `IOS` — the Expo push service routes to
+/// both, but the record is kept because a device can be identified in
+/// support ("which phone is registered?") and because an invalid
+/// platform is a validation failure rather than a silent misfile.
+model PushDevice {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id])
+  /// The Expo push token itself.
+  token      String   @unique
+  platform   String // ANDROID | IOS
+  /// The device's own push token can change (reinstall, token rotation),
+  /// so this records when the row was last written.
+  updatedAt  DateTime @updatedAt
+  createdAt  DateTime @default(now())
+
+  @@index([customerId])
 }
 
 model EmailTemplateSetting {
@@ -572,9 +608,54 @@ model Invoice {
   status             String   @default("ISSUED") // ISSUED | PAID | OVERDUE
   whtCertificateRef  String?  // withholding tax certificate reference, PRD §6.4a
   createdAt          DateTime @default(now())
+  // The itemised breakdown behind `amountGhs` — TODO-CHECKLIST.md §4's
+  // "Invoice/receipt line-item breakdown". An invoice created before this
+  // model existed has NO lines; those invoices keep only their total and
+  // render as a single aggregate line (historical line items are not
+  // fabricated — see src/lib/payments/invoice-lines.ts).
+  lineItems          InvoiceLineItem[]
 
   @@index([corporateProfileId])
   @@index([status])
+}
+
+/**
+ * One line of an invoice's breakdown — TODO-CHECKLIST.md §4.
+ *
+ * An invoice used to carry a single total, which is not enough for a
+ * tax-authority-facing document: each levy has to be visible on its own
+ * line, because each levy is remitted on its own. The lines are written
+ * at invoice-creation time from the BOOKING's stored price components
+ * (never from the request body), and the sum of the chargeable lines
+ * equals the invoice total to the cent — see src/lib/payments/invoice-lines.ts
+ * and tests/unit/invoice-line-items.test.ts.
+ */
+model InvoiceLineItem {
+  id        String  @id @default(cuid())
+  invoiceId String
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  // What the customer reads on the invoice, e.g. "VAT (15%)" or
+  // "Multi-day discount". Human-facing, so it is stored rather than
+  // derived at render time — an invoice is a historical document.
+  description String
+  // RENTAL_CHARGE | DISCOUNT | DEPOSIT | ONE_WAY_FEE | VAT | NHIL | GETFUND | OTHER
+  // A plain String with a comment, like Invoice.status and Incident.type.
+  lineType   String
+  quantity   Decimal @default(1)
+  unitAmountGhs Decimal
+  amountGhs  Decimal
+  // Whether this line counts towards the invoice total. The refundable
+  // security deposit is shown on its own line but is NOT part of what the
+  // customer owes: the pricing model excludes the deposit from
+  // `Booking.totalGhs` (it is held, not earned), so including it in the
+  // total would make the invoice disagree with the amount already
+  // recorded against the booking and its payment.
+  countsTowardsTotal Boolean @default(true)
+  // Display order — a rental charge before its discount before its taxes.
+  position    Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([invoiceId, position])
 }
 
 model InspectionReport {

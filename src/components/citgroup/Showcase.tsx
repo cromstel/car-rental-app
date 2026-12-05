@@ -17,7 +17,9 @@ export const Showcase = () => (
             The Smart Choice for Car Rental & Fleet Management
           </h2>
           <p className="text-lg text-muted-foreground leading-relaxed">
-            Whether you need a reliable sedan for business meetings in Accra, a rugged SUV for family getaways across Ghana, or corporate fleet accounts with consolidated invoicing, CIT Car Rentals delivers unmatched reliability.
+            Whether you need a reliable sedan for business meetings in Accra, a rugged SUV for
+            family getaways across Ghana, or corporate fleet accounts with consolidated invoicing,
+            CIT Car Rentals delivers unmatched reliability.
           </p>
           <div className="space-y-3 pt-2">
             {[
@@ -25,8 +27,8 @@ export const Showcase = () => (
               'Instant Smile ID biometric & document KYC verification',
               'Paystack secure card & Mobile Money (MoMo) payments',
               'Corporate credit limits & monthly invoicing profiles',
-            ].map((feature, idx) => (
-              <div key={idx} className="flex items-center gap-3">
+            ].map((feature) => (
+              <div key={feature} className="flex items-center gap-3">
                 <CheckCircle2 className="h-6 w-6 text-gold shrink-0" />
                 <span className="text-foreground font-medium text-lg">{feature}</span>
               </div>

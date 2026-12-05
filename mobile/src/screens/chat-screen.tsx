@@ -181,7 +181,10 @@ export const ChatScreen = () => {
           ListFooterComponent={
             pendingText ? (
               <View
-                style={[styles.bubble, { alignSelf: 'flex-end', backgroundColor: theme.primary, opacity: 0.6 }]}
+                style={[
+                  styles.bubble,
+                  { alignSelf: 'flex-end', backgroundColor: theme.primary, opacity: 0.6 },
+                ]}
               >
                 <ThemedText style={{ color: theme.primaryForeground }}>{pendingText}</ThemedText>
               </View>
@@ -190,7 +193,11 @@ export const ChatScreen = () => {
         />
       )}
 
-      {conversation.data?.status === 'ESCALATED' ? (
+      {conversation.data?.takenOver ? (
+        <ThemedText type="small" themeColor="textSecondary" style={styles.notice}>
+          A CIT staff member has taken over this conversation and will reply here.
+        </ThemedText>
+      ) : conversation.data?.status === 'ESCALATED' ? (
         <ThemedText type="small" themeColor="textSecondary" style={styles.notice}>
           This conversation has been passed to CIT staff, who will reply here.
         </ThemedText>

@@ -215,6 +215,28 @@ export function recordRedisConnected(connected: boolean): void {
   metrics.gauge('redis_connected', connected ? 1 : 0);
 }
 
+/**
+ * Core Web Vitals reported by the browser (TODO-CHECKLIST.md §15.5,
+ * BRANDING.md §7). Recorded as counters per metric name + rating, plus a
+ * histogram of the raw values so the p75/p95 budget check can be computed
+ * from the /api/metrics exposition.
+ *
+ * NOTE: the in-process collector is per-server-instance and resets on
+ * deploy/restart, so it shows "is this metric being reported and how bad is
+ * it right now", not a durable history. The durable record is the structured
+ * log line emitted by the route handler (see src/app/api/metrics/web-vitals).
+ */
+export function recordWebVital(
+  name: string,
+  value: number,
+  rating: string,
+  navigationType: string,
+): void {
+  const labels = { name, rating, navigation_type: navigationType };
+  metrics.increment('web_vitals_reported_total', labels);
+  metrics.histogram(`web_vital_${name.toLowerCase()}_value`, value, labels);
+}
+
 export function recordDbConnected(connected: boolean): void {
   metrics.gauge('db_connected', connected ? 1 : 0);
 }

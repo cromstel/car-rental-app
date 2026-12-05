@@ -27,6 +27,7 @@ module.exports = function (api) {
             '@shared/pricing': '../src/lib/pricing/index.ts',
             '@shared/pricing/config': '../src/lib/pricing/config.ts',
             '@shared/tax': '../src/lib/tax/index.ts',
+            '@shared/loyalty': '../src/lib/loyalty/index.ts',
             '@shared/holidays': '../src/lib/holidays/ghana.ts',
             '@shared/payments/invoice': '../src/lib/payments/invoice.ts',
 

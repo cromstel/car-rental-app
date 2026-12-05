@@ -1,3 +1,5 @@
+/* eslint-disable max-classes-per-file -- one error class per failure mode
+   (409 availability vs 400 loyalty redemption); they are unrelated types. */
 import { NextResponse, type NextRequest } from 'next/server';
 import { Prisma } from '@prisma/client';
 
@@ -6,9 +8,11 @@ import { getCustomerSession } from '@/lib/auth/require-customer-session';
 import {
   BLOCKING_BOOKING_STATUSES,
   checkVehicleAvailability,
+  resolveTurnaroundMinutes,
   type ExistingBooking,
 } from '@/lib/booking/availability';
 import { checkBookingEligibility, checkCorporateCredit } from '@/lib/booking/eligibility';
+import { calculateTier, validatePointsRedemption } from '@/lib/loyalty';
 import { quoteRental } from '@/lib/pricing';
 import { resolveOneWayFeeGhs, toVehicleRates } from '@/lib/pricing/config';
 import { createBookingSchema } from '@/types/booking';
@@ -46,11 +50,29 @@ import { ErrorCode } from '@/lib/errors';
  */
 class BookingUnavailableError extends Error {
   readonly reason: string;
+  /** Present when a blocking booking (not vehicle status) caused this —
+   * the earliest the vehicle could be re-let, buffer included. */
+  readonly blockedUntil?: Date;
 
-  constructor(reason: string) {
+  constructor(reason: string, blockedUntil?: Date) {
     super(`Vehicle unavailable: ${reason}`);
     this.name = 'BookingUnavailableError';
     this.reason = reason;
+    this.blockedUntil = blockedUntil;
+  }
+}
+
+/**
+ * A redemption the server refused — insufficient balance, or more points
+ * than the 50%-of-base cap allows. Raised from INSIDE the booking
+ * transaction (the balance is re-read there), so it must roll the whole
+ * booking back rather than create one without the discount.
+ */
+
+class LoyaltyRedemptionError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'LoyaltyRedemptionError';
   }
 }
 
@@ -93,7 +115,17 @@ export const POST = async (request: NextRequest) => {
       endDate,
       addOns,
       paymentMethod,
+      pointsToRedeem,
+      gpsTrackingConsent,
     } = parsed.data;
+
+    // Data Protection Act, 2012 (Act 843) — GPS location is personal data, so
+    // consent must be recorded when (and only when) the customer actually gave
+    // it. `gpsTrackingConsent === true` stamps `gpsConsentAcceptedAt` below;
+    // `false` deliberately leaves it NULL — a null timestamp is the auditable
+    // record that tracking was NOT consented to, and the tracking read path
+    // plus GPS ingestion both refuse on null (TODO-CHECKLIST.md §15.9).
+    const gpsConsentAcceptedAt = gpsTrackingConsent ? new Date() : null;
 
     // --- (2) Eligibility ----------------------------------------------------
     const customer = await prisma.customer.findUniqueOrThrow({
@@ -162,7 +194,7 @@ export const POST = async (request: NextRequest) => {
       active: rule.active,
     }));
 
-    const quote = quoteRental({
+    const quoteArgs = {
       startDate,
       endDate,
       rates: toVehicleRates(
@@ -187,7 +219,9 @@ export const POST = async (request: NextRequest) => {
         name: rule.name,
         ratePct: Number(rule.ratePct),
       })),
-    });
+    };
+
+    const quote = quoteRental(quoteArgs);
 
     // --- (4) Corporate credit ----------------------------------------------
     if (paymentMethod === 'INVOICE') {
@@ -255,14 +289,25 @@ export const POST = async (request: NextRequest) => {
 
     // --- (3) Availability + create, atomically ------------------------------
     try {
-      const booking = await prisma.$transaction(
+      // The turnaround buffer is read ONCE per request and used for BOTH the
+      // conflict query and the availability decision, so the two can never
+      // disagree — a search that shows a vehicle as free must not then be
+      // refused here for a buffer it never applied. Defaults to 0 (CIT has
+      // not set a duration — see BOOKING_TURNAROUND_MINUTES).
+      const turnaroundMinutes = resolveTurnaroundMinutes();
+      const bufferMs = turnaroundMinutes * 60 * 1000;
+
+      const { booking, finalQuote } = await prisma.$transaction(
         async (tx: PrismaTransactionClient) => {
           const conflicting = await tx.booking.findMany({
             where: {
               vehicleId,
               status: { in: [...BLOCKING_BOOKING_STATUSES] },
               startDate: { lt: endDate },
-              endDate: { gt: startDate },
+              // A booking that ends before the requested start still blocks
+              // it while its turnaround window is open, so those rows must
+              // be fetched too.
+              endDate: { gt: new Date(startDate.getTime() - bufferMs) },
             },
             select: { id: true, vehicleId: true, startDate: true, endDate: true, status: true },
           });
@@ -279,12 +324,114 @@ export const POST = async (request: NextRequest) => {
             current,
             { startDate, endDate },
             conflicting as ExistingBooking[],
+            turnaroundMinutes,
           );
           if (!availability.available) {
-            throw new BookingUnavailableError(availability.reason ?? 'ALREADY_BOOKED');
+            throw new BookingUnavailableError(
+              availability.reason ?? 'ALREADY_BOOKED',
+              availability.blockedUntil,
+            );
           }
 
-          return tx.booking.create({
+          // --- Loyalty redemption, read + deducted INSIDE this transaction --
+          // PRD §6.11 / TODO-CHECKLIST.md §10. The balance is read here (not
+          // before the transaction) and re-validated here, so two concurrent
+          // bookings cannot both spend the same points: at Serializable
+          // isolation the loser hits a write conflict and gets the 409 below
+          // instead of an over-drawn balance.
+          //
+          // Composition with the multi-day discount: the loyalty discount is
+          // applied ON TOP of the discount-tier amount in `quoteRental`
+          // (lib/pricing) — `discountGhs` on the Booking row stays the
+          // multi-day tier amount ONLY, and the loyalty part reduces
+          // `totalGhs` (and the taxable base) without overwriting that
+          // column, so existing readers of `discountGhs` are unaffected.
+          if (pointsToRedeem > 0) {
+            const loyaltyAccount = await tx.loyaltyAccount.findUnique({
+              where: { customerId: customer.id },
+              select: { id: true, pointsBalance: true, tier: true },
+            });
+            // The cap is against the BASE amount (rental subtotal before any
+            // discount), matching lib/loyalty's validatePointsRedemption
+            // contract and the availability preview.
+            const redemption = validatePointsRedemption(
+              pointsToRedeem,
+              loyaltyAccount?.pointsBalance ?? 0,
+              quote.subtotalGhs,
+            );
+            if (!redemption.valid) {
+              throw new LoyaltyRedemptionError(
+                redemption.error ?? 'Those points cannot be redeemed for this booking.',
+              );
+            }
+            const loyaltyDiscountGhs = redemption.discountGhs;
+
+            // Re-price with the loyalty discount so tax and total reflect it.
+            const discountedQuote = quoteRental({ ...quoteArgs, loyaltyDiscountGhs });
+
+            const redemptionBooking = await tx.booking.create({
+              data: {
+                customerId: customer.id,
+                vehicleId,
+                pickupBranchId,
+                dropoffBranchId,
+                startDate,
+                endDate,
+                status: 'PENDING', // becomes CONFIRMED once payment succeeds (§6.6)
+                addOns: addOns ? JSON.stringify(addOns) : undefined,
+                baseAmountGhs: quote.subtotalGhs,
+                discountGhs: quote.discountGhs,
+                depositGhs: quote.depositGhs,
+                oneWayFeeGhs: quote.oneWayFeeGhs,
+                vatGhs:
+                  discountedQuote.taxLines.find((line) => line.name === 'VAT')?.amountGhs ?? 0,
+                nhilGhs:
+                  discountedQuote.taxLines.find((line) => line.name === 'NHIL')?.amountGhs ?? 0,
+                getfundGhs:
+                  discountedQuote.taxLines.find((line) => line.name === 'GETFund')?.amountGhs ?? 0,
+                totalGhs: discountedQuote.totalGhs,
+                // Act 843 consent stamp — only when the customer consented.
+                gpsConsentAcceptedAt,
+              },
+            });
+
+            // Deduct the points and write the ledger entry in the same
+            // transaction — a booking that commits always has its redemption
+            // recorded, and a failed redemption rolls the booking back.
+            // The account is upserted because nothing creates a
+            // LoyaltyAccount at registration; a zero-balance account can
+            // never pass the validation above, but upsert keeps the write
+            // path uniform with the earn path.
+            const account = await tx.loyaltyAccount.upsert({
+              where: { customerId: customer.id },
+              create: {
+                customerId: customer.id,
+                pointsBalance: -pointsToRedeem,
+                tier: calculateTier(0),
+              },
+              update: { pointsBalance: { decrement: pointsToRedeem } },
+            });
+            await tx.loyaltyLedgerEntry.create({
+              data: {
+                loyaltyAccountId: account.id,
+                points: -pointsToRedeem, // negative = redeemed
+                reason: `Booking ${redemptionBooking.id} — points redeemed`,
+              },
+            });
+            // Tier is derived from the balance, never trusted (same rule as
+            // the earn path in lib/booking/execute-inspection.ts).
+            const newTier = calculateTier(account.pointsBalance);
+            if (newTier !== account.tier) {
+              await tx.loyaltyAccount.update({
+                where: { id: account.id },
+                data: { tier: newTier },
+              });
+            }
+
+            return { booking: redemptionBooking, finalQuote: discountedQuote };
+          }
+
+          const plainBooking = await tx.booking.create({
             data: {
               customerId: customer.id,
               vehicleId,
@@ -302,24 +449,57 @@ export const POST = async (request: NextRequest) => {
               nhilGhs: quote.taxLines.find((line) => line.name === 'NHIL')?.amountGhs ?? 0,
               getfundGhs: quote.taxLines.find((line) => line.name === 'GETFund')?.amountGhs ?? 0,
               totalGhs: quote.totalGhs,
+              // Act 843 consent stamp — only when the customer consented.
+              gpsConsentAcceptedAt,
             },
           });
+          return { booking: plainBooking, finalQuote: quote };
         },
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
       );
 
-      return NextResponse.json({ data: { booking, quote }, requestId }, { status: 201 });
+      return NextResponse.json(
+        { data: { booking, quote: finalQuote }, requestId },
+        { status: 201 },
+      );
     } catch (error) {
+      if (error instanceof LoyaltyRedemptionError) {
+        return NextResponse.json(
+          {
+            code: ErrorCode.INVALID_INPUT,
+            message: error.message,
+            statusCode: 400,
+            requestId,
+          },
+          { status: 400 },
+        );
+      }
       if (error instanceof BookingUnavailableError) {
+        // A TURNAROUND conflict is not a competing booking: the vehicle is
+        // free for the requested dates' rental period but still inside the
+        // post-return cleaning/inspection window of an earlier booking. Say
+        // so, and when it becomes available, instead of implying someone
+        // else took the slot.
+        let message = 'Someone just booked that vehicle for those dates. Please choose another.';
+        if (error.reason === 'VEHICLE_NOT_RENTABLE') {
+          message = 'That vehicle is no longer available to rent.';
+        } else if (error.reason === 'TURNAROUND') {
+          const availableAt = error.blockedUntil ? ` at ${error.blockedUntil.toISOString()}` : '';
+          message =
+            'That vehicle is in its post-return cleaning and inspection window and cannot be ' +
+            `collected yet. It becomes available${availableAt}. ` +
+            'Please choose different dates or another vehicle.';
+        }
         return NextResponse.json(
           {
             code: ErrorCode.VEHICLE_NOT_AVAILABLE,
-            message:
-              error.reason === 'VEHICLE_NOT_RENTABLE'
-                ? 'That vehicle is no longer available to rent.'
-                : 'Someone just booked that vehicle for those dates. Please choose another.',
+            message,
             statusCode: 409,
             requestId,
+            details: {
+              reason: error.reason,
+              ...(error.blockedUntil ? { blockedUntil: error.blockedUntil.toISOString() } : {}),
+            },
           },
           { status: 409 },
         );

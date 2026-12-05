@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { prisma } from '@/lib/db/prisma';
-import { requireRole } from '@/lib/auth/require-staff-session';
+import { requireSweepAccess } from '@/lib/auth/sweep-auth';
 
 /**
  * Auto re-verification trigger — PRD §6.1: "Auto re-verification trigger
@@ -27,14 +27,31 @@ const loadCandidates = (now: Date) =>
     orderBy: { licenseExpiry: 'asc' },
   });
 
-export const GET = async () => {
-  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'ADMIN');
+export const GET = async (request: NextRequest) => {
+  const denied = await requireSweepAccess(
+    request,
+    '/api/verifications/expiry-sweep',
+    'STAFF',
+    'BRANCH_MANAGER',
+    'FLEET_MANAGER',
+    'ADMIN',
+  );
+  if (denied.denied) return denied.denied;
   const candidates = await loadCandidates(new Date());
   return NextResponse.json({ customers: candidates });
 };
 
 export const POST = async (request: NextRequest) => {
-  const staff = await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'ADMIN');
+  const access = await requireSweepAccess(
+    request,
+    '/api/verifications/expiry-sweep',
+    'STAFF',
+    'BRANCH_MANAGER',
+    'FLEET_MANAGER',
+    'ADMIN',
+  );
+  if (access.denied) return access.denied;
+  const { staff } = access;
   const now = new Date();
 
   const body = await request.json().catch(() => ({}));
@@ -70,7 +87,9 @@ export const POST = async (request: NextRequest) => {
               provider: 'SYSTEM',
               result: `Licence expired ${customer.licenseExpiry.toISOString()} — reset to PENDING for re-verification`,
               status: 'PENDING',
-              reviewedById: staff.id,
+              // Null when the sweep was driven by the scheduled job (no
+              // staff session) — the record is still SYSTEM-authored.
+              reviewedById: staff?.id ?? null,
             },
           }),
         ]);

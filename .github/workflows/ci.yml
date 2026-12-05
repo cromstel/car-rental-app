@@ -5,6 +5,14 @@ on:
     branches: [main]
   push:
     branches: [main]
+  # `merge_group` fires on the temporary merge commit GitHub creates when a
+  # pull request is merged. Without it the workflow only ever runs on the
+  # PR head and on `main` AFTER the merge, so a green PR can still be merged
+  # on a commit that was never tested as a merge — the classic "works on my
+  # branch" failure. This event is what the branch-protection ruleset
+  # requires a status check for (see docs/CI.md).
+  merge_group:
+    branches: [main]
 
 jobs:
   lint-test-build:

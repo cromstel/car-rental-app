@@ -8,6 +8,7 @@ export type MyBooking = {
   endDate: string;
   totalGhs: string;
   depositGhs: string;
+  gpsConsentAcceptedAt?: string | null;
   vehicle: {
     id: string;
     make: string;

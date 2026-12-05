@@ -51,5 +51,13 @@ export const GET = async (
     status: conversation.status,
     messages: conversation.messages,
     createdAt: conversation.createdAt,
+    // Honest "a human is on this thread" signal for the customer UI
+    // (TODO-CHECKLIST §13 — staff takeover must be visible to the customer,
+    // not just to staff). The staff member's id is included so the client
+    // can render who took over; the full name is NOT exposed here — this is
+    // the customer realm, and staff names are internal-only. The web widget
+    // and the mobile chat screen both key off `takenOver`.
+    assignedStaffId: conversation.assignedStaffId,
+    takenOver: conversation.assignedStaffId !== null,
   });
 };

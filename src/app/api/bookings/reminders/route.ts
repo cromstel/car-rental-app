@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { prisma } from '@/lib/db/prisma';
-import { requireRole } from '@/lib/auth/require-staff-session';
+import { requireSweepAccess } from '@/lib/auth/sweep-auth';
 import {
   PICKUP_REMINDER_LEAD_HOURS,
   RETURN_REMINDER_LEAD_HOURS,
@@ -87,8 +87,16 @@ const toEligible = (booking: Candidate): ReminderEligibleBooking => ({
   returnReminderSentAt: booking.returnReminderSentAt,
 });
 
-export const GET = async () => {
-  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'ADMIN');
+export const GET = async (request: NextRequest) => {
+  const denied = await requireSweepAccess(
+    request,
+    '/api/bookings/reminders',
+    'STAFF',
+    'BRANCH_MANAGER',
+    'FLEET_MANAGER',
+    'ADMIN',
+  );
+  if (denied.denied) return denied.denied;
   const now = new Date();
 
   const candidates = await loadCandidates();
@@ -113,7 +121,15 @@ export const GET = async () => {
 };
 
 export const POST = async (request: NextRequest) => {
-  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'ADMIN');
+  const denied = await requireSweepAccess(
+    request,
+    '/api/bookings/reminders',
+    'STAFF',
+    'BRANCH_MANAGER',
+    'FLEET_MANAGER',
+    'ADMIN',
+  );
+  if (denied.denied) return denied.denied;
   const now = new Date();
 
   const body = await request.json().catch(() => ({}));

@@ -7,7 +7,8 @@ import { Car, Plane, Building2, UserCheck, Compass, ArrowRight } from 'lucide-re
 
 export const metadata: Metadata = {
   title: 'Our Services | CIT Car Rentals',
-  description: 'Explore our comprehensive automotive services including Car Rental, Airport Transfer, Corporate Rental, Chauffeur Service, and Travel Solutions across Ghana.',
+  description:
+    'Explore our comprehensive automotive services including Car Rental, Airport Transfer, Corporate Rental, Chauffeur Service, and Travel Solutions across Ghana.',
 };
 
 const SERVICES = [
@@ -15,36 +16,66 @@ const SERVICES = [
     id: 'car-rental',
     title: 'Car Rental',
     icon: Car,
-    description: 'Choose from our premium fleet of sedans, SUVs, and 4x4s. Meticulously maintained and equipped with advanced GPS tracking for your utmost safety and comfort across Ghana.',
-    features: ['Flexible daily & weekly rates', 'Unlimited mileage options', 'Comprehensive insurance coverage', '24/7 roadside assistance'],
+    description:
+      'Choose from our premium fleet of sedans, SUVs, and 4x4s. Meticulously maintained and equipped with advanced GPS tracking for your utmost safety and comfort across Ghana.',
+    features: [
+      'Flexible daily & weekly rates',
+      'Unlimited mileage options',
+      'Comprehensive insurance coverage',
+      '24/7 roadside assistance',
+    ],
   },
   {
     id: 'airport-transfer',
     title: 'Airport Transfer',
     icon: Plane,
-    description: 'Punctual, reliable airport pickup and drop-off services from Kotoka International Airport (ACC). Our professional chauffeurs track your flight status to ensure seamless arrivals.',
-    features: ['Flight tracking & meet-and-greet', 'Fixed transparent pricing', 'Comfortable luxury vehicles', 'Flight delay accommodations'],
+    description:
+      'Punctual, reliable airport pickup and drop-off services from Kotoka International Airport (ACC). Our professional chauffeurs track your flight status to ensure seamless arrivals.',
+    features: [
+      'Flight tracking & meet-and-greet',
+      'Fixed transparent pricing',
+      'Comfortable luxury vehicles',
+      'Flight delay accommodations',
+    ],
   },
   {
     id: 'corporate-rental',
     title: 'Corporate Rental',
     icon: Building2,
-    description: 'Tailored fleet solutions for businesses and organizations. Enjoy dedicated account managers, flexible payment terms, credit limits, and streamlined corporate invoicing.',
-    features: ['Dedicated corporate profile & credit terms', 'Volume discount tiers', 'Monthly consolidated invoicing', 'Priority vehicle allocation'],
+    description:
+      'Tailored fleet solutions for businesses and organizations. Enjoy dedicated account managers, flexible payment terms, credit limits, and streamlined corporate invoicing.',
+    features: [
+      'Dedicated corporate profile & credit terms',
+      'Volume discount tiers',
+      'Monthly consolidated invoicing',
+      'Priority vehicle allocation',
+    ],
   },
   {
     id: 'chauffeur-service',
     title: 'Chauffeur Service',
     icon: UserCheck,
-    description: 'Sit back and relax with our elite, professionally trained chauffeurs. Perfect for executive meetings, VIP delegations, city tours, and special events.',
-    features: ['Expert, defensive-driving certified chauffeurs', 'Immaculately dressed & punctual', 'Multilingual support', 'Discreet & confidential service'],
+    description:
+      'Sit back and relax with our elite, professionally trained chauffeurs. Perfect for executive meetings, VIP delegations, city tours, and special events.',
+    features: [
+      'Expert, defensive-driving certified chauffeurs',
+      'Immaculately dressed & punctual',
+      'Multilingual support',
+      'Discreet & confidential service',
+    ],
   },
   {
     id: 'travel-solutions',
     title: 'Travel Solutions',
     icon: Compass,
-    description: 'End-to-end itinerary planning, cross-country expeditions, and customized logistics management designed for tourists, film crews, and corporate retreats in Ghana.',
-    features: ['Customized travel itineraries', 'Convoy & security escort coordination', 'Multi-destination logistics', '24/7 telemetry monitoring'],
+    description:
+      'End-to-end itinerary planning, cross-country expeditions, and customized logistics management designed for tourists, film crews, and corporate retreats in Ghana.',
+    features: [
+      'Customized travel itineraries',
+      'Convoy & security escort coordination',
+      'Multi-destination logistics',
+      '24/7 telemetry monitoring',
+    ],
   },
 ];
 
@@ -63,16 +94,23 @@ const ServicesPage = () => (
         {SERVICES.map((service) => {
           const Icon = service.icon;
           return (
-            <Card key={service.id} className="border-border/60 bg-card p-8 flex flex-col justify-between hover:shadow-xl transition-shadow duration-300">
+            <Card
+              key={service.id}
+              className="border-border/60 bg-card p-8 flex flex-col justify-between hover:shadow-xl transition-shadow duration-300"
+            >
               <div className="space-y-4">
                 <div className="w-14 h-14 rounded-2xl bg-gold/10 text-gold flex items-center justify-center">
                   <Icon className="w-7 h-7" />
                 </div>
-                <h3 className="font-display text-2xl font-semibold text-foreground">{service.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{service.description}</p>
+                <h3 className="font-display text-2xl font-semibold text-foreground">
+                  {service.title}
+                </h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {service.description}
+                </p>
                 <ul className="space-y-2 pt-2 text-xs text-foreground font-medium">
-                  {service.features.map((feature, idx) => (
-                    <li key={idx} className="flex items-center gap-2">
+                  {service.features.map((feature) => (
+                    <li key={feature} className="flex items-center gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-gold shrink-0" />
                       {feature}
                     </li>
@@ -94,9 +132,12 @@ const ServicesPage = () => (
       {/* CTA Banner */}
       <div className="rounded-3xl bg-ink text-cloud p-10 sm:p-14 text-center space-y-6 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-r from-gold/10 via-transparent to-emerald-500/10 pointer-events-none" />
-        <h2 className="font-display text-3xl sm:text-4xl font-light text-white tracking-tight">Ready to experience premium travel?</h2>
+        <h2 className="font-display text-3xl sm:text-4xl font-light text-white tracking-tight">
+          Ready to experience premium travel?
+        </h2>
         <p className="text-gold/90 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
-          Book your vehicle online in seconds or speak with our support team for customized corporate arrangements.
+          Book your vehicle online in seconds or speak with our support team for customized
+          corporate arrangements.
         </p>
         <div className="flex flex-wrap justify-center gap-4 pt-4">
           <Link href="/search">
@@ -105,7 +146,11 @@ const ServicesPage = () => (
             </Button>
           </Link>
           <Link href="/contact">
-            <Button size="lg" variant="outline" className="text-white border-white/30 hover:bg-white/10 px-8 py-6">
+            <Button
+              size="lg"
+              variant="outline"
+              className="text-white border-white/30 hover:bg-white/10 px-8 py-6"
+            >
               Contact Our Team
             </Button>
           </Link>

@@ -8,6 +8,7 @@ import { prisma } from '@/lib/db/prisma';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { SupportConversationPanel } from '@/components/dashboard/SupportConversationPanel';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,7 +49,13 @@ const SENDER_META: Record<
 };
 
 const SupportConversationDetailPage = async ({ params }: { params: Promise<{ id: string }> }) => {
-  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'ADMIN');
+  const staff = await requireRole(
+    'STAFF',
+    'BRANCH_MANAGER',
+    'FLEET_MANAGER',
+    'FINANCE_ADMIN',
+    'ADMIN',
+  );
   const { id } = await params;
 
   const conversation = await prisma.supportConversation.findUnique({
@@ -161,12 +168,24 @@ const SupportConversationDetailPage = async ({ params }: { params: Promise<{ id:
               {conversation.assignedStaff ? (
                 <p>Assigned to {conversation.assignedStaff.fullName}</p>
               ) : (
-                <p>Unassigned</p>
+                <p>Unassigned — still AI-handled</p>
               )}
             </CardContent>
           </Card>
         </div>
       </div>
+
+      {/* Staff controls — takeover, reply, status (PRD §6.16). */}
+      <SupportConversationPanel
+        conversationId={conversation.id}
+        currentStaffId={staff.id}
+        initialConversation={{
+          id: conversation.id,
+          status: conversation.status,
+          assignedStaffId: conversation.assignedStaffId,
+          assignedStaff: conversation.assignedStaff,
+        }}
+      />
     </div>
   );
 };
