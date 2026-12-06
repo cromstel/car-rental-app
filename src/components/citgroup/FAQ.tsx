@@ -1,5 +1,9 @@
 'use client';
 
+import { useState } from 'react';
+import Link from 'next/link';
+import { ChevronDown, ArrowRight, HelpCircle, Sparkles } from 'lucide-react';
+
 const faqs = [
   {
     id: 'booking-policy',
@@ -63,36 +67,103 @@ const faqs = [
   },
 ];
 
-export const CITGroupFAQ = () => (
-  <section id="faq" className="py-20 bg-white">
-    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="text-center mb-16">
-        <h2 className="text-3xl font-bold text-[#172B4D] mb-2">Frequently Asked Questions</h2>
-        <p className="text-xl font-bold text-[#00B9F2] mb-4">
-          We’re here to help you find the perfect vehicle rental experience.
-        </p>
-      </div>
+export const CITGroupFAQ = () => {
+  const [openId, setOpenId] = useState<string | null>(null);
 
-      <div className="space-y-6">
-        {faqs.map((faq) => (
-          <div key={faq.id} className="border-b border-[#E5EAF2] py-4">
-            <div className="flex justify-between items-center mb-4">
-              <button
-                type="button"
-                className="flex items-center justify-between w-full text-left text-sm font-medium text-[#172B4D] hover:text-[#0866F5] transition-colors"
-                aria-expanded="true"
-                aria-controls="faq-answer"
+  const toggleFaq = (id: string) => {
+    setOpenId(openId === id ? null : id);
+  };
+
+  return (
+    <section
+      id="faq"
+      className="py-24 bg-gradient-to-b from-background via-muted/10 to-background transition-colors duration-300 relative overflow-hidden"
+    >
+      {/* Decorative ambient lighting */}
+      <div className="absolute top-1/3 right-10 w-96 h-96 bg-accent/10 blur-[140px] rounded-full pointer-events-none" />
+      <div className="absolute bottom-10 left-10 w-96 h-96 bg-primary/10 blur-[140px] rounded-full pointer-events-none" />
+
+      <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-16 space-y-3">
+          <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-accent/10 text-accent text-xs font-bold uppercase tracking-wider shadow-sm">
+            <Sparkles className="w-3.5 h-3.5" /> Got Questions? We’ve Got Answers
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
+            Frequently Asked Questions
+          </h2>
+          <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
+            Everything you need to know about booking, payments, dual GPS tracking, and vehicle
+            pickup across Ghana.
+          </p>
+        </div>
+
+        <div className="space-y-4 max-w-4xl mx-auto">
+          {faqs.map((faq) => {
+            const isOpen = openId === faq.id;
+            return (
+              <div
+                key={faq.id}
+                className={`rounded-2xl border transition-all duration-300 overflow-hidden shadow-sm ${
+                  isOpen
+                    ? 'bg-card border-primary/50 shadow-md ring-1 ring-primary/20'
+                    : 'bg-card/70 hover:bg-card border-border/80 hover:border-border'
+                }`}
               >
-                <span className="text-sm text-[#667085]">Q:</span>
-                <span className="text-lg font-bold">{faq.question}</span>
-              </button>
-              <div className="text-sm text-[#172B4D]" id="faq-answer" aria-hidden="true">
-                {faq.answer}
+                <button
+                  type="button"
+                  onClick={() => toggleFaq(faq.id)}
+                  className="flex items-center justify-between w-full text-left p-6 font-semibold text-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  aria-expanded={isOpen}
+                  aria-controls={`faq-${faq.id}`}
+                >
+                  <div className="flex items-center gap-3.5 pr-4">
+                    <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-accent/10 text-accent text-xs font-extrabold shrink-0">
+                      Q
+                    </span>
+                    <span className="text-base sm:text-lg font-bold">{faq.question}</span>
+                  </div>
+                  <div
+                    className={`w-8 h-8 rounded-full flex items-center justify-center bg-muted/60 text-muted-foreground transition-transform duration-300 shrink-0 ${
+                      isOpen ? 'transform rotate-180 bg-primary/10 text-primary' : ''
+                    }`}
+                  >
+                    <ChevronDown className="w-4 h-4" />
+                  </div>
+                </button>
+                {isOpen && (
+                  <div
+                    id={`faq-${faq.id}`}
+                    className="px-6 pb-6 pt-0 text-sm sm:text-base text-muted-foreground leading-relaxed animate-fadeIn"
+                  >
+                    <div className="pt-4 border-t border-border/60">{faq.answer}</div>
+                  </div>
+                )}
               </div>
+            );
+          })}
+        </div>
+
+        {/* Creative callout banner & link to full FAQ page */}
+        <div className="mt-14 max-w-4xl mx-auto rounded-2xl bg-gradient-to-r from-primary/10 via-accent/10 to-primary/5 border border-primary/20 p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-sm">
+          <div className="flex items-center gap-4 text-center sm:text-left">
+            <div className="w-12 h-12 rounded-2xl bg-primary text-white flex items-center justify-center shrink-0 shadow-md mx-auto sm:mx-0">
+              <HelpCircle className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-foreground">Still have questions?</h3>
+              <p className="text-sm text-muted-foreground">
+                Explore our comprehensive knowledge base or chat with our 24/7 AI support assistant.
+              </p>
             </div>
           </div>
-        ))}
+          <Link
+            href="/faq"
+            className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-full hover:bg-primary/90 transition-all shadow-md shrink-0"
+          >
+            Visit Full FAQ Hub <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};

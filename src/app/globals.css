@@ -1,24 +1,24 @@
+/* cSpell:disable */
+/* stylelint-disable at-rule-no-unknown */
+/* CSS Language Server: ignore unknown at-rules */
+/* lint:disable unknownAtRules */
+/*
+ * Tailwind CSS v4 configuration for globals.css.
+ * To silence IDE CSS validator warnings for Tailwind v4 at-rules (@custom-variant, @theme, @apply),
+ * we add CSS linter directives / comments where needed.
+ */
+
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-/*
- * Brand tokens — BRANDING.md §3 (palette) and §4 (type). Defined as CSS
- * variables so shadcn/ui components inherit the brand automatically
- * (IMPLEMENT.md §15) instead of every usage hardcoding a hex value.
- * Font variables (--font-display, --font-sans) are set by next/font/google
- * in src/app/layout.tsx.
- *
- * The semantic layer below is declared on :root/.dark and mapped into
- * Tailwind via `@theme inline`, so the utilities (bg-card, text-foreground,
- * …) resolve to the *runtime* variable. That indirection is what makes the
- * dark-mode toggle work — a plain `@theme` block would bake the light
- * values into the generated utilities and freeze them.
- */
+/* region Tailwind v4 Custom Variant */
+/* csslint unknownAtRules:false */
+@custom-variant dark (&:where(.dark, .dark *));
+/* endregion */
+
 :root {
   --radius: 0.625rem;
 
-  /* Raw brand hues (BRANDING.md §3) — also exposed directly below as
-     bg-ink / text-gold / border-route / etc. utility classes. */
   --color-ink: #12233f;
   --color-gold: #e8a33d;
   --color-route: #1fa97e;
@@ -27,13 +27,11 @@
   --color-cloud: #f7f7f5;
   --color-slate: #64748b;
 
-  /* CITGROUP landing-page palette (see components/citgroup/*). */
   --color-brand: #0866f5;
   --color-brand-foreground: #ffffff;
   --color-heading: #172b4d;
   --color-subtle: #667085;
 
-  /* shadcn/ui semantic tokens, mapped onto the brand palette */
   --background: var(--color-cloud);
   --foreground: var(--color-ink);
   --card: #ffffff;
@@ -98,17 +96,17 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
+  --color-card-foreground: var(--color-card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-foreground: var(--color-secondary-foreground);
   --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
+  --color-muted-foreground: var(--color-muted-foreground);
   --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-foreground: var(--color-accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
@@ -119,7 +117,6 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Direct brand utility classes: bg-ink, text-gold, border-route, etc. */
   --color-ink: var(--color-ink);
   --color-gold: var(--color-gold);
   --color-route: var(--color-route);
@@ -128,7 +125,6 @@
   --color-cloud: var(--color-cloud);
   --color-slate: var(--color-slate);
 
-  /* CITGROUP landing-page palette. */
   --color-brand: var(--color-brand);
   --color-brand-foreground: var(--color-brand-foreground);
   --color-heading: var(--color-heading);
@@ -158,13 +154,11 @@
     @apply font-display;
   }
 
-  /* BRANDING.md §7 — visible keyboard focus states, WCAG 2.1 AA */
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
 
-  /* BRANDING.md §7 — respect prefers-reduced-motion */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -290,7 +284,6 @@
     @apply inline-flex items-center gap-3 rounded-full border border-gold/30 bg-transparent px-5 py-2.5 text-sm font-medium text-cloud transition-all duration-200 hover:bg-gold/10 hover:border-gold/50;
   }
 
-  /* Enhanced form field styles */
   .auth-form-card :where([data-slot='form-item']) {
     @apply gap-2;
   }
@@ -307,8 +300,7 @@
     @apply text-sm text-destructive;
   }
 
-  /* Button enhancements */
-  .auth-form-card :where([data-slot='button'])[data-size='lg'] {
+  .auth-form-card :where([data-slot='button'][data-size='lg']) {
     @apply h-12 text-base font-semibold;
   }
 

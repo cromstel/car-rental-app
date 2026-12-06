@@ -3,10 +3,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { HeroSection } from '@/components/ui/HeroSection';
 import { Card } from '@/components/ui/card';
-import { buttonVariants } from '@/components/ui/button';
 import { prisma } from '@/lib/db/prisma';
 import { cn } from '@/lib/utils';
-import { Car, ShieldCheck, Navigation, ArrowRight, Sparkles, Star } from 'lucide-react';
+import { ShieldCheck, Navigation, ArrowRight, Sparkles, CheckCircle2 } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Our Fleet & Recommended Vehicles | CIT Car Rentals',
@@ -62,8 +61,8 @@ const RECOMMENDED_FLEET = [
     tagline: 'Rugged durability built for remote sites, convoy, and expeditions.',
     badge: 'Terrain Master',
     features: ['High Ground Clearance', 'Towing Package', 'Dual GPS', '7 Seater'],
-    image: '/assets/citgroup/01-hero-african-estate.png',
-    imageAlt: 'Executive 4x4 in front of a premium estate',
+    image: '/assets/citgroup/Toyota-Land-Cruiser-suv.png',
+    imageAlt: 'Toyota Land Cruiser Executive 4x4',
   },
   {
     id: 'commercial',
@@ -86,7 +85,7 @@ const CATEGORY_IMAGES: Record<string, { src: string; alt: string }> = {
 };
 
 const DEFAULT_CATEGORY_IMAGE = {
-  src: '/assets/citgroup/01-hero-african-estate.png',
+  src: '/assets/citgroup/Toyota-Land-Cruiser-suv.png',
   alt: 'CIT Car Rentals fleet vehicle',
 };
 
@@ -163,20 +162,22 @@ const FleetPage = async () => {
                   className="border-border/60 bg-card overflow-hidden flex flex-col justify-between hover:shadow-xl transition-shadow duration-300"
                 >
                   <div className="space-y-4 p-8 pb-0">
-                    <div className="relative -mx-8 -mt-8 mb-4 h-48 w-full overflow-hidden bg-transparent">
+                    <div className="relative -mx-8 -mt-8 mb-4 h-72 sm:h-80 w-full overflow-hidden bg-transparent">
+                      <div className="absolute top-0 left-0 z-10">
+                        <span className="inline-flex items-center gap-1.5 bg-[#0866F5] text-white px-4 py-2 text-xs font-bold uppercase tracking-wider shadow-md rounded-none">
+                          <Sparkles className="w-3.5 h-3.5" aria-hidden="true" /> {car.badge}
+                        </span>
+                      </div>
                       <Image
                         src={car.image}
                         alt={car.imageAlt}
                         fill
                         sizes="(min-width: 768px) 50vw, 100vw"
-                        className="object-contain p-4"
+                        className="object-contain p-4 w-full h-full"
                       />
                     </div>
 
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/10 px-3 py-1 text-xs font-semibold text-gold">
-                        <Sparkles className="w-3.5 h-3.5" aria-hidden="true" /> {car.badge}
-                      </span>
+                    <div className="flex items-center justify-end">
                       <span className="text-xs text-muted-foreground uppercase font-medium">
                         {car.category}
                       </span>
@@ -199,11 +200,11 @@ const FleetPage = async () => {
 
                     <div className="grid grid-cols-2 gap-2 pt-2 text-xs font-medium text-foreground">
                       {car.features.map((feat) => (
-                        <div
-                          key={feat}
-                          className="flex items-center gap-1.5 bg-muted/50 p-2 rounded-lg"
-                        >
-                          <Star className="w-3.5 h-3.5 text-gold shrink-0" aria-hidden="true" />
+                        <div key={feat} className="flex items-center gap-1.5 p-1 text-foreground">
+                          <CheckCircle2
+                            className="w-3.5 h-3.5 text-primary shrink-0"
+                            aria-hidden="true"
+                          />
                           <span>{feat}</span>
                         </div>
                       ))}
@@ -268,30 +269,24 @@ const FleetPage = async () => {
                     className="border-border/60 bg-card overflow-hidden flex flex-col justify-between hover:shadow-xl transition-shadow duration-300"
                   >
                     <div className="space-y-4 p-8 pb-0">
-                      <div className="relative -mx-8 -mt-8 mb-2 h-40 w-full overflow-hidden bg-transparent">
+                      <div className="relative -mx-8 -mt-8 mb-2 h-64 sm:h-72 w-full overflow-hidden bg-transparent">
+                        <div className="absolute top-0 right-0 z-10">
+                          <span
+                            className={cn(
+                              'inline-flex items-center px-4 py-2 text-xs font-bold uppercase tracking-wider shadow-md rounded-none text-white',
+                              available > 0 ? 'bg-[#10B981]' : 'bg-muted text-muted-foreground',
+                            )}
+                          >
+                            {available > 0 ? `${available} Available` : 'Available to Book'}
+                          </span>
+                        </div>
                         <Image
                           src={image.src}
                           alt={image.alt}
                           fill
                           sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                          className="object-contain p-4"
+                          className="object-contain p-4 w-full h-full"
                         />
-                      </div>
-
-                      <div className="flex items-center justify-between">
-                        <div className="w-12 h-12 rounded-xl bg-gold/10 text-gold flex items-center justify-center">
-                          <Car className="w-6 h-6" aria-hidden="true" />
-                        </div>
-                        <span
-                          className={cn(
-                            'inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold',
-                            available > 0
-                              ? 'bg-success/10 text-success'
-                              : 'bg-muted text-muted-foreground',
-                          )}
-                        >
-                          {available > 0 ? `${available} Available` : 'Available to Book'}
-                        </span>
                       </div>
 
                       <h3 className="font-display text-2xl font-semibold text-foreground">

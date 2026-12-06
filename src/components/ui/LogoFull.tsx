@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useState, useEffect, type ComponentProps } from 'react';
+import type { ComponentProps } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 
 export const LogoFull = ({
@@ -14,14 +14,9 @@ export const LogoFull = ({
   variant?: 'light' | 'dark' | 'auto';
 }) => {
   const { theme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   let logoSrc =
-    !mounted || theme === 'dark' ? '/assets/logo/app_logo_dark.avif' : '/assets/logo/app_logo_light.avif';
+    theme === 'dark' ? '/assets/logo/app_logo_dark.avif' : '/assets/logo/app_logo_light.avif';
   if (variant === 'dark') logoSrc = '/assets/logo/app_logo_dark.avif';
   if (variant === 'light') logoSrc = '/assets/logo/app_logo_light.avif';
 

@@ -4,23 +4,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Wallet, ShieldCheck, MapPin, Star, Percent, Radio, Clock } from 'lucide-react';
 
-/**
- * Section 6 – Why Choose CITGROUP.
- *
- * Every figure below is taken from what the platform actually implements,
- * not marketing invention:
- *  - Pricing (Salon GHS 350 / SUV GHS 600 / VAN GHS 850 base daily rate,
- *    10% off 7+ days, 12% off 5+ days for vans, weekend 1.1–1.15x,
- *    Ghana public-holiday multiplier 1.25–1.3x)
- *    — scripts/seed.ts, src/lib/pricing.
- *  - Coverage (Accra, Kumasi, Tema, Takoradi, Cape Coast, Tamale, Ho)
- *    — the seeded Branch set.
- *  - Dual-vendor GPS (Cartrack + Tramigo with failover) — src/lib/gps.
- *  - KYC via Smile ID — src/lib/smile-id.
- *  - Payments via Paystack (card + Mobile Money), cash, corporate invoice
- *    — src/lib/paystack, src/lib/payments/invoice.
- *  - Support: 24/7 AI agent + human team — src/lib/ai-support.
- */
 const benefits = [
   {
     id: 'transparent-pricing',
@@ -52,7 +35,6 @@ const benefits = [
   },
 ];
 
-/** Headline numbers, each traceable to the seeded data or implemented features. */
 const stats = [
   { id: 'branches', icon: MapPin, value: '8', label: 'Branches across Ghana' },
   { id: 'fleet-classes', icon: Star, value: '3', label: 'Vehicle classes: Salon, SUV, VAN' },
@@ -62,32 +44,31 @@ const stats = [
 
 /**
  * Section 6 – Why Choose CITGROUP.
- * Large promotional banner with dark navy background.
- * Split composition: promotional image on left, text and benefits on right,
- * with a headline stat strip along the bottom.
+ * Fully optimized for both light and dark themes.
  */
 export const WhyChooseUs = () => (
-  <section id="why-choose-us" className="py-20 bg-[#071D42] relative overflow-hidden">
-    <div className="absolute inset-0 z-0 bg-[url('/assets/citgroup/06-car-key-promo.png')] bg-cover bg-center opacity-60" />
-    <div className="absolute inset-0 z-10 bg-[#071D42]/40" />
-
+  <section
+    id="why-choose-us"
+    className="py-20 bg-[#071D42] dark:bg-[#061226] text-white relative overflow-hidden transition-colors duration-300"
+  >
     <div className="relative z-20 max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
         {/* Left: Promotional image (car key) */}
-        <div className="relative h-[500px] lg:h-[600px] hidden lg:block">
+        <div className="relative h-[500px] lg:h-[600px] w-full hidden lg:block">
           <Image
             src="/assets/citgroup/06-car-key-promo.png"
             alt="Car key promotional image"
             fill
-            className="object-cover object-center rounded-2xl shadow-2xl border border-white/10"
-            loading="lazy"
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            className="object-contain object-center rounded-2xl shadow-2xl border border-white/10 bg-[#0b1f4a]"
+            priority
           />
         </div>
 
         {/* Right: Text and benefits */}
         <div className="space-y-6">
           <div className="flex items-center gap-2 mb-2">
-            <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#00B9F2]/20 text-[#00B9F2] text-xs font-semibold uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1 px-3 py-1 rounded bg-accent/20 text-accent text-xs font-semibold uppercase tracking-wider">
               Why Choose CITGROUP
             </span>
           </div>
@@ -106,7 +87,7 @@ export const WhyChooseUs = () => (
               const Icon = benefit.icon;
               return (
                 <li key={benefit.id} className="flex items-start gap-4">
-                  <div className="flex shrink-0 items-center justify-center w-10 h-10 rounded-xl bg-[#0866F5] text-white">
+                  <div className="flex shrink-0 items-center justify-center w-10 h-10 rounded-xl bg-[#0866F5] text-white shadow-md">
                     <Icon className="h-5 w-5" />
                   </div>
                   <div>
@@ -120,7 +101,7 @@ export const WhyChooseUs = () => (
 
           <Link
             href="/about"
-            className="inline-flex items-center justify-center gap-2 bg-[#0866F5] text-white font-semibold text-base px-8 py-4 rounded-full hover:bg-[#0866F5]/90 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5]/50"
+            className="inline-flex items-center justify-center gap-2 bg-[#0866F5] text-white font-semibold text-base px-8 py-4 rounded-full hover:bg-[#0866F5]/90 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5]/50 shadow-lg"
           >
             LEARN MORE
           </Link>
@@ -134,10 +115,10 @@ export const WhyChooseUs = () => (
           return (
             <div
               key={stat.id}
-              className="rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-sm px-5 py-6 text-center"
+              className="rounded-2xl border border-white/10 bg-white/[0.06] dark:bg-white/[0.04] backdrop-blur-sm px-5 py-6 text-center shadow-md"
             >
               <div className="flex items-center justify-center gap-2 mb-2">
-                <Icon className="h-4 w-4 text-[#00B9F2]" />
+                <Icon className="h-4 w-4 text-accent" />
                 <dt className="sr-only">{stat.label}</dt>
                 <dd className="text-2xl sm:text-3xl font-bold text-white">{stat.value}</dd>
               </div>
@@ -147,13 +128,13 @@ export const WhyChooseUs = () => (
         })}
       </dl>
 
-      {/* Mobile: promotional image below the copy (the split image is lg-only) */}
-      <div className="lg:hidden mt-8 relative h-[400px] overflow-hidden rounded-2xl border border-white/10 shadow-xl">
+      {/* Mobile: promotional image below the copy */}
+      <div className="lg:hidden mt-8 relative h-[400px] overflow-hidden rounded-2xl border border-white/10 shadow-xl bg-[#0b1f4a]">
         <Image
           src="/assets/citgroup/06-car-key-promo.png"
           alt="Car key promotional image"
           fill
-          className="object-cover object-center"
+          className="object-contain object-center"
           loading="lazy"
         />
       </div>
