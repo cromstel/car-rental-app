@@ -17,7 +17,7 @@ import { NewsletterSection } from './Newsletter';
  * Works → Why Choose → Showcase → Testimonials → FAQ → Newsletter.
  */
 export const LandingPage = () => (
-  <main className="flex min-h-screen flex-col bg-[#F5F8FC]">
+  <main className="flex min-h-screen flex-col bg-background text-foreground transition-colors duration-300">
     {/* Section 1 – Hero Banner */}
     <CITGroupHeroBanner />
 
