@@ -121,7 +121,7 @@ export const CITGroupSearchForm = ({
                 <Input
                   type="date"
                   min={todayIso()}
-                  className="h-12 [&::-webkit-calendar-picker-indicator]:ml-auto [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+                  className="h-12 bg-background text-foreground [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:cursor-pointer dark:[&::-webkit-calendar-picker-indicator]:invert relative"
                   {...field}
                 />
               </FormControl>
@@ -140,7 +140,7 @@ export const CITGroupSearchForm = ({
                 <Input
                   type="date"
                   min={field.value || todayIso()}
-                  className="h-12 [&::-webkit-calendar-picker-indicator]:ml-auto [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+                  className="h-12 bg-background text-foreground [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:cursor-pointer dark:[&::-webkit-calendar-picker-indicator]:invert relative"
                   {...field}
                 />
               </FormControl>

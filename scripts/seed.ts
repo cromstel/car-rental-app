@@ -47,27 +47,6 @@ const seedBranches = async () => {
       ghanaPostGpsCode: 'NT-011-5678',
       operatingHours: '08:00–17:00 Mon-Sat',
     },
-    {
-      name: 'Takoradi Port',
-      city: 'Takoradi',
-      address: 'Harbour Road, Takoradi',
-      ghanaPostGpsCode: 'WS-045-9876',
-      operatingHours: '08:00–18:00 daily',
-    },
-    {
-      name: 'Cape Coast Castle Branch',
-      city: 'Cape Coast',
-      address: 'Silicon Street, Cape Coast',
-      ghanaPostGpsCode: 'CC-012-3456',
-      operatingHours: '08:00–17:00 Mon-Sat',
-    },
-    {
-      name: 'Ho Municipal',
-      city: 'Ho',
-      address: 'Stadium Road, Ho',
-      ghanaPostGpsCode: 'VR-088-1122',
-      operatingHours: '08:00–17:00 Mon-Sat',
-    },
   ];
 
   for (const branch of branches) {

@@ -10,7 +10,7 @@ const vehicles = [
     alt: 'Economy Sedan',
     category: 'Economy',
     price: '$25',
-    href: '/search',
+    href: '/fleet#suv',
   },
   {
     id: 'suv',
@@ -18,7 +18,7 @@ const vehicles = [
     alt: 'Premium SUV',
     category: 'SUV',
     price: '$45',
-    href: '/search',
+    href: '/fleet#suv',
   },
   {
     id: 'luxury',
@@ -26,7 +26,7 @@ const vehicles = [
     alt: 'Luxury Sedan',
     category: 'Luxury',
     price: '$75',
-    href: '/search',
+    href: '/fleet#sedan',
   },
   {
     id: 'van',
@@ -34,7 +34,7 @@ const vehicles = [
     alt: 'Passenger Van',
     category: 'Van',
     price: '$65',
-    href: '/search',
+    href: '/fleet#commercial',
   },
 ];
 

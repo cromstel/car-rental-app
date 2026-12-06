@@ -1,7 +1,7 @@
 'use client';
 
-import { CITGroupLandingPage } from '@/components/citgroup/CITGroupLandingPage';
+import { LandingPage } from '@/components/citgroup/LandingPage';
 
-const HomePage = () => <CITGroupLandingPage />;
+const HomePage = () => <LandingPage />;
 
 export default HomePage;

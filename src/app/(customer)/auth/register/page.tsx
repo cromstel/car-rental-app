@@ -7,8 +7,8 @@ import { AuthLayout } from '@/components/auth/AuthLayout';
 export const metadata: Metadata = { title: 'Create your account' };
 
 const AgeRequirementBanner = () => (
-  <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4 text-xs text-foreground shadow-sm mb-4">
-    <Info className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+  <div className="flex items-start gap-3 rounded-xl border border-border bg-secondary/80 p-4 text-xs text-foreground shadow-sm mb-4">
+    <Info className="w-5 h-5 text-accent shrink-0 mt-0.5" />
     <div>
       <p className="font-display font-semibold text-sm text-foreground">
         Driver Age Requirement & Identity Verification
@@ -33,7 +33,7 @@ const AuthRegisterPage = () => (
                 <div className="font-display text-3xl sm:text-4xl font-light text-cloud tracking-tight leading-tight">
                   Start your journey across Africa
                 </div>
-                <div className="text-gold/90 text-base sm:text-lg leading-relaxed max-w-md">
+                <div className="text-foreground dark:text-gold/90 text-base sm:text-lg leading-relaxed max-w-md p-4 rounded-xl bg-card/90 dark:bg-ink/70 border border-border dark:border-gold/20 shadow-lg backdrop-blur-sm transition-colors duration-200">
                   Verified drivers. GPS-tracked fleet. Transparent pricing in GHS. 24/7 support —
                   every kilometre of the way.
                 </div>
