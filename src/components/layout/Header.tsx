@@ -82,11 +82,6 @@ export const Header = () => {
     return saved && LANGUAGES[saved] ? saved : 'en';
   });
   const { theme, toggleTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
 
@@ -203,15 +198,10 @@ export const Header = () => {
             type="button"
             onClick={toggleTheme}
             className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-foreground transition-colors hover:bg-accent/10"
-            aria-label={!mounted ? 'Toggle theme' : theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+            aria-label="Toggle theme"
+            suppressHydrationWarning
           >
-            {!mounted ? (
-              <span className="h-5 w-5 block" />
-            ) : theme === 'light' ? (
-              <Moon className="h-5 w-5" />
-            ) : (
-              <Sun className="h-5 w-5" />
-            )}
+            {theme === 'light' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
           </button>
 
           <DropdownMenu>

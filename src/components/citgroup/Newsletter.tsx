@@ -6,8 +6,7 @@ import { Mail, Send, CheckCircle2, AlertCircle } from 'lucide-react';
 /**
  * Section 8 – Newsletter.
  * Email capture with client-side validation and success/error feedback.
- * Posts to /api/newsletter/subscribe; the route is not yet provisioned, so
- * a failed request surfaces an honest error rather than a fake success.
+ * Fully optimized for both light and dark themes.
  */
 export const NewsletterSection = () => {
   const [email, setEmail] = useState('');
@@ -41,22 +40,14 @@ export const NewsletterSection = () => {
   };
 
   return (
-    <section id="newsletter" className="relative overflow-hidden py-24">
-      <div className="absolute inset-0 z-0">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/assets/citgroup/09-blue-newsletter-background.png"
-          alt=""
-          aria-hidden="true"
-          className="h-full w-full object-cover"
-        />
-      </div>
-      <div className="absolute inset-0 z-10 bg-[#071D42]/70" />
-
+    <section
+      id="newsletter"
+      className="relative overflow-hidden py-24 bg-[#0B2245] dark:bg-[#071324] transition-colors duration-300"
+    >
       <div className="relative z-20 mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
           <div className="space-y-4">
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[#0866F5] text-white">
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[#0866F5] text-white shadow-md">
               <Mail className="h-6 w-6" aria-hidden="true" />
             </div>
             <h2 className="font-display text-3xl font-bold tracking-tight text-white md:text-4xl">
@@ -81,12 +72,12 @@ export const NewsletterSection = () => {
                 onChange={(event) => setEmail(event.target.value)}
                 aria-invalid={status === 'error'}
                 aria-describedby={message ? 'newsletter-feedback' : undefined}
-                className="h-14 w-full flex-1 rounded-full border-0 bg-white px-6 text-base text-[#172B4D] placeholder-[#667085] focus:outline-none focus:ring-2 focus:ring-[#00B9F2]"
+                className="h-14 w-full flex-1 rounded-full border border-white/20 bg-white dark:bg-card px-6 text-base text-[#172B4D] dark:text-card-foreground placeholder-[#667085] dark:placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent shadow-inner"
               />
               <button
                 type="submit"
                 disabled={status === 'loading'}
-                className="inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-[#0866F5] px-8 text-base font-semibold text-white transition-colors hover:bg-[#0866F5]/90 disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-[#0866F5] px-8 text-base font-semibold text-white transition-colors hover:bg-[#0866F5]/90 disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white shadow-lg"
               >
                 {status === 'loading' ? 'Subscribing…' : 'Subscribe'}
                 {status !== 'loading' && <Send className="h-4 w-4" aria-hidden="true" />}

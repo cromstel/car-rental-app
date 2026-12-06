@@ -10,6 +10,8 @@ const vehicles = [
     alt: 'Economy Sedan',
     category: 'Economy',
     price: '$25',
+    description: 'Fuel-efficient and comfortable sedan ideal for city driving and daily commutes.',
+    features: ['5 Seater', 'Fuel Efficient', 'Cartrack GPS'],
     href: '/fleet#suv',
   },
   {
@@ -18,6 +20,9 @@ const vehicles = [
     alt: 'Premium SUV',
     category: 'SUV',
     price: '$45',
+    description:
+      'Spacious and powerful SUV offering exceptional comfort and road presence across Ghana.',
+    features: ['7 Seater', '4x4 All-Terrain', 'Leather Interior'],
     href: '/fleet#suv',
   },
   {
@@ -26,6 +31,9 @@ const vehicles = [
     alt: 'Luxury Sedan',
     category: 'Luxury',
     price: '$75',
+    description:
+      'Executive sedan with premium leather interior and VIP styling for business arrivals.',
+    features: ['Executive Styling', 'Climate Control', 'Tramigo GPS'],
     href: '/fleet#sedan',
   },
   {
@@ -34,6 +42,9 @@ const vehicles = [
     alt: 'Passenger Van',
     category: 'Van',
     price: '$65',
+    description:
+      'High-capacity passenger van designed for group tours, airport transfers, and corporate teams.',
+    features: ['15 Seater', 'Ample Luggage Bay', 'Dual AC Zones'],
     href: '/fleet#commercial',
   },
 ];

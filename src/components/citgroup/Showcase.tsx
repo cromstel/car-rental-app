@@ -48,19 +48,20 @@ export const Showcase = () => (
         </div>
 
         <div className="relative">
-          <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-border/80 aspect-[4/3] bg-ink">
+          <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-border/85 aspect-[4/3] bg-card/50 dark:bg-card/30">
             <Image
               src="/assets/images/about-banner.webp"
               alt="CIT Car Rentals Fleet Showcase"
               fill
-              className="object-cover hover:scale-105 transition-transform duration-500"
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover w-full h-full hover:scale-105 transition-transform duration-500"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/30 to-transparent" />
             <div className="absolute bottom-6 left-6 right-6 text-white space-y-2">
-              <span className="text-gold font-semibold text-sm uppercase tracking-wider">
+              <span className="text-gold font-bold text-xs sm:text-sm uppercase tracking-widest bg-ink/70 px-3 py-1 rounded-md inline-block shadow-sm">
                 Ghana & West Africa
               </span>
-              <h3 className="font-display text-2xl font-bold">
+              <h3 className="font-display text-xl sm:text-2xl font-bold leading-snug drop-shadow-md">
                 Meticulously Maintained Luxury & Utility Vehicles
               </h3>
             </div>
