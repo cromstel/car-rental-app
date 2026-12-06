@@ -9,9 +9,14 @@ import { ErrorState, LoadingState } from '@/components/ui/screen-state';
 import { SelectField } from '@/components/ui/select-field';
 import { TextField } from '@/components/ui/text-field';
 import { useTheme } from '@/hooks/use-theme';
-import { useAvailability, useCreateBooking, useLoyalty, type AvailabilityParams } from '@/hooks/use-api';
+import {
+  useAvailability,
+  useCreateBooking,
+  useLoyalty,
+  type AvailabilityParams,
+} from '@/hooks/use-api';
 import { BookingRefusedError } from '@/lib/api/client';
-import { ghs, shortDate } from '@shared/format';
+import { ghs, shortDate } from '@/lib/format';
 import { calculateRedemptionDiscountGhs, validatePointsRedemption } from '@shared/loyalty';
 
 /**
@@ -115,7 +120,10 @@ export const VehicleDetailScreen = () => {
           if (paymentMethod === 'CASH') {
             router.replace({ pathname: '/(app)/bookings/[id]', params: { id: booking.id } });
           } else {
-            router.replace({ pathname: '/(app)/bookings/[id]/payment', params: { id: booking.id } });
+            router.replace({
+              pathname: '/(app)/bookings/[id]/payment',
+              params: { id: booking.id },
+            });
           }
         },
       },
@@ -159,13 +167,25 @@ export const VehicleDetailScreen = () => {
           <DetailLine label="One-way transfer fee" value={ghs(quote.oneWayFeeGhs)} />
         ) : null}
         {quote.taxLines.map((tax) => (
-          <DetailLine key={tax.name} label={`${tax.name} (${tax.ratePct}%)`} value={ghs(tax.amountGhs)} />
+          <DetailLine
+            key={tax.name}
+            label={`${tax.name} (${tax.ratePct}%)`}
+            value={ghs(tax.amountGhs)}
+          />
         ))}
 
         <View style={[styles.total, { borderTopColor: theme.border }]}>
-          <DetailLine label="Total" value={ghs(Math.max(0, quote.totalGhs - loyaltyDiscount))} bold />
+          <DetailLine
+            label="Total"
+            value={ghs(Math.max(0, quote.totalGhs - loyaltyDiscount))}
+            bold
+          />
           <DetailLine label="Refundable deposit" value={ghs(quote.depositGhs)} />
-          <DetailLine label="Due at booking" value={ghs(Math.max(0, quote.totalDueAtBookingGhs - loyaltyDiscount))} bold />
+          <DetailLine
+            label="Due at booking"
+            value={ghs(Math.max(0, quote.totalDueAtBookingGhs - loyaltyDiscount))}
+            bold
+          />
         </View>
       </View>
 
@@ -173,14 +193,19 @@ export const VehicleDetailScreen = () => {
         <View style={[styles.card, { borderColor: theme.border }]}>
           <ThemedText type="smallBold">Loyalty Points Redemption</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            You have {pointsBalance.toLocaleString()} points available (1 pt = GHS 0.05). Max 50% of subtotal.
+            You have {pointsBalance.toLocaleString()} points available (1 pt = GHS 0.05). Max 50% of
+            subtotal.
           </ThemedText>
           <TextField
             label="Points to redeem"
             keyboardType="numeric"
             value={pointsInput}
             onChangeText={setPointsInput}
-            error={!redemptionValidation.valid && parsedPoints > 0 ? redemptionValidation.error : undefined}
+            error={
+              !redemptionValidation.valid && parsedPoints > 0
+                ? redemptionValidation.error
+                : undefined
+            }
           />
           {loyaltyDiscount > 0 ? (
             <DetailLine label="Loyalty discount" value={`− ${ghs(loyaltyDiscount)}`} />
@@ -191,11 +216,7 @@ export const VehicleDetailScreen = () => {
       <ThemedText type="subtitle">Extras</ThemedText>
       <Toggle label="Child seat" value={childSeat} onChange={setChildSeat} />
       <Toggle label="Additional driver" value={additionalDriver} onChange={setAdditionalDriver} />
-      <Toggle
-        label="Insurance upgrade"
-        value={insuranceUpgrade}
-        onChange={setInsuranceUpgrade}
-      />
+      <Toggle label="Insurance upgrade" value={insuranceUpgrade} onChange={setInsuranceUpgrade} />
       <ThemedText type="small" themeColor="textSecondary">
         Extras are recorded on the booking and settled with the branch — they are not included in
         the total above.
@@ -218,11 +239,7 @@ export const VehicleDetailScreen = () => {
         onChange={setPaymentMethod}
       />
 
-      <Button
-        label="Confirm booking"
-        loading={createBooking.isPending}
-        onPress={confirm}
-      />
+      <Button label="Confirm booking" loading={createBooking.isPending} onPress={confirm} />
 
       {refusal ? (
         // Eligibility and corporate-credit refusals carry every reason in
@@ -247,7 +264,6 @@ export const VehicleDetailScreen = () => {
     </ScrollView>
   );
 };
-
 
 const Toggle = ({
   label,

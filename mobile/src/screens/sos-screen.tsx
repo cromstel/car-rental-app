@@ -126,7 +126,9 @@ export const SosScreen = () => {
 
         {!result ? (
           <Button
-            label={locating ? 'Finding your location…' : sending ? 'Sending alert…' : 'Send alert to CIT'}
+            label={
+              locating ? 'Finding your location…' : sending ? 'Sending alert…' : 'Send alert to CIT'
+            }
             variant="destructive"
             loading={sending}
             onPress={sendAlert}

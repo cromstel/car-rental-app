@@ -83,7 +83,8 @@ export const POST = async (request: NextRequest) => {
     return NextResponse.json({
       success: true,
       paymentId: payment.id,
-      message: 'Bank transfer instructions generated. Please transfer funds to our corporate bank account and notify billing.',
+      message:
+        'Bank transfer instructions generated. Please transfer funds to our corporate bank account and notify billing.',
     });
   }
 

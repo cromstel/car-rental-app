@@ -36,8 +36,8 @@ const AboutPage = () => (
             Driving Excellence & Trust Across Ghana
           </h1>
           <p className="text-lg md:text-xl text-gray-200 leading-relaxed max-w-2xl font-normal drop-shadow-sm">
-            CIT Car Rentals combines state-of-the-art vehicle fleet management, dual-vendor
-            GPS tracking, rigorous Smile ID KYC verification, and transparent GHS pricing to serve
+            CIT Car Rentals combines state-of-the-art vehicle fleet management, dual-vendor GPS
+            tracking, rigorous Smile ID KYC verification, and transparent GHS pricing to serve
             individuals, branches, and corporate clients nationwide.
           </p>
         </div>

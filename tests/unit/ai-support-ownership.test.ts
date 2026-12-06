@@ -56,9 +56,9 @@ describe('support chat conversation ownership', () => {
   it('rejects a conversation id that does not exist with NotFound, and never writes a message', async () => {
     findUnique.mockResolvedValue(null);
 
-    await expect(handleSupportChatMessage('cust_A', 'hello', 'conv_missing')).rejects.toBeInstanceOf(
-      SupportConversationNotFoundError,
-    );
+    await expect(
+      handleSupportChatMessage('cust_A', 'hello', 'conv_missing'),
+    ).rejects.toBeInstanceOf(SupportConversationNotFoundError);
 
     expect(supportMessageCreate).not.toHaveBeenCalled();
     expect(create).not.toHaveBeenCalled();

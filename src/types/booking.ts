@@ -27,6 +27,17 @@ export const bookingAddOnsSchema = z.object({
 });
 export type BookingAddOns = z.infer<typeof bookingAddOnsSchema>;
 
+/**
+ * Where a booking came from — TODO-CHECKLIST.md §11 (Fleet Marketplace).
+ *
+ * EXACTLY two values, deliberately. A third channel would have to be added
+ * to every channel-specific rule (payment handling, reporting, and the
+ * commission decision CIT has not made yet) at the same time, so adding one
+ * speculatively would be a promise the platform cannot keep.
+ */
+export const bookingSourceChannelSchema = z.enum(['DIRECT', 'MARKETPLACE']);
+export type BookingSourceChannel = z.infer<typeof bookingSourceChannelSchema>;
+
 export const createBookingSchema = z
   .object({
     vehicleId: z.string().min(1),
@@ -54,13 +65,40 @@ export const createBookingSchema = z
     gpsTrackingConsent: z.boolean({
       error: 'You must explicitly accept or decline GPS tracking for this rental.',
     }),
+    // Which channel the booking ARRIVED through (TODO-CHECKLIST.md §11).
+    //
+    // SECURITY: this field is accepted here only so the schema has ONE
+    // definition of the channel vocabulary that both the direct route and
+    // the partner webhook validate against. It is NOT trusted from the
+    // client: `POST /api/bookings` OVERWRITES it with 'DIRECT' before it
+    // reaches the database, so a customer cannot self-declare MARKETPLACE
+    // and dodge any channel-specific rule. A MARKETPLACE booking is minted
+    // only by the server-to-server partner path
+    // (`POST /api/marketplace/bookings`), which sets it explicitly.
+    // Default 'DIRECT' keeps direct bookings working with no body change.
+    sourceChannel: bookingSourceChannelSchema.default('DIRECT'),
   })
   .refine((data) => data.endDate > data.startDate, {
     message: 'Return date must be after the pickup date',
     path: ['endDate'],
   });
-export type CreateBookingInput = z.infer<typeof createBookingSchema>;
+/**
+ * The type a CLIENT may send.
+ *
+ * This is `z.input`, not `z.infer`, and the difference is load-bearing:
+ * `z.infer` has every field REQUIRED, so a caller must pass
+ * `sourceChannel` — and a client that passed it would be declaring its own
+ * channel. `z.input` has the defaulted fields OPTIONAL, so
+ * `sourceChannel` can be omitted (and is then forced to 'DIRECT' by the
+ * route), while `pointsToRedeem` can be omitted too.
+ *
+ * The server-side shape — what a validated booking actually IS — is
+ * `z.infer`, exported as `ValidatedCreateBookingInput`.
+ */
+export type CreateBookingInput = z.input<typeof createBookingSchema>;
 export type CreateBookingFormInput = z.input<typeof createBookingSchema>;
+/** The validated, fully-defaulted booking — the server's own view of it. */
+export type ValidatedCreateBookingInput = z.infer<typeof createBookingSchema>;
 
 export const bookingStatusSchema = z.enum([
   'PENDING',

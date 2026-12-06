@@ -53,7 +53,10 @@ const dropUnknownTsRules = (configs) =>
 // project-wide as intended.
 const airbnbConfigs = dropUnknownTsRules(rawAirbnbConfigs).map((config) => {
   if (config.languageOptions?.parser && !config.files) {
-    return { ...config, files: ['src/**/*.ts', 'src/**/*.tsx', '*.config.ts', '*.config.mjs', 'next.config.ts'] };
+    return {
+      ...config,
+      files: ['src/**/*.ts', 'src/**/*.tsx', '*.config.ts', '*.config.mjs', 'next.config.ts'],
+    };
   }
   return config;
 });

@@ -93,7 +93,8 @@ const BookingRow = ({ booking }: { booking: MyBooking }) => {
           <p className="text-xs text-muted-foreground mt-1">
             {booking.gpsConsentAcceptedAt ? (
               <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-                GPS tracking consent active (recorded on {new Date(booking.gpsConsentAcceptedAt).toLocaleDateString()})
+                GPS tracking consent active (recorded on{' '}
+                {new Date(booking.gpsConsentAcceptedAt).toLocaleDateString()})
               </span>
             ) : (
               <span className="text-amber-600 dark:text-amber-400">
@@ -198,8 +199,8 @@ const MyBookingsPage = () => {
       {verification?.customer.verificationStatus !== 'VERIFIED' && (
         <div className="flex items-center justify-between rounded-md border border-warning/40 bg-warning/10 p-4 text-sm">
           <span>
-            <span className="font-medium">Verification incomplete.</span> Confirm your phone
-            number and upload your documents to book a vehicle.
+            <span className="font-medium">Verification incomplete.</span> Confirm your phone number
+            and upload your documents to book a vehicle.
           </span>
           <Button asChild size="sm" variant="outline">
             <Link href="/verify">Finish verification</Link>

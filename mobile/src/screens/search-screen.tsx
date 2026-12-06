@@ -8,7 +8,12 @@ import { DateField } from '@/components/ui/date-field';
 import { EmptyState, ErrorState } from '@/components/ui/screen-state';
 import { SelectField } from '@/components/ui/select-field';
 import { useTheme } from '@/hooks/use-theme';
-import { useAvailability, useBranches, useVehicleTypes, type AvailabilityParams } from '@/hooks/use-api';
+import {
+  useAvailability,
+  useBranches,
+  useVehicleTypes,
+  type AvailabilityParams,
+} from '@/hooks/use-api';
 import { ghs, isoDate } from '@/lib/format';
 
 /**

@@ -101,7 +101,10 @@ export const PaymentScreen = () => {
       try {
         // eslint-disable-next-line no-await-in-loop -- same
         const fresh = await apiJson<{ booking: typeof b }>(`/api/bookings/${id}`);
-        if (fresh.booking.status !== 'PENDING' || fresh.booking.payments.some((p) => p.status === 'PAID')) {
+        if (
+          fresh.booking.status !== 'PENDING' ||
+          fresh.booking.payments.some((p) => p.status === 'PAID')
+        ) {
           queryClient.setQueryData(queryKeys.booking(id), fresh.booking);
           void queryClient.invalidateQueries({ queryKey: queryKeys.bookings });
           setPhase('confirmed');

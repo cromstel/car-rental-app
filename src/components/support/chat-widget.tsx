@@ -98,6 +98,17 @@ export const ChatWidget = ({
         <p className="text-sm text-gray-600">
           {takenOver ? 'Handled by a CIT staff member' : 'AI-powered support agent'}
         </p>
+        {/* Data Protection Act, 2012 (Act 843): every message in this thread
+            is logged to SupportMessage for QA and compliance, and may be
+            reviewed by staff when the conversation escalates. The customer
+            is told before they type, not after. */}
+        <p className="mt-1 text-xs text-gray-500">
+          Conversations are recorded for quality and security. See our{' '}
+          <a href="/privacy" className="underline hover:text-gray-700">
+            privacy policy
+          </a>
+          .
+        </p>
       </div>
 
       {/* Messages */}

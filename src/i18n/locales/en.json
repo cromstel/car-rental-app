@@ -101,6 +101,19 @@
     "today": "Today",
     "tomorrow": "Tomorrow",
     "dayNames": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-    "monthNames": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    "monthNames": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ]
   }
 }

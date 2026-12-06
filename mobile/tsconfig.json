@@ -2,6 +2,15 @@
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
     "strict": true,
+    // Metro reads these paths directly (`experiments.tsconfigPaths` in
+    // app.json), so the import aliases live in ONE place — tsconfig —
+    // instead of being duplicated in babel.config.js and drifting apart.
+    //
+    // No `baseUrl`: TypeScript 6 deprecates it (and removes it in TS 7),
+    // and it is unnecessary — `paths` are resolved relative to the
+    // tsconfig that declares them, which is this file. Expo's resolver
+    // does the same thing (`pathsBasePath` = this file's directory),
+    // so the bundle and the typechecker agree without it.
     // Lets tsc resolve `./providers` to the right platform-suffixed file
     // (providers.ios.ts / providers.android.ts / providers.ts) — the
     // Smile ID SDK's own documented requirement for its provider-selection
@@ -9,48 +18,28 @@
     // wrong platform, per @smileid/usesmileid's README).
     "moduleSuffixes": [".ios", ".android", ""],
     "paths": {
-      "@/*": [
-        "./src/*"
-      ],
-      "@/assets/*": [
-        "./assets/*"
-      ],
-      "@shared/types": [
-        "../src/types"
-      ],
-      "@shared/types/*": [
-        "../src/types/*"
-      ],
-      "@shared/booking/availability": [
-        "../src/lib/booking/availability.ts"
-      ],
-      "@shared/booking/cancellation": [
-        "../src/lib/booking/cancellation.ts"
-      ],
-      "@shared/booking/eligibility": [
-        "../src/lib/booking/eligibility.ts"
-      ],
-      "@shared/booking/inspection": [
-        "../src/lib/booking/inspection.ts"
-      ],
-      "@shared/pricing": [
-        "../src/lib/pricing/index.ts"
-      ],
-      "@shared/pricing/config": [
-        "../src/lib/pricing/config.ts"
-      ],
-      "@shared/tax": [
-        "../src/lib/tax/index.ts"
-      ],
-      "@shared/holidays": [
-        "../src/lib/holidays/ghana.ts"
-      ],
-      "@shared/payments/invoice": [
-        "../src/lib/payments/invoice.ts"
-      ],
-      "@shared/format": [
-        "../src/lib/format.ts"
-      ],
+      "@/*": ["./src/*"],
+      "@/assets/*": ["./assets/*"],
+      "@shared/types": ["../src/types"],
+      "@shared/types/*": ["../src/types/*"],
+      "@shared/booking/availability": ["../src/lib/booking/availability.ts"],
+      "@shared/booking/cancellation": ["../src/lib/booking/cancellation.ts"],
+      "@shared/booking/eligibility": ["../src/lib/booking/eligibility.ts"],
+      "@shared/booking/inspection": ["../src/lib/booking/inspection.ts"],
+      "@shared/pricing": ["../src/lib/pricing/index.ts"],
+      "@shared/pricing/config": ["../src/lib/pricing/config.ts"],
+      "@shared/tax": ["../src/lib/tax/index.ts"],
+      "@shared/loyalty": ["../src/lib/loyalty/index.ts"],
+      "@shared/holidays": ["../src/lib/holidays/ghana.ts"],
+      "@shared/gps/safety": ["../src/lib/gps/safety.ts"],
+      "@shared/payments/invoice": ["../src/lib/payments/invoice.ts"],
+      // NOTE: there is deliberately no `@shared/format` alias. The web app's
+      // `src/lib/format.ts` lives directly in `src/lib/`, a directory Metro
+      // does NOT watch (its siblings import Prisma/Redis and cannot be
+      // bundled for RN), so an alias to it cannot resolve at bundle time.
+      // The mobile app therefore uses its own `@/lib/format` — a mirrored
+      // copy of the web file, kept byte-identical by
+      // tests/unit/mobile-format-mirror.test.ts.
 
       // Exact-string overrides (not wildcards) — the shared files above
       // contain their own internal `@/lib/...`/`@/types/...` imports,
@@ -58,24 +47,11 @@
       // `src/`. TS resolves the most specific match first, so these four
       // literal entries redirect just those specifiers to the same web-app
       // files, without touching what `@/*` means for mobile's own code.
-      "@/lib/pricing": [
-        "../src/lib/pricing/index.ts"
-      ],
-      "@/lib/tax": [
-        "../src/lib/tax/index.ts"
-      ],
-      "@/lib/holidays/ghana": [
-        "../src/lib/holidays/ghana.ts"
-      ],
-      "@/types/fee": [
-        "../src/types/fee.ts"
-      ]
+      "@/lib/pricing": ["../src/lib/pricing/index.ts"],
+      "@/lib/tax": ["../src/lib/tax/index.ts"],
+      "@/lib/holidays/ghana": ["../src/lib/holidays/ghana.ts"],
+      "@/types/fee": ["../src/types/fee.ts"]
     }
   },
-  "include": [
-    "**/*.ts",
-    "**/*.tsx",
-    ".expo/types/**/*.ts",
-    "expo-env.d.ts"
-  ]
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
 }

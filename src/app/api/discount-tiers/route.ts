@@ -8,7 +8,7 @@ import {
   recordPricingChanges,
   type PrismaTransactionClient,
 } from '@/lib/pricing/audit';
-import { findDuplicateMinDays, validateTierFields } from '@/lib/pricing/tiers';
+import { DuplicateTierError, findDuplicateMinDays, validateTierFields } from '@/lib/pricing/tiers';
 import { discountTierCreateSchema, discountTierListQuerySchema } from '@/types/vehicle';
 
 /**
@@ -35,21 +35,6 @@ import { discountTierCreateSchema, discountTierListQuerySchema } from '@/types/v
  * silent, row-order-dependent discount is a billing bug, so the API
  * refuses it with a 409 instead of picking one arbitrarily.
  */
-
-/** Thrown inside the write transaction when the threshold is already taken —
- * carried out to the client as a 409 rather than a generic 500. */
-class DuplicateTierError extends Error {
-  readonly vehicleTypeName: string;
-  readonly minDays: number;
-
-  constructor(vehicleTypeName: string, minDays: number) {
-    super(`"${vehicleTypeName}" already has a tier for ${minDays}+ days`);
-    this.name = 'DuplicateTierError';
-    this.vehicleTypeName = vehicleTypeName;
-    this.minDays = minDays;
-  }
-}
-
 export const GET = async (request: NextRequest) => {
   await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'ADMIN');
 
@@ -117,33 +102,41 @@ export const POST = async (request: NextRequest) => {
   // The duplicate check runs INSIDE the transaction that writes the tier, so
   // two admins saving the same threshold at the same moment can't both get
   // past a check that happened before either write.
-  const tier = await prisma.$transaction(async (tx: PrismaTransactionClient) => {
-    const siblings = await tx.discountTier.findMany({
-      where: { vehicleTypeId },
-      select: { id: true, minDays: true },
+  let tier;
+  try {
+    tier = await prisma.$transaction(async (tx: PrismaTransactionClient) => {
+      const siblings = await tx.discountTier.findMany({
+        where: { vehicleTypeId },
+        select: { id: true, minDays: true },
+      });
+      const duplicateMinDays = findDuplicateMinDays(siblings, minDays);
+      if (duplicateMinDays !== null) {
+        throw new DuplicateTierError(vehicleType.name, duplicateMinDays);
+      }
+
+      const created = await tx.discountTier.create({
+        data: { vehicleTypeId, minDays, discountPct },
+      });
+
+      await recordPricingChanges(tx, {
+        entity: 'DISCOUNT_TIER',
+        entityId: created.id,
+        entityLabel,
+        changedById: user.id,
+        changes: diffPricingFields(
+          { minDays: '', discountPct: '' },
+          { minDays: String(minDays), discountPct: String(discountPct) },
+        ),
+      });
+
+      return created;
     });
-    const duplicateMinDays = findDuplicateMinDays(siblings, minDays);
-    if (duplicateMinDays !== null) {
-      throw new DuplicateTierError(vehicleType.name, duplicateMinDays);
+  } catch (error) {
+    if (error instanceof DuplicateTierError) {
+      return NextResponse.json({ error: error.message }, { status: 409 });
     }
-
-    const created = await tx.discountTier.create({
-      data: { vehicleTypeId, minDays, discountPct },
-    });
-
-    await recordPricingChanges(tx, {
-      entity: 'DISCOUNT_TIER',
-      entityId: created.id,
-      entityLabel,
-      changedById: user.id,
-      changes: diffPricingFields(
-        { minDays: '', discountPct: '' },
-        { minDays: String(minDays), discountPct: String(discountPct) },
-      ),
-    });
-
-    return created;
-  });
+    throw error;
+  }
 
   logger.info(
     {

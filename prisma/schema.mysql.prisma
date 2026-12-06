@@ -559,6 +559,14 @@ model Booking {
   getfundGhs      Decimal  @default(0)
   totalGhs        Decimal
   sourceChannel   String   @default("DIRECT") // DIRECT | MARKETPLACE
+  // Partner-assigned idempotency key for MARKETPLACE bookings (TODO-CHECKLIST.md §11).
+  //
+  // A partner that retries its webhook must NOT create a second booking, so
+  // the reference the partner sent is stored on the booking and looked up
+  // before any create. NULL for DIRECT bookings — the column is unique, and
+  // SQLite/MySQL both allow many NULLs in a unique index, so ordinary
+  // bookings are unaffected.
+  marketplacePartnerReference String? @unique
   gpsConsentAcceptedAt DateTime?
   // PRD §6.7 makes contact half of the no-show test ("has not arrived, and
   // has not contacted the branch"). Staff stamp this when a customer rings
@@ -808,10 +816,23 @@ model MarketplaceListing {
   vehicleId        String
   vehicle          Vehicle  @relation(fields: [vehicleId], references: [id])
   externalPlatform String
-  syncStatus       String   @default("PENDING")
-  createdAt        DateTime @default(now())
+  syncStatus       String   @default("PENDING") // PENDING | SYNCED | FAILED
+  // The partner's own id for this listing, returned by the adapter on a
+  // successful publish. NULL until the first successful sync.
+  externalListingId String?
+  // When the listing last synced cleanly. NULL means it never has.
+  lastSyncedAt DateTime?
+  // The last partner-side error, so a failed sync is visible in the admin
+  // UI instead of looking like a listing that simply was not published.
+  lastError     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   @@index([vehicleId])
+  // One listing per (vehicle, platform) — the composite unique is what the
+  // publish upsert keys on, so re-publishing updates rather than
+  // duplicating.
+  @@unique([vehicleId, externalPlatform])
 }
 
 model SupportConversation {

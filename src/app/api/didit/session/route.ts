@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { requireCustomerSession } from '@/lib/auth/require-customer-session';
-import { createDiditSession, getDiditSessionDecision } from '@/lib/didit';
+import { createDiditSession } from '@/lib/didit';
 import { prisma } from '@/lib/db/prisma';
 
 /**
@@ -24,7 +24,10 @@ export const POST = async (request: NextRequest) => {
       });
     } catch (err) {
       // If API key is not configured in sandbox/testing, return a mock response to prevent 500 Internal Server Error
-      if (process.env.NODE_ENV !== 'production' && (!process.env.DIDIT_API_KEY || process.env.DIDIT_API_KEY === '')) {
+      if (
+        process.env.NODE_ENV !== 'production' &&
+        (!process.env.DIDIT_API_KEY || process.env.DIDIT_API_KEY === '')
+      ) {
         sessionResult = {
           sessionId: `mock_sess_${Date.now()}`,
           url: `https://verification.didit.me/sandbox/mock?session_id=mock_sess_${Date.now()}`,

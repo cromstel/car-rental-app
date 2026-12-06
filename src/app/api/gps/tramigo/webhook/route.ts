@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { ingestVehicleFix } from '@/lib/gps/ingest';
 import { verifyWebhookSignature } from '@/lib/gps/webhook-verification';
+import { checkRateLimit } from '@/lib/redis';
 
 /**
  * Tramigo push webhook — same pipeline as the Cartrack webhook (see that
@@ -43,6 +44,30 @@ export const POST = async (request: NextRequest) => {
 
   if (!signatureValid) {
     return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
+  }
+
+  // Rate limit after signature verification. Limit: 120 req/min (high frequency tracking pings).
+  const ip =
+    request.headers.get('x-forwarded-for')?.split(',')[0].trim() ??
+    request.headers.get('x-real-ip') ??
+    'unknown';
+  const rateLimit = await checkRateLimit(`tramigo-webhook:${ip}`, 120, 60);
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      {
+        code: 'RATE_LIMITED',
+        message: 'Too many requests. Please try again later.',
+        statusCode: 429,
+      },
+      {
+        status: 429,
+        headers: {
+          'Retry-After': '60',
+          'X-RateLimit-Limit': '120',
+          'X-RateLimit-Remaining': '0',
+        },
+      },
+    );
   }
 
   let body: unknown;

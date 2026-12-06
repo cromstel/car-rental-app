@@ -13,7 +13,9 @@ export const PublicLayout = ({ children }: { children: React.ReactNode }) => (
       Skip to main content
     </a>
     <Header />
-    <div id="main-content" className="flex-1 focus:outline-none" tabIndex={-1}>{children}</div>
+    <div id="main-content" className="flex-1 focus:outline-none" tabIndex={-1}>
+      {children}
+    </div>
     <Footer />
     <ScrollToTop />
     <FloatingSocialWidget />

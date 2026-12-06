@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/db/prisma';
 import { verifyPaystackWebhookSignature } from '@/lib/paystack';
 import { notifyBookingConfirmed } from '@/lib/notifications/events';
+import { checkRateLimit } from '@/lib/redis';
 import type { PrismaTransactionClient } from '@/lib/pricing/audit';
 
 /**
@@ -62,6 +63,31 @@ export const POST = async (request: NextRequest) => {
 
   if (!signatureValid) {
     return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
+  }
+
+  // Rate limit AFTER signature verification so forged requests do not consume
+  // the legitimate sender's quota. Limit: 60 req/min (well above Paystack retry bursts).
+  const ip =
+    request.headers.get('x-forwarded-for')?.split(',')[0].trim() ??
+    request.headers.get('x-real-ip') ??
+    'unknown';
+  const rateLimit = await checkRateLimit(`paystack-webhook:${ip}`, 60, 60);
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      {
+        code: 'RATE_LIMITED',
+        message: 'Too many requests. Please try again later.',
+        statusCode: 429,
+      },
+      {
+        status: 429,
+        headers: {
+          'Retry-After': '60',
+          'X-RateLimit-Limit': '60',
+          'X-RateLimit-Remaining': '0',
+        },
+      },
+    );
   }
 
   let payload: PaystackChargeEvent;

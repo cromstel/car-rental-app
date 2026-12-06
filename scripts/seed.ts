@@ -129,8 +129,18 @@ const seedVehicleTypesAndFleet = async () => {
     const existingVehiclesCount = await prisma.vehicle.count({ where: { vehicleTypeId: vt.id } });
     if (existingVehiclesCount < 10) {
       const needed = 10 - existingVehiclesCount;
-      const makes = type.name === 'Salon' ? ['Toyota', 'Hyundai', 'Honda'] : type.name === 'SUV' ? ['Toyota', 'Kia', 'Nissan'] : ['Toyota', 'Ford', 'Mercedes'];
-      const models = type.name === 'Salon' ? ['Corolla', 'Elantra', 'Civic'] : type.name === 'SUV' ? ['Land Cruiser', 'Sportage', 'Patrol'] : ['HiAce', 'Transit', 'Sprinter'];
+      const makes =
+        type.name === 'Salon'
+          ? ['Toyota', 'Hyundai', 'Honda']
+          : type.name === 'SUV'
+            ? ['Toyota', 'Kia', 'Nissan']
+            : ['Toyota', 'Ford', 'Mercedes'];
+      const models =
+        type.name === 'Salon'
+          ? ['Corolla', 'Elantra', 'Civic']
+          : type.name === 'SUV'
+            ? ['Land Cruiser', 'Sportage', 'Patrol']
+            : ['HiAce', 'Transit', 'Sprinter'];
 
       // Deterministic, collision-free plate numbers. The previous random
       // `GH-####-26` could collide with an existing plate, and the
@@ -189,9 +199,19 @@ const seedTaxRules = async () => {
 const seedFeeRules = async () => {
   const rules = [
     { code: 'LATE_RETURN_PER_HOUR', label: 'Late return', amountGhs: 40, unit: 'PER_HOUR' },
-    { code: 'LATE_RETURN_GRACE_HOURS', label: 'Late return grace window', amountGhs: 1, unit: 'HOURS' },
+    {
+      code: 'LATE_RETURN_GRACE_HOURS',
+      label: 'Late return grace window',
+      amountGhs: 1,
+      unit: 'HOURS',
+    },
     { code: 'EXCESS_MILEAGE_PER_KM', label: 'Excess mileage', amountGhs: 2.5, unit: 'PER_KM' },
-    { code: 'INCLUDED_KM_PER_DAY', label: 'Mileage included per day', amountGhs: 200, unit: 'KM_PER_DAY' },
+    {
+      code: 'INCLUDED_KM_PER_DAY',
+      label: 'Mileage included per day',
+      amountGhs: 200,
+      unit: 'KM_PER_DAY',
+    },
     { code: 'CLEANING', label: 'Cleaning', amountGhs: 120, unit: 'FLAT' },
     { code: 'FUEL_SHORTFALL_PER_LITRE', label: 'Refuelling', amountGhs: 15, unit: 'PER_LITRE' },
     { code: 'ONE_WAY_TRANSFER', label: 'One-way branch transfer', amountGhs: 250, unit: 'FLAT' },
