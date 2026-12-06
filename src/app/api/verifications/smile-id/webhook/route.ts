@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 import { prisma } from '@/lib/db/prisma';
 import { mapSmileIdResultToStatus, verifySmileIdWebhookSignature } from '@/lib/smile-id';
+import { checkRateLimit } from '@/lib/redis';
 import type { PrismaTransactionClient } from '@/lib/pricing/audit';
 
 /**
@@ -50,6 +51,30 @@ export const POST = async (request: NextRequest) => {
 
   if (!signatureValid) {
     return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
+  }
+
+  // Rate limit after signature verification. Limit: 60 req/min per IP.
+  const ip =
+    request.headers.get('x-forwarded-for')?.split(',')[0].trim() ??
+    request.headers.get('x-real-ip') ??
+    'unknown';
+  const rateLimit = await checkRateLimit(`smile-id-webhook:${ip}`, 60, 60);
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      {
+        code: 'RATE_LIMITED',
+        message: 'Too many requests. Please try again later.',
+        statusCode: 429,
+      },
+      {
+        status: 429,
+        headers: {
+          'Retry-After': '60',
+          'X-RateLimit-Limit': '60',
+          'X-RateLimit-Remaining': '0',
+        },
+      },
+    );
   }
 
   // (2) Parse the signed body.

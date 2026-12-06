@@ -1,12 +1,5 @@
 import { useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { Link } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
@@ -29,9 +22,12 @@ const ID_TYPES = ['GHANA_CARD', 'PASSPORT', 'VOTERS_ID'] as const;
 
 const defaultValues = {
   accountType: 'INDIVIDUAL',
-  fullName: '',
+  firstName: '',
+  lastName: '',
+  dateOfBirth: '',
   phone: '',
   email: '',
+  emailConfirm: '',
   residentialAddress: '',
   ghanaPostGpsCode: '',
   idType: 'GHANA_CARD',
@@ -127,8 +123,7 @@ export const RegisterScreen = () => {
       <View style={styles.container}>
         <ThemedText type="title">Check your email</ThemedText>
         <ThemedText>
-          We&rsquo;ve sent a verification link to your email address. Verify it, then log in
-          below.
+          We&rsquo;ve sent a verification link to your email address. Verify it, then log in below.
         </ThemedText>
         <Link href="/(auth)/login" asChild>
           <Pressable style={[styles.button, { backgroundColor: theme.primary }]}>
@@ -146,9 +141,15 @@ export const RegisterScreen = () => {
 
         <FormField
           control={control}
-          name="fullName"
-          label="Full legal name"
-          error={errors.fullName?.message}
+          name="firstName"
+          label="First name"
+          error={errors.firstName?.message}
+        />
+        <FormField
+          control={control}
+          name="lastName"
+          label="Last name"
+          error={errors.lastName?.message}
         />
         <FormField
           control={control}

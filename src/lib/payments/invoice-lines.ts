@@ -258,6 +258,81 @@ export const legacyInvoiceLines = (invoiceTotalGhs: number): InvoiceLine[] => [
 ];
 
 /**
+ * One extra charge assessed at vehicle return — the shape of
+ * `ExtraFeeLine` from lib/pricing.
+ */
+export type ExtraFeeInvoiceSource = {
+  /** The human label, e.g. "Late return" or "Cleaning". */
+  label: string;
+  quantity: number;
+  unitRateGhs: number;
+  amountGhs: number;
+};
+
+/**
+ * The invoice lines for a return-time extra charge on a corporate account.
+ *
+ * **WHY THE DEPOSIT IS SUBTRACTED HERE.** The return settlement works like
+ * this: the customer paid a deposit, the extra charges (late return,
+ * excess mileage, cleaning, fuel shortfall) are assessed against it, and
+ * only the part the deposit did NOT cover is billed to the company. So a
+ * late-return charge of GHS 100 against a GHS 500 deposit is not GHS 100 on
+ * the invoice — it is nothing at all, because the deposit covered it. Only
+ * `stillOwedGhs` reaches the invoice, and the lines below are built so that
+ * they sum to exactly that.
+ *
+ * The deposit is applied to the fees IN ORDER (the same order
+ * `calculateExtraFees` produced them), and a fee the deposit only partly
+ * covered is split: the covered part is described in the line's text and
+ * the uncovered part is what is billed. A fee the deposit covered
+ * completely contributes no line at all.
+ *
+ * Every returned line has `amountGhs === quantity * unitAmountGhs` for the
+ * quantities it reports, so a reader checking the arithmetic on the
+ * invoice is not misled — a partially-covered fee is reported as a single
+ * unit of the uncovered amount, with the covered amount in the
+ * description.
+ */
+export const buildExtraFeeInvoiceLines = (
+  extraFeeLines: ExtraFeeInvoiceSource[],
+  depositGhs: number,
+): InvoiceLine[] => {
+  const lines: InvoiceLine[] = [];
+  let position = 0;
+  let depositRemaining = round2(Math.max(0, depositGhs));
+
+  extraFeeLines.forEach((fee) => {
+    const feeAmount = round2(fee.amountGhs);
+    if (feeAmount <= 0) return;
+
+    const covered = round2(Math.min(depositRemaining, feeAmount));
+    const uncovered = round2(feeAmount - covered);
+    depositRemaining = round2(depositRemaining - covered);
+
+    if (uncovered <= 0) return; // Fully covered by the deposit — not billed.
+
+    const partiallyCovered = covered > 0;
+    lines.push({
+      description: partiallyCovered
+        ? `${fee.label} (GHS ${covered.toFixed(2)} covered by security deposit)`
+        : fee.label,
+      lineType: 'OTHER',
+      // A partially-covered fee is billed as a single unit of the uncovered
+      // amount, so `quantity * unitAmountGhs` still equals `amountGhs` on
+      // the printed invoice.
+      quantity: partiallyCovered ? 1 : fee.quantity,
+      unitAmountGhs: partiallyCovered ? uncovered : round2(fee.unitRateGhs),
+      amountGhs: uncovered,
+      countsTowardsTotal: true,
+      position,
+    });
+    position += 1;
+  });
+
+  return lines;
+};
+
+/**
  * Recompute a booking's tax lines from its stored components — used by
  * tests and by any caller that needs to check the stored levy amounts
  * against the currently active rules. Exposed here (rather than

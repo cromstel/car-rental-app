@@ -91,7 +91,9 @@ export const storeOptimizedImage = async (
   if (bucketUrl.startsWith('file://') || !bucketUrl.includes('://')) {
     const fs = await import('fs/promises');
     const path = await import('path');
-    const targetDir = bucketUrl.startsWith('file://') ? bucketUrl.replace('file://', '') : bucketUrl;
+    const targetDir = bucketUrl.startsWith('file://')
+      ? bucketUrl.replace('file://', '')
+      : bucketUrl;
     await fs.mkdir(targetDir, { recursive: true });
     await fs.writeFile(path.join(targetDir, fullFilename), full);
     await fs.writeFile(path.join(targetDir, thumbFilename), thumbnail);

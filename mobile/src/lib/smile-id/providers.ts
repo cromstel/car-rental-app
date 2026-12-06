@@ -8,9 +8,7 @@
  * actually executes, something upstream broke the platform exclusion.
  */
 export const faceAnalyzer: never = (() => {
-  throw new Error(
-    'smile-id/providers: no platform-specific analyzer available on this platform',
-  );
+  throw new Error('smile-id/providers: no platform-specific analyzer available on this platform');
 })();
 
 export const documentAnalyzer: never = faceAnalyzer;

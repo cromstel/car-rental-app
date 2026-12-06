@@ -14,7 +14,13 @@ export type PromoCode = {
 // Built-in active promo codes
 const MOCK_PROMO_CODES: Record<string, PromoCode> = {
   WELCOME10: { code: 'WELCOME10', discountType: 'PERCENTAGE', value: 10, active: true },
-  CITSPECIAL: { code: 'CITSPECIAL', discountType: 'FIXED', value: 50, minBookingAmountGhs: 300, active: true },
+  CITSPECIAL: {
+    code: 'CITSPECIAL',
+    discountType: 'FIXED',
+    value: 50,
+    minBookingAmountGhs: 300,
+    active: true,
+  },
 };
 
 /**
@@ -37,7 +43,7 @@ export const getSeasonalSurgeMultiplier = (date: Date): number => {
  */
 export const applyPromoCode = (
   code: string,
-  baseAmountGhs: number
+  baseAmountGhs: number,
 ): { valid: boolean; discountGhs: number; error?: string } => {
   const upperCode = code.toUpperCase().trim();
   const promo = MOCK_PROMO_CODES[upperCode];

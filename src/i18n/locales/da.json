@@ -101,6 +101,19 @@
     "today": "I dag",
     "tomorrow": "I morgen",
     "dayNames": ["Søn", "Man", "Tir", "Ons", "Tor", "Fre", "Lør"],
-    "monthNames": ["Jan", "Feb", "Mar", "Apr", "Maj", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dec"]
+    "monthNames": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "Maj",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Okt",
+      "Nov",
+      "Dec"
+    ]
   }
 }

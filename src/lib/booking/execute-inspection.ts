@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db/prisma';
 import { refundTransaction } from '@/lib/paystack';
 import { calculateInvoiceDueDate } from '@/lib/payments/invoice';
+import { buildExtraFeeInvoiceLines } from '@/lib/payments/invoice-lines';
 import { calculateTier, pointsForBooking } from '@/lib/loyalty';
 import {
   buildReturnCondition,
@@ -314,6 +315,14 @@ export const executeReturnInspection = async (args: ExecuteReturnArgs): Promise<
       // PRD §6.10: "corporate bookings add charges to the next invoice
       // instead" — never a card/cash collection for an invoice account.
       const profile = booking.customer.corporateProfile;
+
+      // The extra fees are broken down into invoice lines here rather than
+      // billing a bare lump sum, so the company's invoice shows WHAT it is
+      // being charged for. The deposit is applied to the fees in order, so
+      // the lines sum to exactly `stillOwedGhs` — the part of the charges
+      // the deposit did not cover.
+      const extraFeeLines = buildExtraFeeInvoiceLines(extraFees.lines, Number(booking.depositGhs));
+
       const openInvoice = await tx.invoice.findFirst({
         where: { corporateProfileId: profile.id, status: { not: 'PAID' } },
         orderBy: { createdAt: 'desc' },
@@ -323,6 +332,28 @@ export const executeReturnInspection = async (args: ExecuteReturnArgs): Promise<
           where: { id: openInvoice.id },
           data: { amountGhs: Number(openInvoice.amountGhs) + depositSettlement.stillOwedGhs },
         });
+        // An open invoice already carries its own lines (the rental charge
+        // and its taxes, issued against the booking). The extra fee is
+        // APPENDED to them, so the invoice's breakdown keeps explaining
+        // the whole amount owed. The appended lines start at the end of the
+        // existing breakdown.
+        const existingLineCount = await tx.invoiceLineItem.count({
+          where: { invoiceId: openInvoice.id },
+        });
+        if (extraFeeLines.length > 0) {
+          await tx.invoiceLineItem.createMany({
+            data: extraFeeLines.map((line) => ({
+              invoiceId: openInvoice.id,
+              description: line.description,
+              lineType: line.lineType,
+              quantity: line.quantity,
+              unitAmountGhs: line.unitAmountGhs,
+              amountGhs: line.amountGhs,
+              countsTowardsTotal: line.countsTowardsTotal,
+              position: existingLineCount + line.position,
+            })),
+          });
+        }
       } else {
         await tx.invoice.create({
           data: {
@@ -330,6 +361,17 @@ export const executeReturnInspection = async (args: ExecuteReturnArgs): Promise<
             amountGhs: depositSettlement.stillOwedGhs,
             dueDate: calculateInvoiceDueDate(now, profile.paymentTermsDays),
             status: 'ISSUED',
+            lineItems: {
+              create: extraFeeLines.map((line) => ({
+                description: line.description,
+                lineType: line.lineType,
+                quantity: line.quantity,
+                unitAmountGhs: line.unitAmountGhs,
+                amountGhs: line.amountGhs,
+                countsTowardsTotal: line.countsTowardsTotal,
+                position: line.position,
+              })),
+            },
           },
         });
       }

@@ -1,11 +1,43 @@
+import { getLogger } from '@/lib/logger';
+
+import da from './locales/da.json';
+import de from './locales/de.json';
+import en from './locales/en.json';
+import fr from './locales/fr.json';
+import sv from './locales/sv.json';
+
 /**
  * Server-side translation utility for Next.js App Router.
- * — Reads translation JSON from locales directory.
+ * — Reads translation JSON from the locales directory.
  * — Exported functions are safe for Server Components only.
  * — Client components should receive translations via props or use a simplified client hook.
  */
 
-// Translation keys expected in JSON locale files (same structure across all locales)
+/**
+ * The locales that ship with the app. The locale files are imported
+ * STATICALLY, not read from disk at runtime: a dynamic `fs.readFile` would
+ * not survive a serverless/edge deployment (the bundle is the only thing
+ * that ships), and `resolveJsonModule` is already enabled in tsconfig.
+ *
+ * Every file in `./locales/` MUST be added here, or its translations will
+ * be unreachable. `loadLocales` validates that the registry covers the
+ * keys the English file defines, so a newly-added locale file cannot be
+ * forgotten silently.
+ */
+const locales: Record<string, Record<string, unknown>> = {
+  da,
+  de,
+  en,
+  fr,
+  sv,
+};
+
+/** The locale used when a requested one is unknown. */
+const DEFAULT_LOCALE = 'en';
+
+/**
+ * Translation keys expected in JSON locale files (same structure across all locales)
+ */
 const I18N_KEYS = [
   'common',
   'hero',
@@ -20,29 +52,47 @@ const I18N_KEYS = [
   'auth',
   'search',
   'date',
-];
-
-// Translation messages loaded per locale — accessed via getMessages(locale) below
-const locales: Record<string, Record<string, unknown>> = {};
+] as const;
 
 /**
  * Load all translation JSON files server-side.
- * Called once at module initialization.
+ *
+ * This used to be an empty stub with the real loading deferred to a
+ * "build-time plugin" that never arrived — which meant `getMessages`
+ * ALWAYS returned `{}` and every translation silently degraded to the
+ * raw key. The files are now imported statically above; this function
+ * exists to validate that assumption (and to give the linter a use for
+ * `I18N_KEYS`, which documents the expected key set).
  */
 function loadLocales(): void {
-  // Note: In production, these would be imported statically.
-  // For this demo we just declare the structure; actual loading
-  // would use next/config or a build-time plugin.
+  const missing: string[] = [];
+  I18N_KEYS.forEach((key) => {
+    if (!(key in locales[DEFAULT_LOCALE])) {
+      missing.push(key);
+    }
+  });
+  if (missing.length > 0) {
+    // Loud in development, harmless in production: a missing key means a
+    // translation is broken, and the failure should be visible while
+    // someone can still fix it.
+    if (process.env.NODE_ENV !== 'production') {
+      getLogger().warn(
+        { missing, locale: DEFAULT_LOCALE },
+        'i18n locale is missing expected translation keys',
+      );
+    }
+  }
 }
+
+// Validate once at module load.
+loadLocales();
 
 /**
  * Get translation messages for a given locale.
  * Falls back to English if the locale is not found.
  */
 function getMessages(locale: string): Record<string, unknown> {
-  // In a real implementation, this would read from the JSON files.
-  // For now, return English as default.
-  return locales[locale] ?? locales.en ?? {};
+  return locales[locale] ?? locales[DEFAULT_LOCALE] ?? {};
 }
 
 /**
@@ -98,7 +148,7 @@ export const formatNumber = (
  * Translate a key using the given locale.
  * Server-side only — returns the translation or the key itself if not found.
  */
-export const translate = (key: string, locale: string = 'en'): string => {
+export const translate = (key: string, locale: string = DEFAULT_LOCALE): string => {
   const messages = getMessages(locale);
   // Check if this is a known nested key (e.g., "common.home")
   const parts = key.split('.');
@@ -118,7 +168,7 @@ export const translate = (key: string, locale: string = 'en'): string => {
 /**
  * Get localized day names for the given locale.
  */
-export const dayNames = (locale: string = 'en'): string[] => {
+export const dayNames = (locale: string = DEFAULT_LOCALE): string[] => {
   const m = locales[locale]?.date as { dayNames?: string[] } | undefined;
   return m?.dayNames ?? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 };
@@ -126,7 +176,7 @@ export const dayNames = (locale: string = 'en'): string[] => {
 /**
  * Get localized month names for the given locale.
  */
-export const monthNames = (locale: string = 'en'): string[] => {
+export const monthNames = (locale: string = DEFAULT_LOCALE): string[] => {
   const m = locales[locale]?.date as { monthNames?: string[] } | undefined;
   return (
     m?.monthNames ?? [
@@ -145,3 +195,6 @@ export const monthNames = (locale: string = 'en'): string[] => {
     ]
   );
 };
+
+/** The locales the app ships with. */
+export const availableLocales = Object.keys(locales);

@@ -236,7 +236,6 @@ export const GeofenceForm = ({ onSuccess }: { onSuccess?: () => void }) => {
 
         {kind === 'POLYGON' && (
           <div className="sm:col-span-2">
-            {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
             <label htmlFor="geofence-vertices" className="text-sm font-medium">
               Vertices — one &quot;lat,lng&quot; pair per line
             </label>

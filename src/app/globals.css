@@ -180,7 +180,9 @@
 @layer components {
   .auth-split {
     @apply relative flex min-h-screen w-full h-screen overflow-hidden;
-    background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.45)), url('/assets/images/about-banner.webp');
+    background-image:
+      linear-gradient(to bottom, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.45)),
+      url('/assets/images/about-banner.webp');
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
@@ -266,35 +268,45 @@
     animation: auth-panel-in 500ms ease-out both;
   }
 
-  .auth-brand-panel > *:nth-child(1) { animation-delay: 0ms; }
-  .auth-brand-panel > *:nth-child(2) { animation-delay: 100ms; }
-  .auth-brand-panel > *:nth-child(3) { animation-delay: 200ms; }
-  .auth-brand-panel > *:nth-child(4) { animation-delay: 300ms; }
-  .auth-brand-panel > *:nth-child(5) { animation-delay: 400ms; }
+  .auth-brand-panel > *:nth-child(1) {
+    animation-delay: 0ms;
+  }
+  .auth-brand-panel > *:nth-child(2) {
+    animation-delay: 100ms;
+  }
+  .auth-brand-panel > *:nth-child(3) {
+    animation-delay: 200ms;
+  }
+  .auth-brand-panel > *:nth-child(4) {
+    animation-delay: 300ms;
+  }
+  .auth-brand-panel > *:nth-child(5) {
+    animation-delay: 400ms;
+  }
 
   .trust-chip {
     @apply inline-flex items-center gap-3 rounded-full border border-gold/30 bg-transparent px-5 py-2.5 text-sm font-medium text-cloud transition-all duration-200 hover:bg-gold/10 hover:border-gold/50;
   }
 
   /* Enhanced form field styles */
-  .auth-form-card :where([data-slot="form-item"]) {
+  .auth-form-card :where([data-slot='form-item']) {
     @apply gap-2;
   }
 
-  .auth-form-card :where([data-slot="form-label"]) {
+  .auth-form-card :where([data-slot='form-label']) {
     @apply text-sm font-medium text-foreground;
   }
 
-  .auth-form-card :where([data-slot="form-control"]) {
+  .auth-form-card :where([data-slot='form-control']) {
     @apply h-11 text-base;
   }
 
-  .auth-form-card :where([data-slot="form-message"]) {
+  .auth-form-card :where([data-slot='form-message']) {
     @apply text-sm text-destructive;
   }
 
   /* Button enhancements */
-  .auth-form-card :where([data-slot="button"])[data-size="lg"] {
+  .auth-form-card :where([data-slot='button'])[data-size='lg'] {
     @apply h-12 text-base font-semibold;
   }
 

@@ -156,6 +156,27 @@ export const ChatScreen = () => {
               question is passed to a member of CIT staff.
             </ThemedText>
           }
+          ListFooterComponent={
+            <View>
+              {pendingText ? (
+                <View
+                  style={[
+                    styles.bubble,
+                    { alignSelf: 'flex-end', backgroundColor: theme.primary, opacity: 0.6 },
+                  ]}
+                >
+                  <ThemedText style={{ color: theme.primaryForeground }}>{pendingText}</ThemedText>
+                </View>
+              ) : null}
+              {/* Data Protection Act, 2012 (Act 843): every message in this
+                  thread is logged to SupportMessage for QA and compliance,
+                  and may be reviewed by staff when the conversation
+                  escalates. The customer is told before they type. */}
+              <ThemedText type="small" themeColor="textSecondary" style={styles.intro}>
+                Conversations are recorded for quality and security. See our privacy policy.
+              </ThemedText>
+            </View>
+          }
           renderItem={({ item }) => {
             const mine = item.sender === 'CUSTOMER';
             return (
@@ -178,18 +199,6 @@ export const ChatScreen = () => {
               </View>
             );
           }}
-          ListFooterComponent={
-            pendingText ? (
-              <View
-                style={[
-                  styles.bubble,
-                  { alignSelf: 'flex-end', backgroundColor: theme.primary, opacity: 0.6 },
-                ]}
-              >
-                <ThemedText style={{ color: theme.primaryForeground }}>{pendingText}</ThemedText>
-              </View>
-            ) : null
-          }
         />
       )}
 

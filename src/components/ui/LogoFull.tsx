@@ -14,7 +14,8 @@ export const LogoFull = ({
   variant?: 'light' | 'dark' | 'auto';
 }) => {
   const { theme } = useTheme();
-  let logoSrc = theme === 'dark' ? '/assets/logo/app_logo_dark.avif' : '/assets/logo/app_logo_light.avif';
+  let logoSrc =
+    theme === 'dark' ? '/assets/logo/app_logo_dark.avif' : '/assets/logo/app_logo_light.avif';
   if (variant === 'dark') logoSrc = '/assets/logo/app_logo_dark.avif';
   if (variant === 'light') logoSrc = '/assets/logo/app_logo_light.avif';
 

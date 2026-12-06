@@ -8,7 +8,7 @@ import { CenteredScreen, LoadingState } from '@/components/ui/screen-state';
 import { useTheme } from '@/hooks/use-theme';
 import { useTracking } from '@/hooks/use-api';
 import { ApiError } from '@/lib/api/client';
-import { timeAgo } from '@shared/format';
+import { timeAgo } from '@/lib/format';
 
 /**
  * Live vehicle tracking — PRD §6.8.
@@ -117,7 +117,9 @@ export const TrackingScreen = () => {
         />
       </MapView>
 
-      <View style={[styles.footer, { borderTopColor: theme.border, backgroundColor: theme.background }]}>
+      <View
+        style={[styles.footer, { borderTopColor: theme.border, backgroundColor: theme.background }]}
+      >
         <ThemedText type="smallBold">
           {vehicle.make} {vehicle.model} · {vehicle.plateNumber}
         </ThemedText>

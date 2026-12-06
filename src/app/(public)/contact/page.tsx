@@ -273,15 +273,27 @@ const ContactPage = () => {
       {showConfirmModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
           <div className="bg-card border border-border/80 rounded-2xl shadow-2xl p-6 sm:p-8 max-w-md w-full space-y-4 animate-in fade-in zoom-in-95">
-            <h3 className="font-display text-xl font-semibold text-foreground">Confirm Submission</h3>
+            <h3 className="font-display text-xl font-semibold text-foreground">
+              Confirm Submission
+            </h3>
             <p className="text-sm text-muted-foreground">
-              Are you sure you want to send this message to CIT Car Rentals? Our team will review your inquiry and reach out via your provided contact details.
+              Are you sure you want to send this message to CIT Car Rentals? Our team will review
+              your inquiry and reach out via your provided contact details.
             </p>
             <div className="bg-muted/40 p-4 rounded-xl text-xs space-y-1 text-muted-foreground">
-              <p><strong className="text-foreground">Name:</strong> {formData.firstName} {formData.lastName}</p>
-              <p><strong className="text-foreground">Email:</strong> {formData.email}</p>
-              <p><strong className="text-foreground">Phone:</strong> {formData.phone}</p>
-              <p><strong className="text-foreground">Subject:</strong> {formData.subject}</p>
+              <p>
+                <strong className="text-foreground">Name:</strong> {formData.firstName}{' '}
+                {formData.lastName}
+              </p>
+              <p>
+                <strong className="text-foreground">Email:</strong> {formData.email}
+              </p>
+              <p>
+                <strong className="text-foreground">Phone:</strong> {formData.phone}
+              </p>
+              <p>
+                <strong className="text-foreground">Subject:</strong> {formData.subject}
+              </p>
             </div>
             <div className="flex gap-3 pt-2">
               <Button

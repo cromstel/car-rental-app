@@ -8,7 +8,7 @@ import {
   recordPricingChanges,
   type PrismaTransactionClient,
 } from '@/lib/pricing/audit';
-import { findDuplicateMinDays, validateTierFields } from '@/lib/pricing/tiers';
+import { DuplicateTierError, findDuplicateMinDays, validateTierFields } from '@/lib/pricing/tiers';
 import { discountTierUpdateSchema } from '@/types/vehicle';
 
 /**
@@ -101,20 +101,6 @@ export const PATCH = async (
     vehicleType = target;
   }
 
-  // Duplicate-`minDays` check runs against the tier's CURRENT type — the
-  // tier being edited is excluded from the comparison.
-  const siblings = await prisma.discountTier.findMany({
-    where: { vehicleTypeId: nextVehicleTypeId },
-    select: { id: true, minDays: true },
-  });
-  const duplicateMinDays = findDuplicateMinDays(siblings, nextMinDays, id);
-  if (duplicateMinDays !== null) {
-    return NextResponse.json(
-      { error: `"${vehicleType.name}" already has a tier for ${duplicateMinDays}+ days` },
-      { status: 409 },
-    );
-  }
-
   const changes = diffPricingFields(
     {
       minDays: existing.minDays,
@@ -147,28 +133,51 @@ export const PATCH = async (
 
   const entityLabel = `${vehicleType.name} · ${nextMinDays}+ days`;
 
-  const tier = await prisma.$transaction(async (tx: PrismaTransactionClient) => {
-    const updated = await tx.discountTier.update({
-      where: { id },
-      data: {
-        ...(parsed.data.minDays === undefined ? {} : { minDays: parsed.data.minDays }),
-        ...(parsed.data.discountPct === undefined ? {} : { discountPct: parsed.data.discountPct }),
-        ...(parsed.data.vehicleTypeId === undefined
-          ? {}
-          : { vehicleTypeId: parsed.data.vehicleTypeId }),
-      },
-    });
+  let tier;
+  try {
+    tier = await prisma.$transaction(async (tx: PrismaTransactionClient) => {
+      // Duplicate-`minDays` check runs against the tier's CURRENT type — the
+      // tier being edited is excluded from the comparison. It runs INSIDE the
+      // write transaction so two admins editing to the same threshold at the
+      // same moment can't both get past a pre-write check.
+      const siblings = await tx.discountTier.findMany({
+        where: { vehicleTypeId: nextVehicleTypeId },
+        select: { id: true, minDays: true },
+      });
+      const duplicateMinDays = findDuplicateMinDays(siblings, nextMinDays, id);
+      if (duplicateMinDays !== null) {
+        throw new DuplicateTierError(vehicleType.name, duplicateMinDays);
+      }
 
-    await recordPricingChanges(tx, {
-      entity: 'DISCOUNT_TIER',
-      entityId: id,
-      entityLabel,
-      changedById: user.id,
-      changes,
-    });
+      const updated = await tx.discountTier.update({
+        where: { id },
+        data: {
+          ...(parsed.data.minDays === undefined ? {} : { minDays: parsed.data.minDays }),
+          ...(parsed.data.discountPct === undefined
+            ? {}
+            : { discountPct: parsed.data.discountPct }),
+          ...(parsed.data.vehicleTypeId === undefined
+            ? {}
+            : { vehicleTypeId: parsed.data.vehicleTypeId }),
+        },
+      });
 
-    return updated;
-  });
+      await recordPricingChanges(tx, {
+        entity: 'DISCOUNT_TIER',
+        entityId: id,
+        entityLabel,
+        changedById: user.id,
+        changes,
+      });
+
+      return updated;
+    });
+  } catch (error) {
+    if (error instanceof DuplicateTierError) {
+      return NextResponse.json({ error: error.message }, { status: 409 });
+    }
+    throw error;
+  }
 
   logger.info(
     {

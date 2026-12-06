@@ -63,7 +63,10 @@ describe('push token registration — validation', () => {
   it('rejects a token that is too short to be real', () => {
     // "ExponentPushToken[x]" matches the bracket pattern but is only 20
     // characters, so the length floor is what rejects it.
-    const parsed = pushTokenSchema.safeParse({ token: 'ExponentPushToken[x]', platform: 'ANDROID' });
+    const parsed = pushTokenSchema.safeParse({
+      token: 'ExponentPushToken[x]',
+      platform: 'ANDROID',
+    });
     expect(parsed.success).toBe(false);
   });
 

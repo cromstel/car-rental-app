@@ -29,7 +29,12 @@ export type AvailabilitySearch = {
 
 const fetchAvailability = async (
   search: AvailabilitySearch,
-): Promise<{ results: AvailabilityResult[]; totalAvailable: number; totalInFleet: number; loyaltyRedemptionError?: string | null }> => {
+): Promise<{
+  results: AvailabilityResult[];
+  totalAvailable: number;
+  totalInFleet: number;
+  loyaltyRedemptionError?: string | null;
+}> => {
   const params = new URLSearchParams({
     branchId: search.branchId,
     startDate: search.startDate,

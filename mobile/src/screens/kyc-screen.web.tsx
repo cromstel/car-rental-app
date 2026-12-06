@@ -13,8 +13,8 @@ export const KycScreen = () => (
   <View style={styles.container}>
     <ThemedText type="title">Identity verification</ThemedText>
     <ThemedText>
-      Identity verification requires a camera and is only available in the CIT Car Rentals
-      mobile app on iOS or Android.
+      Identity verification requires a camera and is only available in the CIT Car Rentals mobile
+      app on iOS or Android.
     </ThemedText>
   </View>
 );

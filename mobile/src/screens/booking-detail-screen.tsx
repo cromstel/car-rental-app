@@ -2,11 +2,12 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import { DetailLine } from '@/components/ui/detail-line';
+import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { ErrorState, LoadingState } from '@/components/ui/screen-state';
 import { useTheme } from '@/hooks/use-theme';
 import { parseAddOns, useBooking } from '@/hooks/use-api';
-import { dateTime, ghs, humanizeStatus, shortDate } from '@shared/format';
+import { dateTime, ghs, humanizeStatus, shortDate } from '@/lib/format';
 
 /**
  * One booking in full — PRD §6.6.
@@ -60,8 +61,14 @@ export const BookingDetailScreen = () => {
       </View>
 
       <View style={[styles.card, { borderColor: theme.border }]}>
-        <DetailLine label="Pick-up" value={`${shortDate(b.startDate)} · ${b.pickupBranch?.name ?? '—'}`} />
-        <DetailLine label="Return" value={`${shortDate(b.endDate)} · ${b.dropoffBranch?.name ?? '—'}`} />
+        <DetailLine
+          label="Pick-up"
+          value={`${shortDate(b.startDate)} · ${b.pickupBranch?.name ?? '—'}`}
+        />
+        <DetailLine
+          label="Return"
+          value={`${shortDate(b.endDate)} · ${b.dropoffBranch?.name ?? '—'}`}
+        />
         {b.pickupBranch?.ghanaPostGpsCode ? (
           <DetailLine label="Pick-up GPS code" value={b.pickupBranch.ghanaPostGpsCode} />
         ) : null}
@@ -102,8 +109,8 @@ export const BookingDetailScreen = () => {
       ) : (
         b.payments.map((payment) => (
           <View key={payment.id} style={[styles.card, { borderColor: theme.border }]}>
-            <Line label={payment.method} value={ghs(payment.amountGhs)} />
-            <Line
+            <DetailLine label={payment.method} value={ghs(payment.amountGhs)} />
+            <DetailLine
               label={humanizeStatus(payment.status)}
               value={dateTime(payment.createdAt)}
             />
@@ -128,7 +135,6 @@ export const BookingDetailScreen = () => {
     </ScrollView>
   );
 };
-
 
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 12, paddingBottom: 140 },

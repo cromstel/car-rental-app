@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -28,8 +29,9 @@ import { useUpdateVehicleType, useVehicleTypes } from '@/hooks/useVehicleTypes';
  * extensible to future types") and §6.4 (base daily rate, deposit,
  * weekend/holiday multipliers live on the same record — see the API
  * route's comment for why there's no separate "pricing" table here).
- * Discount tiers (§4, 7+ day discounts) are not built yet — a separate
- * model/screen, tracked on its own TODO-CHECKLIST.md §4 line.
+ * Discount tiers (§4, 7+ day discounts) live on their own model and are
+ * edited on the Pricing screen — the count below is a read-only pointer
+ * to where they are managed.
  */
 const VehicleTypesPage = () => {
   const { data, isLoading } = useVehicleTypes();
@@ -106,7 +108,13 @@ const VehicleTypesPage = () => {
                 <TableCell>{field('weekendMultiplier', vehicleType.weekendMultiplier)}</TableCell>
                 <TableCell>{field('holidayMultiplier', vehicleType.holidayMultiplier)}</TableCell>
                 <TableCell className="text-muted-foreground">
-                  {vehicleType.discountTiers.length || '—'}
+                  {vehicleType.discountTiers.length ? (
+                    <Link href="/admin/pricing" className="underline underline-offset-4">
+                      {vehicleType.discountTiers.length}
+                    </Link>
+                  ) : (
+                    '—'
+                  )}
                 </TableCell>
               </TableRow>
             );

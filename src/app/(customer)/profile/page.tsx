@@ -135,9 +135,7 @@ const ProfilePage = () => {
 
       <header className="text-center">
         <h1 className="font-display text-3xl font-semibold">Profile</h1>
-        <p className="mt-2 text-muted-foreground">
-          Manage your account settings and verification
-        </p>
+        <p className="mt-2 text-muted-foreground">Manage your account settings and verification</p>
       </header>
 
       {/* Account Info */}

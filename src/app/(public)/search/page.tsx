@@ -176,10 +176,12 @@ const SearchPageContent = () => {
                     htmlFor="gps-consent"
                     className="text-sm font-medium leading-none cursor-pointer peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                   >
-                    I consent to real-time GPS tracking of the rental vehicle for safety and fleet management (Data Protection Act, 2012 / Act 843)
+                    I consent to real-time GPS tracking of the rental vehicle for safety and fleet
+                    management (Data Protection Act, 2012 / Act 843)
                   </label>
                   <p className="text-xs text-muted-foreground">
-                    Required to view live vehicle location during your rental. You may decline, but live tracking will be unavailable.
+                    Required to view live vehicle location during your rental. You may decline, but
+                    live tracking will be unavailable.
                   </p>
                 </div>
               </div>
@@ -189,7 +191,8 @@ const SearchPageContent = () => {
                   <div>
                     <p className="text-sm font-medium">Use loyalty points</p>
                     <p className="text-xs text-muted-foreground">
-                      You have {pointsBalance.toLocaleString()} points available (1 pt = GHS 0.05). Max 50% of subtotal.
+                      You have {pointsBalance.toLocaleString()} points available (1 pt = GHS 0.05).
+                      Max 50% of subtotal.
                     </p>
                   </div>
                   <div className="w-full sm:w-44">

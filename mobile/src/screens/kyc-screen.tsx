@@ -15,9 +15,9 @@ import { faceAnalyzer, documentAnalyzer } from '@/lib/smile-id/providers';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL;
 
-// NOTE: no real privacy policy page exists in this app yet (checked —
-// there is no /privacy route anywhere). This must be a real page before
-// shipping; flagged here rather than silently pointed at a fake URL.
+// The web app serves a real privacy policy at /privacy
+// (src/app/(public)/privacy/page.tsx, Data Protection Act 2012 aligned),
+// which Smile ID's consent screen requires as a real URL.
 const PRIVACY_POLICY_URL = `${API_BASE_URL}/privacy`;
 
 type TokenData = {

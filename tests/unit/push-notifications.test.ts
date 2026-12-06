@@ -227,7 +227,11 @@ describe('push templates', () => {
   it('carries a booking deep-link so a tap lands on the right screen', () => {
     const rendered = renderPush({
       template: 'booking-confirmed',
-      data: { bookingId: 'bk_1', vehicleName: 'Toyota Corolla (GR-1234-26)', startDate: '2026-09-10' },
+      data: {
+        bookingId: 'bk_1',
+        vehicleName: 'Toyota Corolla (GR-1234-26)',
+        startDate: '2026-09-10',
+      },
     });
 
     expect(rendered.data.screen).toBe('booking');

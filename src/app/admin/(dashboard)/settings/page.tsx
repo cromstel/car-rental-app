@@ -14,7 +14,8 @@ const SiteSettingsPage = async () => {
       <div>
         <h1 className="font-display text-xl font-semibold">Social & Contact Settings</h1>
         <p className="text-sm text-muted-foreground">
-          Configure social media URLs (Facebook, Instagram), WhatsApp click-to-chat numbers, and support contact details displayed across the floating widget and site footer.
+          Configure social media URLs (Facebook, Instagram), WhatsApp click-to-chat numbers, and
+          support contact details displayed across the floating widget and site footer.
         </p>
       </div>
 

@@ -71,5 +71,23 @@ export const validateTierFields = (minDays: number, discountPct: number): string
   return null;
 };
 
+/**
+ * Raised when a tier's `minDays` is already taken within its vehicle type.
+ * Thrown from inside the write transaction and carried out to the client as
+ * a 409 — the ambiguity it prevents is a billing bug, so it must never fall
+ * back to "whichever row the database happened to return first".
+ */
+export class DuplicateTierError extends Error {
+  readonly vehicleTypeName: string;
+  readonly minDays: number;
+
+  constructor(vehicleTypeName: string, minDays: number) {
+    super(`"${vehicleTypeName}" already has a tier for ${minDays}+ days`);
+    this.name = 'DuplicateTierError';
+    this.vehicleTypeName = vehicleTypeName;
+    this.minDays = minDays;
+  }
+}
+
 /** Re-exported so callers don't need two imports for one concept. */
 export type { DiscountTier };

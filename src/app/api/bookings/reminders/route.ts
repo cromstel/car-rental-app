@@ -47,12 +47,25 @@ import type { PrismaTransactionClient } from '@/lib/pricing/audit';
  * operations.** PRD §6.15 requires a pickup reminder and a return
  * reminder but does not state how far ahead they should fire. The
  * values live in `lib/booking/reminders.ts` as named constants so
- * confirming them with operations is a one-line change.
+ * confirming them with operations is a one-line change. They are 24
+ * hours before pickup and 24 hours before return respectively, and
+ * each window also closes 24 hours after the event, so a booking that
+ * slipped past its pickup is still worth one reminder.
  *
- * **Scope: customers only.** A booking that has not been paid for or
- * confirmed is not a vehicle the customer is coming to collect, so the
- * pickup reminder only goes to `CONFIRMED` bookings and the return
- * reminder only to `ACTIVE` ones.
+ * **Scope: confirmed customers only.** A booking that has not been
+ * paid for or confirmed is not a vehicle the customer is coming to
+ * collect, so the pickup reminder only goes to `CONFIRMED` bookings
+ * and the return reminder only to `ACTIVE` ones. `PENDING` is
+ * therefore excluded deliberately, even though it is a status the
+ * booking can be in while it waits for payment.
+ *
+ * **The response shapes.** `GET` returns the two lists separately —
+ * `pickup` and `return` — because the two reminders answer different
+ * staff questions, alongside `pickupWindowHours` / `returnWindowHours`
+ * so a caller can show the window without hard-coding it. `POST`
+ * returns `notifiedCount`, the `notified` list and a `skipped` list
+ * with a reason per booking, so a sweep that did not do what the
+ * caller expected says why.
  */
 
 /**
@@ -69,7 +82,14 @@ const loadCandidates = async () =>
     where: {
       status: { in: ['CONFIRMED', 'ACTIVE'] },
     },
-    include: {
+    select: {
+      id: true,
+      status: true,
+      startDate: true,
+      endDate: true,
+      pickupBranchId: true,
+      pickupReminderSentAt: true,
+      returnReminderSentAt: true,
       customer: { select: { id: true, fullName: true, phone: true, email: true } },
       vehicle: { select: { id: true, make: true, model: true, plateNumber: true } },
     },
@@ -87,6 +107,70 @@ const toEligible = (booking: Candidate): ReminderEligibleBooking => ({
   returnReminderSentAt: booking.returnReminderSentAt,
 });
 
+/**
+ * Pickup branch names, fetched in one query.
+ *
+ * `Booking` holds branch ids rather than a relation to `Branch`
+ * (prisma/schema.prisma), so the names cannot come back through an
+ * `include` — and a per-booking lookup would be an N+1 on every sweep.
+ *
+ * The branch matters to staff reading this list: the pickup reminder is
+ * about collecting a car at a specific counter, so "Accra Airport" is
+ * the difference between a useful row and one a branch manager has to
+ * go and look up.
+ */
+const loadBranchNames = async (candidates: Candidate[]) => {
+  const branchIds = [...new Set(candidates.map((candidate) => candidate.pickupBranchId))];
+  if (branchIds.length === 0) return new Map<string, string>();
+
+  const branches = await prisma.branch.findMany({
+    where: { id: { in: branchIds } },
+    select: { id: true, name: true },
+  });
+
+  return new Map(branches.map((branch) => [branch.id, branch.name]));
+};
+
+/**
+ * Everything staff need to see about a due reminder.
+ *
+ * Both dates are included, not just the one the reminder is about: a
+ * pickup reminder needs the return date to answer "how long have I got
+ * the car for?", and a return reminder needs the start date to answer
+ * "since when have I had it?".
+ */
+type ReminderView = {
+  id: string;
+  kind: BookingReminderKind;
+  status: string;
+  startDate: Date;
+  endDate: Date;
+  /** The date this particular reminder is about — pickup or return. */
+  subjectDate: Date;
+  customer: Candidate['customer'];
+  vehicle: Candidate['vehicle'];
+  pickupBranch: { id: string; name: string | null };
+};
+
+const describeReminder = (
+  decision: { id: string; kind: BookingReminderKind; subjectDate: Date },
+  booking: Candidate,
+  branchNames: Map<string, string>,
+): ReminderView => ({
+  id: decision.id,
+  kind: decision.kind,
+  status: booking.status,
+  startDate: booking.startDate,
+  endDate: booking.endDate,
+  subjectDate: decision.subjectDate,
+  customer: booking.customer,
+  vehicle: booking.vehicle,
+  pickupBranch: {
+    id: booking.pickupBranchId,
+    name: branchNames.get(booking.pickupBranchId) ?? null,
+  },
+});
+
 export const GET = async (request: NextRequest) => {
   const denied = await requireSweepAccess(
     request,
@@ -101,21 +185,31 @@ export const GET = async (request: NextRequest) => {
 
   const candidates = await loadCandidates();
   const due = selectDueReminders(candidates.map(toEligible), now);
+  const branchNames = await loadBranchNames(candidates);
   const byId = new Map(candidates.map((booking) => [booking.id, booking]));
 
+  // Split by kind rather than returning one flat list: the two reminders
+  // are for different staff moments — "who is collecting today?" and
+  // "who is bringing a car back today?" — and a caller asking one of
+  // those questions should not have to filter the other's answers out.
+  const pickup = due.filter((decision) => decision.kind === 'PICKUP');
+  const returns = due.filter((decision) => decision.kind === 'RETURN');
+
   return NextResponse.json({
-    pickupReminderLeadHours: PICKUP_REMINDER_LEAD_HOURS,
-    returnReminderLeadHours: RETURN_REMINDER_LEAD_HOURS,
-    reminders: due.map((decision) => {
-      const booking = byId.get(decision.id)!;
-      return {
-        id: decision.id,
-        kind: decision.kind,
-        subjectDate: decision.subjectDate,
-        customer: booking.customer,
-        vehicle: booking.vehicle,
-      };
-    }),
+    pickup: pickup.map((decision) =>
+      describeReminder(decision, byId.get(decision.id)!, branchNames),
+    ),
+    return: returns.map((decision) =>
+      describeReminder(decision, byId.get(decision.id)!, branchNames),
+    ),
+    pickupWindowHours: PICKUP_REMINDER_LEAD_HOURS,
+    returnWindowHours: RETURN_REMINDER_LEAD_HOURS,
+    // The two lists are also kept together under `reminders` so a caller
+    // that wants "everything due" does not have to concatenate them
+    // itself, and so the flat list stays available for the sweep.
+    reminders: due.map((decision) =>
+      describeReminder(decision, byId.get(decision.id)!, branchNames),
+    ),
     total: due.length,
   });
 };
@@ -138,17 +232,12 @@ export const POST = async (request: NextRequest) => {
   const requestedIds: string[] | null = Array.isArray(body?.bookingIds) ? body.bookingIds : null;
 
   const candidates = await loadCandidates();
+  const branchNames = await loadBranchNames(candidates);
   const due = selectDueReminders(candidates.map(toEligible), now).filter(
     (decision) => !requestedIds || requestedIds.includes(decision.id),
   );
 
-  const sent: {
-    id: string;
-    kind: BookingReminderKind;
-    subjectDate: Date;
-    customer: Candidate['customer'];
-    vehicle: Candidate['vehicle'];
-  }[] = [];
+  const notified: ReminderView[] = [];
   const skipped: { id: string; kind: BookingReminderKind; reason: string }[] = [];
 
   // Sequential on purpose: each booking opens its own transaction and then
@@ -230,16 +319,10 @@ export const POST = async (request: NextRequest) => {
         }
 
         const booking = candidates.find((entry) => entry.id === decision.id)!;
-        sent.push({
-          id: decision.id,
-          kind: decision.kind,
-          subjectDate: decision.subjectDate,
-          customer: booking.customer,
-          vehicle: booking.vehicle,
-        });
+        notified.push(describeReminder(decision, booking, branchNames));
       }),
     Promise.resolve(),
   );
 
-  return NextResponse.json({ sentCount: sent.length, sent, skipped });
+  return NextResponse.json({ notifiedCount: notified.length, notified, skipped });
 };

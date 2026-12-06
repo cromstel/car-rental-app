@@ -123,6 +123,24 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
 
   // --- Payments ---------------------------------------------------------
   {
+    name: 'MARKETPLACE_PARTNER_API_KEYS',
+    group: 'Payments',
+    requirement: 'feature',
+    secret: true,
+    description:
+      'Comma-separated API keys for the fleet-marketplace partners that may read the availability/pricing feed (TODO-CHECKLIST.md §11, PRD §6.12). Sent as the `x-marketplace-api-key` header and compared in constant time. One key per partner, so a partner is revoked by removing its key and nothing else. Unset means the feed is CLOSED (every request is 401) — the correct steady state while no partner is confirmed.',
+    prodPlaceholder: 'partner-key-1,partner-key-2',
+  },
+  {
+    name: 'MARKETPLACE_WEBHOOK_SECRET',
+    group: 'Payments',
+    requirement: 'feature',
+    secret: true,
+    description:
+      'HMAC-SHA256 secret for inbound marketplace booking webhooks (TODO-CHECKLIST.md §11). The signature is verified over the RAW request body in the `x-marketplace-signature` header, using the same helper as the GPS webhooks. Unset means the webhook cannot be verified at all, so the route returns 500 rather than accepting an unverifiable booking. Generate with `openssl rand -hex 32`.',
+    prodPlaceholder: 'replace-with-a-long-random-value',
+  },
+  {
     name: 'PAYSTACK_SECRET_KEY',
     group: 'Payments',
     requirement: 'feature',

@@ -14,8 +14,14 @@ import { searchPolicyKnowledgeBase } from '@/lib/ai-support/policy-knowledge-bas
 
 /**
  * AI Support Agent — PRD §6.16, IMPLEMENT.md §13. Server-side only
- * (ANTHROPIC_API_KEY never reaches the client), surfaced via
+ * (the API key never reaches the client), surfaced via
  * app/api/support/chat to ChatWidget.tsx / the mobile support screen.
+ *
+ * The model is reached through the Anthropic SDK pointed at an
+ * OpenAI-compatible endpoint: `OPENROUTER_API_KEY` (OpenRouter gateway) if
+ * set, otherwise `OPENAI_API_KEY` against `OPENAI_BASE_URL` (a local
+ * FreeLLMAPI proxy by default). Both keys are server-only secrets from
+ * the env registry — neither is ever serialized into a client bundle.
  *
  * Every lookup here is scoped to `customerId` from the authenticated
  * session (IMPLEMENT.md §13 — same authorization discipline as §12,

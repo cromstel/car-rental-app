@@ -76,7 +76,12 @@ const ForgotPasswordPage = () => {
                     <FormItem>
                       <FormLabel>Email</FormLabel>
                       <FormControl>
-                        <Input type="email" autoComplete="email" placeholder="name@example.com" {...field} />
+                        <Input
+                          type="email"
+                          autoComplete="email"
+                          placeholder="name@example.com"
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -153,9 +158,7 @@ const ForgotPasswordPage = () => {
               transition={{ duration: 0.4, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
             >
               <Link href="/auth/login">
-                <Button variant="outline">
-                  Back to sign in
-                </Button>
+                <Button variant="outline">Back to sign in</Button>
               </Link>
             </motion.div>
             <motion.p

@@ -12,7 +12,7 @@ const EXCHANGE_RATES: Record<SupportedCurrency, number> = {
   USD: 0.077, // ~13 GHS per USD
   EUR: 0.073, // ~13.7 GHS per EUR
   NGN: 115.5, // ~15 NGN per 1 GHS (example cross rate)
-  XOF: 47.8,  // West African CFA Franc
+  XOF: 47.8, // West African CFA Franc
 };
 
 const CURRENCY_SYMBOLS: Record<SupportedCurrency, string> = {

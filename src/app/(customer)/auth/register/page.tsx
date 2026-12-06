@@ -40,7 +40,14 @@ const AuthRegisterPage = () => (
                 <div className="flex flex-wrap gap-3 pt-2" role="list" aria-label="Trust signals">
                   <span className="trust-chip" role="listitem">
                     <span className="flex items-center justify-center w-8 h-8 rounded-full bg-gold/10 text-gold">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                       </svg>
                     </span>
@@ -48,7 +55,14 @@ const AuthRegisterPage = () => (
                   </span>
                   <span className="trust-chip" role="listitem">
                     <span className="flex items-center justify-center w-8 h-8 rounded-full bg-gold/10 text-gold">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
                         <circle cx="12" cy="12" r="10" />
                         <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
                       </svg>
@@ -57,7 +71,14 @@ const AuthRegisterPage = () => (
                   </span>
                   <span className="trust-chip" role="listitem">
                     <span className="flex items-center justify-center w-8 h-8 rounded-full bg-gold/10 text-gold">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
                         <path d="M21 12c0 1.25-1.13 2.27-2.5 2.27" />
                         <path d="M3 12c0 1.25 1.13 2.27 2.5 2.27" />
                         <path d="M7 12h10" />
