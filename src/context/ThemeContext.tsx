@@ -16,6 +16,7 @@ interface ThemeContextType {
   theme: Theme;
   toggleTheme: () => void;
   setTheme: (theme: Theme) => void;
+  mounted: boolean;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -32,11 +33,17 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     }
   });
 
+  const [mounted] = useState(true);
+
   useEffect(() => {
     const root = document.documentElement;
     root.classList.remove('light', 'dark');
     root.classList.add(theme);
-    localStorage.setItem('theme', theme);
+    try {
+      localStorage.setItem('theme', theme);
+    } catch {
+      // ignore
+    }
   }, [theme]);
 
   const toggleTheme = useCallback(() => {
@@ -47,7 +54,10 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     setThemeState(newTheme);
   }, []);
 
-  const value = useMemo(() => ({ theme, toggleTheme, setTheme }), [theme, toggleTheme, setTheme]);
+  const value = useMemo(
+    () => ({ theme, toggleTheme, setTheme, mounted }),
+    [theme, toggleTheme, setTheme, mounted],
+  );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };
@@ -55,11 +65,11 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
 export const useTheme = () => {
   const context = useContext(ThemeContext);
   if (!context) {
-    // Return default values for static generation / when not in provider
     return {
       theme: 'light' as Theme,
       toggleTheme: () => {},
       setTheme: () => {},
+      mounted: true,
     };
   }
   return context;

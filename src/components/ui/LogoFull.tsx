@@ -13,10 +13,13 @@ export const LogoFull = ({
   className?: string;
   variant?: 'light' | 'dark' | 'auto';
 }) => {
-  const { theme } = useTheme();
+  const { theme, mounted } = useTheme();
 
-  let logoSrc =
-    theme === 'dark' ? '/assets/logo/app_logo_dark.avif' : '/assets/logo/app_logo_light.avif';
+  let logoSrc = '/assets/logo/app_logo_light.avif';
+  if (mounted) {
+    logoSrc =
+      theme === 'dark' ? '/assets/logo/app_logo_dark.avif' : '/assets/logo/app_logo_light.avif';
+  }
   if (variant === 'dark') logoSrc = '/assets/logo/app_logo_dark.avif';
   if (variant === 'light') logoSrc = '/assets/logo/app_logo_light.avif';
 
@@ -31,6 +34,7 @@ export const LogoFull = ({
       style={{ width: 'auto', height: 'auto' }}
       className={className}
       priority
+      suppressHydrationWarning
       {...props}
     />
   );

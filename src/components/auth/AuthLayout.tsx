@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Sun, Moon } from 'lucide-react';
@@ -26,7 +26,7 @@ const TrustChip = ({ icon, children }: { icon: React.ReactNode; children: React.
 );
 
 const ThemeToggle = () => {
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, mounted } = useTheme();
 
   return (
     <button
@@ -36,20 +36,22 @@ const ThemeToggle = () => {
       className="fixed top-6 right-6 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-background/90 backdrop-blur-md border border-border shadow-2xl hover:bg-muted transition-all duration-200 text-foreground hover:scale-110"
       suppressHydrationWarning
     >
-      {theme === 'dark' ? (
-        <Sun className="h-5 w-5 text-gold" />
-      ) : (
+      {!mounted || theme === 'light' ? (
         <Moon className="h-5 w-5 text-ink" />
+      ) : (
+        <Sun className="h-5 w-5 text-gold" />
       )}
     </button>
   );
 };
 
 const AuthLogo = () => {
-  const { theme } = useTheme();
+  const { theme, mounted } = useTheme();
 
   const logoSrc =
-    theme === 'dark' ? '/assets/logo/app_logo_dark.avif' : '/assets/logo/app_logo_light.avif';
+    !mounted || theme === 'light'
+      ? '/assets/logo/app_logo_light.avif'
+      : '/assets/logo/app_logo_dark.avif';
   return (
     <Link href="/" className="flex flex-col items-center gap-1 group">
       <Image

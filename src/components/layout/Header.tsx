@@ -1,87 +1,102 @@
 'use client';
 
-import Link from 'next/link';
+import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import { Menu, X, Globe, ChevronDown, Check, Sun, Moon } from 'lucide-react';
-import { useEffect, useState } from 'react';
-
+import Link from 'next/link';
+import { Sun, Moon, ChevronDown, Globe, Check } from 'lucide-react';
+import { useTheme } from '@/context/ThemeContext';
 import { LogoFull } from '@/components/ui/LogoFull';
 import {
   DropdownMenu,
+  DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useTheme } from '@/context/ThemeContext';
-import { ScrollProgressBar } from './ScrollProgressBar';
-
-const NAV_LINKS = [
-  { href: '/', label: 'Home' },
-  { href: '/about', label: 'About' },
-  { href: '/fleet', label: 'Our Fleet', dropdown: true },
-  { href: '/services', label: 'Services', dropdown: true },
-  { href: '/safety', label: 'Safety' },
-  { href: '/faq', label: 'FAQ' },
-  { href: '/contact', label: 'Contact' },
-] as const;
-
-const FLEET_ITEMS = [
-  { href: '/fleet#suv', label: 'SUV & Crossovers' },
-  { href: '/fleet#sedan', label: 'Luxury Sedans' },
-  { href: '/fleet#4x4', label: 'Executive 4x4s' },
-  { href: '/fleet#commercial', label: 'Vans & Commercial' },
-] as const;
-
-const SERVICES_ITEMS = [
-  { href: '/services#car-rental', label: 'Car Rental' },
-  { href: '/services#airport-transfer', label: 'Airport Transfer' },
-  { href: '/services#corporate-rental', label: 'Corporate Rental' },
-  { href: '/services#chauffeur-service', label: 'Chauffeur Service' },
-  { href: '/services#travel-solutions', label: 'Travel Solutions' },
-] as const;
-
-const LANGUAGE_OPTIONS = [
-  { code: 'en', label: 'English' },
-  { code: 'fr', label: 'Français' },
-  { code: 'de', label: 'Deutsch' },
-  { code: 'sv', label: 'Svenska' },
-  { code: 'da', label: 'Dansk' },
-  { code: 'es', label: 'Español' },
-] as const;
 
 const LANGUAGES: Record<string, string> = {
   en: 'English',
   fr: 'Français',
-  de: 'Deutsch',
-  sv: 'Svenska',
-  da: 'Dansk',
   es: 'Español',
+  ar: 'العربية',
 };
 
-/** Short code shown next to the globe icon. */
 const LANGUAGE_CODES: Record<string, string> = {
   en: 'EN',
   fr: 'FR',
-  de: 'DE',
-  sv: 'SV',
-  da: 'DA',
   es: 'ES',
+  ar: 'AR',
+};
+
+const LANGUAGE_OPTIONS = [
+  { code: 'en', label: 'English (UK / Global)' },
+  { code: 'fr', label: 'Français (West Africa)' },
+  { code: 'es', label: 'Español' },
+  { code: 'ar', label: 'العربية' },
+];
+
+const NAV_LINKS = [
+  { href: '/', label: 'Home' },
+  { href: '/fleet', label: 'Our Fleet' },
+  { href: '/services', label: 'Services & Corporate' },
+  { href: '/about', label: 'About Us' },
+  { href: '/faq', label: 'FAQ' },
+  { href: '/contact', label: 'Contact' },
+];
+
+const FLEET_ITEMS = [
+  { href: '/fleet?category=sedan', label: 'Economy & Luxury Sedans' },
+  { href: '/fleet?category=suv', label: 'Premium SUVs & 4x4s' },
+  { href: '/fleet?category=van', label: 'Passenger Vans & Minivans' },
+  { href: '/fleet?category=corporate', label: 'Executive Fleet' },
+];
+
+const SERVICES_ITEMS = [
+  { href: '/services#corporate', label: 'Corporate Invoicing & Credit' },
+  { href: '/services#chauffeur', label: 'Chauffeur & Airport Transfer' },
+  { href: '/services#gps', label: 'Real-Time GPS & Geofencing' },
+  { href: '/services#longterm', label: 'Long-Term Fleet Leasing' },
+];
+
+/**
+ * Scroll Progress Bar component that tracks page scroll percentage.
+ */
+const ScrollProgressBar = () => {
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const totalScroll =
+        document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      if (totalScroll > 0) {
+        const currentProgress = (window.scrollY / totalScroll) * 100;
+        setScrollProgress(currentProgress);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  return (
+    <div className="absolute top-0 left-0 w-full h-[3px] bg-transparent z-50">
+      <div
+        className="h-full bg-accent transition-all duration-75"
+        style={{ width: `${scrollProgress}%` }}
+      />
+    </div>
+  );
 };
 
 export const Header = () => {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  // The saved language is read lazily as the initial state rather than in an
-  // effect — reading it during the first render avoids a cascading
-  // re-render, and `localStorage` is unavailable during SSR, so the
-  // fallback to 'en' is what the server renders.
   const [language, setLanguage] = useState<string>(() => {
     if (typeof window === 'undefined') return 'en';
     const saved = window.localStorage.getItem('cit-language');
     return saved && LANGUAGES[saved] ? saved : 'en';
   });
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, mounted } = useTheme();
 
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
 
@@ -182,9 +197,6 @@ export const Header = () => {
                 }`}
               >
                 {link.label}
-                {'dropdown' in link && link.dropdown && (
-                  <ChevronDown className="h-4 w-4" aria-hidden="true" />
-                )}
                 {isActive(link.href) && (
                   <span className="absolute bottom-0 left-0 h-[3px] w-full rounded-full bg-accent" />
                 )}
@@ -201,7 +213,11 @@ export const Header = () => {
             aria-label="Toggle theme"
             suppressHydrationWarning
           >
-            {theme === 'light' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+            {!mounted || theme === 'light' ? (
+              <Moon className="h-5 w-5" />
+            ) : (
+              <Sun className="h-5 w-5" />
+            )}
           </button>
 
           <DropdownMenu>
@@ -244,110 +260,82 @@ export const Header = () => {
             </Link>
             <Link
               href="/auth/register"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#0866F5] px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#0B57D0]"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-md transition-all hover:bg-primary/90 hover:shadow-lg"
             >
               Get Started
             </Link>
           </div>
 
+          {/* Mobile Menu Toggle Button */}
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-accent/10 lg:hidden"
-            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-foreground transition-colors hover:bg-accent/10 lg:hidden"
             aria-expanded={isMenuOpen}
-            aria-controls="mobile-menu"
-            onClick={() => setIsMenuOpen((open) => !open)}
+            aria-label="Toggle navigation menu"
           >
-            {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            <svg
+              className="h-6 w-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              {isMenuOpen ? (
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              ) : (
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
+              )}
+            </svg>
           </button>
         </div>
       </div>
 
-      <div
-        id="mobile-menu"
-        className={`border-b border-border bg-background transition-all duration-300 overflow-hidden lg:hidden ${
-          isMenuOpen ? 'max-h-[80vh] overflow-y-auto py-4' : 'max-h-0 py-0 border-b-0'
-        }`}
-      >
-        <div className="mx-auto flex max-w-[1400px] flex-col gap-3 px-4">
-          {NAV_LINKS.map((link) => (
-            <div key={link.href} className="flex flex-col">
+      {/* Mobile Menu Overlay */}
+      {isMenuOpen && (
+        <div className="border-t border-border bg-background px-4 py-6 shadow-xl lg:hidden">
+          <nav className="flex flex-col gap-4">
+            {NAV_LINKS.map((link) => (
               <Link
+                key={link.href}
                 href={link.href}
                 onClick={() => setIsMenuOpen(false)}
-                className={`py-2 text-base font-medium transition-colors hover:text-accent ${
-                  isActive(link.href) ? 'text-accent font-semibold' : 'text-foreground'
+                className={`text-base font-semibold transition-colors hover:text-accent ${
+                  isActive(link.href) ? 'text-accent' : 'text-foreground'
                 }`}
               >
                 {link.label}
               </Link>
-              {link.href === '/fleet' && (
-                <div className="pl-4 flex flex-col gap-2 py-1 border-l-2 border-accent/30 my-1">
-                  <Link
-                    href="/fleet"
-                    onClick={() => setIsMenuOpen(false)}
-                    className="flex items-center gap-2 text-sm font-semibold text-foreground py-1"
-                  >
-                    <span className="h-1 w-1 rounded-full bg-accent" aria-hidden="true" />
-                    All Fleet Categories
-                  </Link>
-                  {FLEET_ITEMS.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setIsMenuOpen(false)}
-                      className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors py-1"
-                    >
-                      <span className="h-1 w-1 rounded-full bg-border" aria-hidden="true" />
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              )}
-              {link.href === '/services' && (
-                <div className="pl-4 flex flex-col gap-2 py-1 border-l-2 border-accent/30 my-1">
-                  <Link
-                    href="/services"
-                    onClick={() => setIsMenuOpen(false)}
-                    className="flex items-center gap-2 text-sm font-semibold text-foreground py-1"
-                  >
-                    <span className="h-1 w-1 rounded-full bg-accent" aria-hidden="true" />
-                    All Services
-                  </Link>
-                  {SERVICES_ITEMS.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setIsMenuOpen(false)}
-                      className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors py-1"
-                    >
-                      <span className="h-1 w-1 rounded-full bg-border" aria-hidden="true" />
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              )}
+            ))}
+            <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4">
+              <Link
+                href="/auth/login"
+                onClick={() => setIsMenuOpen(false)}
+                className="flex min-h-[44px] items-center justify-center rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/auth/register"
+                onClick={() => setIsMenuOpen(false)}
+                className="flex min-h-[44px] items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-md transition-all hover:bg-primary/90"
+              >
+                Get Started
+              </Link>
             </div>
-          ))}
-
-          <div className="flex items-center gap-3 pt-4 mt-2 border-t border-border">
-            <Link
-              href="/auth/login"
-              onClick={() => setIsMenuOpen(false)}
-              className="flex-1 inline-flex h-11 items-center justify-center rounded-xl border border-border px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
-            >
-              Sign In
-            </Link>
-            <Link
-              href="/auth/register"
-              onClick={() => setIsMenuOpen(false)}
-              className="flex-1 inline-flex h-11 items-center justify-center rounded-xl bg-[#0866F5] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#0B57D0]"
-            >
-              Get Started
-            </Link>
-          </div>
+          </nav>
         </div>
-      </div>
+      )}
     </header>
   );
 };
