@@ -163,13 +163,13 @@ const FleetPage = async () => {
                   className="border-border/60 bg-card overflow-hidden flex flex-col justify-between hover:shadow-xl transition-shadow duration-300"
                 >
                   <div className="space-y-4 p-8 pb-0">
-                    <div className="relative -mx-8 -mt-8 mb-4 h-48 w-full overflow-hidden bg-muted/40">
+                    <div className="relative -mx-8 -mt-8 mb-4 h-48 w-full overflow-hidden bg-transparent">
                       <Image
                         src={car.image}
                         alt={car.imageAlt}
                         fill
                         sizes="(min-width: 768px) 50vw, 100vw"
-                        className="object-contain p-6"
+                        className="object-contain p-4"
                       />
                     </div>
 
@@ -224,11 +224,7 @@ const FleetPage = async () => {
                   <div className="p-8 pt-6">
                     <Link
                       href={`/search?vehicleTypeId=${car.type.id}`}
-                      className={cn(
-                        buttonVariants({
-                          className: 'w-full bg-gold text-ink hover:bg-gold/90 font-semibold gap-2',
-                        }),
-                      )}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gold px-4 py-3 text-sm font-semibold text-ink shadow-sm transition-colors hover:bg-gold/90"
                     >
                       Book This Vehicle
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -272,13 +268,13 @@ const FleetPage = async () => {
                     className="border-border/60 bg-card overflow-hidden flex flex-col justify-between hover:shadow-xl transition-shadow duration-300"
                   >
                     <div className="space-y-4 p-8 pb-0">
-                      <div className="relative -mx-8 -mt-8 mb-2 h-40 w-full overflow-hidden bg-muted/40">
+                      <div className="relative -mx-8 -mt-8 mb-2 h-40 w-full overflow-hidden bg-transparent">
                         <Image
                           src={image.src}
                           alt={image.alt}
                           fill
                           sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                          className="object-contain p-6"
+                          className="object-contain p-4"
                         />
                       </div>
 
@@ -315,12 +311,7 @@ const FleetPage = async () => {
                     <div className="p-8 pt-6">
                       <Link
                         href={`/search?vehicleTypeId=${type.id}`}
-                        className={cn(
-                          buttonVariants({
-                            className:
-                              'w-full bg-gold text-ink hover:bg-gold/90 font-semibold gap-2',
-                          }),
-                        )}
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gold px-4 py-3 text-sm font-semibold text-ink shadow-sm transition-colors hover:bg-gold/90"
                       >
                         Explore Category
                         <ArrowRight className="w-4 h-4" aria-hidden="true" />

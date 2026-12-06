@@ -26,16 +26,18 @@ export const FleetCard = ({ image, alt, category, price, href }: FleetCardProps)
         alt={alt}
         fill
         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-        className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+        className="object-contain p-2 object-center transition-transform duration-500 group-hover:scale-105"
         loading="lazy"
       />
+      <div className="absolute top-3 left-3 z-10">
+        <span className="inline-flex items-center px-3 py-1 rounded-md bg-[#0866F5] text-white text-xs font-bold uppercase tracking-wider shadow-md">
+          {category}
+        </span>
+      </div>
     </div>
 
     <div className="p-4 flex flex-col justify-between h-full">
-      <div className="space-y-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-brand">
-          {category}
-        </span>
+      <div className="space-y-1">
         {price ? (
           <span className="text-xl font-bold text-heading">From {price}/day</span>
         ) : (

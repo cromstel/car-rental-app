@@ -11,7 +11,7 @@ export const Footer = () => (
           <Link
             href="/"
             className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center"
-            aria-label="CIT Car Rentals home"
+            aria-label="CIT Car Rental Service home"
           >
             <LogoFull width={140} className="min-h-[44px] min-w-[44px]" />
           </Link>
@@ -127,7 +127,7 @@ export const Footer = () => (
         <div>
           &copy; {new Date().getFullYear()}{' '}
           <Link href="/" className="font-bold text-foreground hover:text-gold transition-colors">
-            CIT Car Rentals
+            CIT Car Rental Service
           </Link>
           . All rights reserved.
         </div>

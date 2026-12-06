@@ -38,7 +38,10 @@ yarn-error.log*
 *.log
 lint-output.txt
 type-check.log
-IMPLEMENTATION_SUMMARY.md
+# Local design plans and notes
+AUTH_DESIGN_PLAN.md
+*.design.md
+
 
 # env files (can opt-in for committing if needed)
 .env*

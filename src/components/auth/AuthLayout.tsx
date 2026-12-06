@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Sun, Moon } from 'lucide-react';
@@ -13,6 +13,7 @@ interface AuthLayoutProps {
   noBrandPanel?: boolean;
   className?: string;
   formCardClassName?: string;
+  footer?: ReactNode;
 }
 
 const TrustChip = ({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) => (
@@ -26,6 +27,12 @@ const TrustChip = ({ icon, children }: { icon: React.ReactNode; children: React.
 
 const ThemeToggle = () => {
   const { theme, toggleTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   return (
     <button
       type="button"
@@ -33,7 +40,9 @@ const ThemeToggle = () => {
       aria-label="Toggle theme"
       className="fixed top-6 right-6 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-background/90 backdrop-blur-md border border-border shadow-2xl hover:bg-muted transition-all duration-200 text-foreground hover:scale-110"
     >
-      {theme === 'dark' ? (
+      {!mounted ? (
+        <span className="h-5 w-5 block" />
+      ) : theme === 'dark' ? (
         <Sun className="h-5 w-5 text-gold" />
       ) : (
         <Moon className="h-5 w-5 text-ink" />
@@ -44,8 +53,14 @@ const ThemeToggle = () => {
 
 const AuthLogo = () => {
   const { theme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const logoSrc =
-    theme === 'dark' ? '/assets/logo/app_logo_dark.avif' : '/assets/logo/app_logo_light.avif';
+    !mounted || theme === 'dark' ? '/assets/logo/app_logo_dark.avif' : '/assets/logo/app_logo_light.avif';
   return (
     <Link href="/" className="flex flex-col items-center gap-1 group">
       <Image
@@ -57,7 +72,7 @@ const AuthLogo = () => {
         className="w-auto h-[32px] sm:h-[40px]"
       />
       <span className="font-display text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-muted-foreground group-hover:text-foreground transition-colors">
-        CIT Car Rentals Africa
+        CIT Car Rental Service
       </span>
     </Link>
   );
@@ -75,11 +90,12 @@ export const AuthLayout = ({
   noBrandPanel = false,
   className,
   formCardClassName = 'max-w-md',
+  footer,
 }: AuthLayoutProps) => (
   <div className={`auth-split ${className ?? ''}`}>
     <ThemeToggle />
     {!noBrandPanel && (
-      <aside className="auth-brand-panel" aria-hidden="true">
+      <aside className="auth-brand-panel" aria-hidden="true" suppressHydrationWarning>
         <div className="w-full max-w-md space-y-12 my-auto">
           {brandPanel ?? (
             <div className="space-y-8">
@@ -95,7 +111,7 @@ export const AuthLayout = ({
                 initial={{ opacity: 0, x: -30 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                className="text-gold/90 text-base sm:text-lg leading-relaxed max-w-md"
+                className="text-foreground dark:text-gold/90 text-base sm:text-lg leading-relaxed max-w-md p-4 rounded-xl bg-card/90 dark:bg-ink/70 border border-border dark:border-gold/20 shadow-lg backdrop-blur-sm transition-colors duration-200"
               >
                 Verified drivers. GPS-tracked fleet. Transparent pricing in GHS. 24/7 support —
                 every kilometre of the way.
@@ -168,7 +184,7 @@ export const AuthLayout = ({
           )}
         </div>
         <div className="text-xs text-muted-foreground pt-8 border-t border-white/10">
-          &copy; {new Date().getFullYear()} CIT Car Rentals. All rights reserved.
+          &copy; {new Date().getFullYear()} CIT Car Rental Service. All rights reserved.
         </div>
       </aside>
     )}
@@ -177,18 +193,27 @@ export const AuthLayout = ({
         <line x1="0" y1="0" x2="100" y2="100" />
       </svg>
     </div>
-    <main className={`auth-form-panel ${noBrandPanel ? '!w-full' : ''}`} role="main">
-      <motion.div
-        initial={{ opacity: 0, x: 30 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.5, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-        className={`auth-form-card ${formCardClassName}`}
-      >
-        <div className="sticky top-0 bg-card/95 backdrop-blur-md z-20 mb-6 pb-4 border-b border-border/60 flex items-center justify-center pt-2">
-          <AuthLogo />
+    <main className={`auth-form-panel ${noBrandPanel ? '!w-full flex flex-col justify-between' : ''}`} role="main">
+      <div className={`w-full max-w-2xl flex flex-col ${noBrandPanel ? 'items-start sm:ml-12 lg:ml-20' : 'items-center mx-auto'} px-4 ${noBrandPanel ? 'my-auto' : ''}`}>
+        <motion.div
+          initial={{ opacity: 0, x: 30 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.5, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+          className={`auth-form-card ${formCardClassName} w-full`}
+        >
+          <div className="sticky top-0 bg-card/95 backdrop-blur-md z-20 mb-6 pb-4 border-b border-border/60 flex items-center justify-center pt-2">
+            <AuthLogo />
+          </div>
+          {children}
+        </motion.div>
+      </div>
+      {footer && (
+        <div className="w-full p-6 sm:p-8 flex justify-end sticky bottom-0 z-20 bg-background/80 backdrop-blur-md border-t border-border/40">
+          <div className="max-w-md w-full flex justify-end">
+            {footer}
+          </div>
         </div>
-        {children}
-      </motion.div>
+      )}
     </main>
   </div>
 );
