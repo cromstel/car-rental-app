@@ -334,6 +334,8 @@ model SiteSettings {
   whatsappMessage  String   @default("Hello CIT Car Rentals, I would like to inquire about renting a vehicle.")
   supportPhone     String   @default("+233 (0) 30 200 0000")
   supportEmail     String   @default("support@citcarrentals.com")
+  aiModel          String   @default("deepseek/deepseek-r1:free")
+  aiProvider       String   @default("openrouter")
   updatedAt        DateTime @updatedAt
 }
 
