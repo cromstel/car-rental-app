@@ -194,7 +194,7 @@ export const handleSupportChatMessage = async (
   const customerContext = await getCustomerOwnContext(customerId);
 
   const response = await getClient().messages.create({
-    model: process.env.AI_SUPPORT_MODEL ?? 'claude-sonnet-4-5',
+    model: process.env.AI_SUPPORT_MODEL ?? 'llama-3-8b-instruct',
     max_tokens: 500,
     system: AI_SUPPORT_SYSTEM_PROMPT,
     messages: [
