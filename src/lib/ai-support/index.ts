@@ -38,28 +38,40 @@ const getClient = (providerParam?: string): Anthropic => {
     // If not passed explicitly, we can attempt to read from DB settings or process.env
   } catch {}
 
-  const useNvidia = provider === 'nvidia';
-  const useOpenRouter = provider === 'openrouter' || (!useNvidia && Boolean(process.env.OPENROUTER_API_KEY));
+  const providerLower = (provider || 'openrouter').toLowerCase();
 
   let apiKey = process.env.OPENAI_API_KEY;
   let baseURL = process.env.OPENAI_BASE_URL || 'http://127.0.0.1:3001/v1';
 
-  if (useNvidia) {
+  let isHeadersOpenRouter = false;
+
+  if (providerLower === 'nvidia') {
     apiKey = process.env.NVIDIA_API_KEY || process.env.OPENAI_API_KEY;
     baseURL = 'https://integrate.api.nvidia.com/v1';
-  } else if (useOpenRouter) {
+  } else if (providerLower === 'groq') {
+    apiKey = process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY;
+    baseURL = 'https://api.groq.com/openai/v1';
+  } else if (providerLower === 'google' || providerLower === 'google-ai-studio') {
+    apiKey = process.env.GOOGLE_AI_STUDIO_API_KEY || process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY;
+    baseURL = 'https://generativelanguage.googleapis.com/v1beta/openai/';
+  } else if (providerLower === 'huggingface' || providerLower === 'hf') {
+    apiKey = process.env.HUGGINGFACE_API_KEY || process.env.HF_API_KEY || process.env.OPENAI_API_KEY;
+    baseURL = 'https://api-inference.huggingface.co/v1';
+  } else {
+    // Default or openrouter
     apiKey = process.env.OPENROUTER_API_KEY || process.env.OPENAI_API_KEY;
     baseURL = 'https://openrouter.ai/api/v1';
+    isHeadersOpenRouter = true;
   }
 
   if (!apiKey) {
-    throw new Error('NVIDIA_API_KEY, OPENROUTER_API_KEY, or OPENAI_API_KEY is not set (.env.example)');
+    throw new Error('NVIDIA_API_KEY, GROQ_API_KEY, GOOGLE_AI_STUDIO_API_KEY, GEMINI_API_KEY, HUGGINGFACE_API_KEY, OPENROUTER_API_KEY, or OPENAI_API_KEY is not set (.env.example)');
   }
 
   return new Anthropic({
     apiKey,
     baseURL,
-    ...(useOpenRouter
+    ...(isHeadersOpenRouter
       ? {
           defaultHeaders: {
             'HTTP-Referer': process.env.BETTER_AUTH_URL || 'http://localhost:3030',
