@@ -1,13 +1,15 @@
-import { NextResponse } from 'next/server';
-import { requireRole } from '@/lib/auth/require-staff-session';
-import { getAvailableBackups, createBackup, deleteBackup } from '@/lib/backup/manager';
+import { NextResponse, type NextRequest } from 'next/server';
+import { requireSweepAccess } from '@/lib/auth/sweep-auth';
+import { getAvailableBackups, createBackup, deleteBackup, restoreBackup, saveUploadedBackup } from '@/lib/backup/manager';
 
 /**
  * GET /api/admin/backups — list available backups
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    await requireRole('ADMIN', 'FINANCE_ADMIN');
+    const { denied } = await requireSweepAccess(request, '/api/admin/backups', 'ADMIN', 'FINANCE_ADMIN');
+    if (denied) return denied;
+
     const backups = getAvailableBackups();
     return NextResponse.json({ backups });
   } catch (error: any) {
@@ -16,24 +18,55 @@ export async function GET() {
 }
 
 /**
- * POST /api/admin/backups — trigger a new backup immediately
+ * POST /api/admin/backups — create backup, restore backup, or upload backup file
  */
-export async function POST() {
+export async function POST(request: NextRequest) {
   try {
-    await requireRole('ADMIN', 'FINANCE_ADMIN');
+    const { denied } = await requireSweepAccess(request, '/api/admin/backups', 'ADMIN', 'FINANCE_ADMIN');
+    if (denied) return denied;
+
+    const contentType = request.headers.get('content-type') || '';
+
+    // Check if multipart form data (file upload)
+    if (contentType.includes('multipart/form-data')) {
+      const formData = await request.formData();
+      const file = formData.get('file');
+      if (!(file instanceof File)) {
+        return NextResponse.json({ error: 'Attach a backup file under the "file" field' }, { status: 400 });
+      }
+
+      const backup = await saveUploadedBackup(file);
+      return NextResponse.json({ success: true, backup, message: 'Backup uploaded successfully' });
+    }
+
+    // Check if JSON request with action
+    const body = await request.json().catch(() => ({}));
+    const { action, filename } = body;
+
+    if (action === 'restore') {
+      if (!filename) {
+        return NextResponse.json({ error: 'Filename is required for restore' }, { status: 400 });
+      }
+      await restoreBackup(filename);
+      return NextResponse.json({ success: true, message: `Successfully restored database from ${filename}` });
+    }
+
+    // Default action: create backup snapshot
     const backup = await createBackup();
     return NextResponse.json({ success: true, backup });
   } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Failed to create backup' }, { status: 500 });
+    return NextResponse.json({ error: error.message || 'Failed to process backup request' }, { status: 500 });
   }
 }
 
 /**
  * DELETE /api/admin/backups — delete a backup
  */
-export async function DELETE(request: Request) {
+export async function DELETE(request: NextRequest) {
   try {
-    await requireRole('ADMIN', 'FINANCE_ADMIN');
+    const { denied } = await requireSweepAccess(request, '/api/admin/backups', 'ADMIN', 'FINANCE_ADMIN');
+    if (denied) return denied;
+
     const { searchParams } = new URL(request.url);
     const filename = searchParams.get('filename');
     if (!filename) {
