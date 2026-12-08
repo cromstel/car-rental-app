@@ -32,32 +32,42 @@ import { searchPolicyKnowledgeBase } from '@/lib/ai-support/policy-knowledge-bas
  */
 
 let anthropicClient: Anthropic | null = null;
-const getClient = (): Anthropic => {
-  if (!anthropicClient) {
-    const useOpenRouter = Boolean(process.env.OPENROUTER_API_KEY);
-    const apiKey = useOpenRouter ? process.env.OPENROUTER_API_KEY : process.env.OPENAI_API_KEY;
-    const baseURL = useOpenRouter
-      ? 'https://openrouter.ai/api/v1'
-      : process.env.OPENAI_BASE_URL || 'http://127.0.0.1:3001/v1';
+const getClient = (providerParam?: string): Anthropic => {
+  let provider = providerParam || 'openrouter';
+  try {
+    // If not passed explicitly, we can attempt to read from DB settings or process.env
+  } catch {}
 
-    if (!apiKey) {
-      throw new Error('OPENAI_API_KEY or OPENROUTER_API_KEY is not set (.env.example)');
-    }
+  const useNvidia = provider === 'nvidia' || Boolean(process.env.NVIDIA_API_KEY);
+  const useOpenRouter = provider === 'openrouter' || Boolean(process.env.OPENROUTER_API_KEY);
 
-    anthropicClient = new Anthropic({
-      apiKey,
-      baseURL,
-      ...(useOpenRouter
-        ? {
-            defaultHeaders: {
-              'HTTP-Referer': process.env.BETTER_AUTH_URL || 'http://localhost:3030',
-              'X-Title': 'CIT Car Rentals Africa',
-            },
-          }
-        : {}),
-    });
+  let apiKey = process.env.OPENAI_API_KEY;
+  let baseURL = process.env.OPENAI_BASE_URL || 'http://127.0.0.1:3001/v1';
+
+  if (useNvidia || process.env.NVIDIA_API_KEY) {
+    apiKey = process.env.NVIDIA_API_KEY;
+    baseURL = 'https://integrate.api.nvidia.com/v1';
+  } else if (useOpenRouter || process.env.OPENROUTER_API_KEY) {
+    apiKey = process.env.OPENROUTER_API_KEY;
+    baseURL = 'https://openrouter.ai/api/v1';
   }
-  return anthropicClient;
+
+  if (!apiKey) {
+    throw new Error('NVIDIA_API_KEY, OPENROUTER_API_KEY, or OPENAI_API_KEY is not set (.env.example)');
+  }
+
+  return new Anthropic({
+    apiKey,
+    baseURL,
+    ...(useOpenRouter
+      ? {
+          defaultHeaders: {
+            'HTTP-Referer': process.env.BETTER_AUTH_URL || 'http://localhost:3030',
+            'X-Title': 'CIT Car Rentals Africa',
+          },
+        }
+      : {}),
+  });
 };
 
 export type SupportChatResult = {
@@ -194,14 +204,20 @@ export const handleSupportChatMessage = async (
   const customerContext = await getCustomerOwnContext(customerId);
 
   let activeModel = process.env.AI_SUPPORT_MODEL ?? 'deepseek/deepseek-r1:free';
+  let activeProvider = 'openrouter';
   try {
     const dbSettings = await prisma.siteSettings.findUnique({ where: { id: 'default' } });
-    if (dbSettings && (dbSettings as any).aiModel) {
-      activeModel = (dbSettings as any).aiModel;
+    if (dbSettings) {
+      if ((dbSettings as any).aiModel) {
+        activeModel = (dbSettings as any).aiModel;
+      }
+      if ((dbSettings as any).aiProvider) {
+        activeProvider = (dbSettings as any).aiProvider;
+      }
     }
   } catch {}
 
-  const response = await getClient().messages.create({
+  const response = await getClient(activeProvider).messages.create({
     model: activeModel,
     max_tokens: 4096,
     system: AI_SUPPORT_SYSTEM_PROMPT,
