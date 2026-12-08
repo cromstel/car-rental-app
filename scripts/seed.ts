@@ -252,6 +252,7 @@ const seedFirstAdministrator = async (): Promise<boolean> => {
   await prisma.staffAccount.create({
     data: {
       userId: user.id,
+      issuer: 'local:credential',
       providerId: 'credential',
       accountId: user.id,
       password: passwordHash,

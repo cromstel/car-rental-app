@@ -129,7 +129,7 @@ const main = async () => {
           const response = await call(path);
           check(
             `${path} redirects to enrollment`,
-            response.headers.get('location')?.endsWith('/admin/mfa-setup'),
+            response.headers.get('location')?.endsWith('/admin/auth/mfa-setup'),
             true,
           );
         }),
@@ -138,10 +138,10 @@ const main = async () => {
     const api = await call('/api/tax-rules');
     check(
       'API routes are gated too, not just pages',
-      api.headers.get('location')?.endsWith('/admin/mfa-setup'),
+      api.headers.get('location')?.endsWith('/admin/auth/mfa-setup'),
       true,
     );
-    const setup = await call('/admin/mfa-setup');
+    const setup = await call('/admin/auth/mfa-setup');
     check('the enrollment page itself is reachable', setup.status, 200);
   }
 
