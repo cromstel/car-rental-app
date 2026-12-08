@@ -334,7 +334,7 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
     requirement: 'optional',
     description:
       'Model identifier supporting 1M+ tokens. Defaults in code; review against current recommendations on each dependency pass (IMPLEMENT.md §11).',
-    devDefault: 'google/gemini-flash-1.5',
+    devDefault: 'particle-ai/particle-1:free',
   },
 
   // --- Media ------------------------------------------------------------
