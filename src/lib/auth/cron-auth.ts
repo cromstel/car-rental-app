@@ -52,6 +52,7 @@ export const CRON_SWEEP_ROUTES = [
   '/api/invoices/reminders',
   '/api/verifications/expiry-sweep',
   '/api/corporate-accounts/review',
+  '/api/admin/backups',
 ] as const;
 
 export type CronSweepRoute = (typeof CRON_SWEEP_ROUTES)[number];
