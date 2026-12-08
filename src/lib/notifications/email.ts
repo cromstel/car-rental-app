@@ -22,6 +22,7 @@ import {
 } from './templates';
 import { getResendConfig, sendViaResend } from './providers/resend';
 import { getSendGridConfig, sendViaSendGrid } from './providers/sendgrid';
+import { getSmtpConfig, sendViaSmtp } from './providers/smtp';
 import {
   NotificationProviderError,
   type EmailProviderName,
@@ -94,9 +95,10 @@ const resolveProviderName = (): EmailProviderName => {
   const configured = (process.env.NOTIFICATION_EMAIL_PROVIDER ?? 'resend').toLowerCase();
   if (configured === 'sendgrid') return 'sendgrid';
   if (configured === 'resend') return 'resend';
+  if (configured === 'smtp') return 'smtp';
   throw new NotificationProviderError(
     'email',
-    `NOTIFICATION_EMAIL_PROVIDER="${configured}" is not a supported provider (resend | sendgrid)`,
+    `NOTIFICATION_EMAIL_PROVIDER="${configured}" is not a supported provider (resend | sendgrid | smtp)`,
   );
 };
 
@@ -105,7 +107,11 @@ export const sendEmail = async <T extends EmailTemplate>({
   template,
   data,
 }: SendEmailInput<T>): Promise<EmailSendResult> => {
-  const providerKey = process.env.NOTIFICATION_EMAIL_PROVIDER_KEY;
+  const emailProvider = resolveProviderName();
+  const providerKey =
+    emailProvider === 'smtp'
+      ? process.env.SMTP_HOST || process.env.NOTIFICATION_SMTP_HOST || process.env.NOTIFICATION_EMAIL_PROVIDER_KEY
+      : process.env.NOTIFICATION_EMAIL_PROVIDER_KEY;
 
   // Built-in template first, so the returned html is always well-formed
   // even when an override is in play.
@@ -127,7 +133,6 @@ export const sendEmail = async <T extends EmailTemplate>({
     return { id: null };
   }
 
-  const provider = resolveProviderName();
   const request = {
     to,
     subject: rendered.subject,
@@ -135,8 +140,11 @@ export const sendEmail = async <T extends EmailTemplate>({
     text: toPlainText(rendered.html),
   };
 
-  if (provider === 'sendgrid') {
+  if (emailProvider === 'sendgrid') {
     return sendViaSendGrid(getSendGridConfig(), request);
+  }
+  if (emailProvider === 'smtp') {
+    return sendViaSmtp(getSmtpConfig(), request);
   }
   return sendViaResend(getResendConfig(), request);
 };

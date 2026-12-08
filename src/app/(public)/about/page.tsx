@@ -6,7 +6,7 @@ import { Shield, Car, HeartHandshake, MapPin, Award, Cpu, Clock, CheckCircle2 } 
 import { HeroSection } from '@/components/ui/HeroSection';
 
 export const metadata: Metadata = {
-  title: 'About Us | CIT Car Rentals Africa',
+  title: 'About Us | CIT Car Rental Service',
   description:
     'Discover CIT Car Rentals — Ghana’s premier tech-driven mobility and corporate fleet management platform with real-time GPS tracking and Smile ID verification.',
 };

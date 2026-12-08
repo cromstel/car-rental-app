@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { estimateSegments, renderSms } from '@/lib/notifications/sms-templates';
+import { getSmtpConfig } from '@/lib/notifications/providers/smtp';
 import {
   renderEmailTemplate,
   escapeHtml,
@@ -199,5 +200,20 @@ describe('email helpers', () => {
 
   it('caps a subject line at its limit', () => {
     expect(sanitizeSubject('a'.repeat(200)).length).toBe(120);
+  });
+});
+
+describe('SMTP provider config', () => {
+  it('throws when SMTP_HOST is not set', () => {
+    const originalHost = process.env.SMTP_HOST;
+    const originalFrom = process.env.NOTIFICATION_EMAIL_FROM;
+    delete process.env.SMTP_HOST;
+    delete process.env.NOTIFICATION_SMTP_HOST;
+    delete process.env.NOTIFICATION_EMAIL_FROM;
+
+    expect(() => getSmtpConfig()).toThrow();
+
+    if (originalHost) process.env.SMTP_HOST = originalHost;
+    if (originalFrom) process.env.NOTIFICATION_EMAIL_FROM = originalFrom;
   });
 });

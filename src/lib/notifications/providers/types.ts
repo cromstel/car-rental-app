@@ -13,7 +13,7 @@
  * the docs they came from). Nothing here is invented.
  */
 
-export type EmailProviderName = 'resend' | 'sendgrid';
+export type EmailProviderName = 'resend' | 'sendgrid' | 'smtp';
 
 export type SmsProviderName = 'africastalking' | 'arkesel';
 

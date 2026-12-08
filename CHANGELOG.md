@@ -1,4 +1,4 @@
-# Changelog — CIT Car Rentals Africa
+# Changelog — CIT Car Rental Service
 
 All notable changes to this project will be documented in this file.
 

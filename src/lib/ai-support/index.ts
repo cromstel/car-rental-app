@@ -75,7 +75,7 @@ const getClient = (providerParam?: string): Anthropic => {
       ? {
           defaultHeaders: {
             'HTTP-Referer': process.env.BETTER_AUTH_URL || 'http://localhost:3030',
-            'X-Title': 'CIT Car Rentals Africa',
+            'X-Title': 'CIT Car Rental Service',
           },
         }
       : {}),
