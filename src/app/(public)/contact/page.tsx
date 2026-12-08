@@ -44,7 +44,7 @@ const ContactPage = () => {
   return (
     <main className="flex flex-col min-h-screen">
       <HeroSection
-        backgroundImage="/assets/images/contact-hero-banner.webp"
+        backgroundImage="/assets/images/hero-banners/contact-hero-banner.webp"
         backgroundAlt="Contact CIT Car Rentals"
         badge="Get in Touch"
         title="Contact CIT Car Rentals"
