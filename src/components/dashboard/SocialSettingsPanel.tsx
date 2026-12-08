@@ -15,6 +15,8 @@ type SiteSettings = {
   whatsappMessage: string;
   supportPhone: string;
   supportEmail: string;
+  aiModel: string;
+  aiProvider: string;
 };
 
 export const SocialSettingsPanel = () => {
@@ -26,6 +28,8 @@ export const SocialSettingsPanel = () => {
     whatsappMessage: '',
     supportPhone: '',
     supportEmail: '',
+    aiModel: 'deepseek/deepseek-r1:free',
+    aiProvider: 'openrouter',
   });
   const [initialized, setInitialized] = useState(false);
 
@@ -199,6 +203,51 @@ export const SocialSettingsPanel = () => {
                 </>
               )}
             </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Globe className="w-5 h-5 text-accent" /> AI Support Agent Model & Provider Settings
+          </CardTitle>
+          <CardDescription>
+            Configure active AI support models and providers to alternate when running out of tokens or testing new open-source models.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <label htmlFor="ai-model" className="text-sm font-medium text-foreground">
+                AI Model Identifier
+              </label>
+              <Input
+                id="ai-model"
+                value={formData.aiModel}
+                onChange={(e) => setFormData({ ...formData, aiModel: e.target.value })}
+                placeholder="deepseek/deepseek-r1:free"
+                required
+              />
+              <p className="text-xs text-muted-foreground">
+                e.g. deepseek/deepseek-r1:free, google/gemini-flash-1.5, meta-llama/llama-3.3-70b-instruct:free
+              </p>
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="ai-provider" className="text-sm font-medium text-foreground">
+                AI Provider / Gateway
+              </label>
+              <Input
+                id="ai-provider"
+                value={formData.aiProvider}
+                onChange={(e) => setFormData({ ...formData, aiProvider: e.target.value })}
+                placeholder="openrouter"
+                required
+              />
+              <p className="text-xs text-muted-foreground">
+                e.g. openrouter, openai-compatible
+              </p>
+            </div>
           </div>
         </CardContent>
       </Card>

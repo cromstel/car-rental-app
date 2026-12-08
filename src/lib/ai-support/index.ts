@@ -193,8 +193,16 @@ export const handleSupportChatMessage = async (
   const policyContext = searchPolicyKnowledgeBase(content);
   const customerContext = await getCustomerOwnContext(customerId);
 
+  let activeModel = process.env.AI_SUPPORT_MODEL ?? 'deepseek/deepseek-r1:free';
+  try {
+    const dbSettings = await prisma.siteSettings.findUnique({ where: { id: 'default' } });
+    if (dbSettings && (dbSettings as any).aiModel) {
+      activeModel = (dbSettings as any).aiModel;
+    }
+  } catch {}
+
   const response = await getClient().messages.create({
-    model: process.env.AI_SUPPORT_MODEL ?? 'deepseek/deepseek-r1:free',
+    model: activeModel,
     max_tokens: 4096,
     system: AI_SUPPORT_SYSTEM_PROMPT,
     messages: [

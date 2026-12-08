@@ -10,6 +10,8 @@ const siteSettingsSchema = z.object({
   whatsappMessage: z.string().min(1, 'Greeting message required'),
   supportPhone: z.string().min(5, 'Support phone required'),
   supportEmail: z.string().email('Valid email required'),
+  aiModel: z.string().min(1, 'AI Model required'),
+  aiProvider: z.string().min(1, 'AI Provider required'),
 });
 
 const DEFAULT_SETTINGS = {
@@ -20,6 +22,8 @@ const DEFAULT_SETTINGS = {
   whatsappMessage: 'Hello CIT Car Rentals, I would like to inquire about renting a vehicle.',
   supportPhone: '+233 (0) 30 200 0000',
   supportEmail: 'support@citcarrentals.com',
+  aiModel: 'deepseek/deepseek-r1:free',
+  aiProvider: 'openrouter',
 };
 
 export const GET = async () => {
