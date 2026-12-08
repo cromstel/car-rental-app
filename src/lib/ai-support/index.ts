@@ -194,7 +194,7 @@ export const handleSupportChatMessage = async (
   const customerContext = await getCustomerOwnContext(customerId);
 
   const response = await getClient().messages.create({
-    model: process.env.AI_SUPPORT_MODEL ?? 'google/gemini-flash-1.5',
+    model: process.env.AI_SUPPORT_MODEL ?? 'deepseek/deepseek-r1:free',
     max_tokens: 4096,
     system: AI_SUPPORT_SYSTEM_PROMPT,
     messages: [
