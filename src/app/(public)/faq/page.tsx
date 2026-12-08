@@ -86,7 +86,7 @@ const FAQPage = () => (
     />
 
     <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-16 px-4 sm:px-6 lg:px-8 py-16">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         {FAQS.map((faq, index) => (
           <Card key={index} className="border-border/60 shadow-sm bg-card p-6 sm:p-8 flex flex-col justify-between">
             <CardHeader className="p-0 pb-4">
