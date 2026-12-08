@@ -65,7 +65,7 @@ const FAQS = [
   {
     question: 'Are there age restrictions or driving experience requirements?',
     answer:
-      'Drivers must be at least 21 years of age with a minimum of 1 year of verified driving experience holding a valid driver’s licence for standard vehicle categories.',
+      'Drivers must be at least 20 years of age with a minimum of 1 year of verified driving experience holding a valid driver’s licence for standard vehicle categories.',
   },
   {
     question: 'Can I add an additional driver to my rental contract?',
