@@ -194,8 +194,8 @@ export const handleSupportChatMessage = async (
   const customerContext = await getCustomerOwnContext(customerId);
 
   const response = await getClient().messages.create({
-    model: process.env.AI_SUPPORT_MODEL ?? 'llama-3-8b-instruct',
-    max_tokens: 500,
+    model: process.env.AI_SUPPORT_MODEL ?? 'deepseek-r1-distill-llama-70b',
+    max_tokens: 2000,
     system: AI_SUPPORT_SYSTEM_PROMPT,
     messages: [
       {
