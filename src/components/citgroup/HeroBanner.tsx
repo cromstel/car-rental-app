@@ -18,7 +18,7 @@ export const CITGroupHeroBanner = () => (
   <section className="relative flex min-h-[600px] w-full items-center overflow-hidden bg-black lg:min-h-[680px]">
     <div className="absolute inset-0 z-0" style={{ imageRendering: '-webkit-optimize-contrast' }}>
       <Image
-        src="/assets/images/hero-banner.webp"
+        src="/assets/images/hero-banners/landing-hero-banner.webp"
         alt="Premium vehicles ready for hire across Ghana"
         fill
         priority
