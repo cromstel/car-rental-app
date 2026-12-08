@@ -215,7 +215,7 @@ export const handleSupportChatMessage = async (
   const policyContext = searchPolicyKnowledgeBase(content);
   const customerContext = await getCustomerOwnContext(customerId);
 
-  let activeModel = process.env.AI_SUPPORT_MODEL ?? 'deepseek/deepseek-r1:free';
+  let activeModel = process.env.AI_SUPPORT_MODEL ?? 'particle-ai/particle-1:free';
   let activeProvider = 'openrouter';
   try {
     const dbSettings = await prisma.siteSettings.findUnique({ where: { id: 'default' } });
