@@ -44,11 +44,13 @@ const ContactPage = () => {
   return (
     <main className="flex flex-col min-h-screen">
       <HeroSection
-        backgroundImage="/assets/images/about-banner.webp"
-        backgroundAlt="CIT Car Rentals fleet in Ghana"
+        backgroundImage="/assets/images/contact-hero-banner.webp"
+        backgroundAlt="Contact CIT Car Rentals"
         badge="Get in Touch"
         title="Contact CIT Car Rentals"
         description="Whether you have questions about our vehicle fleet, corporate accounts, or need roadside assistance, our team in Accra is ready to assist you 24/7."
+        overlayOpacity={0.08}
+        imageFit="cover"
       />
 
       <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-16 px-4 sm:px-6 lg:px-8 py-16">
@@ -160,6 +162,7 @@ const ContactPage = () => {
                         id="firstName"
                         name="firstName"
                         type="text"
+                        autoComplete="given-name"
                         required
                         value={formData.firstName}
                         onChange={handleInputChange}
@@ -175,6 +178,7 @@ const ContactPage = () => {
                         id="lastName"
                         name="lastName"
                         type="text"
+                        autoComplete="family-name"
                         required
                         value={formData.lastName}
                         onChange={handleInputChange}
@@ -194,6 +198,7 @@ const ContactPage = () => {
                         id="email"
                         name="email"
                         type="email"
+                        autoComplete="email"
                         required
                         value={formData.email}
                         onChange={handleInputChange}
@@ -209,6 +214,7 @@ const ContactPage = () => {
                         id="phone"
                         name="phone"
                         type="tel"
+                        autoComplete="tel"
                         required
                         value={formData.phone}
                         onChange={handleInputChange}

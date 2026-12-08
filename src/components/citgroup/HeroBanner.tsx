@@ -18,10 +18,11 @@ export const CITGroupHeroBanner = () => (
   <section className="relative flex min-h-[600px] w-full items-center overflow-hidden bg-black lg:min-h-[680px]">
     <div className="absolute inset-0 z-0" style={{ imageRendering: '-webkit-optimize-contrast' }}>
       <Image
-        src="/assets/citgroup/01-hero-african-estate.png"
-        alt="Luxury vehicles in front of premium African estate architecture at sunset"
+        src="/assets/images/hero-banner.webp"
+        alt="Premium vehicles ready for hire across Ghana"
         fill
         priority
+        quality={95}
         sizes="100vw"
         className="object-cover object-center"
       />
@@ -59,13 +60,15 @@ export const CITGroupHeroBanner = () => (
           })}
         </ul>
 
-        <Link
-          href="#booking"
-          className="mt-10 inline-flex items-center justify-center gap-2 rounded-full bg-[#0866F5] px-8 py-4 text-base font-semibold text-white shadow-lg transition-colors duration-300 hover:bg-[#0B57D0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
-        >
-          Book Your Ride
-          <ArrowRight className="h-5 w-5" aria-hidden="true" />
-        </Link>
+        <div className="flex flex-col items-center sm:items-start">
+          <Link
+            href="#booking"
+            className="mt-10 inline-flex items-center justify-center gap-2 rounded-full bg-[#0866F5] px-8 py-4 text-base font-semibold text-white shadow-lg transition-colors duration-300 hover:bg-[#0756cc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+          >
+            Book Your Ride
+            <ArrowRight className="h-5 w-5" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </div>
   </section>

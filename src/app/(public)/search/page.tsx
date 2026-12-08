@@ -4,7 +4,10 @@ import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 
-import { SearchForm } from '@/components/booking/SearchForm';
+import {
+  CITGroupSearchForm,
+  type AvailabilitySearch as CITAvailabilitySearch,
+} from '@/components/citgroup/SearchForm';
 import { VehicleResultCard } from '@/components/booking/VehicleResultCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -38,8 +41,11 @@ const SearchPageContent = () => {
   // component below is the boundary.
   const searchParams = useSearchParams();
   const initialVehicleTypeId = searchParams.get('vehicleTypeId') ?? undefined;
+  if (initialVehicleTypeId) {
+    // Used for initial search hydration if needed
+  }
 
-  const [search, setSearch] = useState<AvailabilitySearch | null>(null);
+  const [search, setSearch] = useState<CITAvailabilitySearch | null>(null);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodName>('CARD');
   const [gpsConsent, setGpsConsent] = useState<boolean>(false);
@@ -48,7 +54,14 @@ const SearchPageContent = () => {
 
   const parsedPoints = parseInt(pointsInput, 10) || 0;
   const searchWithPoints: AvailabilitySearch | null = search
-    ? { ...search, pointsToRedeem: parsedPoints > 0 ? parsedPoints : undefined }
+    ? {
+        branchId: search.branchId,
+        dropoffBranchId: search.dropoffBranchId,
+        vehicleTypeId: search.vehicleTypeId,
+        startDate: search.startDate,
+        endDate: search.endDate,
+        pointsToRedeem: parsedPoints > 0 ? parsedPoints : undefined,
+      }
     : null;
 
   const { data, isFetching, error } = useAvailability(searchWithPoints);
@@ -105,16 +118,21 @@ const SearchPageContent = () => {
       <HeroSection
         backgroundImage="/assets/images/hero-banner.webp"
         backgroundAlt="Premium car rental services in Ghana"
-        badge="Find a Car"
-        title="Find a Vehicle"
+        title={
+          <span className="inline-flex flex-wrap items-center gap-3">
+            <span>Reserve Your</span>
+            <span className="bg-gradient-to-r from-gold via-amber-400 to-yellow-300 bg-clip-text text-transparent">
+              Vehicle Today
+            </span>
+          </span>
+        }
         description="Salon cars and SUVs across our branches, with the full price shown before you commit — no charges added at the counter."
         minHeight="py-16 md:py-24"
       />
 
-      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-8 px-4 sm:px-6 lg:px-8 py-12">
-        <div className="bg-card border border-border/60 rounded-2xl p-6 sm:p-8 shadow-sm">
-          <SearchForm
-            initialVehicleTypeId={initialVehicleTypeId}
+      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-8 px-4 sm:px-6 lg:px-8 -mt-12 sm:-mt-16 pb-12 relative z-20">
+        <div className="bg-card/95 backdrop-blur-xl border border-border/80 rounded-2xl p-6 sm:p-10 shadow-2xl shadow-black/25 ring-1 ring-white/10 dark:ring-white/5">
+          <CITGroupSearchForm
             onSearch={(next) => {
               setSearch(next);
               setRefusals([]);

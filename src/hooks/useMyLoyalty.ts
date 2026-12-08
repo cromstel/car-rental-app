@@ -51,4 +51,5 @@ export const useMyLoyalty = (params?: { page?: number; pageSize?: number }) =>
     queryKey: ['my-loyalty', params?.page, params?.pageSize],
     queryFn: () => fetchMyLoyalty(params),
     staleTime: 30 * 1000,
+    retry: false,
   });

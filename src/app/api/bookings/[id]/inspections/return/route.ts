@@ -10,9 +10,18 @@ import {
 const returnSchema = z.object({
   mileage: z.number().int().min(0),
   fuelLevel: z.string().min(1),
+  // Litres actually in the tank at return, if staff measured it.
+  fuelLitres: z.number().min(0).optional(),
+  // Fuel the branch put in to bring the tank back up (usually to cover a
+  // customer's shortfall). Recorded in the fuel ledger.
+  refuelledLitres: z.number().min(0).optional(),
+  refuelledCostGhs: z.number().min(0).optional(),
   notes: z.string().default(''),
   photos: z.array(z.string()).default([]),
   needsCleaning: z.boolean().default(false),
+  // Staff-entered shortfall. Used ONLY when the pickup→return drop could
+  // not be measured — the server derives the real figure from the two
+  // handovers whenever both are measurable, and ignores this.
   fuelShortfallLitres: z.number().min(0).default(0),
 });
 

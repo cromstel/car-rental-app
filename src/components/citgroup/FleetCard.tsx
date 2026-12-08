@@ -31,7 +31,7 @@ export const FleetCard = ({
     href={href}
     className="group relative flex flex-col rounded-2xl overflow-hidden border border-border bg-card shadow-sm hover:shadow-xl transition-all duration-300"
   >
-    <div className="relative h-60 sm:h-68 lg:h-72 w-full overflow-hidden">
+    <div className="relative h-72 sm:h-80 lg:h-96 w-full overflow-hidden">
       <Image
         src={image}
         alt={alt}

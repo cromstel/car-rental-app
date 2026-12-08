@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 // Mock NextRequest for test environment
-// @ts-expect-error - Mocking NextRequest for test environment
 globalThis.NextRequest = class MockNextRequest extends Request {
   constructor(input: RequestInfo, init?: RequestInit) {
     super(input, init);

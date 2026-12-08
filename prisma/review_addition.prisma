@@ -1,0 +1,15 @@
+model Review {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  rating    Int      @default(5)
+  country   String   @default("Ghana")
+  role      String   @default("Customer")
+  comment   String
+  approved  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([approved])
+  @@index([createdAt])
+}

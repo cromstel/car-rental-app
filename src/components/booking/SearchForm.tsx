@@ -113,7 +113,7 @@ export const SearchForm = ({
               <FormLabel>Pick up from</FormLabel>
               <Select onValueChange={field.onChange} value={field.value}>
                 <FormControl>
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger id="booking-branch-id" name="branchId" className="w-full">
                     <SelectValue placeholder="Select a branch" />
                   </SelectTrigger>
                 </FormControl>
@@ -138,7 +138,7 @@ export const SearchForm = ({
               <FormLabel>Return to</FormLabel>
               <Select onValueChange={field.onChange} value={field.value || undefined}>
                 <FormControl>
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger id="booking-dropoff-branch-id" name="dropoffBranchId" className="w-full">
                     <SelectValue placeholder="Same branch" />
                   </SelectTrigger>
                 </FormControl>
@@ -163,6 +163,7 @@ export const SearchForm = ({
               <FormLabel>Pickup date</FormLabel>
               <FormControl>
                 <Input
+                  id="booking-start-date"
                   type="date"
                   min={todayIso()}
                   className="[&::-webkit-calendar-picker-indicator]:ml-auto [&::-webkit-calendar-picker-indicator]:cursor-pointer"
@@ -182,6 +183,7 @@ export const SearchForm = ({
               <FormLabel>Return date</FormLabel>
               <FormControl>
                 <Input
+                  id="booking-end-date"
                   type="date"
                   min={startDate || todayIso()}
                   className="[&::-webkit-calendar-picker-indicator]:ml-auto [&::-webkit-calendar-picker-indicator]:cursor-pointer"
@@ -201,7 +203,7 @@ export const SearchForm = ({
               <FormLabel>Vehicle type</FormLabel>
               <Select onValueChange={field.onChange} value={field.value}>
                 <FormControl>
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger id="booking-vehicle-type-id" name="vehicleTypeId" className="w-full">
                     <SelectValue placeholder="Any" />
                   </SelectTrigger>
                 </FormControl>

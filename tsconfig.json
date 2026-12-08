@@ -34,7 +34,6 @@
     "node_modules",
     "mobile",
     "scripts",
-    "tests",
     "src/lib/notifications/providers-optional",
     "src/lib/storage/s3-optional.ts",
     "src/lib/invoice/pdf.ts"

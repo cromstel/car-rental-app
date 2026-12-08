@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: 'Emergency help' };
 const SafetyPage = () => (
   <main className="flex flex-col min-h-screen">
     <HeroSection
-      backgroundImage="/assets/images/about-banner.webp"
+      backgroundImage="/assets/images/hero-banner.webp"
       backgroundAlt="CIT Car Rentals fleet in Ghana"
       badge="Safety & GPS Tracking"
       title="Emergency Help & Safety"

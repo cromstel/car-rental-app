@@ -3,6 +3,7 @@
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { Mail } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -26,6 +27,7 @@ const CustomerDetailPage = () => {
   const toggleBlacklist = useToggleBlacklist();
   const [blacklistDialogOpen, setBlacklistDialogOpen] = useState(false);
   const [reason, setReason] = useState('');
+  const [sendingReviewLink, setSendingReviewLink] = useState(false);
 
   const handleToggleBlacklist = async (blacklisted: boolean) => {
     try {
@@ -35,6 +37,25 @@ const CustomerDetailPage = () => {
       setReason('');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to update blacklist status');
+    }
+  };
+
+  const handleSendReviewLink = async () => {
+    setSendingReviewLink(true);
+    try {
+      const res = await fetch(`/api/customers/${params.id}/send-review-link`, {
+        method: 'POST',
+      });
+      const data = await res.json();
+      if (res.ok) {
+        toast.success(data.message || 'Review request link sent successfully');
+      } else {
+        toast.error(data.error || 'Failed to send review link');
+      }
+    } catch {
+      toast.error('Failed to send review link');
+    } finally {
+      setSendingReviewLink(false);
     }
   };
 
@@ -59,39 +80,51 @@ const CustomerDetailPage = () => {
             {customer.email} · {customer.phone}
           </p>
         </div>
-        {customer.blacklisted ? (
-          <Button variant="outline" onClick={() => handleToggleBlacklist(false)}>
-            Remove from blacklist
+        <div className="flex items-center gap-3">
+          <Button
+            variant="outline"
+            onClick={handleSendReviewLink}
+            disabled={sendingReviewLink}
+            className="flex items-center gap-2"
+          >
+            <Mail className="w-4 h-4" />
+            {sendingReviewLink ? 'Sending...' : 'Send Review Request Email'}
           </Button>
-        ) : (
-          <Dialog open={blacklistDialogOpen} onOpenChange={setBlacklistDialogOpen}>
-            <DialogTrigger asChild>
-              <Button variant="destructive">Blacklist customer</Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Blacklist {customer.fullName}</DialogTitle>
-                <DialogDescription>
-                  This blocks the customer from making new bookings until removed.
-                </DialogDescription>
-              </DialogHeader>
-              <Textarea
-                value={reason}
-                onChange={(event) => setReason(event.target.value)}
-                placeholder="Reason for blacklisting..."
-                rows={3}
-              />
-              <div className="flex justify-end gap-3">
-                <Button variant="outline" onClick={() => setBlacklistDialogOpen(false)}>
-                  Cancel
-                </Button>
-                <Button variant="destructive" onClick={() => handleToggleBlacklist(true)}>
-                  Confirm blacklist
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
-        )}
+
+          {customer.blacklisted ? (
+            <Button variant="outline" onClick={() => handleToggleBlacklist(false)}>
+              Remove from blacklist
+            </Button>
+          ) : (
+            <Dialog open={blacklistDialogOpen} onOpenChange={setBlacklistDialogOpen}>
+              <DialogTrigger asChild>
+                <Button variant="destructive">Blacklist customer</Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Blacklist {customer.fullName}</DialogTitle>
+                  <DialogDescription>
+                    This blocks the customer from making new bookings until removed.
+                  </DialogDescription>
+                </DialogHeader>
+                <Textarea
+                  value={reason}
+                  onChange={(event) => setReason(event.target.value)}
+                  placeholder="Reason for blacklisting..."
+                  rows={3}
+                />
+                <div className="flex justify-end gap-3">
+                  <Button variant="outline" onClick={() => setBlacklistDialogOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button variant="destructive" onClick={() => handleToggleBlacklist(true)}>
+                    Confirm blacklist
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+          )}
+        </div>
       </div>
 
       {customer.blacklisted && customer.blacklistReason && (

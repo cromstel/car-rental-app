@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, startTransition } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { Sun, Moon, ChevronDown, Globe, Check } from 'lucide-react';
@@ -38,8 +38,8 @@ const LANGUAGE_OPTIONS = [
 const NAV_LINKS = [
   { href: '/', label: 'Home' },
   { href: '/fleet', label: 'Our Fleet' },
-  { href: '/services', label: 'Services & Corporate' },
-  { href: '/about', label: 'About Us' },
+  { href: '/services', label: 'Services' },
+  { href: '/about', label: 'About' },
   { href: '/faq', label: 'FAQ' },
   { href: '/contact', label: 'Contact' },
 ];
@@ -91,12 +91,19 @@ const ScrollProgressBar = () => {
 export const Header = () => {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [language, setLanguage] = useState<string>(() => {
-    if (typeof window === 'undefined') return 'en';
-    const saved = window.localStorage.getItem('cit-language');
-    return saved && LANGUAGES[saved] ? saved : 'en';
-  });
+  const [language, setLanguage] = useState<string>('en');
+  const [mountedLang, setMountedLang] = useState(false);
   const { theme, toggleTheme, mounted } = useTheme();
+
+  useEffect(() => {
+    startTransition(() => {
+      setMountedLang(true);
+      const saved = window.localStorage.getItem('cit-language');
+      if (saved && LANGUAGES[saved]) {
+        setLanguage(saved);
+      }
+    });
+  }, []);
 
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
 
@@ -105,6 +112,13 @@ export const Header = () => {
     localStorage.setItem('cit-language', language);
     document.documentElement.lang = language;
   }, [language]);
+
+  const renderThemeIcon = () => {
+    if (!mounted) {
+      return <span className="h-5 w-5" />;
+    }
+    return theme === 'light' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />;
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background">
@@ -213,31 +227,36 @@ export const Header = () => {
             aria-label="Toggle theme"
             suppressHydrationWarning
           >
-            {!mounted || theme === 'light' ? (
-              <Moon className="h-5 w-5" />
-            ) : (
-              <Sun className="h-5 w-5" />
-            )}
+            {renderThemeIcon()}
           </button>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="flex min-h-[44px] items-center gap-1.5 px-3 text-sm font-medium text-foreground transition-colors hover:text-accent"
+                className="flex min-h-[44px] items-center gap-1.5 px-3 text-sm font-medium text-foreground transition-colors hover:text-accent cursor-pointer"
                 aria-label="Select language"
+                suppressHydrationWarning
               >
                 <Globe className="h-[18px] w-[18px]" aria-hidden="true" />
-                <span className="hidden sm:inline">{LANGUAGE_CODES[language] ?? 'EN'}</span>
-                <ChevronDown className="hidden h-3.5 w-3.5 sm:inline-block" aria-hidden="true" />
+                <span className="inline" suppressHydrationWarning>
+                  {mountedLang ? (LANGUAGE_CODES[language] ?? 'EN') : 'EN'}
+                </span>
+                <ChevronDown className="inline h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent
+              align="end"
+              className="z-[100] bg-background border border-border shadow-xl"
+            >
               {LANGUAGE_OPTIONS.map((option) => (
                 <DropdownMenuItem
                   key={option.code}
-                  onSelect={() => setLanguage(option.code)}
-                  className="flex items-center justify-between gap-6"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setLanguage(option.code);
+                  }}
+                  className="flex items-center justify-between gap-6 cursor-pointer"
                 >
                   <span>{option.label}</span>
                   {language === option.code && (
@@ -260,7 +279,7 @@ export const Header = () => {
             </Link>
             <Link
               href="/auth/register"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-md transition-all hover:bg-primary/90 hover:shadow-lg"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-primary hover:bg-[#d49232] px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-md transition-all hover:shadow-lg"
             >
               Get Started
             </Link>
@@ -317,18 +336,18 @@ export const Header = () => {
                 {link.label}
               </Link>
             ))}
-            <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4">
+            <div className="mt-4 flex flex-row items-center gap-3 border-t border-border pt-4">
               <Link
                 href="/auth/login"
                 onClick={() => setIsMenuOpen(false)}
-                className="flex min-h-[44px] items-center justify-center rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+                className="flex w-1/2 min-h-[44px] items-center justify-center rounded-md border border-border px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
               >
                 Sign In
               </Link>
               <Link
                 href="/auth/register"
                 onClick={() => setIsMenuOpen(false)}
-                className="flex min-h-[44px] items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-md transition-all hover:bg-primary/90"
+                className="flex w-1/2 min-h-[44px] items-center justify-center rounded-md bg-primary hover:bg-[#d49232] px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-md transition-all hover:shadow-lg"
               >
                 Get Started
               </Link>

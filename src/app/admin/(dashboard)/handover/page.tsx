@@ -15,6 +15,13 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { VehicleInspectionCameraCapture } from '@/components/booking/VehicleInspectionCameraCapture';
 import {
@@ -24,11 +31,72 @@ import {
   useReturnInspection,
   useUploadInspectionPhoto,
 } from '@/hooks/useInspections';
+import {
+  FUEL_LEVEL_TIERS,
+  FUEL_TIER_LABELS,
+  litresForTier,
+  parseFuelTier,
+  type FuelLevelTier,
+} from '@/lib/booking/fuel';
+
+/** The tank capacity of the vehicle being handed over, if the fleet record
+ * has one. Without it a tier reading cannot be turned into litres, so the
+ * checklist says so rather than silently recording an unusable number. */
+const tankCapacity = (booking: HandoverBooking): number | null =>
+  booking.vehicle.fuelTankCapacityLitres ?? null;
+
+/** A short note under the fuel fields explaining what will be measured,
+ * so staff know why the litres matter and not just the tier. */
+const FuelMeasurementHint = ({
+  booking,
+  pickupTier,
+  pickupLitres,
+}: {
+  booking: HandoverBooking;
+  pickupTier?: string | null;
+  pickupLitres?: number | null;
+}) => {
+  const capacity = tankCapacity(booking);
+  const baseline = pickupLitres ?? litresForTier(pickupTier ?? null, capacity);
+
+  if (!capacity) {
+    return (
+      <p className="text-xs text-muted-foreground">
+        This vehicle has no tank capacity on file, so fuel can only be recorded as a level —
+        litres consumed and shortfall cannot be measured. Add the tank capacity in Fleet to
+        enable measurement.
+      </p>
+    );
+  }
+
+  return (
+    <p className="text-xs text-muted-foreground">
+      {baseline != null ? (
+        <>
+          Handed over at{' '}
+          <span className="font-medium text-foreground">
+            {baseline.toFixed(1)} L
+            {pickupTier ? ` (${FUEL_TIER_LABELS[parseFuelTier(pickupTier) ?? 'FULL']})` : ''}
+          </span>
+          . The return is measured against that figure — tank capacity {capacity.toFixed(0)} L.
+        </>
+      ) : (
+        <>
+          Tank capacity {capacity.toFixed(0)} L. The return is measured against the level the
+          vehicle is handed over at.
+        </>
+      )}
+    </p>
+  );
+};
 
 const PickupDialog = ({ booking }: { booking: HandoverBooking }) => {
   const [open, setOpen] = useState(false);
   const [mileage, setMileage] = useState(String(booking.vehicle.mileage));
-  const [fuelLevel, setFuelLevel] = useState('FULL');
+  const [fuelLevel, setFuelLevel] = useState<FuelLevelTier>('FULL');
+  const [fuelLitres, setFuelLitres] = useState('');
+  const [refuelledLitres, setRefuelledLitres] = useState('');
+  const [refuelledCostGhs, setRefuelledCostGhs] = useState('');
   const [notes, setNotes] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
 
@@ -41,6 +109,9 @@ const PickupDialog = ({ booking }: { booking: HandoverBooking }) => {
         bookingId: booking.id,
         mileage: Number(mileage),
         fuelLevel,
+        fuelLitres: fuelLitres === '' ? null : Number(fuelLitres),
+        refuelledLitres: refuelledLitres === '' ? null : Number(refuelledLitres),
+        refuelledCostGhs: refuelledCostGhs === '' ? null : Number(refuelledCostGhs),
         notes,
         photos,
       });
@@ -76,14 +147,58 @@ const PickupDialog = ({ booking }: { booking: HandoverBooking }) => {
               onChange={(event) => setMileage(event.target.value)}
             />
           </div>
-          <div>
+          <div className="space-y-2">
             <Label htmlFor="pickup-fuel">Fuel level</Label>
+            <Select value={fuelLevel} onValueChange={(value) => setFuelLevel(value as FuelLevelTier)}>
+              <SelectTrigger id="pickup-fuel" className="w-full">
+                <SelectValue placeholder="Select the fuel level" />
+              </SelectTrigger>
+              <SelectContent>
+                {FUEL_LEVEL_TIERS.map((tier) => (
+                  <SelectItem key={tier} value={tier}>
+                    {FUEL_TIER_LABELS[tier]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label htmlFor="pickup-fuel-litres">Fuel in tank (litres)</Label>
             <Input
-              id="pickup-fuel"
-              value={fuelLevel}
-              onChange={(event) => setFuelLevel(event.target.value)}
-              placeholder="FULL, 3/4, 1/2, 1/4, EMPTY"
+              id="pickup-fuel-litres"
+              type="number"
+              min={0}
+              step="0.1"
+              value={fuelLitres}
+              onChange={(event) => setFuelLitres(event.target.value)}
+              placeholder="Optional — measured at the pump"
             />
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="pickup-refuelled">Fuel added before handover (litres)</Label>
+              <Input
+                id="pickup-refuelled"
+                type="number"
+                min={0}
+                step="0.1"
+                value={refuelledLitres}
+                onChange={(event) => setRefuelledLitres(event.target.value)}
+                placeholder="0"
+              />
+            </div>
+            <div>
+              <Label htmlFor="pickup-refuelled-cost">Cost of that fuel (GHS)</Label>
+              <Input
+                id="pickup-refuelled-cost"
+                type="number"
+                min={0}
+                step="0.01"
+                value={refuelledCostGhs}
+                onChange={(event) => setRefuelledCostGhs(event.target.value)}
+                placeholder="0.00"
+              />
+            </div>
           </div>
           <div>
             <Label htmlFor="pickup-notes">Condition notes</Label>
@@ -123,7 +238,10 @@ const PickupDialog = ({ booking }: { booking: HandoverBooking }) => {
 const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
   const [open, setOpen] = useState(false);
   const [mileage, setMileage] = useState(String(booking.vehicle.mileage));
-  const [fuelLevel, setFuelLevel] = useState('FULL');
+  const [fuelLevel, setFuelLevel] = useState<FuelLevelTier>('FULL');
+  const [fuelLitres, setFuelLitres] = useState('');
+  const [refuelledLitres, setRefuelledLitres] = useState('');
+  const [refuelledCostGhs, setRefuelledCostGhs] = useState('');
   const [notes, setNotes] = useState('');
   const [needsCleaning, setNeedsCleaning] = useState(false);
   const [fuelShortfallLitres, setFuelShortfallLitres] = useState('0');
@@ -132,26 +250,41 @@ const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
   const returnInspection = useReturnInspection();
   const uploadPhoto = useUploadInspectionPhoto();
 
+  // The pickup report is the fuel baseline. Its presence decides whether
+  // the shortfall below is MEASURED by the server or typed in by staff.
+  const pickupReport = booking.inspectionReports?.[0];
+  const capacity = tankCapacity(booking);
+  const pickupTier = pickupReport?.fuelLevel ?? null;
+  const pickupBaseline =
+    pickupReport?.fuelLitres ?? litresForTier(pickupTier, capacity);
+  const measurable = pickupBaseline != null && capacity != null;
+
   const handleSubmit = async () => {
     try {
       const outcome = await returnInspection.mutateAsync({
         bookingId: booking.id,
         mileage: Number(mileage),
         fuelLevel,
+        fuelLitres: fuelLitres === '' ? null : Number(fuelLitres),
+        refuelledLitres: refuelledLitres === '' ? null : Number(refuelledLitres),
+        refuelledCostGhs: refuelledCostGhs === '' ? null : Number(refuelledCostGhs),
         notes,
         photos,
         needsCleaning,
         fuelShortfallLitres: Number(fuelShortfallLitres),
       });
       const { extraFees, depositSettlement } = outcome;
+      const fuelNote = outcome.fuel?.measured
+        ? ` · ${outcome.fuel.consumedLitres?.toFixed(1)} L used`
+        : '';
       if (extraFees.totalGhs > 0) {
         toast.success(
-          `Return recorded — GHS ${extraFees.totalGhs.toFixed(2)} in extra charges, ` +
+          `Return recorded — GHS ${extraFees.totalGhs.toFixed(2)} in extra charges${fuelNote}, ` +
             `${depositSettlement.refundGhs > 0 ? `GHS ${depositSettlement.refundGhs.toFixed(2)} refunded` : `GHS ${depositSettlement.stillOwedGhs.toFixed(2)} owed (${outcome.billingRoute})`}`,
         );
       } else {
         toast.success(
-          `Return recorded — deposit refund of GHS ${depositSettlement.refundGhs.toFixed(2)} (${outcome.billingRoute})`,
+          `Return recorded${fuelNote} — deposit refund of GHS ${depositSettlement.refundGhs.toFixed(2)} (${outcome.billingRoute})`,
         );
       }
       setOpen(false);
@@ -185,24 +318,79 @@ const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
               onChange={(event) => setMileage(event.target.value)}
             />
           </div>
-          <div>
+          <div className="space-y-2">
             <Label htmlFor="return-fuel">Fuel level</Label>
-            <Input
-              id="return-fuel"
-              value={fuelLevel}
-              onChange={(event) => setFuelLevel(event.target.value)}
-              placeholder="FULL, 3/4, 1/2, 1/4, EMPTY"
-            />
+            <Select value={fuelLevel} onValueChange={(value) => setFuelLevel(value as FuelLevelTier)}>
+              <SelectTrigger id="return-fuel" className="w-full">
+                <SelectValue placeholder="Select the fuel level" />
+              </SelectTrigger>
+              <SelectContent>
+                {FUEL_LEVEL_TIERS.map((tier) => (
+                  <SelectItem key={tier} value={tier}>
+                    {FUEL_TIER_LABELS[tier]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div>
+            <Label htmlFor="return-fuel-litres">Fuel in tank (litres)</Label>
+            <Input
+              id="return-fuel-litres"
+              type="number"
+              min={0}
+              step="0.1"
+              value={fuelLitres}
+              onChange={(event) => setFuelLitres(event.target.value)}
+              placeholder="Optional — measured at the pump"
+            />
+          </div>
+          <FuelMeasurementHint
+            booking={booking}
+            pickupTier={pickupTier}
+            pickupLitres={pickupReport?.fuelLitres ?? null}
+          />
+          <div className="space-y-2">
             <Label htmlFor="return-fuel-shortfall">Fuel shortfall (litres)</Label>
             <Input
               id="return-fuel-shortfall"
               type="number"
               min={0}
+              step="0.1"
               value={fuelShortfallLitres}
               onChange={(event) => setFuelShortfallLitres(event.target.value)}
             />
+            <p className="text-xs text-muted-foreground">
+              {measurable
+                ? 'Measured automatically from the pickup and return levels — this box is ignored.'
+                : 'Enter the litres the customer failed to return. It cannot be measured for this vehicle.'}
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="return-refuelled">Fuel added at return (litres)</Label>
+              <Input
+                id="return-refuelled"
+                type="number"
+                min={0}
+                step="0.1"
+                value={refuelledLitres}
+                onChange={(event) => setRefuelledLitres(event.target.value)}
+                placeholder="0"
+              />
+            </div>
+            <div>
+              <Label htmlFor="return-refuelled-cost">Cost of that fuel (GHS)</Label>
+              <Input
+                id="return-refuelled-cost"
+                type="number"
+                min={0}
+                step="0.01"
+                value={refuelledCostGhs}
+                onChange={(event) => setRefuelledCostGhs(event.target.value)}
+                placeholder="0.00"
+              />
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <Checkbox
