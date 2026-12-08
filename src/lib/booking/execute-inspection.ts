@@ -9,6 +9,14 @@ import {
   isReturnEligibleStatus,
 } from '@/lib/booking/inspection';
 import {
+  deriveFuelUsage,
+  effectiveLitres,
+  litresPer100Km,
+  litresForTier,
+  parseFuelTier,
+  type FuelReading,
+} from '@/lib/booking/fuel';
+import {
   calculateExtraFees,
   settleDeposit,
   type ExtraFeeRates,
@@ -39,6 +47,8 @@ export class InspectionNotAllowedError extends Error {
   }
 }
 
+const round2 = (value: number): number => Math.round(value * 100) / 100;
+
 const feeRatesFromRules = (feeRules: { code: string; amountGhs: unknown }[]): ExtraFeeRates => {
   const rateFor = (code: string): number => {
     const rule = feeRules.find((r) => r.code === code);
@@ -58,6 +68,12 @@ export type ExecutePickupArgs = {
   bookingId: string;
   mileage: number;
   fuelLevel: string;
+  /** Litres measured at the handover, if staff took the reading. */
+  fuelLitres?: number | null;
+  /** Litres the branch put in before handing over, if any. */
+  refuelledLitres?: number | null;
+  /** What that refuelling cost, in GHS. */
+  refuelledCostGhs?: number | null;
   notes: string;
   photos: string[];
   inspectedById: string;
@@ -83,13 +99,28 @@ export const executePickupInspection = async (args: ExecutePickupArgs) => {
     );
   }
 
+  const vehicle = await prisma.vehicle.findUnique({
+    where: { id: booking.vehicleId },
+    select: { fuelTankCapacityLitres: true, fuelType: true },
+  });
+
+  // The tier is normalised before it is stored: the checklist used to be a
+  // free-text box, so "full", "Full" and "FULL" all exist in the database
+  // already. Storing the canonical form means the return side can compare
+  // the two handovers reliably.
+  const tier = parseFuelTier(args.fuelLevel);
+  const tierLitres = litresForTier(tier, vehicle?.fuelTankCapacityLitres ?? null);
+  const fuelLitres = args.fuelLitres ?? tierLitres;
+
   return prisma.$transaction(async (tx: PrismaTransactionClient) => {
     const created = await tx.inspectionReport.create({
       data: {
         bookingId: booking.id,
         vehicleId: booking.vehicleId,
         stage: 'PICKUP',
-        fuelLevel: args.fuelLevel,
+        fuelLevel: tier ?? args.fuelLevel,
+        fuelLitres,
+        fuelCostGhs: args.refuelledCostGhs ?? null,
         mileage: args.mileage,
         notes: args.notes,
         photos: args.photos,
@@ -100,8 +131,40 @@ export const executePickupInspection = async (args: ExecutePickupArgs) => {
     // The odometer reading just taken becomes the vehicle's new baseline —
     // the return inspection measures kmDriven against the PICKUP report's
     // own mileage, not this column, but keeping Vehicle.mileage current is
-    // what the fleet table and maintenance log read from.
-    await tx.vehicle.update({ where: { id: booking.vehicleId }, data: { mileage: args.mileage } });
+    // what the fleet table and maintenance log read from. The fuel level
+    // is kept in step for the same reason: the fleet list can show what is
+    // in the tank without joining every inspection.
+    await tx.vehicle.update({
+      where: { id: booking.vehicleId },
+      data: {
+        mileage: args.mileage,
+        fuelLevel: tier ?? args.fuelLevel,
+      },
+    });
+
+    // A refuelling done before the handover is money the company spent to
+    // put the car in the customer's hands — it belongs in the fuel ledger
+    // so fuel spend is reportable, and it must not be confused with fuel
+    // the CUSTOMER consumed.
+    if (args.refuelledLitres && args.refuelledLitres > 0) {
+      await tx.fuelRecord.create({
+        data: {
+          vehicleId: booking.vehicleId,
+          bookingId: booking.id,
+          litres: args.refuelledLitres,
+          costGhs: args.refuelledCostGhs ?? 0,
+          costPerLitreGhs:
+            args.refuelledCostGhs != null && args.refuelledLitres > 0
+              ? round2(args.refuelledCostGhs / args.refuelledLitres)
+              : 0,
+          fuelType: vehicle?.fuelType ?? null,
+          odometerKm: args.mileage,
+          reason: 'PREP',
+          performedById: args.inspectedById,
+        },
+      });
+    }
+
     return created;
   });
 };
@@ -139,9 +202,18 @@ export type ExecuteReturnArgs = {
   bookingId: string;
   mileage: number;
   fuelLevel: string;
+  /** Litres measured at the return, if staff took the reading. */
+  fuelLitres?: number | null;
+  /** Litres the branch put in to bring the tank back up (e.g. to cover a
+   * customer's shortfall) during or after the return. */
+  refuelledLitres?: number | null;
+  /** What that refuelling cost, in GHS. */
+  refuelledCostGhs?: number | null;
   notes: string;
   photos: string[];
   needsCleaning: boolean;
+  /** Staff-entered shortfall, used ONLY when the pickup→return drop could
+   * not be measured (no numeric reading at either end). */
   fuelShortfallLitres: number;
   inspectedById: string;
   now?: Date;
@@ -157,6 +229,17 @@ export type ReturnOutcome = {
   refundStatus: 'PENDING' | 'COMPLETED' | 'NOT_APPLICABLE';
   /** Set when a Paystack reversal was attempted and did not succeed. */
   refundError?: string;
+  /** What the two handovers showed about fuel, when it could be measured. */
+  fuel?: {
+    pickupLitres: number | null;
+    returnLitres: number | null;
+    consumedLitres: number | null;
+    shortfallLitres: number | null;
+    litresPer100Km: number | null;
+    /** True when the shortfall was MEASURED from the two handovers rather
+     * than taken from the staff-entered number. */
+    measured: boolean;
+  };
 };
 
 export const executeReturnInspection = async (args: ExecuteReturnArgs): Promise<ReturnOutcome> => {
@@ -193,6 +276,48 @@ export const executeReturnInspection = async (args: ExecuteReturnArgs): Promise<
     );
   }
 
+  const vehicle = await prisma.vehicle.findUnique({
+    where: { id: booking.vehicleId },
+    select: { fuelTankCapacityLitres: true, fuelType: true },
+  });
+
+  // --- Fuel: measure what the customer used and what they failed to return.
+  //
+  // The PICKUP report is the baseline: the level the car was handed over
+  // at. The shortfall is the drop from THAT level to the level it came
+  // back at — not from a full tank. A customer handed a half-full car and
+  // returned it empty owes nothing; one handed a full car and returned it
+  // a quarter down owes a quarter tank.
+  //
+  // When either end can be turned into litres (a measurement, or a tier
+  // against a known tank capacity), the shortfall is MEASURED and the
+  // staff-entered number is ignored — that is the whole point: the number
+  // on the charge is now a fact about the two handovers, not an assertion.
+  // Only when it cannot be measured does the staff figure stand in.
+  const returnTier = parseFuelTier(args.fuelLevel);
+  const returnTierLitres = litresForTier(returnTier, vehicle?.fuelTankCapacityLitres ?? null);
+  const returnLitres = args.fuelLitres ?? returnTierLitres;
+
+  const pickupReading: FuelReading = {
+    tier: parseFuelTier(pickupReport.fuelLevel),
+    litres: pickupReport.fuelLitres,
+    tierLitres: litresForTier(
+      pickupReport.fuelLevel,
+      vehicle?.fuelTankCapacityLitres ?? null,
+    ),
+  };
+  const returnReading: FuelReading = {
+    tier: returnTier,
+    litres: args.fuelLitres ?? null,
+    tierLitres: returnTierLitres,
+  };
+  const usage = deriveFuelUsage({ pickup: pickupReading, return: returnReading });
+  const kmDriven = args.mileage - pickupReport.mileage;
+
+  const measuredShortfallLitres = usage.shortfallLitres;
+  const billableShortfallLitres =
+    measuredShortfallLitres ?? Math.max(0, args.fuelShortfallLitres);
+
   const feeRules = await prisma.feeRule.findMany({ where: { active: true } });
   const rates = feeRatesFromRules(feeRules);
 
@@ -203,7 +328,7 @@ export const executeReturnInspection = async (args: ExecuteReturnArgs): Promise<
     pickupMileage: pickupReport.mileage,
     returnMileage: args.mileage,
     needsCleaning: args.needsCleaning,
-    fuelShortfallLitres: args.fuelShortfallLitres,
+    fuelShortfallLitres: billableShortfallLitres,
   });
 
   const extraFees = calculateExtraFees(condition, rates);
@@ -233,7 +358,11 @@ export const executeReturnInspection = async (args: ExecuteReturnArgs): Promise<
         bookingId: booking.id,
         vehicleId: booking.vehicleId,
         stage: 'RETURN',
-        fuelLevel: args.fuelLevel,
+        fuelLevel: returnTier ?? args.fuelLevel,
+        fuelLitres: returnLitres,
+        fuelConsumedLitres: usage.consumedLitres,
+        fuelShortfallLitres: measuredShortfallLitres,
+        fuelCostGhs: args.refuelledCostGhs ?? null,
         mileage: args.mileage,
         notes: args.notes,
         discrepancyFlagged: extraFees.lines.length > 0,
@@ -248,8 +377,35 @@ export const executeReturnInspection = async (args: ExecuteReturnArgs): Promise<
     // silently made bookable again just because its rental ended.
     await tx.vehicle.updateMany({
       where: { id: booking.vehicleId, status: 'BOOKED' },
-      data: { status: 'AVAILABLE', mileage: args.mileage },
+      data: {
+        status: 'AVAILABLE',
+        mileage: args.mileage,
+        fuelLevel: returnTier ?? args.fuelLevel,
+      },
     });
+
+    // A refuelling done at or after the return is the company buying back
+    // the fuel a customer failed to return (or topping the tank up before
+    // the next rental). It is recorded against the booking so the fuel
+    // ledger explains both the litres consumed and the money spent.
+    if (args.refuelledLitres && args.refuelledLitres > 0) {
+      await tx.fuelRecord.create({
+        data: {
+          vehicleId: booking.vehicleId,
+          bookingId: booking.id,
+          litres: args.refuelledLitres,
+          costGhs: args.refuelledCostGhs ?? 0,
+          costPerLitreGhs:
+            args.refuelledCostGhs != null && args.refuelledLitres > 0
+              ? round2(args.refuelledCostGhs / args.refuelledLitres)
+              : 0,
+          fuelType: vehicle?.fuelType ?? null,
+          odometerKm: args.mileage,
+          reason: 'RETURN',
+          performedById: args.inspectedById,
+        },
+      });
+    }
 
     // Loyalty points — PRD §6.11. Awarded on COMPLETED only (not at
     // booking or payment time), so a cancelled or no-show rental never
@@ -405,6 +561,14 @@ export const executeReturnInspection = async (args: ExecuteReturnArgs): Promise<
     depositSettlement,
     billingRoute,
     refundStatus,
+    fuel: {
+      pickupLitres: effectiveLitres(pickupReading),
+      returnLitres: effectiveLitres(returnReading),
+      consumedLitres: usage.consumedLitres,
+      shortfallLitres: measuredShortfallLitres,
+      litresPer100Km: litresPer100Km(usage.consumedLitres, kmDriven),
+      measured: measuredShortfallLitres != null,
+    },
   };
 
   // --- Paystack reversal, outside the transaction (see execute-cancellation.ts) ---

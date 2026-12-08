@@ -11,7 +11,7 @@ interface HeroSectionProps {
   /** Badge text (optional) */
   badge?: string;
   /** Main heading */
-  title: string;
+  title: ReactNode;
   /** Subtitle/description */
   description: string;
   /** Additional content below description */
@@ -20,6 +20,8 @@ interface HeroSectionProps {
   minHeight?: string;
   /** Overlay opacity (0-1) */
   overlayOpacity?: number;
+  /** Image object fit mode */
+  imageFit?: 'cover' | 'contain';
 }
 
 /**
@@ -33,8 +35,9 @@ export const HeroSection = ({
   title,
   description,
   children,
-  minHeight = 'py-24 md:py-32 lg:py-40',
-  overlayOpacity = 0.4,
+  minHeight = 'py-20 md:h-[600px] md:py-0 flex flex-col justify-center',
+  overlayOpacity = 0.25,
+  imageFit = 'cover',
 }: HeroSectionProps) => (
   <section className={`relative w-full bg-ink text-cloud ${minHeight} overflow-hidden`}>
     {/* Background Image & Overlays */}
@@ -44,10 +47,24 @@ export const HeroSection = ({
         alt={backgroundAlt}
         fill
         priority
-        className={`object-cover object-center opacity-${overlayOpacity * 100}`}
+        quality={100}
+        sizes="100vw"
+        className={`w-full h-full ${imageFit === 'contain' ? 'object-contain' : 'object-cover'} object-center`}
       />
-      <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/70 to-ink/40 z-10" />
-      <div className="absolute inset-0 bg-gradient-to-t from-ink via-transparent to-black/30 z-10" />
+      {/* Dynamic Overlay controlled by overlayOpacity */}
+      <div
+        className="absolute inset-0 bg-black z-10 pointer-events-none transition-opacity duration-700"
+        style={{ opacity: overlayOpacity }}
+      />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/40 via-black/20 to-transparent z-10 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10 z-10 pointer-events-none" />
+
+      {/* Ambient Animated Glow Effects */}
+      <div className="absolute -top-32 -left-32 w-96 h-96 bg-gold/20 rounded-full blur-[120px] z-10 pointer-events-none animate-pulse" />
+      <div
+        className="absolute top-1/2 right-0 w-96 h-96 bg-primary/25 rounded-full blur-[140px] z-10 pointer-events-none animate-pulse"
+        style={{ animationDuration: '6s' }}
+      />
     </div>
 
     <div className="relative z-20 max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">

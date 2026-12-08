@@ -117,7 +117,7 @@ export const TURNAROUND_MINUTES = 0;
  * booking endpoint down with it, and the safe fallback is the documented
  * default of 0.
  */
-export const resolveTurnaroundMinutes = (env: NodeJS.ProcessEnv = process.env): number => {
+export const resolveTurnaroundMinutes = (env: Record<string, string | undefined> = process.env): number => {
   const raw = env[TURNAROUND_MINUTES_ENV_VAR];
   if (raw === undefined || raw.trim() === '') return TURNAROUND_MINUTES;
   const parsed = Number(raw);

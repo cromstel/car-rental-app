@@ -119,27 +119,30 @@ export const FloatingSocialWidget = () => {
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
       {/* Expanded Widget Popup */}
       {isOpen && (
-        <div className="mb-4 w-80 sm:w-96 bg-card rounded-2xl shadow-2xl border border-border/80 overflow-hidden flex flex-col transition-all animate-in fade-in slide-in-from-bottom-4 duration-200">
+        <div className="mb-4 w-85 sm:w-96 bg-gradient-to-b from-card to-card/95 rounded-3xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] border border-border/60 backdrop-blur-xl overflow-hidden flex flex-col transition-all animate-in fade-in slide-in-from-bottom-5 duration-300">
           {/* Header */}
-          <div className="bg-ink text-cloud px-4 py-3 flex items-center justify-between border-b border-border/40">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-full bg-gold text-ink flex items-center justify-center font-bold text-xs">
-                CIT
+          <div className="bg-gradient-to-r from-ink via-ink/95 to-ink text-white px-5 py-4 flex items-center justify-between border-b border-border/20 shadow-sm relative overflow-hidden">
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-gold/20 via-transparent to-transparent pointer-events-none" />
+            <div className="flex items-center gap-3 relative z-10">
+              <div className="relative">
+                <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-gold to-gold/85 text-ink flex items-center justify-center font-bold text-xs shadow-md ring-2 ring-gold/30">
+                  CIT
+                </div>
+                <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-ink animate-pulse" />
               </div>
               <div>
-                <h3 className="font-display font-semibold text-xs text-white">
-                  CIT Support & Social
+                <h3 className="font-display font-bold text-sm tracking-wide text-white flex items-center gap-1.5">
+                  CIT Concierge
                 </h3>
-                <p className="text-[10px] text-emerald-400 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Online
-                  • 24/7
+                <p className="text-[11px] text-emerald-400 font-medium tracking-wide">
+                  Active • 24/7 Priority Support
                 </p>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="text-gray-300 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors"
+              className="text-gray-400 hover:text-white p-2 rounded-xl hover:bg-white/15 transition-all relative z-10"
               aria-label="Close widget"
             >
               <X className="w-4 h-4" />
@@ -147,65 +150,79 @@ export const FloatingSocialWidget = () => {
           </div>
 
           {/* Navigation / Mode Switcher */}
-          <div className="flex border-b border-border/60 bg-muted/30 p-1">
+          <div className="flex border-b border-border/40 bg-muted/20 p-1.5 gap-1.5">
             <button
               type="button"
               onClick={() => setActiveTab('menu')}
-              className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+              className={`flex-1 py-2 text-xs font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-2 ${
                 activeTab === 'menu'
-                  ? 'bg-background text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? 'bg-background text-foreground shadow-md ring-1 ring-border/50'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
               }`}
             >
+              <span className="w-1.5 h-1.5 rounded-full bg-gold" />
               Quick Channels
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('chat')}
-              className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+              className={`flex-1 py-2 text-xs font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-2 ${
                 activeTab === 'chat'
-                  ? 'bg-background text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? 'bg-background text-foreground shadow-md ring-1 ring-border/50'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
               }`}
             >
+              <Bot className="w-3.5 h-3.5 text-gold" />
               AI Support Chat
             </button>
           </div>
 
           {/* Content Area */}
           {activeTab === 'menu' ? (
-            <div className="p-3 space-y-2 bg-background">
+            <div className="p-4 space-y-2.5 bg-background/50">
               {/* WhatsApp */}
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2.5 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200/60 hover:bg-emerald-100/80 text-emerald-900 transition-colors group"
+                className="flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-emerald-500/5 to-transparent border border-emerald-500/20 hover:border-emerald-500/40 hover:shadow-md text-foreground transition-all duration-200 group"
               >
-                <div className="w-8 h-8 rounded-lg bg-emerald text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
-                  <WhatsAppIcon className="w-4 h-4 fill-current" />
+                <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition-transform">
+                  <WhatsAppIcon className="w-5 h-5 fill-current" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-xs">WhatsApp Chat</p>
-                  <p className="text-[11px] text-emerald-700 truncate">{settings.whatsappNumber}</p>
+                  <p className="font-semibold text-xs group-hover:text-emerald-600 transition-colors">
+                    WhatsApp Concierge
+                  </p>
+                  <p className="text-[11px] text-muted-foreground truncate">
+                    Instant chat with our fleet team
+                  </p>
                 </div>
+                <span className="text-xs font-semibold text-emerald-600 opacity-0 group-hover:opacity-100 transition-opacity pr-1">
+                  Chat →
+                </span>
               </a>
 
               {/* AI Support Chat shortcut */}
               <button
                 type="button"
                 onClick={() => setActiveTab('chat')}
-                className="w-full flex items-center gap-2.5 p-2.5 rounded-xl bg-primary/5 border border-primary/20 hover:bg-primary/10 text-foreground transition-colors group text-left"
+                className="w-full flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-gold/15 via-gold/5 to-transparent border border-gold/30 hover:border-gold/60 hover:shadow-md text-foreground transition-all duration-200 group text-left"
               >
-                <div className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
-                  <Bot className="w-4 h-4" />
+                <div className="w-10 h-10 rounded-xl bg-gold text-ink flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition-transform font-bold">
+                  <Bot className="w-5 h-5 text-ink" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-xs">AI Support Agent</p>
+                  <p className="font-semibold text-xs group-hover:text-gold transition-colors">
+                    AI Support Assistant
+                  </p>
                   <p className="text-[11px] text-muted-foreground truncate">
-                    Get instant answers to bookings
+                    Get instant answers to bookings & policies
                   </p>
                 </div>
+                <span className="text-xs font-semibold text-gold opacity-0 group-hover:opacity-100 transition-opacity pr-1">
+                  Open →
+                </span>
               </button>
 
               {/* Facebook */}
@@ -213,15 +230,22 @@ export const FloatingSocialWidget = () => {
                 href={settings.facebookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2.5 p-2.5 rounded-xl bg-blue-50 border border-blue-200/60 hover:bg-blue-100/80 text-blue-900 transition-colors group"
+                className="flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-blue-500/10 via-blue-500/5 to-transparent border border-blue-500/20 hover:border-blue-500/40 hover:shadow-md text-foreground transition-all duration-200 group"
               >
-                <div className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
-                  <FacebookIcon className="w-4 h-4 fill-current" />
+                <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition-transform">
+                  <FacebookIcon className="w-5 h-5 fill-current" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-xs">Facebook Page</p>
-                  <p className="text-[11px] text-blue-700 truncate">{settings.facebookUrl}</p>
+                  <p className="font-semibold text-xs group-hover:text-blue-600 transition-colors">
+                    Facebook Community
+                  </p>
+                  <p className="text-[11px] text-muted-foreground truncate">
+                    Follow updates & reviews
+                  </p>
                 </div>
+                <span className="text-xs font-semibold text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity pr-1">
+                  Visit →
+                </span>
               </a>
 
               {/* Instagram */}
@@ -229,52 +253,57 @@ export const FloatingSocialWidget = () => {
                 href={settings.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2.5 p-2.5 rounded-xl bg-pink-50 border border-pink-200/60 hover:bg-pink-100/80 text-pink-900 transition-colors group"
+                className="flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-pink-500/10 via-purple-500/5 to-transparent border border-pink-500/20 hover:border-pink-500/40 hover:shadow-md text-foreground transition-all duration-200 group"
               >
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#f58529] via-[#dd2a7b] to-[#8134af] text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
-                  <InstagramIcon className="w-4 h-4 fill-current" />
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#f58529] via-[#dd2a7b] to-[#8134af] text-white flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition-transform">
+                  <InstagramIcon className="w-5 h-5 fill-current" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-xs">Instagram</p>
-                  <p className="text-[11px] text-pink-700 truncate">{settings.instagramUrl}</p>
+                  <p className="font-semibold text-xs group-hover:text-pink-600 transition-colors">
+                    Instagram Fleet Showcase
+                  </p>
+                  <p className="text-[11px] text-muted-foreground truncate">
+                    Explore our latest vehicles
+                  </p>
                 </div>
+                <span className="text-xs font-semibold text-pink-600 opacity-0 group-hover:opacity-100 transition-opacity pr-1">
+                  View →
+                </span>
               </a>
 
-              {/* Direct Call / Email */}
-              <div className="pt-2 border-t border-border/60 text-[11px] text-muted-foreground space-y-1">
-                <div className="flex justify-between">
-                  <span>Support Line:</span>
-                  <a
-                    href={`tel:${settings.supportPhone}`}
-                    className="font-medium text-foreground hover:underline"
-                  >
-                    {settings.supportPhone}
-                  </a>
-                </div>
-                <div className="flex justify-between">
-                  <span>Email:</span>
-                  <a
-                    href={`mailto:${settings.supportEmail}`}
-                    className="font-medium text-foreground hover:underline"
-                  >
-                    {settings.supportEmail}
-                  </a>
-                </div>
+              {/* Direct Support Actions (No Plaintext Exposure) */}
+              <div className="pt-3 mt-2 border-t border-border/40 grid grid-cols-2 gap-2">
+                <a
+                  href={`tel:${settings.supportPhone}`}
+                  className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-muted/50 hover:bg-muted text-foreground text-xs font-semibold border border-border/60 transition-colors"
+                  aria-label="Call support team"
+                >
+                  <span className="w-2 h-2 rounded-full bg-gold" />
+                  Call Support
+                </a>
+                <a
+                  href={`mailto:${settings.supportEmail}`}
+                  className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-muted/50 hover:bg-muted text-foreground text-xs font-semibold border border-border/60 transition-colors"
+                  aria-label="Email support team"
+                >
+                  <span className="w-2 h-2 rounded-full bg-primary" />
+                  Email Us
+                </a>
               </div>
             </div>
           ) : (
-            <div className="flex flex-col h-72 bg-background">
-              <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
+            <div className="flex flex-col h-80 bg-background">
+              <div className="flex-1 overflow-y-auto p-4 space-y-3">
                 {messages.map((msg) => (
                   <div
                     key={msg.id}
                     className={`flex ${msg.sender === 'CUSTOMER' ? 'justify-end' : 'justify-start'}`}
                   >
                     <div
-                      className={`max-w-[85%] px-3 py-2 rounded-xl text-xs ${
+                      className={`max-w-[85%] px-4 py-2.5 rounded-2xl text-xs leading-relaxed shadow-sm ${
                         msg.sender === 'CUSTOMER'
                           ? 'bg-primary text-primary-foreground rounded-br-none'
-                          : 'bg-muted text-foreground rounded-bl-none'
+                          : 'bg-muted/80 border border-border/60 text-foreground rounded-bl-none'
                       }`}
                     >
                       {msg.content}
@@ -283,27 +312,28 @@ export const FloatingSocialWidget = () => {
                 ))}
                 {isSending && (
                   <div className="flex justify-start">
-                    <div className="bg-muted px-3 py-2 rounded-xl text-xs text-muted-foreground animate-pulse">
-                      AI agent is typing...
+                    <div className="bg-muted/80 border border-border/60 px-4 py-2.5 rounded-2xl text-xs text-muted-foreground animate-pulse flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-gold animate-bounce" />
+                      AI assistant is thinking...
                     </div>
                   </div>
                 )}
               </div>
 
-              <div className="p-2.5 border-t border-border/60 bg-muted/20 flex gap-2">
+              <div className="p-3 border-t border-border/40 bg-muted/10 flex gap-2">
                 <Input
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
-                  placeholder="Ask a question..."
-                  className="h-8 text-xs"
+                  placeholder="Ask about booking, rates, or policies..."
+                  className="h-9 text-xs rounded-xl"
                 />
                 <Button
                   type="button"
                   size="sm"
                   onClick={handleSendMessage}
                   disabled={!chatInput.trim() || isSending}
-                  className="h-8 px-3"
+                  className="h-9 px-4 rounded-xl bg-gold text-ink hover:bg-gold/90 font-semibold"
                 >
                   <Send className="w-3.5 h-3.5" />
                 </Button>
@@ -317,7 +347,7 @@ export const FloatingSocialWidget = () => {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="group relative flex items-center justify-center w-14 h-14 rounded-full bg-gold text-ink shadow-xl hover:bg-gold/90 transition-all hover:scale-110 focus:outline-none focus:ring-4 focus:ring-gold/40"
+        className="group relative flex items-center justify-center w-15 h-15 rounded-full bg-gradient-to-tr from-gold to-gold/90 text-ink shadow-[0_10px_30px_rgba(212,175,55,0.4)] hover:shadow-[0_15px_40px_rgba(212,175,55,0.6)] transition-all hover:scale-110 focus:outline-none focus:ring-4 focus:ring-gold/40"
         aria-label="Open support and social channels"
       >
         <span className="absolute -top-1 -right-1 flex h-4 w-4">

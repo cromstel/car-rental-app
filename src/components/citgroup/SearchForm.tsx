@@ -7,14 +7,7 @@ import { z } from 'zod';
 import { Car, Plane, Building2, MapPin, Calendar, Users, Briefcase, Sparkles } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -63,9 +56,23 @@ export type AvailabilitySearch = {
   employeeCount?: string;
 };
 
+const SetActiveBranchItems = ({
+  activeBranches,
+}: {
+  activeBranches: Array<{ id: string; name: string }>;
+}) => (
+  <>
+    {activeBranches.map((branch) => (
+      <SelectItem key={branch.id} value={branch.id}>
+        {branch.name}
+      </SelectItem>
+    ))}
+  </>
+);
+
 /**
  * Creative Booking Widget with Tabs: Rent a car, Airport Transfer, and Corporate Rental.
- * Features modern design, glassmorphic card elements, and fully functional inputs with far-right placeholder icons.
+ * Features modern design, glassmorphic card elements, and fully functional inputs with icons.
  */
 export const CITGroupSearchForm = ({
   onSearch,
@@ -113,45 +120,48 @@ export const CITGroupSearchForm = ({
       {/* Absolute decorative glow background */}
       <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-3/4 h-24 bg-accent/10 blur-[90px] rounded-full pointer-events-none" />
 
-      {/* Modern Pill-Shaped Tab Header - Left Aligned */}
-      <div className="flex flex-wrap items-center justify-start gap-3 p-1.5 bg-muted/60 dark:bg-muted/30 backdrop-blur-md rounded-2xl border border-border/60 max-w-fit">
+      {/* Modern Tab Header - 100% Full Width across all screen sizes with responsive wrapping/scaling */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1.5 bg-muted/60 dark:bg-muted/35 backdrop-blur-md rounded-none border border-border/60 w-full">
         <button
           type="button"
           onClick={() => setActiveTab('car')}
-          className={`flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 ${
+          className={`flex items-center justify-center gap-2 px-4 py-3 rounded-none font-bold text-xs sm:text-sm lg:text-base transition-all duration-300 w-full text-center whitespace-nowrap ${
             activeTab === 'car'
-              ? 'bg-brand text-brand-foreground shadow-lg shadow-brand/30 scale-[1.02]'
+              ? 'text-black shadow-lg shadow-[#e8a33d]/30 scale-[1.01]'
               : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
           }`}
+          style={activeTab === 'car' ? { backgroundColor: '#e8a33d' } : undefined}
         >
-          <Car className="w-4 h-4" />
-          Rent a car
+          <Car className="w-4 h-4 shrink-0" />
+          <span className="truncate">Rent a Car</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('airport')}
-          className={`flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 ${
+          className={`flex items-center justify-center gap-2 px-4 py-3 rounded-none font-bold text-xs sm:text-sm lg:text-base transition-all duration-300 w-full text-center whitespace-nowrap ${
             activeTab === 'airport'
-              ? 'bg-brand text-brand-foreground shadow-lg shadow-brand/30 scale-[1.02]'
+              ? 'text-black shadow-lg shadow-[#e8a33d]/30 scale-[1.01]'
               : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
           }`}
+          style={activeTab === 'airport' ? { backgroundColor: '#e8a33d' } : undefined}
         >
-          <Plane className="w-4 h-4" />
-          Airport Transfer
+          <Plane className="w-4 h-4 shrink-0" />
+          <span className="truncate">Airport Transfer</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('corporate')}
-          className={`flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 ${
+          className={`flex items-center justify-center gap-2 px-4 py-3 rounded-none font-bold text-xs sm:text-sm lg:text-base transition-all duration-300 w-full text-center whitespace-nowrap ${
             activeTab === 'corporate'
-              ? 'bg-brand text-brand-foreground shadow-lg shadow-brand/30 scale-[1.02]'
+              ? 'text-black shadow-lg shadow-[#e8a33d]/30 scale-[1.01]'
               : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
           }`}
+          style={activeTab === 'corporate' ? { backgroundColor: '#e8a33d' } : undefined}
         >
-          <Building2 className="w-4 h-4" />
-          Corporate Rental
+          <Building2 className="w-4 h-4 shrink-0" />
+          <span className="truncate">Corporate Rental</span>
         </button>
       </div>
 
@@ -165,15 +175,12 @@ export const CITGroupSearchForm = ({
                 name="branchId"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel className="text-foreground font-bold text-xs uppercase tracking-wider">
-                      Pick-up Location
-                    </FormLabel>
                     <div className="relative">
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger
-                            className="w-full h-14 bg-background/80 backdrop-blur border-border/80 rounded-xl text-base shadow-sm pr-12 focus:ring-2 focus:ring-accent/30"
-                            aria-label="Pick-up location"
+                            id="search-branch-id"
+                            className="w-full h-14 bg-background/80 backdrop-blur border-border/80 rounded-none text-base shadow-sm pl-12 focus:ring-2 focus:ring-accent/30"
                           >
                             <SelectValue placeholder="Select branch location" />
                           </SelectTrigger>
@@ -186,7 +193,7 @@ export const CITGroupSearchForm = ({
                           ))}
                         </SelectContent>
                       </Select>
-                      <MapPin className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
+                      <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
                     </div>
                     <FormMessage />
                   </FormItem>
@@ -198,19 +205,17 @@ export const CITGroupSearchForm = ({
                 name="startDate"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel className="text-foreground font-bold text-xs uppercase tracking-wider">
-                      Pick-up Date
-                    </FormLabel>
                     <div className="relative">
                       <FormControl>
                         <Input
+                          id="search-start-date"
                           type="date"
                           min={todayIso()}
-                          className="h-14 bg-background/80 backdrop-blur border-border/80 rounded-xl text-base shadow-sm pr-12 relative focus:ring-2 focus:ring-accent/30"
+                          className="h-14 bg-background/80 backdrop-blur border-border/80 rounded-none text-base shadow-sm pl-12 pr-4 relative focus:ring-2 focus:ring-accent/30"
                           {...field}
                         />
                       </FormControl>
-                      <Calendar className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
+                      <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
                     </div>
                     <FormMessage />
                   </FormItem>
@@ -222,19 +227,17 @@ export const CITGroupSearchForm = ({
                 name="endDate"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel className="text-foreground font-bold text-xs uppercase tracking-wider">
-                      Drop-off Date
-                    </FormLabel>
                     <div className="relative">
                       <FormControl>
                         <Input
+                          id="search-end-date"
                           type="date"
                           min={field.value || todayIso()}
-                          className="h-14 bg-background/80 backdrop-blur border-border/80 rounded-xl text-base shadow-sm pr-12 relative focus:ring-2 focus:ring-accent/30"
+                          className="h-14 bg-background/80 backdrop-blur border-border/80 rounded-none text-base shadow-sm pl-12 pr-4 relative focus:ring-2 focus:ring-accent/30"
                           {...field}
                         />
                       </FormControl>
-                      <Calendar className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
+                      <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
                     </div>
                     <FormMessage />
                   </FormItem>
@@ -246,15 +249,12 @@ export const CITGroupSearchForm = ({
                 name="vehicleTypeId"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel className="text-foreground font-bold text-xs uppercase tracking-wider">
-                      Car Type
-                    </FormLabel>
                     <div className="relative">
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger
-                            className="w-full h-14 bg-background/80 backdrop-blur border-border/80 rounded-xl text-base shadow-sm pr-12 focus:ring-2 focus:ring-accent/30"
-                            aria-label="Car type selection"
+                            id="search-vehicle-type-id"
+                            className="w-full h-14 bg-background/80 backdrop-blur border-border/80 rounded-none text-base shadow-sm pl-12 focus:ring-2 focus:ring-accent/30"
                           >
                             <SelectValue placeholder="Any type" />
                           </SelectTrigger>
@@ -268,7 +268,7 @@ export const CITGroupSearchForm = ({
                           ))}
                         </SelectContent>
                       </Select>
-                      <Car className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
+                      <Car className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
                     </div>
                     <FormMessage />
                   </FormItem>
@@ -284,15 +284,12 @@ export const CITGroupSearchForm = ({
                 name="branchId"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel className="text-foreground font-bold text-xs uppercase tracking-wider">
-                      Airport Terminal
-                    </FormLabel>
                     <div className="relative">
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger
-                            className="w-full h-14 bg-background/80 backdrop-blur border-border/80 rounded-xl text-base shadow-sm pr-12 focus:ring-2 focus:ring-accent/30"
-                            aria-label="Airport branch"
+                            id="airport-branch-id"
+                            className="w-full h-14 bg-background/80 backdrop-blur border-border/80 rounded-none text-base shadow-sm pl-12 focus:ring-2 focus:ring-accent/30"
                           >
                             <SelectValue placeholder="Select airport branch" />
                           </SelectTrigger>
@@ -305,7 +302,7 @@ export const CITGroupSearchForm = ({
                           ))}
                         </SelectContent>
                       </Select>
-                      <MapPin className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
+                      <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
                     </div>
                     <FormMessage />
                   </FormItem>
@@ -317,18 +314,16 @@ export const CITGroupSearchForm = ({
                 name="flightNumber"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel className="text-foreground font-bold text-xs uppercase tracking-wider">
-                      Flight Number (Optional)
-                    </FormLabel>
                     <div className="relative">
                       <FormControl>
                         <Input
+                          id="airport-flight-number"
                           placeholder="e.g. KQ508, BA078"
-                          className="h-14 bg-background/80 backdrop-blur border-border/80 rounded-xl text-base shadow-sm pr-12 focus:ring-2 focus:ring-accent/30"
+                          className="h-14 bg-background/80 backdrop-blur border-border/80 rounded-none text-base shadow-sm pl-12 pr-4 focus:ring-2 focus:ring-accent/30"
                           {...field}
                         />
                       </FormControl>
-                      <Plane className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
+                      <Plane className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
                     </div>
                     <FormMessage />
                   </FormItem>
@@ -340,19 +335,17 @@ export const CITGroupSearchForm = ({
                 name="startDate"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel className="text-foreground font-bold text-xs uppercase tracking-wider">
-                      Pickup Date
-                    </FormLabel>
                     <div className="relative">
                       <FormControl>
                         <Input
+                          id="airport-start-date"
                           type="date"
                           min={todayIso()}
-                          className="h-14 bg-background/80 backdrop-blur border-border/80 rounded-xl text-base shadow-sm pr-12 focus:ring-2 focus:ring-accent/30"
+                          className="h-14 bg-background/80 backdrop-blur border-border/80 rounded-none text-base shadow-sm pl-12 pr-4 relative focus:ring-2 focus:ring-accent/30"
                           {...field}
                         />
                       </FormControl>
-                      <Calendar className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
+                      <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
                     </div>
                     <FormMessage />
                   </FormItem>
@@ -364,15 +357,12 @@ export const CITGroupSearchForm = ({
                 name="vehicleTypeId"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel className="text-foreground font-bold text-xs uppercase tracking-wider">
-                      Transfer Class
-                    </FormLabel>
                     <div className="relative">
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger
-                            className="w-full h-14 bg-background/80 backdrop-blur border-border/80 rounded-xl text-base shadow-sm pr-12 focus:ring-2 focus:ring-accent/30"
-                            aria-label="Transfer vehicle class"
+                            id="airport-vehicle-type-id"
+                            className="w-full h-14 bg-background/80 backdrop-blur border-border/80 rounded-none text-base shadow-sm pl-12 focus:ring-2 focus:ring-accent/30"
                           >
                             <SelectValue placeholder="SUV or Luxury Sedan" />
                           </SelectTrigger>
@@ -386,7 +376,7 @@ export const CITGroupSearchForm = ({
                           ))}
                         </SelectContent>
                       </Select>
-                      <Car className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
+                      <Car className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
                     </div>
                     <FormMessage />
                   </FormItem>
@@ -402,18 +392,16 @@ export const CITGroupSearchForm = ({
                 name="companyName"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel className="text-foreground font-bold text-xs uppercase tracking-wider">
-                      Company Name
-                    </FormLabel>
                     <div className="relative">
                       <FormControl>
                         <Input
+                          id="corporate-company-name"
                           placeholder="Enter registered company"
-                          className="h-14 bg-background/80 backdrop-blur border-border/80 rounded-xl text-base shadow-sm pr-12 focus:ring-2 focus:ring-accent/30"
+                          className="h-14 bg-background/80 backdrop-blur border-border/80 rounded-none text-base shadow-sm pl-12 pr-4 focus:ring-2 focus:ring-accent/30"
                           {...field}
                         />
                       </FormControl>
-                      <Building2 className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
+                      <Building2 className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
                     </div>
                     <FormMessage />
                   </FormItem>
@@ -425,15 +413,12 @@ export const CITGroupSearchForm = ({
                 name="employeeCount"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel className="text-foreground font-bold text-xs uppercase tracking-wider">
-                      Fleet / Employees
-                    </FormLabel>
                     <div className="relative">
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger
-                            className="w-full h-14 bg-background/80 backdrop-blur border-border/80 rounded-xl text-base shadow-sm pr-12 focus:ring-2 focus:ring-accent/30"
-                            aria-label="Employee count"
+                            id="corporate-employee-count"
+                            className="w-full h-14 bg-background/80 backdrop-blur border-border/80 rounded-none text-base shadow-sm pl-12 focus:ring-2 focus:ring-accent/30"
                           >
                             <SelectValue placeholder="1 - 10 vehicles" />
                           </SelectTrigger>
@@ -444,7 +429,7 @@ export const CITGroupSearchForm = ({
                           <SelectItem value="50+">50+ corporate fleet</SelectItem>
                         </SelectContent>
                       </Select>
-                      <Users className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
+                      <Users className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
                     </div>
                     <FormMessage />
                   </FormItem>
@@ -456,28 +441,21 @@ export const CITGroupSearchForm = ({
                 name="branchId"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel className="text-foreground font-bold text-xs uppercase tracking-wider">
-                      Primary Branch
-                    </FormLabel>
                     <div className="relative">
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger
-                            className="w-full h-14 bg-background/80 backdrop-blur border-border/80 rounded-xl text-base shadow-sm pr-12 focus:ring-2 focus:ring-accent/30"
-                            aria-label="Corporate branch"
+                            id="corporate-branch-id"
+                            className="w-full h-14 bg-background/80 backdrop-blur border-border/80 rounded-none text-base shadow-sm pl-12 focus:ring-2 focus:ring-accent/30"
                           >
                             <SelectValue placeholder="Select primary hub" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {activeBranches.map((branch) => (
-                            <SelectItem key={branch.id} value={branch.id}>
-                              {branch.name}
-                            </SelectItem>
-                          ))}
+                          <SetActiveBranchItems activeBranches={activeBranches} />
                         </SelectContent>
                       </Select>
-                      <MapPin className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
+                      <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
                     </div>
                     <FormMessage />
                   </FormItem>
@@ -489,19 +467,17 @@ export const CITGroupSearchForm = ({
                 name="startDate"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel className="text-foreground font-bold text-xs uppercase tracking-wider">
-                      Account Start Date
-                    </FormLabel>
                     <div className="relative">
                       <FormControl>
                         <Input
+                          id="corporate-start-date"
                           type="date"
                           min={todayIso()}
-                          className="h-14 bg-background/80 backdrop-blur border-border/80 rounded-xl text-base shadow-sm pr-12 focus:ring-2 focus:ring-accent/30"
+                          className="h-14 bg-background/80 backdrop-blur border-border/80 rounded-none text-base shadow-sm pl-12 pr-4 relative focus:ring-2 focus:ring-accent/30"
                           {...field}
                         />
                       </FormControl>
-                      <Briefcase className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
+                      <Briefcase className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-accent pointer-events-none" />
                     </div>
                     <FormMessage />
                   </FormItem>
@@ -520,7 +496,7 @@ export const CITGroupSearchForm = ({
 
             <Button
               type="submit"
-              className="h-14 px-10 rounded-full bg-brand text-brand-foreground text-base font-bold hover:bg-brand/90 shadow-xl shadow-brand/30 hover:scale-[1.02] transition-all duration-300 w-full sm:w-auto"
+              className="h-14 px-8 rounded-none bg-black text-white text-base font-bold hover:bg-black/90 shadow-xl shadow-black/30 hover:scale-[1.02] transition-all duration-300 w-auto"
             >
               {activeTab === 'car' && 'Search Available Vehicles'}
               {activeTab === 'airport' && 'Book Airport Transfer'}

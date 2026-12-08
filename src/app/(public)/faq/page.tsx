@@ -14,11 +14,12 @@ export const metadata: Metadata = {
 const FAQPage = () => (
   <main className="flex flex-col min-h-screen">
     <HeroSection
-      backgroundImage="/assets/images/about-banner.webp"
+      backgroundImage="/assets/images/hero-banner.webp"
       backgroundAlt="CIT Car Rentals fleet in Ghana"
       badge="Help & Support Center"
       title="Frequently Asked Questions"
       description="Everything you need to know about renting a vehicle with CIT Car Rentals, from KYC verification to GPS safety and corporate invoicing."
+      overlayOpacity={0.15}
     />
 
     <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-16 px-4 sm:px-6 lg:px-8 py-16">

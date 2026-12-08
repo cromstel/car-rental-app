@@ -242,6 +242,26 @@ export const VehicleForm = ({ onSuccess }: { onSuccess?: () => void }) => {
         />
         <FormField
           control={form.control}
+          name="fuelTankCapacityLitres"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Fuel tank capacity (litres)</FormLabel>
+              <FormControl>
+                <Input
+                  type="number"
+                  min="1"
+                  step="0.5"
+                  placeholder="e.g. 60"
+                  {...field}
+                  value={numericFieldValue(field.value)}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
           name="seatingCapacity"
           render={({ field }) => (
             <FormItem>

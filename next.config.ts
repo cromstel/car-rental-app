@@ -39,6 +39,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['sharp'],
 
   images: {
+    qualities: [75, 95, 100],
     remotePatterns: [
       {
         protocol: 'http',

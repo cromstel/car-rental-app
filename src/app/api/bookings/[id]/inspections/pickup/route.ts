@@ -10,6 +10,14 @@ import {
 const pickupSchema = z.object({
   mileage: z.number().int().min(0),
   fuelLevel: z.string().min(1),
+  // Litres actually in the tank at handover, if staff measured it. The
+  // tier is used to derive this when it is omitted — a measurement is
+  // always preferred over the estimate.
+  fuelLitres: z.number().min(0).optional(),
+  // Fuel the branch put in before handing over. Recorded in the fuel
+  // ledger so what the company spends on fuel is reportable.
+  refuelledLitres: z.number().min(0).optional(),
+  refuelledCostGhs: z.number().min(0).optional(),
   notes: z.string().default(''),
   photos: z.array(z.string()).default([]),
 });

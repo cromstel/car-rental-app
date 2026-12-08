@@ -19,7 +19,7 @@
 :root {
   --radius: 0.625rem;
 
-  --color-ink: #12233f;
+  --color-ink: #000000;
   --color-gold: #e8a33d;
   --color-route: #1fa97e;
   --color-alert: #d97706;
@@ -58,32 +58,32 @@
 }
 
 .dark {
-  --background: #0b1526;
+  --background: #000000;
   --foreground: var(--color-cloud);
-  --card: #16233b;
+  --card: #121212;
   --card-foreground: var(--color-cloud);
-  --popover: #16233b;
+  --popover: #121212;
   --popover-foreground: var(--color-cloud);
   --primary: var(--color-gold);
-  --primary-foreground: var(--color-ink);
-  --secondary: #1e2a44;
+  --primary-foreground: #000000;
+  --secondary: #1a1a1a;
   --secondary-foreground: var(--color-cloud);
-  --muted: #1e2a44;
+  --muted: #1a1a1a;
   --muted-foreground: #9aa5b8;
   --accent: var(--color-gold);
-  --accent-foreground: var(--color-ink);
+  --accent-foreground: #000000;
   --destructive: var(--color-signal);
   --destructive-foreground: #ffffff;
   --success: #34d399;
-  --success-foreground: var(--color-ink);
+  --success-foreground: #000000;
   --warning: var(--color-alert);
-  --warning-foreground: var(--color-ink);
-  --border: #263252;
-  --input: #263252;
+  --warning-foreground: #000000;
+  --border: #262626;
+  --input: #262626;
   --ring: var(--color-gold);
 
   --color-brand: #60a5fa;
-  --color-brand-foreground: #0b1a30;
+  --color-brand-foreground: #000000;
   --color-heading: var(--color-cloud);
   --color-subtle: #b6c2d4;
 }

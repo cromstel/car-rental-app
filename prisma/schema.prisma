@@ -332,6 +332,17 @@ model SiteSettings {
   updatedAt        DateTime @updatedAt
 }
 
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([active])
+  @@index([createdAt])
+}
+
 model CorporateProfile {
   id                  String   @id @default(cuid())
   customerId          String   @unique
@@ -399,6 +410,17 @@ model Vehicle {
   vin            String   @unique
   transmission   String?  // AUTOMATIC | MANUAL
   fuelType       String?
+  // Tank capacity in litres — the reference the fuel-level tier is measured
+  // against (a "1/2" reading means half of THIS number, not half of some
+  // fleet-wide constant). Without it a tier reading cannot be turned into a
+  // litre count, so litres consumed between pickup and return could never be
+  // measured. Null = unknown capacity: the tier is still recorded, but
+  // litres-based shortfall detection stays off for this vehicle.
+  fuelTankCapacityLitres Float?
+  // The fuel level currently in the tank, as a tier — kept in step with the
+  // latest inspection report so the fleet list can show "returned at 1/2"
+  // without scanning every inspection. Mirrors InspectionReport.fuelLevel.
+  fuelLevel       String?
   seatingCapacity Int?
   status         VehicleStatus @default(AVAILABLE)
   gpsDeviceId    String?
@@ -424,6 +446,7 @@ model Vehicle {
   maintenanceLogs MaintenanceLog[]
   bookings       Booking[]
   inspectionReports InspectionReport[]
+  fuelRecords    FuelRecord[]
   gpsTrackingLogs GPSTrackingLog[]
   incidents      Incident[]
   marketplaceListings MarketplaceListing[]
@@ -575,6 +598,7 @@ model Booking {
   returnReminderSentAt DateTime?
   payments        Payment[]
   inspectionReports InspectionReport[]
+  fuelRecords     FuelRecord[]
   cancellationRecord CancellationRecord?
   incidents       Incident[]
   createdAt       DateTime @default(now())
@@ -669,6 +693,29 @@ model InspectionReport {
   vehicle   Vehicle  @relation(fields: [vehicleId], references: [id])
   stage     String   // PICKUP | RETURN
   fuelLevel String?
+  // The numeric half of the fuel reading. `fuelLevel` above is the human
+  // tier staff see on the checklist ("FULL", "1/2"); this is the same
+  // reading as an actual quantity in litres, so fuel USED can be measured
+  // (pickup litres − return litres) rather than only asserted. Null when
+  // the vehicle's tank capacity is unknown or staff only recorded a tier.
+  fuelLitres Float?
+  // Cost in GHS of the fuel put IN at this handover (refuelling done by
+  // the branch before handing the car over, or during the rental). Null
+  // when no refuelling was performed. This is what makes fuel spend
+  // reportable — the litres consumed by the customer are the company's
+  // cost, the refuelling cost is what the company paid to make good.
+  fuelCostGhs Decimal?
+  // Litres the customer consumed during the rental — only meaningful on a
+  // RETURN report, computed from the PICKUP report's fuelLitres. Null on
+  // PICKUP (nothing has been consumed yet) and on a RETURN whose pickup
+  // report had no numeric reading.
+  fuelConsumedLitres Float?
+  // Litres the customer failed to return — the measured shortfall, derived
+  // from the pickup→return drop against the same tier the vehicle was
+  // handed over at. Billed at FUEL_SHORTFALL_PER_LITRE. Null when the
+  // shortfall could not be measured (no numeric pickup baseline, no tank
+  // capacity). Distinct from the free-text tier, which is only a label.
+  fuelShortfallLitres Float?
   mileage   Int?
   notes     String
   discrepancyFlagged Boolean @default(false)
@@ -681,6 +728,49 @@ model InspectionReport {
   @@index([vehicleId, stage])
   @@index([inspectedById, createdAt])
   @@index([discrepancyFlagged, stage])
+}
+
+/// A refuelling the BRANCH performed — fuel put INTO a vehicle, whether
+/// before handing it over, during a rental, or to top it back up after a
+/// customer returned it short.
+///
+/// Separate from InspectionReport because the two answer different
+/// questions: an inspection records the fuel LEVEL found at a handover,
+/// while a FuelRecord records money spent buying fuel. Together they give
+/// the fleet its fuel-economy picture — litres bought vs litres consumed
+/// between handovers.
+///
+/// `bookingId` is nullable: a refuelling done as part of a rental belongs
+/// to that booking; a routine top-up at the branch between rentals belongs
+/// to none.
+model FuelRecord {
+  id        String   @id @default(cuid())
+  vehicleId String
+  vehicle   Vehicle  @relation(fields: [vehicleId], references: [id])
+  bookingId String?
+  booking   Booking? @relation(fields: [bookingId], references: [id])
+  /// Litres purchased.
+  litres    Decimal
+  /// What the branch paid, in GHS.
+  costGhs   Decimal
+  /// Price per litre actually paid (cost ÷ litres), for comparing what the
+  /// company buys fuel at against the FUEL_SHORTFALL_PER_LITRE rate it
+  /// charges customers.
+  costPerLitreGhs Decimal
+  fuelType  String?
+  /// Odometer reading when the refuelling happened.
+  odometerKm Int?
+  /// Why the fuel was bought: PREP (before a handover), TOPUP (during a
+  /// rental, usually to cover a customer's shortfall), RETURN (replenishing
+  /// the tank after a return).
+  reason    String   @default("PREP")
+  notes     String?
+  performedById String? // User.id
+  createdAt DateTime @default(now())
+
+  @@index([vehicleId, createdAt])
+  @@index([bookingId])
+  @@index([createdAt])
 }
 
 model GPSTrackingLog {
@@ -854,6 +944,22 @@ model SupportMessage {
   createdAt      DateTime @default(now())
 
   @@index([conversationId])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  rating    Int      @default(5)
+  country   String   @default("Ghana")
+  role      String   @default("Customer")
+  comment   String
+  approved  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([approved])
+  @@index([createdAt])
 }
 
 model User {

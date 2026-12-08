@@ -32,7 +32,15 @@ export const GET = async (request: NextRequest) => {
       include: {
         customer: { select: { id: true, fullName: true, phone: true } },
         vehicle: {
-          select: { id: true, make: true, model: true, plateNumber: true, mileage: true },
+          select: {
+            id: true,
+            make: true,
+            model: true,
+            plateNumber: true,
+            mileage: true,
+            fuelType: true,
+            fuelTankCapacityLitres: true,
+          },
         },
       },
     }),
@@ -42,9 +50,24 @@ export const GET = async (request: NextRequest) => {
       include: {
         customer: { select: { id: true, fullName: true, phone: true } },
         vehicle: {
-          select: { id: true, make: true, model: true, plateNumber: true, mileage: true },
+          select: {
+            id: true,
+            make: true,
+            model: true,
+            plateNumber: true,
+            mileage: true,
+            fuelType: true,
+            fuelTankCapacityLitres: true,
+          },
         },
-        inspectionReports: { where: { stage: 'PICKUP' }, take: 1 },
+        // The PICKUP report is the fuel baseline the return is measured
+        // against — the return dialog shows staff what the car was handed
+        // over with, so the shortfall they see is a real comparison.
+        inspectionReports: {
+          where: { stage: 'PICKUP' },
+          take: 1,
+          select: { id: true, mileage: true, fuelLevel: true, fuelLitres: true },
+        },
       },
     }),
   ]);

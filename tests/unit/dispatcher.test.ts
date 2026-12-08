@@ -57,7 +57,6 @@ describe('Automated Notification & Reminder Dispatcher', () => {
           startDate: '2026-01-01',
           endDate: '2026-01-05',
         },
-        // @ts-expect-error — the guard below is the point of this test.
         smsData: undefined,
       }),
     ).rejects.toThrow(/without smsData/);

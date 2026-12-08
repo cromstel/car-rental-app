@@ -29,20 +29,21 @@ export const NewsletterSection = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
       });
-      if (!response.ok) throw new Error('subscribe failed');
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? 'subscribe failed');
       setStatus('success');
       setMessage('Thank you for subscribing!');
       setEmail('');
-    } catch {
+    } catch (err) {
       setStatus('error');
-      setMessage('Subscriptions are not available yet. Please try again later.');
+      setMessage(err instanceof Error ? err.message : 'Failed to subscribe. Please try again.');
     }
   };
 
   return (
     <section
       id="newsletter"
-      className="relative overflow-hidden py-24 bg-[#0B2245] dark:bg-[#071324] transition-colors duration-300"
+      className="relative overflow-hidden py-14 sm:py-16 bg-[#0B2245] dark:bg-[#071324] transition-colors duration-300"
     >
       <div className="relative z-20 mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
@@ -72,7 +73,7 @@ export const NewsletterSection = () => {
                 onChange={(event) => setEmail(event.target.value)}
                 aria-invalid={status === 'error'}
                 aria-describedby={message ? 'newsletter-feedback' : undefined}
-                className="h-14 w-full flex-1 rounded-full border border-white/20 bg-white dark:bg-card px-6 text-base text-[#172B4D] dark:text-card-foreground placeholder-[#667085] dark:placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent shadow-inner"
+                className="h-14 w-full flex-1 rounded-none border border-white/20 bg-white dark:bg-card px-6 text-base text-[#172B4D] dark:text-card-foreground placeholder-[#667085] dark:placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent shadow-inner"
               />
               <button
                 type="submit"

@@ -94,6 +94,10 @@ export const vehicleSchema = z.object({
   vin: z.string().min(5, 'Enter the VIN'),
   transmission: z.enum(['AUTOMATIC', 'MANUAL']).optional(),
   fuelType: z.enum(['PETROL', 'DIESEL', 'HYBRID', 'ELECTRIC']).optional(),
+  // Tank capacity in litres. The reference the fuel-level tier is measured
+  // against — without it a "1/2" reading cannot become a litre count, so
+  // litres consumed and shortfall could not be measured for this vehicle.
+  fuelTankCapacityLitres: z.coerce.number().positive().optional(),
   seatingCapacity: z.coerce.number().int().positive().optional(),
   gpsDeviceId: z.string().optional(),
   gpsProvider: gpsProviderSchema.default('CARTRACK'),

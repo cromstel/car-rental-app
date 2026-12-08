@@ -6,8 +6,23 @@ export interface HandoverBooking {
   endDate: string;
   status: string;
   customer: { id: string; fullName: string; phone: string };
-  vehicle: { id: string; make: string; model: string; plateNumber: string; mileage: number };
-  inspectionReports?: { id: string; mileage: number | null }[];
+  vehicle: {
+    id: string;
+    make: string;
+    model: string;
+    plateNumber: string;
+    mileage: number;
+    fuelType?: string | null;
+    fuelTankCapacityLitres?: number | null;
+  };
+  /** The PICKUP inspection, for returns — the fuel baseline the return
+   * measurement is made against. */
+  inspectionReports?: {
+    id: string;
+    mileage: number | null;
+    fuelLevel?: string | null;
+    fuelLitres?: number | null;
+  }[];
 }
 
 export interface HandoverList {
@@ -32,6 +47,12 @@ export interface PickupInput {
   bookingId: string;
   mileage: number;
   fuelLevel: string;
+  /** Litres measured in the tank at handover, if taken. */
+  fuelLitres?: number | null;
+  /** Litres the branch put in before handing over. */
+  refuelledLitres?: number | null;
+  /** What that refuelling cost, in GHS. */
+  refuelledCostGhs?: number | null;
   notes: string;
   photos: string[];
 }
@@ -61,9 +82,16 @@ export interface ReturnInput {
   bookingId: string;
   mileage: number;
   fuelLevel: string;
+  /** Litres measured in the tank at return, if taken. */
+  fuelLitres?: number | null;
+  /** Litres the branch put in to bring the tank back up. */
+  refuelledLitres?: number | null;
+  /** What that refuelling cost, in GHS. */
+  refuelledCostGhs?: number | null;
   notes: string;
   photos: string[];
   needsCleaning: boolean;
+  /** Used only when the pickup→return drop could not be measured. */
   fuelShortfallLitres: number;
 }
 
@@ -84,6 +112,15 @@ export interface ReturnOutcome {
   billingRoute: 'INVOICE_ADJUSTMENT' | 'PAYSTACK_REFUND' | 'CASH_COUNTER' | 'NONE';
   refundStatus: 'PENDING' | 'COMPLETED' | 'NOT_APPLICABLE';
   refundError?: string;
+  /** What the two handovers showed about fuel, when measurable. */
+  fuel?: {
+    pickupLitres: number | null;
+    returnLitres: number | null;
+    consumedLitres: number | null;
+    shortfallLitres: number | null;
+    litresPer100Km: number | null;
+    measured: boolean;
+  };
 }
 
 export function useReturnInspection() {

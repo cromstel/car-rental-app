@@ -123,7 +123,7 @@ const FleetPage = async () => {
   return (
     <main className="flex flex-col min-h-screen">
       <HeroSection
-        backgroundImage="/assets/images/about-banner.webp"
+        backgroundImage="/assets/images/hero-banner.webp"
         backgroundAlt="CIT Car Rentals fleet in Ghana"
         badge="Recommended Fleet"
         title="Explore Our Recommended Fleet"

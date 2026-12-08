@@ -5,8 +5,8 @@ import { LogoFull } from '@/components/ui/LogoFull';
 
 export const Footer = () => (
   <footer className="w-full border-t border-border/40 bg-card text-foreground">
-    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-6 border-b border-border/40">
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-2">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-4 border-b border-border/40">
         <div className="md:col-span-1 space-y-4">
           <Link
             href="/"
@@ -22,14 +22,14 @@ export const Footer = () => (
         </div>
 
         <div>
-          <h4 className="font-display font-semibold text-foreground mb-4">Navigation</h4>
-          <ul className="space-y-3 text-sm text-muted-foreground">
+          <h4 className="font-display font-semibold text-foreground mb-2">Navigation</h4>
+          <ul className="space-y-0.5 text-sm text-muted-foreground">
             <li>
               <Link
                 href="/search"
                 className="inline-flex min-h-[44px] items-center transition-colors hover:text-foreground"
               >
-                Find a Car
+                Reserve a Car
               </Link>
             </li>
             <li>
@@ -52,8 +52,8 @@ export const Footer = () => (
         </div>
 
         <div>
-          <h4 className="font-display font-semibold text-foreground mb-4">Account & Services</h4>
-          <ul className="space-y-3 text-sm text-muted-foreground">
+          <h4 className="font-display font-semibold text-foreground mb-2">Account & Services</h4>
+          <ul className="space-y-0 text-sm text-muted-foreground">
             <li>
               <Link
                 href="/auth/login"
@@ -80,14 +80,6 @@ export const Footer = () => (
             </li>
             <li>
               <Link
-                href="/bookings"
-                className="inline-flex min-h-[44px] items-center transition-colors hover:text-foreground"
-              >
-                My Bookings
-              </Link>
-            </li>
-            <li>
-              <Link
                 href="/loyalty"
                 className="inline-flex min-h-[44px] items-center transition-colors hover:text-foreground"
               >
@@ -98,13 +90,11 @@ export const Footer = () => (
         </div>
 
         <div>
-          <h4 className="font-display font-semibold text-foreground mb-4">Contact & Legal</h4>
-          <ul className="space-y-3 text-sm text-muted-foreground">
+          <h4 className="font-display font-semibold text-foreground mb-2">Contact & Legal</h4>
+          <ul className="space-y-0.5 text-sm text-muted-foreground">
             <li className="font-medium text-foreground">Accra Office</li>
             <li>Independence Avenue, Accra, Ghana</li>
-            <li>support@citcarrentals.com</li>
-            <li>+233 (0) 30 200 0000</li>
-            <li className="pt-2 flex flex-col gap-2">
+            <li className="pt-1 flex flex-col gap-1">
               <Link
                 href="/privacy"
                 className="inline-flex min-h-[44px] items-center hover:text-foreground transition-colors"
@@ -123,7 +113,7 @@ export const Footer = () => (
       </div>
 
       {/* Bottom bar with copyright and powered by */}
-      <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
+      <div className="pt-2 pb-1 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
         <div>
           &copy; {new Date().getFullYear()}{' '}
           <Link href="/" className="font-bold text-foreground hover:text-gold transition-colors">

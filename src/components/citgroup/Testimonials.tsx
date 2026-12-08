@@ -2,11 +2,19 @@
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { Quote, Star, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  Quote,
+  Star,
+  ChevronLeft,
+  ChevronRight,
+  MessageSquarePlus,
+  CheckCircle2,
+  AlertCircle,
+} from 'lucide-react';
 
 interface Testimonial {
   id: string;
-  image: string;
+  image?: string;
   name: string;
   country: string;
   review: string;
@@ -14,7 +22,7 @@ interface Testimonial {
   role?: string;
 }
 
-const testimonials: Testimonial[] = [
+const defaultTestimonials: Testimonial[] = [
   {
     id: 't1',
     image: '/assets/citgroup/11-testimonial-portrait-1.png',
@@ -57,13 +65,58 @@ const testimonials: Testimonial[] = [
   },
 ];
 
-/**
- * Section 7 – Customer Testimonials (Enhanced Creative Version).
- * Displays 3 testimonies simultaneously on desktop (1 on mobile), with infinite auto-slide every 10s,
- * gorgeous glowing glassmorphism cards, quotation badges, and interactive controls.
- */
 export const TestimonialsSection = () => {
+  const [testimonials, setTestimonials] = useState<Testimonial[]>(defaultTestimonials);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Form state for submitting a review
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [email, setEmail] = useState('');
+  const [country, setCountry] = useState('Ghana');
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState('');
+  const [captchaAnswer, setCaptchaAnswer] = useState('');
+  const [num1] = useState(() => Math.floor(Math.random() * 8) + 2);
+  const [num2] = useState(() => Math.floor(Math.random() * 8) + 2);
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [errorMessage, setErrorMessage] = useState('');
+
+  // Fetch reviews from API on mount
+  useEffect(() => {
+    const fetchReviews = async () => {
+      try {
+        const res = await fetch('/api/reviews');
+        const data = await res.json();
+        if (data.reviews && data.reviews.length > 0) {
+          const formatted: Testimonial[] = data.reviews.map(
+            (r: {
+              id: string;
+              name: string;
+              country: string;
+              role?: string;
+              comment: string;
+              rating: number;
+            }) => ({
+              id: r.id,
+              name: r.name,
+              country: r.country,
+              role: r.role ?? 'Customer',
+              review: r.comment,
+              rating: r.rating,
+              image: '/assets/citgroup/11-testimonial-portrait-1.png', // default fallback avatar
+            }),
+          );
+          setTestimonials([...formatted, ...defaultTestimonials]);
+        }
+      } catch {
+        // Fallback to default testimonials if API fails
+      }
+    };
+    fetchReviews();
+  }, []);
+
   const itemsPerPage = 3;
   const maxIndex = Math.max(0, testimonials.length - itemsPerPage);
 
@@ -83,6 +136,68 @@ export const TestimonialsSection = () => {
     return () => clearInterval(timer);
   }, [maxIndex]);
 
+  const handleSubmitReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!firstName || !lastName || !email || !comment || !country || !captchaAnswer) {
+      setStatus('error');
+      setErrorMessage('Please fill in all required fields and the security math challenge.');
+      return;
+    }
+
+    if (parseInt(captchaAnswer.trim(), 10) !== num1 + num2) {
+      setStatus('error');
+      setErrorMessage('Incorrect security verification answer. Please try again.');
+      return;
+    }
+
+    setStatus('loading');
+    setErrorMessage('');
+
+    try {
+      const res = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          firstName,
+          lastName,
+          email,
+          country,
+          role: 'Customer',
+          rating,
+          comment,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok)
+        throw new Error(data.error?.formErrors?.[0] ?? data.error ?? 'Failed to submit review');
+
+      setStatus('success');
+      // Prepend newly submitted review
+      const newTestimonial: Testimonial = {
+        id: data.review.id,
+        name: data.review.name,
+        country: data.review.country,
+        role: data.review.role,
+        review: data.review.comment,
+        rating: data.review.rating,
+        image: '/assets/citgroup/11-testimonial-portrait-1.png',
+      };
+      setTestimonials([newTestimonial, ...testimonials]);
+      setFirstName('');
+      setLastName('');
+      setEmail('');
+      setComment('');
+      setCaptchaAnswer('');
+      setTimeout(() => {
+        setIsModalOpen(false);
+        setStatus('idle');
+      }, 2000);
+    } catch (err) {
+      setStatus('error');
+      setErrorMessage(err instanceof Error ? err.message : 'Something went wrong.');
+    }
+  };
+
   return (
     <section
       id="testimonials"
@@ -92,7 +207,7 @@ export const TestimonialsSection = () => {
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-accent/10 blur-[120px] rounded-full pointer-events-none" />
 
       <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16 space-y-3">
+        <div className="text-center mb-12 space-y-3">
           <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-accent/10 text-accent text-xs font-bold uppercase tracking-wider shadow-sm">
             Client Success Stories
           </span>
@@ -103,6 +218,16 @@ export const TestimonialsSection = () => {
             Trusted by international travelers, corporate executives, and local explorers across
             Ghana and beyond.
           </p>
+
+          <div className="pt-4">
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(true)}
+              className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-full hover:bg-primary/90 transition-all shadow-md text-sm"
+            >
+              <MessageSquarePlus className="h-4 w-4" /> Share Your Experience
+            </button>
+          </div>
         </div>
 
         <div className="relative max-w-7xl mx-auto px-8 sm:px-14">
@@ -116,7 +241,7 @@ export const TestimonialsSection = () => {
             >
               {testimonials.map((t) => (
                 <div key={t.id} className="w-full md:w-1/3 flex-shrink-0 px-4">
-                  <div className="h-full rounded-3xl p-8 bg-card/90 dark:bg-card/70 backdrop-blur-xl border border-border/80 shadow-xl hover:shadow-2xl hover:border-primary/40 transition-all duration-300 flex flex-col justify-between group relative overflow-hidden">
+                  <div className="h-full rounded-3xl p-8 bg-card/90 dark:bg-card/70 backdrop-blur-xl border border-border/80 shadow-xl hover:shadow-2xl hover:border-primary/45 transition-all duration-300 flex flex-col justify-between group relative overflow-hidden">
                     {/* Top quote icon watermark */}
                     <div className="absolute top-4 right-6 text-primary/10 dark:text-primary/15 group-hover:text-primary/25 transition-colors">
                       <Quote className="w-16 h-16 rotate-180" />
@@ -124,9 +249,9 @@ export const TestimonialsSection = () => {
 
                     <div>
                       <div className="flex items-center gap-4 mb-6">
-                        <div className="relative w-16 h-16 rounded-2xl overflow-hidden border-2 border-primary/30 shadow-md group-hover:scale-105 transition-transform">
+                        <div className="relative w-16 h-16 rounded-2xl overflow-hidden border-2 border-primary/30 shadow-md group-hover:scale-105 transition-transform shrink-0">
                           <Image
-                            src={t.image}
+                            src={t.image ?? '/assets/citgroup/11-testimonial-portrait-1.png'}
                             alt={`${t.name} portrait`}
                             fill
                             className="object-cover"
@@ -158,7 +283,7 @@ export const TestimonialsSection = () => {
                         ))}
                       </div>
                       <span className="text-xs font-bold text-muted-foreground/60 uppercase tracking-widest">
-                        Verified Rental
+                        Verified Review
                       </span>
                     </div>
                   </div>
@@ -207,6 +332,193 @@ export const TestimonialsSection = () => {
           </button>
         </div>
       </div>
+
+      {/* Review Submission Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-card text-card-foreground rounded-3xl border border-border p-6 sm:p-8 max-w-lg w-full shadow-2xl relative">
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(false)}
+              className="absolute top-5 right-5 text-muted-foreground hover:text-foreground text-xl font-bold w-8 h-8 rounded-full bg-muted/60 flex items-center justify-center"
+            >
+              ✕
+            </button>
+
+            <div className="mb-6 space-y-1">
+              <h3 className="font-display text-2xl font-bold">Share Your Review</h3>
+              <p className="text-sm text-muted-foreground">
+                We value your feedback! Tell us about your rental experience with CIT Car Rentals.
+              </p>
+            </div>
+
+            {status === 'success' ? (
+              <div className="py-12 text-center space-y-4">
+                <div className="w-16 h-16 bg-emerald-500/10 text-emerald-500 rounded-full flex items-center justify-center mx-auto">
+                  <CheckCircle2 className="w-8 h-8" />
+                </div>
+                <h4 className="text-xl font-bold">Thank You!</h4>
+                <p className="text-sm text-muted-foreground">
+                  Your review has been successfully submitted and added to our success stories.
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmitReview} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="review-first-name"
+                      className="text-xs font-semibold text-foreground"
+                    >
+                      First Name *
+                    </label>
+                    <input
+                      id="review-first-name"
+                      type="text"
+                      required
+                      placeholder="e.g. Kofi"
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-none border border-input bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="review-last-name"
+                      className="text-xs font-semibold text-foreground"
+                    >
+                      Last Name *
+                    </label>
+                    <input
+                      id="review-last-name"
+                      type="text"
+                      required
+                      placeholder="e.g. Mensah"
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-none border border-input bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label htmlFor="review-email" className="text-xs font-semibold text-foreground">
+                      Email Address *
+                    </label>
+                    <input
+                      id="review-email"
+                      type="email"
+                      required
+                      placeholder="kofi@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-none border border-input bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="review-country"
+                      className="text-xs font-semibold text-foreground"
+                    >
+                      Country / Location *
+                    </label>
+                    <input
+                      id="review-country"
+                      type="text"
+                      required
+                      placeholder="e.g. Ghana, UK, USA"
+                      value={country}
+                      onChange={(e) => setCountry(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-none border border-input bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <span className="text-xs font-semibold text-foreground block">
+                    Rating (1 to 5 Stars)
+                  </span>
+                  <div className="flex items-center gap-2">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        type="button"
+                        key={star}
+                        onClick={() => setRating(star)}
+                        className={`p-1 transition-transform hover:scale-110 ${
+                          star <= rating ? 'text-amber-400 fill-current' : 'text-muted/40'
+                        }`}
+                      >
+                        <Star className="w-7 h-7 fill-current" />
+                      </button>
+                    ))}
+                    <span className="ml-2 font-bold text-sm">{rating} / 5</span>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="review-comment" className="text-xs font-semibold text-foreground">
+                    Your Review *
+                  </label>
+                  <textarea
+                    id="review-comment"
+                    required
+                    rows={4}
+                    placeholder="Tell us about your rental experience, vehicle condition, and support..."
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-none border border-input bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring resize-none"
+                  />
+                </div>
+
+                <div className="space-y-1.5 pt-2">
+                  <label
+                    htmlFor="review-captcha"
+                    className="text-xs font-semibold text-foreground flex items-center justify-between"
+                  >
+                    <span>
+                      Security Check: Type the sum of {num1} + {num2} *
+                    </span>
+                  </label>
+                  <input
+                    id="review-captcha"
+                    type="text"
+                    inputMode="numeric"
+                    required
+                    placeholder="Type answer here..."
+                    value={captchaAnswer}
+                    onChange={(e) => setCaptchaAnswer(e.target.value)}
+                    className="w-full px-4 py-2 rounded-none border border-input bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                  />
+                </div>
+
+                {status === 'error' && (
+                  <p className="flex items-center gap-2 text-xs font-medium text-rose-500">
+                    <AlertCircle className="w-4 h-4 shrink-0" /> {errorMessage}
+                  </p>
+                )}
+
+                <div className="flex justify-end gap-3 pt-4 border-t border-border">
+                  <button
+                    type="button"
+                    onClick={() => setIsModalOpen(false)}
+                    className="px-5 py-2.5 rounded-none border border-border text-sm font-semibold hover:bg-muted transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={status === 'loading'}
+                    className="px-6 py-2.5 rounded-none bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors shadow-md disabled:opacity-70"
+                  >
+                    {status === 'loading' ? 'Submitting...' : 'Submit Review'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 };
