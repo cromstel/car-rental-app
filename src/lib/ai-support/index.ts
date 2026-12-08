@@ -38,17 +38,17 @@ const getClient = (providerParam?: string): Anthropic => {
     // If not passed explicitly, we can attempt to read from DB settings or process.env
   } catch {}
 
-  const useNvidia = provider === 'nvidia' || Boolean(process.env.NVIDIA_API_KEY);
-  const useOpenRouter = provider === 'openrouter' || Boolean(process.env.OPENROUTER_API_KEY);
+  const useNvidia = provider === 'nvidia';
+  const useOpenRouter = provider === 'openrouter' || (!useNvidia && Boolean(process.env.OPENROUTER_API_KEY));
 
   let apiKey = process.env.OPENAI_API_KEY;
   let baseURL = process.env.OPENAI_BASE_URL || 'http://127.0.0.1:3001/v1';
 
-  if (useNvidia || process.env.NVIDIA_API_KEY) {
-    apiKey = process.env.NVIDIA_API_KEY;
+  if (useNvidia) {
+    apiKey = process.env.NVIDIA_API_KEY || process.env.OPENAI_API_KEY;
     baseURL = 'https://integrate.api.nvidia.com/v1';
-  } else if (useOpenRouter || process.env.OPENROUTER_API_KEY) {
-    apiKey = process.env.OPENROUTER_API_KEY;
+  } else if (useOpenRouter) {
+    apiKey = process.env.OPENROUTER_API_KEY || process.env.OPENAI_API_KEY;
     baseURL = 'https://openrouter.ai/api/v1';
   }
 
