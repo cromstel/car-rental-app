@@ -322,20 +322,19 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
     devDefault: 'http://127.0.0.1:3001/v1',
   },
   {
-    name: 'OPENROUTER_API_KEY',
+    name: 'NVIDIA_API_KEY',
     group: 'AI support agent',
     requirement: 'optional',
     secret: true,
-    description:
-      'OpenRouter API key — optional alternative gateway for free and open models (https://openrouter.ai).',
+    description: 'NVIDIA NIM API key for accessing state-of-the-art open models (https://build.nvidia.com).',
   },
   {
     name: 'AI_SUPPORT_MODEL',
     group: 'AI support agent',
     requirement: 'optional',
     description:
-      'Model identifier. Defaults in code; review against current recommendations on each dependency pass (IMPLEMENT.md §11).',
-    devDefault: 'gpt-4o-mini',
+      'Model identifier supporting 1M+ tokens. Defaults in code; review against current recommendations on each dependency pass (IMPLEMENT.md §11).',
+    devDefault: 'google/gemini-flash-1.5',
   },
 
   // --- Media ------------------------------------------------------------
