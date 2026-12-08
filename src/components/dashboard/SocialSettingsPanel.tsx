@@ -245,7 +245,7 @@ export const SocialSettingsPanel = () => {
                 required
               />
               <p className="text-xs text-muted-foreground">
-                e.g. openrouter, nvidia, openai-compatible
+                e.g. openrouter (with deepseek/deepseek-r1:free, google/gemini-flash-1.5, etc.), nvidia, openai-compatible
               </p>
             </div>
           </div>
