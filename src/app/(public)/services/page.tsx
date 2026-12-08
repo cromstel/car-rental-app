@@ -82,7 +82,7 @@ const SERVICES = [
 const ServicesPage = () => (
   <main className="flex flex-col min-h-screen">
     <HeroSection
-      backgroundImage="/assets/images/hero-banner.webp"
+      backgroundImage="/assets/images/hero-banners/services-hero-banner.webp"
       backgroundAlt="CIT Car Rentals fleet in Ghana"
       badge="What We Offer"
       title="Our Services"
