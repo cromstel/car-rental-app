@@ -122,21 +122,6 @@ export const Footer = () => (
           . All rights reserved.
         </div>
         <div className="flex items-center gap-6">
-          <div className="flex items-center gap-4 text-xs">
-            <Link
-              href="/privacy"
-              className="inline-flex min-h-[44px] items-center hover:text-foreground transition-colors"
-            >
-              Privacy
-            </Link>
-            <span>&bull;</span>
-            <Link
-              href="/terms"
-              className="inline-flex min-h-[44px] items-center hover:text-foreground transition-colors"
-            >
-              Terms
-            </Link>
-          </div>
           <div className="flex items-center gap-1.5">
             <span>Powered by</span>
             <a
