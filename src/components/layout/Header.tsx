@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { Sun, Moon, ChevronDown, Globe, Check } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
+import { useTranslation } from '@/context/LanguageContext';
 import { LogoFull } from '@/components/ui/LogoFull';
 import {
   DropdownMenu,
@@ -13,13 +14,6 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
-
-const LANGUAGES: Record<string, string> = {
-  en: 'English',
-  fr: 'Français',
-  es: 'Español',
-  ar: 'العربية',
-};
 
 const LANGUAGE_CODES: Record<string, string> = {
   en: 'EN',
@@ -33,15 +27,6 @@ const LANGUAGE_OPTIONS = [
   { code: 'fr', label: 'Français (West Africa)' },
   { code: 'es', label: 'Español' },
   { code: 'ar', label: 'العربية' },
-];
-
-const NAV_LINKS = [
-  { href: '/', label: 'Home' },
-  { href: '/fleet', label: 'Our Fleet' },
-  { href: '/services', label: 'Services' },
-  { href: '/about', label: 'About' },
-  { href: '/faq', label: 'FAQ' },
-  { href: '/contact', label: 'Contact' },
 ];
 
 const FLEET_ITEMS = [
@@ -91,27 +76,17 @@ const ScrollProgressBar = () => {
 export const Header = () => {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [language, setLanguage] = useState<string>('en');
   const [mountedLang, setMountedLang] = useState(false);
   const { theme, toggleTheme, mounted } = useTheme();
+  const { language, setLanguage, t } = useTranslation();
 
   useEffect(() => {
     startTransition(() => {
       setMountedLang(true);
-      const saved = window.localStorage.getItem('cit-language');
-      if (saved && LANGUAGES[saved]) {
-        setLanguage(saved);
-      }
     });
   }, []);
 
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
-
-  // Persist language and update document lang
-  useEffect(() => {
-    localStorage.setItem('cit-language', language);
-    document.documentElement.lang = language;
-  }, [language]);
 
   const renderThemeIcon = () => {
     if (!mounted) {
@@ -119,6 +94,15 @@ export const Header = () => {
     }
     return theme === 'light' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />;
   };
+
+  const navLinks = [
+    { href: '/', label: t('nav.home') },
+    { href: '/fleet', label: t('nav.fleet') },
+    { href: '/services', label: t('nav.services') },
+    { href: '/about', label: t('nav.about') },
+    { href: '/faq', label: t('nav.faq') },
+    { href: '/contact', label: t('nav.contact') },
+  ];
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background">
@@ -129,7 +113,7 @@ export const Header = () => {
         </Link>
 
         <nav className="hidden items-center gap-10 text-[15px] font-semibold text-foreground lg:flex">
-          {NAV_LINKS.map((link) => {
+          {navLinks.map((link) => {
             if (link.href === '/fleet') {
               return (
                 <DropdownMenu key={link.href}>
@@ -254,7 +238,7 @@ export const Header = () => {
                   key={option.code}
                   onClick={(e) => {
                     e.preventDefault();
-                    setLanguage(option.code);
+                    setLanguage(option.code as any);
                   }}
                   className="flex items-center justify-between gap-6 cursor-pointer"
                 >
@@ -275,13 +259,13 @@ export const Header = () => {
               href="/auth/login"
               className="inline-flex min-h-[44px] items-center justify-center px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:text-accent"
             >
-              Sign In
+              {t('nav.signin')}
             </Link>
             <Link
               href="/auth/register"
               className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-primary hover:bg-[#d49232] px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-md transition-all hover:shadow-lg"
             >
-              Get Started
+              {t('nav.getStarted')}
             </Link>
           </div>
 
@@ -324,7 +308,7 @@ export const Header = () => {
       {isMenuOpen && (
         <div className="border-t border-border bg-background px-4 py-6 shadow-xl lg:hidden">
           <nav className="flex flex-col gap-4">
-            {NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -342,14 +326,14 @@ export const Header = () => {
                 onClick={() => setIsMenuOpen(false)}
                 className="flex w-1/2 min-h-[44px] items-center justify-center rounded-md border border-border px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
               >
-                Sign In
+                {t('nav.signin')}
               </Link>
               <Link
                 href="/auth/register"
                 onClick={() => setIsMenuOpen(false)}
                 className="flex w-1/2 min-h-[44px] items-center justify-center rounded-md bg-primary hover:bg-[#d49232] px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-md transition-all hover:shadow-lg"
               >
-                Get Started
+                {t('nav.getStarted')}
               </Link>
             </div>
           </nav>

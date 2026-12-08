@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { AuthProvider, type AuthSessionUser } from '@/context/AuthContext';
 import { BookingProvider } from '@/context/BookingContext';
 import { ThemeProvider } from '@/context/ThemeContext';
+import { LanguageProvider } from '@/context/LanguageContext';
 
 /**
  * Client-side provider tree, mounted once from the root layout. Kept as a
@@ -39,8 +40,10 @@ export const Providers = ({
       <AuthProvider initialUser={initialUser}>
         <BookingProvider>
           <ThemeProvider>
-            {children}
-            <Toaster />
+            <LanguageProvider>
+              {children}
+              <Toaster />
+            </LanguageProvider>
           </ThemeProvider>
         </BookingProvider>
       </AuthProvider>
