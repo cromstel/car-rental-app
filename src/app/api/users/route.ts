@@ -94,7 +94,7 @@ export const POST = async (request: NextRequest) => {
     await tx.staffAccount.create({
       data: {
         userId: created.id,
-        issuer: 'default',
+        issuer: 'local:credential',
         providerId: 'credential',
         accountId: created.id,
         password: passwordHash,
