@@ -62,6 +62,16 @@ const FAQS = [
     answer:
       'You can chat instantly with our AI support agent 24/7 in the support hub, or escalate your conversation to our human support team anytime.',
   },
+  {
+    question: 'Are there age restrictions or driving experience requirements?',
+    answer:
+      'Drivers must be at least 21 years of age with a minimum of 1 year of verified driving experience holding a valid driver’s licence for standard vehicle categories.',
+  },
+  {
+    question: 'Can I add an additional driver to my rental contract?',
+    answer:
+      'Yes, you can add secondary drivers during the booking process or at branch pickup. Additional drivers must also present valid identification and a driver’s licence for verification.',
+  },
 ];
 
 const FAQPage = () => (
@@ -78,14 +88,14 @@ const FAQPage = () => (
     <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-16 px-4 sm:px-6 lg:px-8 py-16">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {FAQS.map((faq, index) => (
-          <Card key={index} className="border-border/60 shadow-sm bg-card flex flex-col justify-between">
-            <CardHeader>
+          <Card key={index} className="border-border/60 shadow-sm bg-card p-6 sm:p-8 flex flex-col justify-between">
+            <CardHeader className="p-0 pb-4">
               <CardTitle className="font-display text-xl text-foreground flex items-start gap-3">
                 <HelpCircle className="h-5 w-5 text-gold shrink-0 mt-1" />
                 <span>{faq.question}</span>
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-muted-foreground leading-relaxed">
+            <CardContent className="p-0 text-muted-foreground leading-relaxed">
               {faq.answer}
             </CardContent>
           </Card>
