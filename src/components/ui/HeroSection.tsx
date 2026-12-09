@@ -46,7 +46,7 @@ export const HeroSection = ({
         src={backgroundImage}
         alt={backgroundAlt}
         fill
-        priority
+        priority="true"
         quality={100}
         sizes="100vw"
         className={`w-full h-full ${imageFit === 'contain' ? 'object-contain' : 'object-cover'} object-center`}

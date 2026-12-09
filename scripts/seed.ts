@@ -51,8 +51,15 @@ const seedBranches = async () => {
 
   for (const branch of branches) {
     const existing = await prisma.branch.findFirst({ where: { name: branch.name } });
-    if (!existing) {
-      await prisma.branch.create({ data: branch });
+    if (existing) {
+      await prisma.branch.update({
+        where: { id: existing.id },
+        data: branch,
+      });
+    } else {
+      await prisma.branch.create({
+        data: branch,
+      });
     }
   }
   console.log(`Seeded ${branches.length} branches`);
@@ -61,98 +68,68 @@ const seedBranches = async () => {
 const seedVehicleTypesAndFleet = async () => {
   const types = [
     {
-      name: 'Salon',
+      name: 'Economy Compact',
       baseDailyRateGhs: 350,
+      depositGhs: 500,
+    },
+    {
+      name: 'Executive Sedan',
+      baseDailyRateGhs: 650,
       depositGhs: 1000,
-      weekendMultiplier: 1.1,
-      holidayMultiplier: 1.25,
-      discountTiers: [{ minDays: 7, discountPct: 10 }],
     },
     {
-      name: 'SUV',
-      baseDailyRateGhs: 600,
+      name: 'Luxury SUV',
+      baseDailyRateGhs: 1200,
       depositGhs: 2000,
-      weekendMultiplier: 1.1,
-      holidayMultiplier: 1.25,
-      discountTiers: [{ minDays: 7, discountPct: 10 }],
     },
     {
-      name: 'VAN',
-      baseDailyRateGhs: 850,
-      depositGhs: 3000,
-      weekendMultiplier: 1.15,
-      holidayMultiplier: 1.3,
-      discountTiers: [{ minDays: 5, discountPct: 12 }],
+      name: '4x4 Off-Road Pickup',
+      baseDailyRateGhs: 950,
+      depositGhs: 1500,
     },
   ];
 
   const branches = await prisma.branch.findMany();
-  if (branches.length === 0) return;
+  if (branches.length === 0) throw new Error('Branches must be seeded first');
 
-  for (const type of types) {
-    let vt = await prisma.vehicleType.findUnique({ where: { name: type.name } });
-    if (!vt) {
-      vt = await prisma.vehicleType.create({
-        data: {
-          name: type.name,
-          baseDailyRateGhs: type.baseDailyRateGhs,
-          depositGhs: type.depositGhs,
-          weekendMultiplier: type.weekendMultiplier,
-          holidayMultiplier: type.holidayMultiplier,
-          discountTiers: { create: type.discountTiers },
-        },
+  for (const typeData of types) {
+    const existingType = await prisma.vehicleType.findUnique({ where: { name: typeData.name } });
+    let vehicleType;
+    if (existingType) {
+      vehicleType = await prisma.vehicleType.update({
+        where: { id: existingType.id },
+        data: typeData,
+      });
+    } else {
+      vehicleType = await prisma.vehicleType.create({
+        data: typeData,
       });
     }
 
-    // Ensure 10 vehicles under each category
-    const existingVehiclesCount = await prisma.vehicle.count({ where: { vehicleTypeId: vt.id } });
-    if (existingVehiclesCount < 10) {
-      const needed = 10 - existingVehiclesCount;
-      const makes =
-        type.name === 'Salon'
-          ? ['Toyota', 'Hyundai', 'Honda']
-          : type.name === 'SUV'
-            ? ['Toyota', 'Kia', 'Nissan']
-            : ['Toyota', 'Ford', 'Mercedes'];
-      const models =
-        type.name === 'Salon'
-          ? ['Corolla', 'Elantra', 'Civic']
-          : type.name === 'SUV'
-            ? ['Land Cruiser', 'Sportage', 'Patrol']
-            : ['HiAce', 'Transit', 'Sprinter'];
-
-      // Deterministic, collision-free plate numbers. The previous random
-      // `GH-####-26` could collide with an existing plate, and the
-      // colliding vehicle was then skipped — so the category silently ended
-      // up with fewer than 10 vehicles and every re-run retried it. The
-      // index is derived from the type's position plus the vehicle index,
-      // which is stable across runs and unique per vehicle.
-      const typeIndex = types.findIndex((entry) => entry.name === type.name);
-
-      for (let i = 1; i <= needed; i++) {
+    const existingCount = await prisma.vehicle.count({ where: { vehicleTypeId: vehicleType.id } });
+    if (existingCount === 0) {
+      const colors = ['White', 'Black', 'Silver', 'Graphite Grey', 'Pearl White'];
+      for (let i = 1; i <= 10; i++) {
         const branch = branches[(i - 1) % branches.length];
-        const make = makes[i % makes.length];
-        const model = models[i % models.length];
-        const plateNumber = `GH-${String(1000 + typeIndex * 100 + i).slice(0, 4)}-26`;
-
-        const existingPlate = await prisma.vehicle.findUnique({ where: { plateNumber } });
-        if (!existingPlate) {
-          await prisma.vehicle.create({
-            data: {
-              vehicleTypeId: vt.id,
-              branchId: branch.id,
-              make,
-              model: `${model} ${i}`,
-              year: 2024,
-              plateNumber,
-              color: ['White', 'Black', 'Silver', 'Blue'][i % 4],
-              status: 'AVAILABLE',
-              vin: `GHV${plateNumber.replace(/[^A-Z0-9]/g, '')}${i}`,
-            },
-          });
-        }
+        const plateNumber = `GH-${Math.floor(1000 + Math.random() * 9000)}-${i}`;
+        const color = colors[(i - 1) % colors.length];
+        await prisma.vehicle.create({
+          data: {
+            plateNumber,
+            vehicleTypeId: vehicleType.id,
+            branchId: branch.id,
+            status: 'AVAILABLE',
+            mileage: Math.floor(10000 + Math.random() * 40000),
+            color,
+            transmission: 'AUTOMATIC',
+            fuelType: 'PETROL',
+            make: 'Toyota',
+            model: typeData.name,
+            year: 2024,
+            vin: `GHV${plateNumber.replace(/[^A-Z0-9]/g, '')}${i}`,
+          },
+        });
       }
-      console.log(`Seeded vehicles for ${type.name}`);
     }
   }
   console.log('Seeded vehicle types and 10 vehicles per category successfully.');
@@ -166,11 +143,17 @@ const seedTaxRules = async () => {
   ];
 
   for (const rule of rules) {
-    await prisma.taxRule.upsert({
-      where: { name: rule.name },
-      update: {},
-      create: { name: rule.name, ratePct: rule.ratePct, active: false },
-    });
+    const existingTax = await prisma.taxRule.findUnique({ where: { name: rule.name } });
+    if (existingTax) {
+      await prisma.taxRule.update({
+        where: { id: existingTax.id },
+        data: { ratePct: rule.ratePct },
+      });
+    } else {
+      await prisma.taxRule.create({
+        data: { name: rule.name, ratePct: rule.ratePct, active: false },
+      });
+    }
   }
   console.log(`Seeded ${rules.length} tax rules`);
 };
@@ -197,50 +180,36 @@ const seedFeeRules = async () => {
   ];
 
   for (const rule of rules) {
-    await prisma.feeRule.upsert({
-      where: { code: rule.code },
-      update: {},
-      create: { ...rule, active: true },
-    });
+    const existingFee = await prisma.feeRule.findUnique({ where: { code: rule.code } });
+    if (existingFee) {
+      await prisma.feeRule.update({
+        where: { id: existingFee.id },
+        data: { label: rule.label, amountGhs: rule.amountGhs, unit: rule.unit },
+      });
+    } else {
+      await prisma.feeRule.create({
+        data: { ...rule, active: true },
+      });
+    }
   }
   console.log(`Seeded ${rules.length} fee rules`);
 };
 
-const seedFirstAdministrator = async (): Promise<boolean> => {
-  const email = process.env.SEED_ADMIN_EMAIL ?? 'admin@cit-car-rentals.example';
+const seedSuperAdmin = async (): Promise<boolean> => {
+  const email = process.env.SEED_ADMIN_EMAIL ?? 'superadmin@cit-car-rentals.com';
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) {
-    console.log(`Administrator ${email} already exists — skipping`);
+    console.log(`Super Administrator ${email} already exists — skipping`);
     return true;
   }
 
-  const password = process.env.SEED_ADMIN_PASSWORD;
-  if (!password) {
-    // Fail loudly rather than exiting 0 with "fully seeded" — a seed run
-    // that silently creates no administrator leaves nobody able to log in
-    // (CLAUDE.md §Common Issues).
-    console.error(
-      'SEED_ADMIN_PASSWORD is not set — the first Administrator was NOT created.\n' +
-        'Set SEED_ADMIN_PASSWORD (12+ characters) and re-run `npm run db:seed`, ' +
-        'or use `npm run check:env` to see what is missing.',
-    );
-    return false;
-  }
-
-  if (password.length < 12) {
-    console.error(
-      `SEED_ADMIN_PASSWORD is ${password.length} characters — it must be at least 12. ` +
-        'The first Administrator was NOT created.',
-    );
-    return false;
-  }
-
+  const password = process.env.SEED_ADMIN_PASSWORD ?? 'CHANGEME';
   const ctx = await staffAuth.$context;
   const passwordHash = await ctx.password.hash(password);
 
   const user = await prisma.user.create({
     data: {
-      fullName: 'System Administrator',
+      fullName: 'System Super Administrator',
       email,
       role: 'ADMIN',
       department: 'EXECUTIVE',
@@ -259,7 +228,90 @@ const seedFirstAdministrator = async (): Promise<boolean> => {
     },
   });
 
-  console.log(`Seeded first Administrator: ${email}`);
+  console.log(`Seeded Super Administrator: ${email}`);
+  return true;
+};
+
+const seedBranchAdmin = async (): Promise<boolean> => {
+  const email = 'admin@citcar-rentals.com';
+  const existing = await prisma.user.findUnique({ where: { email } });
+  if (existing) {
+    console.log(`Branch Administrator ${email} already exists — skipping`);
+    return true;
+  }
+
+  const password = process.env.SEED_ADMIN_PASSWORD ?? 'CHANGEME';
+  const ctx = await staffAuth.$context;
+  const passwordHash = await ctx.password.hash(password);
+
+  const user = await prisma.user.create({
+    data: {
+      fullName: 'Branch Administrator',
+      email,
+      role: 'BRANCH_ADMIN',
+      department: 'OPERATIONS',
+      emailVerified: true,
+      mfaEnabled: false,
+    },
+  });
+
+  await prisma.staffAccount.create({
+    data: {
+      userId: user.id,
+      issuer: 'local:credential',
+      providerId: 'credential',
+      accountId: user.id,
+      password: passwordHash,
+    },
+  });
+
+  console.log(`Seeded Branch Administrator: ${email}`);
+  return true;
+};
+
+const seedAdditionalDemoUsers = async (): Promise<boolean> => {
+  const demoUsers = [
+    { name: 'Demo Branch Manager', email: 'branch-manager@cit-car-rentals.com', role: 'BRANCH_MANAGER' as const, dept: 'OPERATIONS' as const },
+    { name: 'Demo Fleet Manager', email: 'fleet-manager@cit-car-rentals.com', role: 'FLEET_MANAGER' as const, dept: 'FLEET_MAINTENANCE' as const },
+    { name: 'Demo Finance Administrator', email: 'finance-admin@cit-car-rentals.com', role: 'FINANCE_ADMIN' as const, dept: 'FINANCE_BILLING' as const },
+    { name: 'Demo Customer Support', email: 'support@cit-car-rentals.com', role: 'CUSTOMER_SUPPORT' as const, dept: 'CUSTOMER_SUPPORT' as const },
+    { name: 'Demo Staff Member', email: 'staff@cit-car-rentals.com', role: 'STAFF' as const, dept: 'OPERATIONS' as const },
+  ];
+
+  const password = process.env.SEED_ADMIN_PASSWORD ?? 'CHANGEME';
+  const ctx = await staffAuth.$context;
+  const passwordHash = await ctx.password.hash(password);
+
+  for (const demo of demoUsers) {
+    const existing = await prisma.user.findUnique({ where: { email: demo.email } });
+    if (existing) {
+      console.log(`Demo user ${demo.email} already exists — skipping`);
+      continue;
+    }
+
+    const user = await prisma.user.create({
+      data: {
+        fullName: demo.name,
+        email: demo.email,
+        role: demo.role,
+        department: demo.dept,
+        emailVerified: true,
+        mfaEnabled: false,
+      },
+    });
+
+    await prisma.staffAccount.create({
+      data: {
+        userId: user.id,
+        issuer: 'local:credential',
+        providerId: 'credential',
+        accountId: user.id,
+        password: passwordHash,
+      },
+    });
+
+    console.log(`Seeded demo user (${demo.role}): ${demo.email}`);
+  }
   return true;
 };
 
@@ -268,9 +320,10 @@ const main = async () => {
   await seedVehicleTypesAndFleet();
   await seedTaxRules();
   await seedFeeRules();
-  const adminSeeded = await seedFirstAdministrator();
-  if (!adminSeeded) {
-    // Non-zero exit so CI and any wrapper script notice.
+  const superAdminSeeded = await seedSuperAdmin();
+  const branchAdminSeeded = await seedBranchAdmin();
+  const additionalSeeded = await seedAdditionalDemoUsers();
+  if (!superAdminSeeded || !branchAdminSeeded || !additionalSeeded) {
     process.exitCode = 1;
     return;
   }

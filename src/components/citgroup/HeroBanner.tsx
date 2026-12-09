@@ -21,7 +21,7 @@ export const CITGroupHeroBanner = () => (
         src="/assets/images/hero-banners/landing-hero-banner.webp"
         alt="Premium vehicles ready for hire across Ghana"
         fill
-        priority
+        priority="true"
         quality={95}
         sizes="100vw"
         className="object-cover object-center"

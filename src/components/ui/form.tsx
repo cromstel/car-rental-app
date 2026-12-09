@@ -83,8 +83,17 @@ export const FormItem = ({ className, ...props }: HTMLAttributes<HTMLDivElement>
   );
 };
 
-export const FormLabel = ({ className, children, ...props }: ComponentProps<typeof Label>) => {
-  return null;
+export const FormLabel = ({ className, ...props }: ComponentProps<typeof Label>) => {
+  const { error, formItemId } = useFormField();
+  return (
+    <Label
+      data-slot="form-label"
+      data-error={Boolean(error)}
+      className={cn('data-[error=true]:text-destructive', className)}
+      htmlFor={formItemId}
+      {...props}
+    />
+  );
 };
 
 export const FormControl = ({ ...props }: ComponentProps<typeof Slot>) => {

@@ -64,7 +64,7 @@ model CustomerAccount {
   // written as `createLocalAccountIssuer(providerId)` from
   // @better-auth/core/db — never hand-built, so it cannot drift from
   // whatever the library encodes.
-  issuer                String
+  issuer                String    @default("credential")
   providerId            String    // "credential" | "email-otp" | future OAuth providers
   accountId             String
   password              String?
@@ -155,7 +155,7 @@ model StaffAccount {
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   // See the note on CustomerAccount.issuer — same requirement, same
   // failure mode if it is missing.
-  issuer                String
+  issuer                String    @default("credential")
   providerId            String   // "credential" only — staff never use passwordless login
   accountId             String
   password              String?
@@ -222,6 +222,15 @@ model Customer {
   secondaryPhone      String?
   email               String   @unique
   residentialAddress  String
+  // --- Structured address (the form card collects these individually and
+  // `residentialAddress` above keeps the flattened one-line form for
+  // printing/display). Kept as separate columns because every downstream
+  // consumer needs them separately: geofencing and route quoting need the
+  // region/city, dispatch needs the GPS code, and the corporate invoicing
+  // flow needs a country on the billing address.
+  streetAddress       String?
+  postalCode          String?
+  country             String   @default("Ghana")
   city                String?
   region              String?
   ghanaPostGpsCode    String
@@ -331,6 +340,9 @@ model SiteSettings {
   supportEmail     String   @default("support@citcarrentals.com")
   aiModel          String   @default("deepseek/deepseek-r1:free")
   aiProvider       String   @default("openrouter")
+  ceoPhotoUrl      String   @default("/assets/teams/kwame-mensah.webp")
+  ctoPhotoUrl      String   @default("/assets/teams/abena-serwaa.webp")
+  fleetHeadPhotoUrl String   @default("/assets/teams/kofi-boateng.webp")
   updatedAt        DateTime @updatedAt
 }
 
@@ -353,6 +365,16 @@ model CorporateProfile {
   tin                 String
   billingContactName  String?
   billingContactPhone String?
+  // --- Structured billing address (the corporate registration form card
+  // collects these individually). `billingAddress` is the flattened
+  // one-line form used on invoices; the parts are kept so a corporate
+  // invoice can be addressed without re-parsing a string.
+  billingAddress      String?
+  billingStreet       String?
+  billingPostalCode   String?
+  billingCity         String?
+  billingRegion       String?
+  billingCountry      String?
   creditLimitGhs      Decimal  @default(20000)
   paymentTermsDays    Int      @default(5) // business days
   approvalStatus      String   @default("PENDING") // PENDING | APPROVED | REJECTED
@@ -382,9 +404,17 @@ model VerificationRecord {
 
 model Branch {
   id               String   @id @default(cuid())
-  name             String
+  name             String   @unique
   city             String
   address          String
+  // Structured counterpart of `address` above (the flattened one-line
+  // form shown on the branch list). Both are kept: `address` stays the
+  // canonical display string, while these parts are what dispatch and
+  // navigation actually read.
+  streetAddress    String?
+  postalCode       String?
+  region           String?
+  country          String   @default("Ghana")
   ghanaPostGpsCode String
   contactPhone     String?
   operatingHours   String
@@ -966,12 +996,24 @@ model Review {
 
 model User {
   id         String   @id @default(cuid())
-  fullName   String
+  firstName  String   @default("")
+  lastName   String   @default("")
+  fullName   String   // Derived: firstName + ' ' + lastName, for Better Auth compatibility
   role       String   // STAFF | BRANCH_MANAGER | FLEET_MANAGER | FINANCE_ADMIN | ADMIN
   department Department
   branchId   String?
   branch     Branch?  @relation(fields: [branchId], references: [id])
   email      String   @unique
+  phone      String?
+  residentialAddress String?
+  // Structured address parts (the staff account form card collects these
+  // individually). `residentialAddress` above keeps the flattened one-line
+  // form for display.
+  streetAddress    String?
+  postalCode       String?
+  city             String?
+  region           String?
+  country          String   @default("Ghana")
   image      String?
   // --- Account authentication & security (PRD §6.1) ---
   emailVerified       Boolean   @default(true) // internal accounts are provisioned pre-verified by an Administrator

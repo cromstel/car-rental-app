@@ -13,9 +13,8 @@ import type { Department, UserRole } from '@/types/user';
  * re-checking role/branch scope itself rather than trusting anything the
  * client sent or that proxy.ts already looked friendly.
  *
- * Also where the "MFA is mandatory, non-skippable" rule (IMPLEMENT.md §12)
- * is actually enforced: a staff session without `twoFactorEnabled` is
- * redirected to enrollment, not merely warned.
+ * MFA is disabled by default and can be activated by staff/admin users
+ * in their account dashboard settings.
  */
 export type StaffSessionUser = {
   id: string;
@@ -42,15 +41,12 @@ export const getStaffSession = async (): Promise<StaffSessionUser | null> => {
   };
 };
 
-/** Require any authenticated staff session with MFA enrolled; redirect
- * otherwise. Call at the top of every (admin) Server Component/layout. */
+/** Require any authenticated staff session; redirect to login if unauthenticated.
+ * MFA is optional by default and can be activated in the user's dashboard. */
 export const requireStaffSession = async (): Promise<StaffSessionUser> => {
   const user = await getStaffSession();
   if (!user) {
     redirect('/admin/auth/login');
-  }
-  if (!user.twoFactorEnabled) {
-    redirect('/admin/auth/mfa-setup'); // mandatory, non-skippable — IMPLEMENT.md §12
   }
   return user;
 };

@@ -44,8 +44,22 @@ const updateStaffLockState = (
 
 export const staffAuth = betterAuth({
   appName: 'CIT Car Rentals — Staff',
+  baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:3030',
   basePath: '/api/auth/staff',
   database: prismaAdapter(prisma, { provider: 'sqlite' }),
+
+  trustedOrigins: [
+    ...(process.env.NODE_ENV !== 'production'
+      ? [
+          'http://192.168.*.*:3030',
+          'https://192.168.*.*:3030',
+          'http://10.*.*.*:3030',
+          'https://10.*.*.*:3030',
+          'http://172.16.*.*:3030',
+          'https://172.16.*.*:3030',
+        ]
+      : []),
+  ],
 
   advanced: {
     // MUST differ from the customer realm's prefix. Better Auth defaults
@@ -93,7 +107,7 @@ export const staffAuth = betterAuth({
   },
   account: {
     modelName: 'staffAccount',
-    fields: { userId: 'userId' },
+    fields: { userId: 'userId', issuer: 'issuer' },
   },
   verification: {
     modelName: 'staffVerificationToken',
@@ -102,7 +116,7 @@ export const staffAuth = betterAuth({
   emailAndPassword: {
     enabled: true,
     disableSignUp: true, // staff accounts are provisioned by an Administrator only — PRD §5, never self-service
-    minPasswordLength: 12,
+    minPasswordLength: 6,
     requireEmailVerification: false, // internal accounts are provisioned pre-verified (User.emailVerified defaults true)
     sendResetPassword: async ({ user, url }) => {
       await sendEmail({

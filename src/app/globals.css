@@ -173,9 +173,9 @@
 
 @layer components {
   .auth-split {
-    @apply relative flex min-h-screen w-full h-screen overflow-hidden;
+    @apply relative flex w-full h-screen min-h-screen overflow-hidden m-0 p-0;
     background-image:
-      linear-gradient(to bottom, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.35)),
+      linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.4)),
       url('/assets/images/about-banner.webp');
     background-size: cover;
     background-position: center;
@@ -245,7 +245,7 @@
   }
 
   .auth-form-card {
-    @apply w-full max-w-2xl bg-card border-l border-border rounded-none !rounded-none shadow-2xl p-8 sm:p-12 overflow-y-auto flex flex-col;
+    @apply w-full max-w-2xl bg-card border-l border-border rounded-none !rounded-none shadow-2xl p-8 sm:p-12 overflow-y-visible flex flex-col;
     animation: auth-panel-in 500ms ease-out 100ms both;
   }
 

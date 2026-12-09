@@ -7,6 +7,10 @@ const main = async () => {
   const password = process.env.SEED_ADMIN_PASSWORD ?? '3P!2vs5eqZ%oYY5zP4';
 
   const user = await prisma.user.findUnique({ where: { email } });
+  if (!user) {
+    console.error('User not found:', email);
+    return;
+  }
   await prisma.staffAccount.deleteMany({ where: { userId: user.id } });
 
   const ctx = await staffAuth.$context;
@@ -15,7 +19,7 @@ const main = async () => {
   await prisma.staffAccount.create({
     data: {
       userId: user.id,
-      issuer: 'default',
+      issuer: 'local:credential',
       providerId: 'credential',
       accountId: user.id,
       password: passwordHash,
@@ -26,9 +30,9 @@ const main = async () => {
     const res = await staffAuth.api.signInEmail({
       body: { email, password },
     });
-    console.log('SignIn with issuer "default" result:', res);
+    console.log('SignIn with issuer "local:credential" result:', res);
   } catch (err) {
-    console.error('SignIn with issuer "default" error:', err);
+    console.error('SignIn with issuer "local:credential" error:', err);
   }
 
   await prisma.$disconnect();

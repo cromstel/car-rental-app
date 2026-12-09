@@ -189,10 +189,16 @@ describe('resolveTurnaroundMinutes', () => {
 
   it('falls back to the default of 0 for an invalid value', () => {
     // A malformed config must not take the booking endpoint down; the safe
-    // fallback is the documented default.
-    expect(resolveTurnaroundMinutes({ [TURNAROUND_MINUTES_ENV_VAR]: 'soon' })).toBe(0);
-    expect(resolveTurnaroundMinutes({ [TURNAROUND_MINUTES_ENV_VAR]: '-30' })).toBe(0);
-    expect(resolveTurnaroundMinutes({ [TURNAROUND_MINUTES_ENV_VAR]: '1.5' })).toBe(0);
+    // fallback is the documented default. Suppress process warnings during these calls.
+    const originalEmitWarning = process.emitWarning;
+    process.emitWarning = () => {};
+    try {
+      expect(resolveTurnaroundMinutes({ [TURNAROUND_MINUTES_ENV_VAR]: 'soon' })).toBe(0);
+      expect(resolveTurnaroundMinutes({ [TURNAROUND_MINUTES_ENV_VAR]: '-30' })).toBe(0);
+      expect(resolveTurnaroundMinutes({ [TURNAROUND_MINUTES_ENV_VAR]: '1.5' })).toBe(0);
+    } finally {
+      process.emitWarning = originalEmitWarning;
+    }
   });
 });
 

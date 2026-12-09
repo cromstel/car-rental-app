@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  addressSchema,
   dateOfBirthSchema,
   ghanaPhoneSchema,
   ghanaPostGpsCodeSchema,
@@ -38,8 +39,12 @@ const baseRegistrationFields = z.object({
   email: z.string().email('Enter a valid email address'),
   emailConfirm: z.string().email('Confirm your email address'),
   residentialAddress: z.string().min(5, 'Enter your residential address'),
-  city: z.string().optional(),
-  region: z.string().optional(),
+  // Structured address parts — the form card collects these individually
+  // (Street Name, Postal/GPS Code, Region, City, Country) and the server
+  // flattens them into `residentialAddress` above, which stays the
+  // canonical one-line form. Spread from the shared `addressSchema` so
+  // this form and the staff/branch/corporate forms cannot drift.
+  ...addressSchema.shape,
   ghanaPostGpsCode: ghanaPostGpsCodeSchema,
   idType: idTypeSchema,
   idNumber: z.string().min(4, 'Enter your ID number'),
@@ -93,6 +98,15 @@ export const corporateRegistrationFields = baseRegistrationFields.extend({
   tin: z.string().min(6, "Enter the company's GRA Tax Identification Number"),
   billingContactName: z.string().min(2, 'Enter a billing contact name'),
   billingContactPhone: ghanaPhoneSchema,
+  // Structured billing address — the invoice has to be deliverable to a
+  // physical location, so this is a separate set of parts from the
+  // driver's residential address above. Same shared shape, prefixed
+  // with `billing` so one form card can render both.
+  billingStreet: z.string().min(2, 'Enter the billing street name').optional().or(z.literal('')),
+  billingPostalCode: z.string().optional().or(z.literal('')),
+  billingRegion: z.string().min(2, 'Enter the billing region or state').optional().or(z.literal('')),
+  billingCity: z.string().min(2, 'Enter the billing city').optional().or(z.literal('')),
+  billingCountry: z.string().min(2, 'Select a billing country').optional().or(z.literal('')),
 });
 export const corporateRegistrationSchema = corporateRegistrationFields.refine(
   licenseNotExpired,

@@ -19,14 +19,16 @@ const LANGUAGE_CODES: Record<string, string> = {
   en: 'EN',
   fr: 'FR',
   es: 'ES',
-  ar: 'AR',
+  sv: 'SV',
+  da: 'DA',
 };
 
 const LANGUAGE_OPTIONS = [
   { code: 'en', label: 'English (UK / Global)' },
   { code: 'fr', label: 'Français (West Africa)' },
   { code: 'es', label: 'Español' },
-  { code: 'ar', label: 'العربية' },
+  { code: 'sv', label: 'Svenska' },
+  { code: 'da', label: 'Dansk' },
 ];
 
 const FLEET_ITEMS = [

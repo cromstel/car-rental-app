@@ -506,7 +506,7 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
     requirement: 'dev-only',
     description:
       'Email for the first Administrator created by scripts/seed.ts. Defaults in code, so it is optional — but set it deliberately rather than inheriting an example address.',
-    devDefault: 'admin@cit-car-rentals.example',
+    devDefault: 'superadmin@cit-car-rentals.com',
   },
   {
     name: 'SEED_ADMIN_PASSWORD',

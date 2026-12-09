@@ -5,7 +5,6 @@ import { redirect } from 'next/navigation';
 import { MfaEnrollmentForm } from '@/components/auth/MfaEnrollmentForm';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 import { StepIndicator } from '@/components/auth/StepIndicator';
-import { LogoIcon } from '@/components/ui/LogoIcon';
 
 export const metadata: Metadata = { title: 'Set up multi-factor authentication' };
 
@@ -25,7 +24,6 @@ const MfaSetupPage = async () => {
   return (
     <AuthLayout noBrandPanel>
       <div className="text-center mb-8">
-        <LogoIcon size={56} className="mx-auto mb-6" />
         <h1 className="font-display mb-3 text-2xl font-semibold text-foreground">
           Set up multi-factor authentication
         </h1>
