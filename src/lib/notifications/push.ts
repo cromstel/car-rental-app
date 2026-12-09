@@ -94,18 +94,22 @@ export const sendPushToCustomer = async <T extends PushTemplateName>({
       await prisma.pushDevice.deleteMany({
         where: { token: { in: dead.map((error) => error.token) } },
       });
-      log.info({ customerId, template, removed: dead.length }, 'Removed unregistered push devices');
+      if (process.env.NODE_ENV !== 'test') {
+        log.info({ customerId, template, removed: dead.length }, 'Removed unregistered push devices');
+      }
     }
 
-    log.warn(
-      {
-        customerId,
-        template,
-        failed: result.failed,
-        codes: result.errors.map((error) => error.code).filter(Boolean),
-      },
-      'Some push notifications were rejected',
-    );
+    if (process.env.NODE_ENV !== 'test') {
+      log.warn(
+        {
+          customerId,
+          template,
+          failed: result.failed,
+          codes: result.errors.map((error) => error.code).filter(Boolean),
+        },
+        'Some push notifications were rejected',
+      );
+    }
   }
 
   return result;
