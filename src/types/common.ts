@@ -72,3 +72,68 @@ export const paginationQuerySchema = z.object({
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
 });
 export type PaginationQuery = z.infer<typeof paginationQuerySchema>;
+
+/**
+ * Structured address — PRD §6.1 / the address form card.
+ *
+ * One shared shape for every address the app collects (customer
+ * residential, staff profile, corporate billing, branch premises), so the
+ * field set, the labels, the icons and the server-side validation cannot
+ * drift apart between forms. Each part is optional individually because
+ * the completeness requirements differ per realm (a staff profile address
+ * is optional; a customer residential address is not), but every form
+ * using this shape renders the same five parts.
+ *
+ * `ghanaPostGpsCode` is the Ghana-specific postal/GPS code and keeps the
+ * PRD §4 format rule; `postalCode` is the generic fallback for
+ * non-Ghanaian addresses.
+ */
+export const addressSchema = z.object({
+  /** Street name, house/building number, landmark — the "Street Name" row. */
+  streetAddress: z.string().min(2, 'Enter the street name').optional().or(z.literal('')),
+  /** Postal / GPS code — Ghana Post GPS code for Ghanaian addresses. */
+  postalCode: z.string().optional().or(z.literal('')),
+  /** Region / State. */
+  region: z.string().min(2, 'Enter the region or state').optional().or(z.literal('')),
+  /** City / town. */
+  city: z.string().min(2, 'Enter the city').optional().or(z.literal('')),
+  /** Country. */
+  country: z.string().min(2, 'Select a country').optional().or(z.literal('')),
+});
+export type AddressInput = z.infer<typeof addressSchema>;
+
+/**
+ * The Ghana Post GPS code, validated separately from the generic
+ * `postalCode` because PRD §4 mandates its exact format — but only when
+ * the address is actually in Ghana (a non-Ghanaian address has no Ghana
+ * Post GPS code, and forcing one there would be wrong).
+ */
+export const ghanaPostGpsCodeForCountry = (country?: string) =>
+  country?.trim().toLowerCase() === 'ghana'
+    ? ghanaPostGpsCodeSchema
+    : z.string().optional().or(z.literal(''));
+
+/**
+ * Flatten a structured address into the one-line form the DB columns and
+ * the print/display surfaces use. Empty parts are dropped rather than
+ * leaving stray separators behind, and the order is the postal
+ * convention: street, then city, then region, then postal code, then
+ * country.
+ */
+export const formatAddress = (address: {
+  streetAddress?: string | null;
+  city?: string | null;
+  region?: string | null;
+  postalCode?: string | null;
+  country?: string | null;
+}): string =>
+  [
+    address.streetAddress,
+    address.city,
+    address.region,
+    address.postalCode,
+    address.country,
+  ]
+    .map((part) => part?.trim())
+    .filter((part): part is string => Boolean(part))
+    .join(', ');

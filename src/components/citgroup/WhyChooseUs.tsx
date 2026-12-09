@@ -69,7 +69,6 @@ export const WhyChooseUs = () => (
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="w-full h-full object-cover object-center transform transition-transform duration-700 group-hover:scale-105"
-              priority
             />
             {/* Multi-directional gradient vignette & edge shading overlay */}
             <div className="absolute inset-0 bg-gradient-to-t from-[#071D42]/80 via-transparent to-[#071D42]/30 pointer-events-none" />
@@ -183,7 +182,7 @@ export const WhyChooseUs = () => (
             src="/assets/citgroup/citgroup-customer-service.png"
             alt="Customer service representative"
             fill
-            sizes="100vw"
+            sizes="(min-width: 640px) calc(100vw - 3rem), calc(100vw - 2rem)"
             className="w-full h-full object-cover object-center"
             loading="lazy"
           />

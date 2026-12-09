@@ -43,6 +43,7 @@ const updateCustomerLockState = (
  */
 export const customerAuth = betterAuth({
   appName: 'CIT Car Rentals',
+  baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:3030',
   basePath: '/api/auth/customer',
   database: prismaAdapter(prisma, { provider: 'sqlite' }),
 
@@ -54,7 +55,17 @@ export const customerAuth = betterAuth({
   trustedOrigins: [
     'citcarrentals://',
     ...(process.env.NODE_ENV !== 'production'
-      ? ['exp://', 'exp://**', 'exp://192.168.*.*:*/**']
+      ? [
+          'exp://',
+          'exp://**',
+          'exp://192.168.*.*:*/**',
+          'http://192.168.*.*:3030',
+          'https://192.168.*.*:3030',
+          'http://10.*.*.*:3030',
+          'https://10.*.*.*:3030',
+          'http://172.16.*.*:3030',
+          'https://172.16.*.*:3030',
+        ]
       : []),
   ],
 
@@ -93,22 +104,6 @@ export const customerAuth = betterAuth({
       verificationStatus: { type: 'string', input: false },
       firstName: { type: 'string', input: true },
       lastName: { type: 'string', input: true },
-      // `input: true` below is load-bearing, not decorative: Customer has
-      // eight NOT NULL columns with no schema default (dateOfBirth, phone,
-      // residentialAddress, ghanaPostGpsCode, idType, idNumber,
-      // licenseNumber, licenseExpiry). Better Auth's Prisma adapter calls
-      // `customer.create()` with exactly the fields it knows about — core
-      // fields plus any `additionalFields` — so leaving these at the
-      // default `input: false` meant every `signUpEmail` call failed with
-      // Prisma's "Argument `dateOfBirth` is missing" (wrapped by Better
-      // Auth into a generic 422 FAILED_TO_CREATE_USER), and registration
-      // had never actually succeeded end to end. `input: true` extends
-      // Better Auth's own sign-up body schema to accept these fields, and
-      // app/api/customers/register/route.ts passes them straight through
-      // in the `signUpEmail` call rather than in the follow-up `.update()`
-      // — which still exists for the optional fields (gender, nationality,
-      // emergency contact, etc.) and the CorporateProfile nested create,
-      // neither of which blocks the initial row from being created.
       dateOfBirth: { type: 'date', input: true },
       phone: { type: 'string', input: true },
       residentialAddress: { type: 'string', input: true },
@@ -125,7 +120,7 @@ export const customerAuth = betterAuth({
   },
   account: {
     modelName: 'customerAccount',
-    fields: { userId: 'customerId' },
+    fields: { userId: 'customerId', issuer: 'issuer' },
   },
   verification: {
     modelName: 'customerVerificationToken',

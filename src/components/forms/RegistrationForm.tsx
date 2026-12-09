@@ -25,6 +25,8 @@ import {
 } from 'lucide-react';
 
 import { CloudflareTurnstile } from '@/components/auth/CloudflareTurnstile';
+import { PasswordStrengthMeter } from '@/components/auth/PasswordStrengthMeter';
+import { AddressFields } from '@/components/forms/AddressFields';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -62,8 +64,11 @@ const sharedFieldDefaults = {
   email: '',
   emailConfirm: '',
   residentialAddress: '',
+  streetAddress: '',
+  postalCode: '',
   city: '',
   region: '',
+  country: 'Ghana',
   ghanaPostGpsCode: '',
   idNumber: '',
   licenseNumber: '',
@@ -124,7 +129,15 @@ export const RegistrationForm = () => {
         fieldsToValidate.push('companyName', 'tin', 'billingContactName', 'billingContactPhone');
       }
     } else if (currentStep === 2) {
-      fieldsToValidate = ['email', 'emailConfirm', 'residentialAddress', 'ghanaPostGpsCode'];
+      fieldsToValidate = [
+        'email',
+        'emailConfirm',
+        'streetAddress',
+        'city',
+        'region',
+        'country',
+        'ghanaPostGpsCode',
+      ];
     } else if (currentStep === 3) {
       fieldsToValidate = ['idType', 'idNumber', 'licenseNumber', 'licenseExpiry'];
     } else if (currentStep === 4) {
@@ -469,48 +482,21 @@ export const RegistrationForm = () => {
                     </FormItem>
                   )}
                 />
-                <FormField
-                  control={tabSharedForm.control}
-                  name="residentialAddress"
-                  render={({ field }) => (
-                    <FormItem className="sm:col-span-2 relative">
-                      <FormLabel>Residential Address</FormLabel>
-                      <div className="relative flex items-center">
-                        <MapPin className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
-                        <FormControl>
-                          <Input
-                            placeholder="Residential Address *"
-                            className="pl-10 h-11"
-                            autoComplete="street-address"
-                            {...field}
-                          />
-                        </FormControl>
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={tabSharedForm.control}
-                  name="ghanaPostGpsCode"
-                  render={({ field }) => (
-                    <FormItem className="sm:col-span-2 relative">
-                      <FormLabel>Ghana Post GPS Code</FormLabel>
-                      <div className="relative flex items-center">
-                        <Navigation className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
-                        <FormControl>
-                          <Input
-                            placeholder="Ghana Post GPS Code (e.g. GA-183-9092) *"
-                            className="pl-10 h-11"
-                            autoComplete="off"
-                            {...field}
-                          />
-                        </FormControl>
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                {/* Structured address card — Street Name, Postal/GPS Code,
+                    Region, City, Country. The server flattens these into
+                    the Customer's `residentialAddress` column. */}
+                <div className="sm:col-span-2 space-y-3">
+                  <div className="flex items-center gap-2 border-b border-border/60 pb-2">
+                    <MapPin className="w-4 h-4 text-primary" />
+                    <h3 className="font-display font-semibold text-sm text-foreground uppercase tracking-wider">
+                      Residential Address
+                    </h3>
+                  </div>
+                  <AddressFields
+                    control={tabSharedForm.control}
+                    ghanaPostGpsCodeName={'ghanaPostGpsCode' as never}
+                  />
+                </div>
               </div>
             </div>
           )}
@@ -726,7 +712,7 @@ export const RegistrationForm = () => {
                   control={tabSharedForm.control}
                   name="password"
                   render={({ field }) => (
-                    <FormItem className="relative">
+                    <FormItem className="relative sm:col-span-2">
                       <FormLabel>Password</FormLabel>
                       <div className="relative flex items-center">
                         <Lock className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
@@ -740,6 +726,7 @@ export const RegistrationForm = () => {
                           />
                         </FormControl>
                       </div>
+                      <PasswordStrengthMeter password={field.value} />
                       <FormMessage />
                     </FormItem>
                   )}

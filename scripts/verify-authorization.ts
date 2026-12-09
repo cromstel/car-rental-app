@@ -357,6 +357,7 @@ const main = async () => {
       await prisma.staffAccount.create({
         data: {
           userId: staffUser.id,
+          issuer: 'local:credential',
           providerId: 'credential',
           accountId: staffUser.id,
           password: hashedPassword,

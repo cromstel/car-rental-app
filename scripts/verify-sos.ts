@@ -44,13 +44,15 @@ const main = async () => {
   const customer = await prisma.customer.create({
     data: {
       id: `${PREFIX}-cust`,
+      firstName: 'Verify',
+      lastName: 'SOS',
       fullName: 'Verify SOS',
       dateOfBirth: new Date('1990-01-01'),
       phone: '+233200000001',
       email: `${PREFIX}@example.test`,
       residentialAddress: '1 Test Road, Accra',
       ghanaPostGpsCode: 'GA-000-0001',
-      idType: 'Ghana Card',
+      idType: 'GHANA_CARD',
       idNumber: 'GHA-SOS',
       licenseNumber: 'DL-SOS',
       licenseExpiry: new Date('2030-01-01'),

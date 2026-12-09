@@ -42,8 +42,12 @@ vi.mock('next/navigation', () => ({
 vi.mock('next/image', () => ({
   __esModule: true,
   default: (props: Record<string, unknown>) => {
+    const newProps = { ...props };
+    if (typeof newProps.priority === 'boolean') {
+      newProps.priority = newProps.priority ? 'true' : undefined;
+    }
     // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- test stub
-    return <img {...props} />;
+    return <img {...newProps} />;
   },
 }));
 
@@ -134,6 +138,37 @@ describe('WCAG 2.1 AA — axe-core on real components', () => {
     // React 19 requires this flag before `act()` may be used.
     (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
       true;
+
+    // Mock HTMLCanvasElement.prototype.getContext to prevent "Not implemented: HTMLCanvasElement's getContext() method"
+    if (typeof HTMLCanvasElement !== 'undefined' && !HTMLCanvasElement.prototype.getContext) {
+      HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
+        fillRect: vi.fn(),
+        clearRect: vi.fn(),
+        getImageData: vi.fn().mockReturnValue({ data: new Array(4) }),
+        putImageData: vi.fn(),
+        createImageData: vi.fn().mockReturnValue({ data: [] }),
+        setTransform: vi.fn(),
+        drawImage: vi.fn(),
+        save: vi.fn(),
+        fillText: vi.fn(),
+        restore: vi.fn(),
+        beginPath: vi.fn(),
+        moveTo: vi.fn(),
+        lineTo: vi.fn(),
+        closePath: vi.fn(),
+        stroke: vi.fn(),
+        translate: vi.fn(),
+        scale: vi.fn(),
+        rotate: vi.fn(),
+        arc: vi.fn(),
+        fill: vi.fn(),
+        measureText: vi.fn().mockReturnValue({ width: 0 }),
+        transform: vi.fn(),
+        rect: vi.fn(),
+        clip: vi.fn(),
+      });
+    }
+
     // jsdom does not expose a working localStorage (Node's own experimental
     // global shadows it and needs --localstorage-file); Header reads it during
     // initial state. Install a minimal in-memory store. Defining the property

@@ -1,5 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import type { CreateStaffUserInput } from '@/types/user';
+
+/**
+ * The create-staff payload is defined ONCE, in src/types/user.ts, as a Zod
+ * schema shared by the form (client validation), the API route (server
+ * validation) and this hook (transport). This file used to redeclare its
+ * own `CreateStaffUserInput` interface with a `fullName` field the API
+ * never accepts — the form sends `firstName`/`lastName` — so the two
+ * definitions drifted and `mutateAsync(values)` stopped type-checking.
+ */
+export type { CreateStaffUserInput };
+
 export interface StaffUser {
   id: string;
   fullName: string;
@@ -11,14 +23,6 @@ export interface StaffUser {
   mfaEnabled: boolean;
   active: boolean;
   createdAt: string;
-}
-
-export interface CreateStaffUserInput {
-  fullName: string;
-  email: string;
-  role: string;
-  department: string;
-  branchId?: string;
 }
 
 export function useStaffUsers() {

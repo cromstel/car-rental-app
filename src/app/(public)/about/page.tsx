@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Shield, Car, HeartHandshake, MapPin, Award, Cpu, Clock, CheckCircle2 } from 'lucide-react';
+import Image from 'next/image';
+import { Shield, Car, MapPin, Cpu, CheckCircle2 } from 'lucide-react';
 import { HeroSection } from '@/components/ui/HeroSection';
+import { prisma } from '@/lib/db/prisma';
 
 export const metadata: Metadata = {
   title: 'About Us | CIT Car Rental Service',
@@ -65,24 +64,6 @@ const MILESTONES = [
   },
 ];
 
-const LEADERSHIP = [
-  {
-    name: 'Kwame Mensah',
-    role: 'Chief Executive Officer',
-    bio: 'Over 15 years of executive experience in West African logistics, fleet operations, and infrastructure mobility.',
-  },
-  {
-    name: 'Dr. Abena Serwaa',
-    role: 'Chief Technology Officer',
-    bio: 'Former senior software architect specializing in secure real-time telemetry systems, Next.js architecture, and cloud resilience.',
-  },
-  {
-    name: 'Kofi Boateng',
-    role: 'Head of Fleet & Safety Operations',
-    bio: 'Expert in automotive safety compliance, geofence boundary monitoring, and multi-vendor GPS failover protocols.',
-  },
-];
-
 const BRANCH_LOCATIONS = [
   {
     city: 'Accra — Kotoka International Airport',
@@ -104,276 +85,252 @@ const BRANCH_LOCATIONS = [
   },
 ];
 
-export const AboutPage = () => (
-  <main className="flex flex-col min-h-screen">
-    <HeroSection
-      backgroundImage="/assets/images/hero-banner.webp"
-      backgroundAlt="CIT Car Rentals fleet in Ghana"
-      badge="Ghana's Premier Mobility Platform"
-      title="Driving Excellence & Trust Across West Africa"
-      description="CIT Car Rentals combines state-of-the-art vehicle fleet management, dual-vendor GPS tracking, rigorous Smile ID KYC verification, and transparent GHS pricing to serve individuals, branches, and corporate clients nationwide."
-      overlayOpacity={0.15}
-    />
+const AboutPage = async () => {
+  const settings = await prisma.siteSettings.findUnique({
+    where: { id: 'default' },
+  }).catch(() => null);
 
-    {/* Stats Bar */}
-    <section className="bg-ink text-cloud border-y border-border/40 py-12">
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {STATS.map((stat) => {
-            const IconComponent = stat.icon;
-            return (
-              <div
-                key={stat.label}
-                className="flex items-start gap-4 p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm"
-              >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gold text-ink font-bold shadow-md">
-                  {IconComponent && <IconComponent className="h-6 w-6" />}
+  const leadership = [
+    {
+      name: 'Kwame Mensah',
+      role: 'Chief Executive Officer',
+      bio: 'Over 15 years of executive experience in West African logistics, fleet operations, and infrastructure mobility.',
+      photo: settings?.ceoPhotoUrl ?? '/assets/teams/kwame-mensah.webp',
+    },
+    {
+      name: 'Dr. Abena Serwaa',
+      role: 'Chief Technology Officer',
+      bio: 'Former senior software architect specializing in secure real-time telemetry systems, Next.js architecture, and cloud resilience.',
+      photo: settings?.ctoPhotoUrl ?? '/assets/teams/abena-serwaa.webp',
+    },
+    {
+      name: 'Kofi Boateng',
+      role: 'Head of Fleet & Safety Operations',
+      bio: 'Expert in automotive safety compliance, geofence boundary monitoring, and multi-vendor GPS failover protocols.',
+      photo: settings?.fleetHeadPhotoUrl ?? '/assets/teams/kofi-boateng.webp',
+    },
+  ];
+
+  return (
+    <main className="flex flex-col min-h-screen">
+      <HeroSection
+        backgroundImage="/assets/images/hero-banner.webp"
+        backgroundAlt="CIT Car Rentals fleet in Ghana"
+        badge="Ghana's Premier Mobility Platform"
+        title="Driving Excellence & Trust Across West Africa"
+        description="CIT Car Rentals combines state-of-the-art vehicle fleet management, dual-vendor GPS tracking, rigorous Smile ID KYC verification, and transparent GHS pricing to serve individuals, branches, and corporate clients nationwide."
+        overlayOpacity={0.15}
+      />
+
+      {/* Stats Bar */}
+      <section className="bg-ink text-cloud border-y border-border/40 py-12">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {STATS.map((stat, idx) => {
+              const IconComponent = stat.icon;
+              return (
+                <div
+                  key={stat.label}
+                  className="flex items-start gap-4 p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md group hover:bg-white/10 hover:border-gold/50 hover:-translate-y-1.5 transition-all duration-500 shadow-lg relative overflow-hidden"
+                  style={{ transitionDelay: `${idx * 100}ms` }}
+                >
+                  <div className="absolute top-0 right-0 w-24 h-24 bg-gold/5 rounded-bl-full group-hover:bg-gold/15 transition-colors pointer-events-none" />
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gold text-ink font-bold shadow-md group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
+                    {IconComponent && <IconComponent className="h-6 w-6" />}
+                  </div>
+                  <div className="relative z-10">
+                    <p className="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight group-hover:text-gold transition-colors duration-300">
+                      {stat.value}
+                    </p>
+                    <p className="text-sm font-semibold text-gold mt-0.5">{stat.label}</p>
+                    <p className="text-xs text-gray-300 mt-1">{stat.desc}</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight">
-                    {stat.value}
-                  </p>
-                  <p className="text-sm font-semibold text-gold mt-0.5">{stat.label}</p>
-                  <p className="text-xs text-gray-300 mt-1">{stat.desc}</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-
-    {/* Content Section */}
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-20 px-4 sm:px-6 lg:px-8 py-20">
-      {/* Mission & Vision */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <Card className="border-border/60 shadow-lg p-8 bg-gradient-to-br from-card to-muted/20 rounded-3xl relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-gold/10 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform" />
-          <div className="flex items-center gap-3 mb-4">
-            <div className="p-3 rounded-2xl bg-gold/15 text-gold">
-              <Award className="w-6 h-6" />
-            </div>
-            <h2 className="font-display text-2xl font-bold text-foreground">Our Mission</h2>
-          </div>
-          <p className="text-muted-foreground leading-relaxed text-base">
-            To provide frictionless, safe, and fully transparent car rental and corporate fleet
-            solutions across Ghana, empowering travelers and businesses with dependable vehicles,
-            absolute peace of mind, and unwavering support.
-          </p>
-        </Card>
-
-        <Card className="border-border/60 shadow-lg p-8 bg-gradient-to-br from-card to-muted/20 rounded-3xl relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform" />
-          <div className="flex items-center gap-3 mb-4">
-            <div className="p-3 rounded-2xl bg-primary/15 text-primary">
-              <Cpu className="w-6 h-6" />
-            </div>
-            <h2 className="font-display text-2xl font-bold text-foreground">Our Vision</h2>
-          </div>
-          <p className="text-muted-foreground leading-relaxed text-base">
-            To be West Africa&apos;s leading technology-driven mobility platform, setting the
-            benchmark for vehicle safety, automated telemetry, customer loyalty rewards, and
-            absolute operational transparency.
-          </p>
-        </Card>
-      </div>
-
-      {/* Core Pillars */}
-      <section className="space-y-10">
-        <div className="text-center max-w-2xl mx-auto space-y-3">
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground">
-            Core Pillars of Our Service
-          </h2>
-          <p className="text-muted-foreground text-sm sm:text-base">
-            Engineered from the ground up for safety, compliance, and effortless customer
-            experience.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="bg-card border border-border/60 rounded-3xl p-8 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
-            <div>
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gold/10 text-gold mb-6 shadow-sm">
-                <Shield className="h-7 w-7" />
-              </div>
-              <h3 className="font-display text-xl font-bold mb-3 text-foreground">
-                Verified Security & KYC
-              </h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Every customer completes rigorous identity checks via Smile ID (Ghana Card,
-                Passport, and liveness biometrics) before booking. Vehicles feature dual Cartrack
-                and Tramigo GPS monitoring.
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t border-border/40 flex items-center gap-2 text-xs font-semibold text-emerald-600">
-              <CheckCircle2 className="w-4 h-4" /> 100% Verified Customer Base
-            </div>
-          </div>
-
-          <div className="bg-card border border-border/60 rounded-3xl p-8 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
-            <div>
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gold/10 text-gold mb-6 shadow-sm">
-                <Car className="h-7 w-7" />
-              </div>
-              <h3 className="font-display text-xl font-bold mb-3 text-foreground">
-                Pristine Fleet & Maintenance
-              </h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                From economical urban salon cars to luxurious 4x4 SUVs and executive passenger vans,
-                our entire fleet undergoes rigid multi-point safety inspections and dynamic photo
-                logging per trip.
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t border-border/40 flex items-center gap-2 text-xs font-semibold text-emerald-600">
-              <CheckCircle2 className="w-4 h-4" /> Scheduled Multi-Point Inspections
-            </div>
-          </div>
-
-          <div className="bg-card border border-border/60 rounded-3xl p-8 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
-            <div>
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gold/10 text-gold mb-6 shadow-sm">
-                <HeartHandshake className="h-7 w-7" />
-              </div>
-              <h3 className="font-display text-xl font-bold mb-3 text-foreground">
-                Transparent GHS Pricing
-              </h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Zero hidden counter fees. Enjoy clear GHS breakdowns covering daily base rates,
-                optional insurance tiers, loyalty point discounts, and flexible corporate invoice
-                credit terms.
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t border-border/40 flex items-center gap-2 text-xs font-semibold text-emerald-600">
-              <CheckCircle2 className="w-4 h-4" /> Upfront Breakdown & Paystack Security
-            </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Company Milestones / Timeline */}
-      <section className="space-y-10">
-        <div className="text-center max-w-2xl mx-auto space-y-3">
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground">
-            Our Journey & Growth
-          </h2>
-          <p className="text-muted-foreground text-sm sm:text-base">
-            Milestones that mark our dedication to innovation in African mobility.
-          </p>
+      {/* Main Content Sections */}
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-20 space-y-24">
+        {/* Mission & Vision */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          <div className="space-y-6">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gold/10 text-gold text-xs font-semibold uppercase tracking-wider border border-gold/20 shadow-sm animate-pulse">
+              Our Vision & Mission
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground">
+              Modernizing Mobility & Fleet Management in Africa
+            </h2>
+            <p className="text-muted-foreground leading-relaxed">
+              Founded to eliminate the friction and uncertainty of traditional car rentals, CIT Car
+              Rentals integrates instant verification, transparent GHS rate calculations, and live GPS
+              telemetry into a seamless web and mobile experience.
+            </p>
+            <div className="space-y-3">
+              <div className="flex items-start gap-3 p-3 rounded-xl bg-card/60 border border-border/40 hover:border-gold/30 transition-colors">
+                <CheckCircle2 className="w-5 h-5 text-gold shrink-0 mt-0.5" />
+                <p className="text-sm text-foreground">
+                  <strong>Zero Hidden Fees:</strong> Every levy (VAT, NHIL, GETFund) and deposit is transparently itemized upfront.
+                </p>
+              </div>
+              <div className="flex items-start gap-3 p-3 rounded-xl bg-card/60 border border-border/40 hover:border-gold/30 transition-colors">
+                <CheckCircle2 className="w-5 h-5 text-gold shrink-0 mt-0.5" />
+                <p className="text-sm text-foreground">
+                  <strong>Enterprise Fleet Safety:</strong> Real-time Cartrack and Tramigo GPS failover with automated geofence breach alerts.
+                </p>
+              </div>
+              <div className="flex items-start gap-3 p-3 rounded-xl bg-card/60 border border-border/40 hover:border-gold/30 transition-colors">
+                <CheckCircle2 className="w-5 h-5 text-gold shrink-0 mt-0.5" />
+                <p className="text-sm text-foreground">
+                  <strong>Seamless Corporate Accounts:</strong> Flexible credit limits, approval workflows, and corporate invoicing.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="relative h-[420px] overflow-hidden group">
+            <Image
+              src="/assets/citgroup/03-premium-suv.png"
+              alt="CIT Car Rentals Premium SUV Fleet"
+              fill
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
+            />
+            {/* Pulsing Hazard Lights Effect Overlay */}
+            <div className="absolute top-1/2 left-[28%] w-3 h-3 bg-amber-400 rounded-full shadow-[0_0_12px_4px_rgba(251,191,36,0.9)] animate-ping pointer-events-none" />
+            <div className="absolute top-1/2 right-[28%] w-3 h-3 bg-amber-400 rounded-full shadow-[0_0_12px_4px_rgba(251,191,36,0.9)] animate-ping pointer-events-none" style={{ animationDelay: '200ms' }} />
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {MILESTONES.map((m) => (
-            <div
-              key={m.year}
-              className="bg-card border border-border/60 rounded-3xl p-6 shadow-sm relative overflow-hidden flex flex-col justify-between"
-            >
-              <div>
-                <span className="inline-block px-3 py-1 rounded-full bg-gold/15 text-gold font-bold text-xs mb-4">
+        {/* Milestones Timeline */}
+        <section className="space-y-12">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gold/10 text-gold text-xs font-semibold uppercase tracking-wider border border-gold/20 shadow-sm">
+              Our Growth Journey
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground">
+              Key Milestones
+            </h2>
+            <p className="text-muted-foreground text-sm sm:text-base">
+              From our inception in Accra to becoming Ghana’s trusted multi-hub mobility platform.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {MILESTONES.map((m, idx) => (
+              <div
+                key={m.year}
+                className="bg-card border border-border/60 rounded-3xl p-6 shadow-md space-y-4 relative overflow-hidden group hover:border-gold/60 hover:-translate-y-2 hover:shadow-xl transition-all duration-500"
+              >
+                <div className="absolute -top-10 -right-10 w-28 h-28 bg-gold/10 rounded-full blur-xl group-hover:bg-gold/20 group-hover:scale-125 transition-all duration-500 pointer-events-none" />
+                <div className="absolute top-4 right-4 font-mono text-3xl font-extrabold text-gold/20 group-hover:text-gold/40 transition-colors">
+                  0{idx + 1}
+                </div>
+                <span className="px-3.5 py-1 rounded-full bg-gold/15 text-gold text-xs font-bold font-mono inline-block shadow-sm group-hover:bg-gold group-hover:text-ink transition-colors">
                   {m.year}
                 </span>
-                <h3 className="font-display font-bold text-lg text-foreground mb-2">{m.title}</h3>
+                <h3 className="font-display font-bold text-lg text-foreground group-hover:text-gold transition-colors">{m.title}</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">{m.description}</p>
               </div>
-            </div>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
 
-      {/* Leadership Team */}
-      <section className="space-y-10">
-        <div className="text-center max-w-2xl mx-auto space-y-3">
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground">
-            Leadership Team
-          </h2>
-          <p className="text-muted-foreground text-sm sm:text-base">
-            Experienced professionals dedicated to safety, technology, and customer satisfaction.
-          </p>
-        </div>
+        {/* Leadership Team */}
+        <section className="space-y-10">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gold/10 text-gold text-xs font-semibold uppercase tracking-wider border border-gold/20 shadow-sm">
+              Executive Leadership
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground">
+              Leadership Team
+            </h2>
+            <p className="text-muted-foreground text-sm sm:text-base">
+              Experienced professionals dedicated to safety, technology, and customer satisfaction.
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {LEADERSHIP.map((leader) => (
-            <div
-              key={leader.name}
-              className="bg-card border border-border/60 rounded-3xl p-8 shadow-sm space-y-4 text-center"
-            >
-              <div className="w-20 h-20 rounded-full bg-gold/20 text-gold flex items-center justify-center font-display font-bold text-2xl mx-auto shadow-inner">
-                {leader.name
-                  .split(' ')
-                  .map((n) => n[0])
-                  .join('')}
-              </div>
-              <div>
-                <h3 className="font-display font-bold text-lg text-foreground">{leader.name}</h3>
-                <p className="text-xs font-semibold text-gold mt-0.5">{leader.role}</p>
-              </div>
-              <p className="text-xs text-muted-foreground leading-relaxed">{leader.bio}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {leadership.map((leader, index) => (
+              <div
+                key={leader.name}
+                className="bg-gradient-to-b from-card via-card to-card/60 border border-gold/20 rounded-3xl p-8 shadow-lg shadow-black/5 space-y-5 text-center group hover:shadow-2xl hover:shadow-gold/10 hover:border-gold/60 hover:-translate-y-2 transition-all duration-500 ease-out relative overflow-hidden"
+                style={{ animationDelay: `${index * 150}ms` }}
+              >
+                {/* Ambient floating glow effects */}
+                <div className="absolute -top-16 -right-16 w-36 h-36 bg-gold/10 rounded-full blur-3xl group-hover:bg-gold/25 group-hover:scale-125 transition-all duration-700 pointer-events-none" />
+                <div className="absolute -bottom-16 -left-16 w-36 h-36 bg-amber-500/10 rounded-full blur-3xl group-hover:bg-amber-500/20 group-hover:scale-125 transition-all duration-700 pointer-events-none" />
 
-      {/* Strategic Hubs / Branches */}
-      <section className="space-y-10">
-        <div className="text-center max-w-2xl mx-auto space-y-3">
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground">
-            Our Strategic Branch Hubs
-          </h2>
-          <p className="text-muted-foreground text-sm sm:text-base">
-            Conveniently located across Ghana for seamless vehicle pickup, dropoff, and support.
-          </p>
-        </div>
+                {/* Photo container with dynamic glow and scaling */}
+                <div className="relative w-[150px] h-[150px] rounded-full overflow-hidden mx-auto border-4 border-gold/60 shadow-xl bg-muted ring-4 ring-gold/20 group-hover:ring-gold/50 group-hover:shadow-gold/20 transition-all duration-500">
+                  <Image
+                    src={leader.photo}
+                    alt={leader.name}
+                    fill
+                    sizes="150px"
+                    className="object-cover object-center group-hover:scale-115 group-hover:rotate-1 transition-transform duration-700 ease-out"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {BRANCH_LOCATIONS.map((branch) => (
-            <div
-              key={branch.city}
-              className="bg-card border border-border/60 rounded-3xl p-6 shadow-sm space-y-3"
-            >
-              <div className="flex items-center gap-2 text-gold font-semibold text-sm">
-                <MapPin className="w-4 h-4" /> {branch.city}
-              </div>
-              <p className="text-xs text-muted-foreground">{branch.address}</p>
-              <div className="pt-3 border-t border-border/40 text-xs space-y-1">
-                <p className="flex items-center gap-2 text-foreground font-medium">
-                  <Clock className="w-3.5 h-3.5 text-muted-foreground" /> {branch.hours}
+                <div className="space-y-2 relative z-10">
+                  <h3 className="font-display font-bold text-xl text-foreground tracking-tight group-hover:text-gold transition-colors duration-300">
+                    {leader.name}
+                  </h3>
+                  <p className="text-xs font-bold uppercase tracking-wider text-gold bg-gold/15 py-1 px-3.5 rounded-full inline-block shadow-sm group-hover:bg-gold group-hover:text-ink transition-all duration-300">
+                    {leader.role}
+                  </p>
+                </div>
+
+                <p className="text-sm text-muted-foreground leading-relaxed px-2 relative z-10 group-hover:text-foreground/90 transition-colors duration-300">
+                  {leader.bio}
                 </p>
-                <p className="text-muted-foreground">{branch.contact}</p>
               </div>
-            </div>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
 
-      {/* Call to Action */}
-      <section className="rounded-3xl bg-ink text-cloud p-10 md:p-16 text-center space-y-6 relative overflow-hidden shadow-2xl">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_100%,rgba(232,163,61,0.2),transparent)] pointer-events-none" />
-        <h2 className="font-display text-3xl sm:text-4xl font-bold text-white relative z-10">
-          Ready to experience seamless travel in Ghana?
-        </h2>
-        <p className="text-gray-300 text-sm sm:text-base max-w-xl mx-auto relative z-10">
-          Browse our available fleet across strategic locations and book your verified vehicle
-          today.
-        </p>
-        <div className="flex justify-center gap-4 pt-4 relative z-10">
-          <Button
-            size="lg"
-            asChild
-            className="bg-gold text-ink hover:bg-gold/90 font-semibold px-8 py-6 rounded-2xl shadow-lg"
-          >
-            <Link href="/search">Find a car</Link>
-          </Button>
-          <Button
-            size="lg"
-            variant="outline"
-            asChild
-            className="border-border text-white bg-white/10 hover:bg-white hover:text-ink font-semibold px-8 py-6 rounded-2xl transition-all"
-          >
-            <Link href="/contact">Contact us</Link>
-          </Button>
-        </div>
-      </section>
-    </div>
-  </main>
-);
+        {/* Strategic Hubs / Branches */}
+        <section className="space-y-10">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gold/10 text-gold text-xs font-semibold uppercase tracking-wider border border-gold/20 shadow-sm">
+              Nationwide Presence
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground">
+              Our Strategic Branch Hubs
+            </h2>
+            <p className="text-muted-foreground text-sm sm:text-base">
+              Conveniently located across Ghana for seamless vehicle pickup, dropoff, and support.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {BRANCH_LOCATIONS.map((branch, idx) => (
+              <div
+                key={branch.city}
+                className="bg-card border border-border/60 rounded-3xl p-8 shadow-md space-y-4 group hover:border-gold/60 hover:-translate-y-2 hover:shadow-2xl hover:shadow-gold/10 transition-all duration-500 relative overflow-hidden"
+                style={{ transitionDelay: `${idx * 150}ms` }}
+              >
+                <div className="absolute -top-12 -right-12 w-32 h-32 bg-gold/5 rounded-full blur-2xl group-hover:bg-gold/15 transition-all duration-500 pointer-events-none" />
+                <div className="flex items-center gap-2.5 text-gold font-bold text-sm tracking-wide">
+                  <div className="p-2 rounded-xl bg-gold/15 group-hover:bg-gold group-hover:text-ink transition-colors duration-300">
+                    <MapPin className="w-4 h-4" />
+                  </div>
+                  {branch.city}
+                </div>
+                <p className="text-sm font-medium text-foreground leading-snug">{branch.address}</p>
+                <div className="pt-4 border-t border-border/60 text-xs text-muted-foreground space-y-2">
+                  <p className="flex items-center gap-2"><span>🕒</span> {branch.hours}</p>
+                  <p className="flex items-center gap-2"><span>📞</span> {branch.contact}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+};
 
 export default AboutPage;

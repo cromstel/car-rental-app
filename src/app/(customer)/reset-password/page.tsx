@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { LogoIcon } from '@/components/ui/LogoIcon';
+import { PasswordStrengthMeter } from '@/components/auth/PasswordStrengthMeter';
 import { useResetPassword } from '@/hooks/usePasswordReset';
 import { passwordSchema } from '@/types/common';
 
@@ -76,6 +77,7 @@ const ResetPasswordForm = () => {
               <FormControl>
                 <Input type="password" autoComplete="new-password" {...field} />
               </FormControl>
+              <PasswordStrengthMeter password={field.value} />
               <FormMessage />
             </FormItem>
           )}

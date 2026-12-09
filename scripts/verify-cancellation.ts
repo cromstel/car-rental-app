@@ -55,13 +55,15 @@ const makeFixture = async (
   const customer = await prisma.customer.create({
     data: {
       id: `${PREFIX}-cust-${key}`,
+      firstName: 'Verify',
+      lastName: key,
       fullName: `Verify ${key}`,
       dateOfBirth: new Date('1990-01-01'),
       phone: '+233200000000',
       email: `${PREFIX}-${key}@example.test`,
       residentialAddress: '1 Test Road, Accra',
       ghanaPostGpsCode: 'GA-000-0000',
-      idType: 'Ghana Card',
+      idType: 'GHANA_CARD',
       idNumber: `GHA-${key}`,
       licenseNumber: `DL-${key}`,
       licenseExpiry: new Date('2030-01-01'),

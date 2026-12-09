@@ -56,7 +56,7 @@ const CreateUserDialog = () => {
 
   const form = useForm<CreateStaffUserInput>({
     resolver: zodResolver(createStaffUserSchema),
-    defaultValues: { fullName: '', email: '', role: 'STAFF', department: 'OPERATIONS' },
+    defaultValues: { firstName: '', lastName: '', email: '', role: 'STAFF', department: 'OPERATIONS' },
   });
   // `useWatch` rather than `form.watch()`: watch() returns a fresh function
   // the React Compiler can't memoize, so it bails out of optimizing this
@@ -113,27 +113,42 @@ const CreateUserDialog = () => {
             </DialogHeader>
             <Form {...form}>
               <form onSubmit={onSubmit} className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="fullName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Full name</FormLabel>
-                      <FormControl>
-                        <Input {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="firstName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>First Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="First name" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="lastName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Last Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Last name" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
                 <FormField
                   control={form.control}
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Email</FormLabel>
+                      <FormLabel>Email Address</FormLabel>
                       <FormControl>
-                        <Input type="email" {...field} />
+                        <Input type="email" placeholder="staff@citcarrentals.com" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

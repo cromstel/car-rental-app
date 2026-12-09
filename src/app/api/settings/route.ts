@@ -12,6 +12,9 @@ const siteSettingsSchema = z.object({
   supportEmail: z.string().email('Valid email required'),
   aiModel: z.string().min(1, 'AI Model required'),
   aiProvider: z.string().min(1, 'AI Provider required'),
+  ceoPhotoUrl: z.string().min(1, 'CEO photo URL required'),
+  ctoPhotoUrl: z.string().min(1, 'CTO photo URL required'),
+  fleetHeadPhotoUrl: z.string().min(1, 'Fleet head photo URL required'),
 });
 
 const DEFAULT_SETTINGS = {
@@ -24,6 +27,9 @@ const DEFAULT_SETTINGS = {
   supportEmail: 'support@citcarrentals.com',
   aiModel: 'deepseek/deepseek-r1:free',
   aiProvider: 'openrouter',
+  ceoPhotoUrl: '/assets/teams/kwame-mensah.webp',
+  ctoPhotoUrl: '/assets/teams/abena-serwaa.webp',
+  fleetHeadPhotoUrl: '/assets/teams/kofi-boateng.webp',
 };
 
 export const GET = async () => {

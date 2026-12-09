@@ -83,3 +83,16 @@ PROGRESS.md
 SETUP.md
 TODO-CHECKLIST.md
 .plans/
+docs/Car Rental Website Comprehensive Audit.docx
+docs/extracted_audit/\[Content_Types].xml
+.gitignore
+docs/extracted_audit/word/document.xml
+docs/extracted_audit/word/fontTable.xml
+docs/extracted_audit/word/numbering.xml
+docs/extracted_audit/word/settings.xml
+docs/extracted_audit/word/styles.xml
+docs/extracted_audit/word/_rels/document.xml.rels
+docs/extracted_audit/word/theme/theme1.xml
+docs/Car Rental Website Comprehensive Audit.md
+docs/extracted_audit/_rels/.rels
+docs/User_Role_Implementation_Spec.md

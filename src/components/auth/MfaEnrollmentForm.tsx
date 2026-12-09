@@ -1,8 +1,9 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
+import QRCode from 'qrcode';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,32 +12,36 @@ import { staffAuthClient } from '@/lib/auth/client';
 import { OtpInput } from '@/components/auth/OtpInput';
 
 /**
- * TOTP enrollment for staff accounts — IMPLEMENT.md §12 (mandatory, never
- * skippable). Two steps: (1) enable 2FA with the account password, which
- * returns a TOTP URI + backup codes; (2) verify one code from the
- * authenticator app to confirm enrollment before it counts as enabled.
- *
- * Renders the otpauth:// URI as copyable text rather than a scanned QR
- * image — a QR code image is worth adding (a small `qrcode` dependency)
- * once this flow is verified end to end; not blocking for now.
+ * TOTP enrollment for staff accounts — allows enabling 2FA in the dashboard.
+ * Two steps: (1) enable 2FA with the account password, which returns a TOTP URI
+ * + backup codes and QR code rendering; (2) verify one code from the
+ * authenticator app to confirm enrollment.
  */
 export const MfaEnrollmentForm = () => {
   const router = useRouter();
   const [step, setStep] = useState<'password' | 'verify'>('password');
   const [password, setPassword] = useState('');
   const [totpUri, setTotpUri] = useState('');
+  const [qrCodeUrl, setQrCodeUrl] = useState('');
   const [backupCodes, setBackupCodes] = useState<string[]>([]);
   const [code, setCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (totpUri) {
+      QRCode.toDataURL(totpUri, { width: 220, margin: 2 }, (err, url) => {
+        if (!err && url) {
+          setQrCodeUrl(url);
+        }
+      });
+    }
+  }, [totpUri]);
 
   const handleEnable = async () => {
     setSubmitting(true);
     try {
       const { data, error } = await staffAuthClient.twoFactor.enable({ password, method: 'totp' });
       if (error) throw new Error(error.message ?? 'Could not start MFA enrollment');
-      // The response type is a `method`-discriminated union regardless of
-      // what we requested — passing `method: 'totp'` above doesn't narrow
-      // it, so check the discriminant before reading TOTP-only fields.
       if (data.method !== 'totp') {
         throw new Error('Unexpected MFA enrollment response — expected a TOTP setup payload');
       }
@@ -56,7 +61,7 @@ export const MfaEnrollmentForm = () => {
       const { error } = await staffAuthClient.twoFactor.verifyTotp({ code });
       if (error) throw new Error(error.message ?? 'Invalid code');
       toast.success("MFA enabled — you're all set.");
-      router.push('/admin');
+      router.push('/admin/account');
       router.refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Invalid code');
@@ -99,21 +104,29 @@ export const MfaEnrollmentForm = () => {
   return (
     <div className="flex w-full max-w-sm flex-col gap-6">
       <div>
-        <Label className="block mb-2 text-sm font-medium">TOTP URI</Label>
-        <div className="relative rounded-md border border-border bg-muted p-3">
-          <code className="block text-xs font-mono break-all text-ink">{totpUri}</code>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="absolute top-2 right-2 text-xs"
-            onClick={() => copyToClipboard(totpUri, 'TOTP URI')}
-          >
-            Copy
-          </Button>
-        </div>
+        <Label className="block mb-2 text-sm font-medium">Scan QR Code</Label>
+        {qrCodeUrl && (
+          <div className="flex justify-center p-3 rounded-lg border border-border bg-white mb-3 shadow-sm">
+            <img src={qrCodeUrl} alt="Scan QR Code with Authenticator App" className="w-48 h-48" />
+          </div>
+        )}
+        <details className="text-xs text-muted-foreground mt-2">
+          <summary className="cursor-pointer font-medium hover:text-foreground">Or view setup key (TOTP URI)</summary>
+          <div className="relative rounded-md border border-border bg-muted p-3 mt-2">
+            <code className="block text-xs font-mono break-all text-ink">{totpUri}</code>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="absolute top-2 right-2 text-xs"
+              onClick={() => copyToClipboard(totpUri, 'TOTP URI')}
+            >
+              Copy
+            </Button>
+          </div>
+        </details>
         <p className="mt-2 text-xs text-muted-foreground">
-          Add this to your authenticator app (Google Authenticator, Authy, 1Password, etc.), then
-          enter the 6-digit code it shows.
+          Scan this QR code with your authenticator app (Google Authenticator, Authy, 1Password, etc.), then
+          enter the 6-digit code below.
         </p>
       </div>
 

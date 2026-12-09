@@ -77,6 +77,8 @@ const createTestCustomer = async (label: string) => {
       email,
       password,
       name: `Smile ID ${label}`,
+      firstName: 'Smile',
+      lastName: label,
       dateOfBirth,
       phone,
       residentialAddress: 'Test Address',

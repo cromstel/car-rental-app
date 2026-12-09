@@ -1,8 +1,9 @@
 'use client';
 
 import { Suspense, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { customerAuthClient } from '@/lib/auth/client';
 
 import {
   CITGroupSearchForm,
@@ -40,6 +41,11 @@ const SearchPageContent = () => {
   // `useSearchParams` requires a Suspense boundary during SSR — the page
   // component below is the boundary.
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const session = customerAuthClient.useSession() as {
+    data: { user?: { id: string; email: string } } | null;
+    isPending: boolean;
+  };
   const initialVehicleTypeId = searchParams.get('vehicleTypeId') ?? undefined;
   if (initialVehicleTypeId) {
     // Used for initial search hydration if needed
@@ -70,6 +76,11 @@ const SearchPageContent = () => {
   const pointsBalance = loyaltyQuery.data?.loyalty.pointsBalance ?? 0;
 
   const book = (vehicleId: string, sampleSubtotal?: number) => {
+    if (!session.data?.user) {
+      toast.error('Please sign in or register to checkout and reserve your vehicle.');
+      router.push('/login');
+      return;
+    }
     if (!searchWithPoints) return;
     setSelectedVehicleId(vehicleId);
     setRefusals([]);
@@ -95,7 +106,8 @@ const SearchPageContent = () => {
         onError: (mutationError) => {
           if (mutationError instanceof BookingRefusedError) {
             if (mutationError.status === 401) {
-              toast.error('Please sign in to book.');
+              toast.error('Please sign in or register to book.');
+              router.push('/login');
               return;
             }
             const messages = mutationError.issues.map((issue) => issue.message);

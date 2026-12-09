@@ -17,6 +17,9 @@ type SiteSettings = {
   supportEmail: string;
   aiModel: string;
   aiProvider: string;
+  ceoPhotoUrl: string;
+  ctoPhotoUrl: string;
+  fleetHeadPhotoUrl: string;
 };
 
 export const SocialSettingsPanel = () => {
@@ -30,6 +33,9 @@ export const SocialSettingsPanel = () => {
     supportEmail: '',
     aiModel: 'deepseek/deepseek-r1:free',
     aiProvider: 'openrouter',
+    ceoPhotoUrl: '/assets/teams/kwame-mensah.webp',
+    ctoPhotoUrl: '/assets/teams/abena-serwaa.webp',
+    fleetHeadPhotoUrl: '/assets/teams/kofi-boateng.webp',
   });
   const [initialized, setInitialized] = useState(false);
 
@@ -278,6 +284,90 @@ export const SocialSettingsPanel = () => {
               <li><strong>Google AI Studio:</strong> Direct access to Gemini 1.5 Flash and Pro models.</li>
               <li><strong>HuggingFace:</strong> Serverless inference API for broad open-weights model selection.</li>
             </ul>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Globe className="w-5 h-5 text-gold" /> Leadership Team Photos
+          </CardTitle>
+          <CardDescription>
+            Manage the profile picture assets for executive team members shown on the About Us page. You can replace these with custom image URLs or paths.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="space-y-2">
+              <label htmlFor="ceo-photo" className="text-sm font-medium text-foreground">
+                Kwame Mensah (CEO) Photo URL
+              </label>
+              <Input
+                id="ceo-photo"
+                value={formData.ceoPhotoUrl}
+                onChange={(e) => setFormData({ ...formData, ceoPhotoUrl: e.target.value })}
+                placeholder="/assets/teams/kwame-mensah.webp"
+                required
+              />
+              {formData.ceoPhotoUrl && (
+                <div className="mt-2 relative w-16 h-16 rounded-full overflow-hidden border border-border">
+                  <img src={formData.ceoPhotoUrl} alt="CEO" className="w-full h-full object-cover" />
+                </div>
+              )}
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="cto-photo" className="text-sm font-medium text-foreground">
+                Dr. Abena Serwaa (CTO) Photo URL
+              </label>
+              <Input
+                id="cto-photo"
+                value={formData.ctoPhotoUrl}
+                onChange={(e) => setFormData({ ...formData, ctoPhotoUrl: e.target.value })}
+                placeholder="/assets/teams/abena-serwaa.webp"
+                required
+              />
+              {formData.ctoPhotoUrl && (
+                <div className="mt-2 relative w-16 h-16 rounded-full overflow-hidden border border-border">
+                  <img src={formData.ctoPhotoUrl} alt="CTO" className="w-full h-full object-cover" />
+                </div>
+              )}
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="fleet-photo" className="text-sm font-medium text-foreground">
+                Kofi Boateng (Fleet Head) Photo URL
+              </label>
+              <Input
+                id="fleet-photo"
+                value={formData.fleetHeadPhotoUrl}
+                onChange={(e) => setFormData({ ...formData, fleetHeadPhotoUrl: e.target.value })}
+                placeholder="/assets/teams/kofi-boateng.webp"
+                required
+              />
+              {formData.fleetHeadPhotoUrl && (
+                <div className="mt-2 relative w-16 h-16 rounded-full overflow-hidden border border-border">
+                  <img src={formData.fleetHeadPhotoUrl} alt="Fleet Head" className="w-full h-full object-cover" />
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex justify-end pt-4">
+            <Button
+              type="submit"
+              disabled={mutation.isPending}
+              className="bg-gold text-ink hover:bg-gold/90 font-semibold"
+            >
+              {mutation.isPending ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Saving...
+                </>
+              ) : (
+                <>
+                  <Save className="w-4 h-4 mr-2" /> Save Team Photos
+                </>
+              )}
+            </Button>
           </div>
         </CardContent>
       </Card>

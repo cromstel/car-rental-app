@@ -7,6 +7,7 @@ import { verifyTurnstileToken } from '@/lib/auth/turnstile';
 import { sendSms } from '@/lib/notifications/sms';
 import { checkRateLimit } from '@/lib/redis';
 import { registrationSchema } from '@/types/customer';
+import { formatAddress } from '@/types/common';
 
 /**
  * Custom registration orchestration — PRD §6.1. NOT one of Better Auth's
@@ -94,6 +95,20 @@ export const POST = async (request: NextRequest) => {
     );
   }
 
+  // The form card collects the address in parts (Street Name, Postal/GPS
+  // Code, Region, City, Country); `residentialAddress` is the flattened
+  // one-line form the Customer column stores and every display surface
+  // prints. Flattened HERE, on the server, from the validated parts —
+  // never from whatever the client claimed, so the stored line always
+  // agrees with the stored parts.
+  const residentialAddress = formatAddress({
+    streetAddress: input.streetAddress,
+    city: input.city,
+    region: input.region,
+    postalCode: input.postalCode,
+    country: input.country,
+  });
+
   const signUpResponse = await customerAuth.api.signUpEmail({
     body: {
       email: input.email,
@@ -106,7 +121,7 @@ export const POST = async (request: NextRequest) => {
       lastName: input.lastName,
       dateOfBirth: input.dateOfBirth,
       phone: input.phone,
-      residentialAddress: input.residentialAddress,
+      residentialAddress: residentialAddress || input.residentialAddress,
       ghanaPostGpsCode: input.ghanaPostGpsCode,
       idType: input.idType,
       idNumber: input.idNumber,
@@ -133,6 +148,12 @@ export const POST = async (request: NextRequest) => {
       secondaryPhone: input.secondaryPhone,
       city: input.city,
       region: input.region,
+      // Structured address parts — stored alongside the flattened
+      // `residentialAddress` so dispatch, geofencing and reporting can
+      // read the parts without re-parsing a string.
+      streetAddress: input.streetAddress || null,
+      postalCode: input.postalCode || null,
+      country: input.country || 'Ghana',
       licenseIssuingAuthority: input.licenseIssuingAuthority,
       emergencyContactName: input.emergencyContactName,
       emergencyContactPhone: input.emergencyContactPhone,
@@ -145,6 +166,21 @@ export const POST = async (request: NextRequest) => {
                 tin: input.tin,
                 billingContactName: input.billingContactName,
                 billingContactPhone: input.billingContactPhone,
+                // Structured billing address, flattened server-side from
+                // the validated parts for the same reason as the
+                // residential address above.
+                billingAddress: formatAddress({
+                  streetAddress: input.billingStreet,
+                  city: input.billingCity,
+                  region: input.billingRegion,
+                  postalCode: input.billingPostalCode,
+                  country: input.billingCountry,
+                }) || null,
+                billingStreet: input.billingStreet || null,
+                billingPostalCode: input.billingPostalCode || null,
+                billingCity: input.billingCity || null,
+                billingRegion: input.billingRegion || null,
+                billingCountry: input.billingCountry || null,
               },
             },
           }

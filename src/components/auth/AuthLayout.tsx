@@ -59,7 +59,7 @@ const AuthLogo = () => {
         alt="CIT Car Rentals"
         width={120}
         height={32}
-        priority
+        priority="true"
         className="w-auto h-[32px] sm:h-[40px]"
         suppressHydrationWarning
       />

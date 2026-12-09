@@ -9,6 +9,7 @@ export const userRoleSchema = z.enum([
   'FLEET_MANAGER',
   'FINANCE_ADMIN',
   'ADMIN',
+  'BRANCH_ADMIN',
   'CUSTOMER_SUPPORT',
 ]);
 export type UserRole = z.infer<typeof userRoleSchema>;
@@ -23,11 +24,12 @@ export const departmentSchema = z.enum([
 ]);
 export type Department = z.infer<typeof departmentSchema>;
 
-const BRANCH_SCOPED_ROLES: UserRole[] = ['STAFF', 'BRANCH_MANAGER'];
+const BRANCH_SCOPED_ROLES: UserRole[] = ['STAFF', 'BRANCH_MANAGER', 'BRANCH_ADMIN'];
 
 export const createStaffUserSchema = z
   .object({
-    fullName: z.string().min(2),
+    firstName: z.string().min(2, 'First name is required'),
+    lastName: z.string().min(2, 'Last name is required'),
     email: z.string().email(),
     role: userRoleSchema,
     department: departmentSchema,
