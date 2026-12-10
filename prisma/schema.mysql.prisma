@@ -226,7 +226,15 @@ model Customer {
   phone               String
   secondaryPhone      String?
   email               String   @unique
-  residentialAddress  String
+  // --- Deferred profile fields (collected during booking checkout) ---
+  // Registration only requires first name, last name, date of birth, phone
+  // and email (PRD §6.1); the address, ID and driver's-licence details are
+  // collected later, at checkout, so a customer can create an account and
+  // log in in under a minute. These columns are therefore NULLABLE —
+  // "not provided yet" is a legitimate state for a freshly registered
+  // customer, and `lib/booking/eligibility.ts` refuses the booking with a
+  // PROFILE_INCOMPLETE issue until they are filled in.
+  residentialAddress  String?
   // --- Structured address (the form card collects these individually and
   // `residentialAddress` above keeps the flattened one-line form for
   // printing/display). Kept as separate columns because every downstream
@@ -238,13 +246,13 @@ model Customer {
   country             String   @default("Ghana")
   city                String?
   region              String?
-  ghanaPostGpsCode    String
-  idType              String   // Ghana Card | Passport | Voter's ID
-  idNumber            String
+  ghanaPostGpsCode    String?
+  idType              String?   // Ghana Card | Passport | Voter's ID
+  idNumber            String?
   idDocumentUrl       String?
-  licenseNumber       String
+  licenseNumber       String?
   licenseIssuingAuthority String?
-  licenseExpiry       DateTime
+  licenseExpiry       DateTime?
   licenseDocumentUrl  String?
   verificationStatus  VerificationStatus @default(PENDING)
   blacklisted         Boolean  @default(false)
@@ -983,6 +991,25 @@ model SupportMessage {
   @@index([conversationId])
 }
 
+model StaffMessage {
+  id           String   @id @default(cuid())
+  senderId     String
+  sender       User     @relation("SentStaffMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  recipientId  String?  // null if broadcast / department channel or support ticket
+  recipient    User?    @relation("ReceivedStaffMessages", fields: [recipientId], references: [id], onDelete: SetNull)
+  channel      String   @default("DIRECT") // DIRECT | DEPARTMENT | INTERNAL_SUPPORT
+  department   String?  // for department broadcast
+  subject      String?
+  body         String
+  isResolved   Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([senderId])
+  @@index([recipientId])
+  @@index([channel])
+}
+
 model Review {
   id        String   @id @default(cuid())
   name      String
@@ -1042,6 +1069,8 @@ model User {
   feeRulesUpdated     FeeRule[]
   pricingChanges      PricingAuditLog[]
   supportConversations SupportConversation[]
+  sentMessages        StaffMessage[]    @relation("SentStaffMessages")
+  receivedMessages    StaffMessage[]    @relation("ReceivedStaffMessages")
   sessions            StaffSession[]
   accounts            StaffAccount[]
   twoFactor           StaffTwoFactor[]

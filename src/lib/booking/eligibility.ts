@@ -16,7 +16,8 @@ export type BookingEligibilityIssueCode =
   | 'PHONE_NOT_VERIFIED'
   | 'BLACKLISTED'
   | 'LICENSE_EXPIRED'
-  | 'LICENSE_EXPIRES_BEFORE_RETURN';
+  | 'LICENSE_EXPIRES_BEFORE_RETURN'
+  | 'PROFILE_INCOMPLETE';
 
 export type BookingEligibilityIssue = {
   code: BookingEligibilityIssueCode;
@@ -28,7 +29,18 @@ export type BookingCustomer = {
   emailVerified: boolean;
   phoneVerified: boolean;
   blacklisted: boolean;
-  licenseExpiry: Date;
+  licenseExpiry: Date | null;
+  /**
+   * The profile fields registration no longer asks for, collected at
+   * checkout instead (PRD §6.1). Optional in the type because a customer
+   * row created before this change has them NULL — "not provided yet" is
+   * the normal state for a freshly registered customer.
+   */
+  residentialAddress?: string | null;
+  ghanaPostGpsCode?: string | null;
+  idType?: string | null;
+  idNumber?: string | null;
+  licenseNumber?: string | null;
 };
 
 /**
@@ -71,7 +83,31 @@ export const checkBookingEligibility = (
     issues.push({ code: 'PHONE_NOT_VERIFIED', message: 'Please verify your phone number first.' });
   }
 
-  if (customer.licenseExpiry <= now) {
+  // --- Deferred profile fields (collected at checkout) ----------------------
+  // Registration only requires first name, last name, date of birth, phone
+  // and email; the address, ID and licence details are collected later, at
+  // checkout (PRD §6.1). A customer who has not supplied them yet cannot
+  // be handed a vehicle — the licence has to be on file and valid for the
+  // whole rental — so the booking is refused here, with a message that
+  // says exactly what to complete.
+  const missing: string[] = [];
+  if (!customer.residentialAddress) missing.push('your residential address');
+  if (!customer.ghanaPostGpsCode) missing.push('your Ghana Post GPS code');
+  if (!customer.idType) missing.push('your ID type');
+  if (!customer.idNumber) missing.push('your ID number');
+  if (!customer.licenseNumber) missing.push("your driver's licence number");
+  if (missing.length > 0) {
+    issues.push({
+      code: 'PROFILE_INCOMPLETE',
+      message: `Please complete ${missing.join(', ')} before booking.`,
+    });
+  }
+
+  if (!customer.licenseExpiry) {
+    // No licence expiry on file at all — the PROFILE_INCOMPLETE issue
+    // above already names the missing licence details, so this does not
+    // add a second, redundant message about the same thing.
+  } else if (customer.licenseExpiry <= now) {
     issues.push({
       code: 'LICENSE_EXPIRED',
       message: "Your driver's license has expired. Please upload a current one before booking.",

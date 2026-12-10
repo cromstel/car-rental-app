@@ -13,9 +13,9 @@ import { staffAuth } from '../src/lib/auth/staff';
 const seedBranches = async () => {
   const branches = [
     {
-      name: 'Accra – Kotoka International Airport',
+      name: 'Accra – KIA',
       city: 'Accra',
-      address: 'Kotoka International Airport, Accra',
+      address: 'KIA, Accra',
       ghanaPostGpsCode: 'GA-100-0100',
       operatingHours: '06:00–22:00 daily',
     },
@@ -315,6 +315,103 @@ const seedAdditionalDemoUsers = async (): Promise<boolean> => {
   return true;
 };
 
+const seedSampleBookings = async () => {
+  const customers = [
+    { firstName: 'Kwame', lastName: 'Mensah', email: 'kwame.mensah@example.com', phone: '0241112233', gps: 'GA-111-2222', license: 'GHA-123456789-1' },
+    { firstName: 'Abena', lastName: 'Osei', email: 'abena.osei@example.com', phone: '0204445566', gps: 'AK-222-3333', license: 'GHA-987654321-2' },
+    { firstName: 'Kofi', lastName: 'Annan', email: 'kofi.annan@example.com', phone: '0277778899', gps: 'GT-333-4444', license: 'GHA-456123789-3' },
+    { firstName: 'Akosua', lastName: 'Mensah', email: 'akosua.mensah@example.com', phone: '0540001122', gps: 'CC-444-5555', license: 'GHA-789321654-4' },
+    { firstName: 'Yaw', lastName: 'Boateng', email: 'yaw.boateng@example.com', phone: '0261234567', gps: 'KS-555-6666', license: 'GHA-321654987-5' },
+  ];
+
+  const branches = await prisma.branch.findMany();
+  const vehicles = await prisma.vehicle.findMany({ include: { vehicleType: true } });
+
+  if (branches.length === 0 || vehicles.length === 0) {
+    console.log('Skipping sample bookings seed: branches or vehicles not found');
+    return;
+  }
+
+  for (let i = 0; i < customers.length; i++) {
+    const cData = customers[i];
+    const vehicle = vehicles[i % vehicles.length];
+    const pickupBranch = branches[i % branches.length];
+    const dropoffBranch = branches[(i + 1) % branches.length];
+
+    let customer = await prisma.customer.findUnique({ where: { email: cData.email } });
+    if (!customer) {
+      customer = await prisma.customer.create({
+        data: {
+          email: cData.email,
+          fullName: `${cData.firstName} ${cData.lastName}`,
+          firstName: cData.firstName,
+          lastName: cData.lastName,
+          phone: cData.phone,
+          dateOfBirth: new Date('1990-05-15'),
+          emailVerified: true,
+          verificationStatus: 'VERIFIED',
+          accountType: 'INDIVIDUAL',
+          residentialAddress: '15 Liberation Road, Accra',
+          ghanaPostGpsCode: cData.gps,
+          idType: 'GHANA_CARD',
+          idNumber: cData.license,
+          licenseNumber: cData.license,
+          licenseExpiry: new Date('2030-12-31'),
+        },
+      });
+    }
+
+    const existingBookingCount = await prisma.booking.count({ where: { customerId: customer.id, vehicleId: vehicle.id } });
+    if (existingBookingCount === 0) {
+      const startDate = new Date();
+      startDate.setDate(startDate.getDate() + (i * 2 - 2)); // Some past, some future
+      const endDate = new Date(startDate);
+      endDate.setDate(endDate.getDate() + 3); // 3-day rental
+
+      const dailyRate = Number(vehicle.vehicleType.baseDailyRateGhs);
+      const totalGhs = dailyRate * 3;
+      const depositGhs = Number(vehicle.vehicleType.depositGhs);
+
+      const statuses = ['CONFIRMED', 'PENDING', 'ACTIVE', 'COMPLETED', 'CONFIRMED'] as const;
+      const status = statuses[i % statuses.length];
+
+      const booking = await prisma.booking.create({
+        data: {
+          customerId: customer.id,
+          vehicleId: vehicle.id,
+          pickupBranchId: pickupBranch.id,
+          dropoffBranchId: dropoffBranch.id,
+          startDate,
+          endDate,
+          status,
+          baseAmountGhs: totalGhs,
+          discountGhs: 0,
+          depositGhs,
+          oneWayFeeGhs: 0,
+          vatGhs: totalGhs * 0.15,
+          nhilGhs: totalGhs * 0.025,
+          getfundGhs: totalGhs * 0.025,
+          totalGhs: totalGhs * 1.2,
+          gpsConsentAcceptedAt: new Date(),
+          sourceChannel: 'DIRECT',
+        },
+      });
+
+      await prisma.payment.create({
+        data: {
+          bookingId: booking.id,
+          amountGhs: totalGhs * 1.2,
+          method: 'MOMO',
+          status: status === 'PENDING' ? 'PENDING' : 'PAID',
+          paystackReference: `TEST-REF-${Date.now()}-${i}`,
+        },
+      });
+
+      console.log(`Seeded sample booking ${booking.id} for ${customer.fullName} (${status})`);
+    }
+  }
+};
+
 const main = async () => {
   await seedBranches();
   await seedVehicleTypesAndFleet();
@@ -323,6 +420,7 @@ const main = async () => {
   const superAdminSeeded = await seedSuperAdmin();
   const branchAdminSeeded = await seedBranchAdmin();
   const additionalSeeded = await seedAdditionalDemoUsers();
+  await seedSampleBookings();
   if (!superAdminSeeded || !branchAdminSeeded || !additionalSeeded) {
     process.exitCode = 1;
     return;

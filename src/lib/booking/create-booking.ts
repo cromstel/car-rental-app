@@ -132,6 +132,14 @@ export const createBooking = async (args: CreateBookingArgs): Promise<CreateBook
       phoneVerified: customer.phoneVerified,
       blacklisted: customer.blacklisted,
       licenseExpiry: customer.licenseExpiry,
+      // The deferred profile fields — collected at checkout rather than at
+      // registration. A NULL here means "not supplied yet", which the
+      // eligibility rules refuse the booking for (PROFILE_INCOMPLETE).
+      residentialAddress: customer.residentialAddress,
+      ghanaPostGpsCode: customer.ghanaPostGpsCode,
+      idType: customer.idType,
+      idNumber: customer.idNumber,
+      licenseNumber: customer.licenseNumber,
     },
     endDate,
   );

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/db/prisma';
 import { requireStaffSession } from '@/lib/auth/require-staff-session';
+import { storeStaffProfileImage, ImageValidationError } from '@/lib/image/staff-upload';
 import { z } from 'zod';
 
 const updateProfileSchema = z.object({
@@ -12,6 +13,9 @@ const updateProfileSchema = z.object({
   region: z.string().optional(),
   postalCode: z.string().optional(),
   country: z.string().optional(),
+  image: z.string().optional(),
+  imageBase64: z.string().optional(),
+  imageMimeType: z.string().optional(),
 });
 
 export const GET = async () => {
@@ -27,6 +31,12 @@ export const GET = async () => {
         email: true,
         phone: true,
         residentialAddress: true,
+        streetAddress: true,
+        postalCode: true,
+        city: true,
+        region: true,
+        country: true,
+        image: true,
         role: true,
         department: true,
         branchId: true,
@@ -58,9 +68,23 @@ export const PATCH = async (request: NextRequest) => {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
 
-    const { firstName, lastName, phone, streetAddress, city, region, postalCode, country } = parsed.data;
+    const { firstName, lastName, phone, streetAddress, city, region, postalCode, country, imageBase64, imageMimeType, image } = parsed.data;
     const fullName = firstName !== undefined && lastName !== undefined ? `${firstName} ${lastName}` : undefined;
     const residentialAddress = [streetAddress, postalCode, region, city, country].filter(Boolean).join(', ');
+
+    let newImageUrl = image;
+    if (imageBase64 && imageMimeType) {
+      try {
+        const buffer = Buffer.from(imageBase64, 'base64');
+        const stored = await storeStaffProfileImage(buffer, imageMimeType);
+        newImageUrl = stored.fullUrl;
+      } catch (err) {
+        if (err instanceof ImageValidationError) {
+          return NextResponse.json({ error: err.message }, { status: 400 });
+        }
+        throw err;
+      }
+    }
 
     const updated = await prisma.user.update({
       where: { id: staff.id },
@@ -69,9 +93,15 @@ export const PATCH = async (request: NextRequest) => {
         ...(lastName !== undefined ? { lastName } : {}),
         ...(fullName !== undefined ? { fullName } : {}),
         ...(phone !== undefined ? { phone } : {}),
+        ...(streetAddress !== undefined ? { streetAddress } : {}),
+        ...(city !== undefined ? { city } : {}),
+        ...(region !== undefined ? { region } : {}),
+        ...(postalCode !== undefined ? { postalCode } : {}),
+        ...(country !== undefined ? { country } : {}),
         ...(streetAddress !== undefined || city !== undefined || region !== undefined || postalCode !== undefined || country !== undefined
           ? { residentialAddress }
           : {}),
+        ...(newImageUrl !== undefined ? { image: newImageUrl } : {}),
       },
       select: {
         id: true,
@@ -81,6 +111,12 @@ export const PATCH = async (request: NextRequest) => {
         email: true,
         phone: true,
         residentialAddress: true,
+        streetAddress: true,
+        postalCode: true,
+        city: true,
+        region: true,
+        country: true,
+        image: true,
         role: true,
         department: true,
       },

@@ -85,7 +85,7 @@ const CreateUserDialog = () => {
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : handleClose())}>
       <DialogTrigger asChild>
-        <Button>Add staff account</Button>
+        <Button>Add staff member</Button>
       </DialogTrigger>
       <DialogContent>
         {createdCredential ? (
@@ -105,9 +105,9 @@ const CreateUserDialog = () => {
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>Add staff account</DialogTitle>
+              <DialogTitle>Add staff member</DialogTitle>
               <DialogDescription>
-                MFA enrollment is mandatory — the new account is redirected to set up TOTP before it
+                MFA enrollment is mandatory — the new staff member is redirected to set up TOTP before it
                 can reach anything else.
               </DialogDescription>
             </DialogHeader>
@@ -273,8 +273,8 @@ const UsersPage = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Staff Accounts</h1>
-          <p className="mt-2 text-muted-foreground">Create and manage internal user accounts</p>
+          <h1 className="text-3xl font-bold">Staff Management</h1>
+          <p className="mt-2 text-muted-foreground">Manage and configure staff members across departments and branches</p>
         </div>
         <CreateUserDialog />
       </div>

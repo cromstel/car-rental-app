@@ -36,6 +36,7 @@ export const GET = async (request: NextRequest) => {
     ...(q
       ? {
           OR: [
+            { id: { contains: q } },
             { fullName: { contains: q } },
             { email: { contains: q } },
             { phone: { contains: q } },
@@ -56,6 +57,8 @@ export const GET = async (request: NextRequest) => {
         id: true,
         accountType: true,
         fullName: true,
+        firstName: true,
+        lastName: true,
         email: true,
         phone: true,
         verificationStatus: true,

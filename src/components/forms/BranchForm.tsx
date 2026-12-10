@@ -59,7 +59,7 @@ export const BranchForm = ({ onSuccess }: { onSuccess?: () => void }) => {
             <FormItem className="sm:col-span-2">
               <FormLabel>Branch name</FormLabel>
               <FormControl>
-                <Input placeholder="e.g. Accra – Kotoka International Airport" {...field} />
+                <Input placeholder="e.g. Accra – KIA" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

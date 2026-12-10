@@ -42,7 +42,7 @@ const updateCustomerLockState = (
  * verify → login end-to-end before trusting this config in production.
  */
 export const customerAuth = betterAuth({
-  appName: 'CIT Car Rentals',
+  appName: 'CIT Car Rental Service',
   baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:3030',
   basePath: '/api/auth/customer',
   database: prismaAdapter(prisma, { provider: 'sqlite' }),
@@ -106,12 +106,20 @@ export const customerAuth = betterAuth({
       lastName: { type: 'string', input: true },
       dateOfBirth: { type: 'date', input: true },
       phone: { type: 'string', input: true },
-      residentialAddress: { type: 'string', input: true },
-      ghanaPostGpsCode: { type: 'string', input: true },
-      idType: { type: 'string', input: true },
-      idNumber: { type: 'string', input: true },
-      licenseNumber: { type: 'string', input: true },
-      licenseExpiry: { type: 'date', input: true },
+      // --- Deferred profile fields (collected during booking checkout) ---
+      // Registration only needs first name, last name, date of birth, phone
+      // and email (PRD §6.1); the address, ID and licence details are
+      // asked for later, at checkout, so a customer can register and log
+      // in in under a minute. `required: false` tells Better Auth these
+      // are optional on the initial create() — otherwise its adapter
+      // throws a validation error for the missing values, exactly the
+      // NOT NULL trap documented in the header comment below.
+      residentialAddress: { type: 'string', input: true, required: false },
+      ghanaPostGpsCode: { type: 'string', input: true, required: false },
+      idType: { type: 'string', input: true, required: false },
+      idNumber: { type: 'string', input: true, required: false },
+      licenseNumber: { type: 'string', input: true, required: false },
+      licenseExpiry: { type: 'date', input: true, required: false },
     },
   },
   session: {

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { toast } from 'sonner';
 
 import {
   Select,
@@ -9,6 +10,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
 import { useBookingsCalendar } from '@/hooks/useBookingsCalendar';
 import { useBranches } from '@/hooks/useBranches';
 
@@ -25,21 +35,48 @@ const STATUS_BADGE_CLASS: Record<string, string> = {
 };
 
 /**
- * Bookings calendar — PRD §6.14: "Bookings calendar (branch, vehicle,
- * status)." A filterable table rather than a drag-and-drop month grid —
- * the volume this fleet size generates (a handful of branches, a few
- * dozen vehicles) is better served by a sortable list than a calendar
- * widget that would mostly show empty days.
+ * Bookings management — view bookings, filter by branch/status,
+ * and cancel bookings with a reason and policy support.
  */
 const BookingsCalendarPage = () => {
   const [branchId, setBranchId] = useState<string>(ALL_BRANCHES);
   const [status, setStatus] = useState<string>(ALL_STATUSES);
+  const [cancellingBookingId, setCancellingBookingId] = useState<string | null>(null);
+  const [cancelReason, setCancelReason] = useState('');
+  const [isSubmittingCancel, setIsSubmittingCancel] = useState(false);
 
   const { data: branchData } = useBranches();
-  const { data, isLoading, error } = useBookingsCalendar({
+  const { data, isLoading, error, refetch } = useBookingsCalendar({
     branchId: branchId === ALL_BRANCHES ? undefined : branchId,
     status: status === ALL_STATUSES ? undefined : status,
   });
+
+  const handleCancelBooking = async () => {
+    if (!cancellingBookingId) return;
+    if (!cancelReason.trim()) {
+      toast.error('Please enter a cancellation reason');
+      return;
+    }
+
+    setIsSubmittingCancel(true);
+    try {
+      const res = await fetch(`/api/bookings/${cancellingBookingId}/cancel`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ citInitiated: true, reason: cancelReason.trim() }),
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error ?? 'Failed to cancel booking');
+      toast.success('Booking cancelled successfully');
+      setCancellingBookingId(null);
+      setCancelReason('');
+      refetch();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not cancel booking');
+    } finally {
+      setIsSubmittingCancel(false);
+    }
+  };
 
   if (error) {
     return (
@@ -53,42 +90,43 @@ const BookingsCalendarPage = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Bookings</h1>
-        <p className="mt-2 text-muted-foreground">
-          Bookings from 30 days ago through 60 days ahead
-        </p>
-      </div>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold">Bookings Management</h1>
+          <p className="mt-2 text-muted-foreground">
+            Bookings from 30 days ago through 60 days ahead
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <Select value={branchId} onValueChange={setBranchId}>
+            <SelectTrigger className="w-56">
+              <SelectValue placeholder="All branches" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL_BRANCHES}>All branches</SelectItem>
+              {branchData?.branches.map((branch) => (
+                <SelectItem key={branch.id} value={branch.id}>
+                  {branch.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-      <div className="flex gap-4">
-        <Select value={branchId} onValueChange={setBranchId}>
-          <SelectTrigger className="w-64">
-            <SelectValue placeholder="All branches" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL_BRANCHES}>All branches</SelectItem>
-            {branchData?.branches.map((branch) => (
-              <SelectItem key={branch.id} value={branch.id}>
-                {branch.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        <Select value={status} onValueChange={setStatus}>
-          <SelectTrigger className="w-48">
-            <SelectValue placeholder="All statuses" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL_STATUSES}>All statuses</SelectItem>
-            <SelectItem value="PENDING">Pending</SelectItem>
-            <SelectItem value="CONFIRMED">Confirmed</SelectItem>
-            <SelectItem value="ACTIVE">Active</SelectItem>
-            <SelectItem value="COMPLETED">Completed</SelectItem>
-            <SelectItem value="CANCELLED">Cancelled</SelectItem>
-            <SelectItem value="NO_SHOW">No-show</SelectItem>
-          </SelectContent>
-        </Select>
+          <Select value={status} onValueChange={setStatus}>
+            <SelectTrigger className="w-44">
+              <SelectValue placeholder="All statuses" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL_STATUSES}>All statuses</SelectItem>
+              <SelectItem value="PENDING">Pending</SelectItem>
+              <SelectItem value="CONFIRMED">Confirmed</SelectItem>
+              <SelectItem value="ACTIVE">Active</SelectItem>
+              <SelectItem value="COMPLETED">Completed</SelectItem>
+              <SelectItem value="CANCELLED">Cancelled</SelectItem>
+              <SelectItem value="NO_SHOW">No-show</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {isLoading && <p className="text-muted-foreground">Loading...</p>}
@@ -108,40 +146,86 @@ const BookingsCalendarPage = () => {
                 <th className="px-4 py-3 text-left text-sm font-medium">End</th>
                 <th className="px-4 py-3 text-left text-sm font-medium">Status</th>
                 <th className="px-4 py-3 text-right text-sm font-medium">Total</th>
+                <th className="px-4 py-3 text-right text-sm font-medium">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {bookings.map((booking) => (
-                <tr key={booking.id} className="border-t border-border hover:bg-muted/30">
-                  <td className="px-4 py-3 text-sm">
-                    <div>{booking.customer.fullName}</div>
-                    <div className="text-xs text-muted-foreground">{booking.customer.phone}</div>
-                  </td>
-                  <td className="px-4 py-3 text-sm">
-                    {booking.vehicle.make} {booking.vehicle.model} ({booking.vehicle.plateNumber})
-                  </td>
-                  <td className="px-4 py-3 text-sm">
-                    {new Date(booking.startDate).toLocaleString()}
-                  </td>
-                  <td className="px-4 py-3 text-sm">
-                    {new Date(booking.endDate).toLocaleString()}
-                  </td>
-                  <td className="px-4 py-3 text-sm">
-                    <span
-                      className={`inline-block rounded px-2 py-1 text-xs font-medium ${STATUS_BADGE_CLASS[booking.status] ?? ''}`}
-                    >
-                      {booking.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-right text-sm">
-                    GHS {booking.totalGhs.toLocaleString()}
-                  </td>
-                </tr>
-              ))}
+              {bookings.map((booking) => {
+                const canCancel = booking.status === 'PENDING' || booking.status === 'CONFIRMED';
+                return (
+                  <tr key={booking.id} className="border-t border-border hover:bg-muted/30">
+                    <td className="px-4 py-3 text-sm">
+                      <div>{booking.customer.fullName}</div>
+                      <div className="text-xs text-muted-foreground">{booking.customer.phone}</div>
+                    </td>
+                    <td className="px-4 py-3 text-sm">
+                      {booking.vehicle.make} {booking.vehicle.model} ({booking.vehicle.plateNumber})
+                    </td>
+                    <td className="px-4 py-3 text-sm">
+                      {new Date(booking.startDate).toLocaleString()}
+                    </td>
+                    <td className="px-4 py-3 text-sm">
+                      {new Date(booking.endDate).toLocaleString()}
+                    </td>
+                    <td className="px-4 py-3 text-sm">
+                      <span
+                        className={`inline-block rounded px-2 py-1 text-xs font-medium ${STATUS_BADGE_CLASS[booking.status] ?? ''}`}
+                      >
+                        {booking.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-right text-sm">
+                      GHS {booking.totalGhs.toLocaleString()}
+                    </td>
+                    <td className="px-4 py-3 text-right text-sm">
+                      {canCancel && (
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => {
+                            setCancellingBookingId(booking.id);
+                            setCancelReason('');
+                          }}
+                        >
+                          Cancel
+                        </Button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       )}
+
+      {/* Cancel Reason Dialog */}
+      <Dialog open={Boolean(cancellingBookingId)} onOpenChange={(open) => !open && setCancellingBookingId(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Cancel Booking</DialogTitle>
+            <DialogDescription>
+              Please provide a reason for cancelling this booking. This will be recorded for audit and compliance.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <Textarea
+              placeholder="Enter reason for cancellation (e.g. Customer request, vehicle maintenance, branch change)..."
+              value={cancelReason}
+              onChange={(e) => setCancelReason(e.target.value)}
+              rows={4}
+            />
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setCancellingBookingId(null)} disabled={isSubmittingCancel}>
+                Close
+              </Button>
+              <Button variant="destructive" onClick={handleCancelBooking} disabled={isSubmittingCancel || !cancelReason.trim()}>
+                {isSubmittingCancel ? 'Cancelling...' : 'Confirm Cancellation'}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

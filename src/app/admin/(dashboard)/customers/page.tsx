@@ -51,40 +51,32 @@ const CustomersPage = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Customers</h1>
-        <p className="mt-2 text-muted-foreground">
-          Search, verification status, blacklist, loyalty
-        </p>
-      </div>
-
-      <div className="flex gap-4">
-        <Input
-          placeholder="Search name, email, or phone"
-          value={q}
-          onChange={(event) => {
-            setQ(event.target.value);
-            setPage(1);
-          }}
-          className="max-w-sm"
-        />
-        <Select
-          value={verificationStatus}
-          onValueChange={(value) => {
-            setVerificationStatus(value);
-            setPage(1);
-          }}
-        >
-          <SelectTrigger className="w-48">
-            <SelectValue placeholder="All statuses" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL_STATUSES}>All statuses</SelectItem>
-            <SelectItem value="PENDING">Pending</SelectItem>
-            <SelectItem value="VERIFIED">Verified</SelectItem>
-            <SelectItem value="REJECTED">Rejected</SelectItem>
-          </SelectContent>
-        </Select>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold">Customers Management</h1>
+          <p className="mt-2 text-muted-foreground">
+            Search, verification status, blacklist, loyalty
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <Select
+            value={verificationStatus}
+            onValueChange={(value) => {
+              setVerificationStatus(value);
+              setPage(1);
+            }}
+          >
+            <SelectTrigger className="w-48">
+              <SelectValue placeholder="All statuses" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL_STATUSES}>All statuses</SelectItem>
+              <SelectItem value="PENDING">Pending</SelectItem>
+              <SelectItem value="VERIFIED">Verified</SelectItem>
+              <SelectItem value="REJECTED">Rejected</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {isLoading && <p className="text-muted-foreground">Loading...</p>}
@@ -105,24 +97,13 @@ const CustomersPage = () => {
                   <th className="px-4 py-3 text-left text-sm font-medium">Verification</th>
                   <th className="px-4 py-3 text-left text-sm font-medium">Loyalty</th>
                   <th className="px-4 py-3 text-left text-sm font-medium">Status</th>
+                  <th className="px-4 py-3 text-right text-sm font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {customers.map((customer) => (
                   <tr key={customer.id} className="border-t border-border hover:bg-muted/30">
-                    <td className="px-4 py-3 text-sm">
-                      <Link
-                        href={`/admin/customers/${customer.id}`}
-                        className="font-medium hover:underline"
-                      >
-                        {customer.fullName}
-                      </Link>
-                      {customer.corporateProfile && (
-                        <div className="text-xs text-muted-foreground">
-                          {customer.corporateProfile.companyName}
-                        </div>
-                      )}
-                    </td>
+                    <td className="px-4 py-3 text-sm font-medium">{customer.fullName}</td>
                     <td className="px-4 py-3 text-sm">
                       <div>{customer.email}</div>
                       <div className="text-xs text-muted-foreground">{customer.phone}</div>
@@ -130,24 +111,38 @@ const CustomersPage = () => {
                     <td className="px-4 py-3 text-sm">{customer.accountType}</td>
                     <td className="px-4 py-3 text-sm">
                       <span
-                        className={`inline-block rounded px-2 py-1 text-xs font-medium ${STATUS_BADGE_CLASS[customer.verificationStatus]}`}
+                        className={`inline-block rounded px-2 py-1 text-xs font-medium ${STATUS_BADGE_CLASS[customer.verificationStatus] ?? ''}`}
                       >
                         {customer.verificationStatus}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-sm">
-                      {customer.loyaltyAccount
-                        ? `${customer.loyaltyAccount.tier} (${customer.loyaltyAccount.pointsBalance} pts)`
-                        : '—'}
+                      {customer.loyaltyAccount ? (
+                        <div>
+                          <span className="font-semibold">{customer.loyaltyAccount.tier}</span>
+                          <span className="text-xs text-muted-foreground ml-1">
+                            ({customer.loyaltyAccount.pointsBalance} pts)
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-sm">
                       {customer.blacklisted ? (
-                        <span className="inline-block rounded bg-red-50 px-2 py-1 text-xs font-medium text-red-700">
+                        <span className="rounded bg-red-100 px-2 py-1 text-xs font-medium text-red-700">
                           Blacklisted
                         </span>
                       ) : (
-                        <span className="text-muted-foreground">Active</span>
+                        <span className="rounded bg-green-100 px-2 py-1 text-xs font-medium text-green-700">
+                          Active
+                        </span>
                       )}
+                    </td>
+                    <td className="px-4 py-3 text-right text-sm">
+                      <Button asChild size="sm" variant="outline">
+                        <Link href={`/admin/customers/${customer.id}`}>View</Link>
+                      </Button>
                     </td>
                   </tr>
                 ))}
@@ -155,29 +150,29 @@ const CustomersPage = () => {
             </table>
           </div>
 
-          {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-2">
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-muted-foreground">
+              Page {page} of {totalPages} ({data?.total} total)
+            </p>
+            <div className="flex gap-2">
               <Button
-                size="sm"
                 variant="outline"
-                onClick={() => setPage(Math.max(1, page - 1))}
-                disabled={page === 1}
+                size="sm"
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page <= 1}
               >
                 Previous
               </Button>
-              <span className="text-sm text-muted-foreground">
-                Page {page} of {totalPages}
-              </span>
               <Button
-                size="sm"
                 variant="outline"
-                onClick={() => setPage(Math.min(totalPages, page + 1))}
-                disabled={page === totalPages}
+                size="sm"
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={page >= totalPages}
               >
                 Next
               </Button>
             </div>
-          )}
+          </div>
         </>
       )}
     </div>

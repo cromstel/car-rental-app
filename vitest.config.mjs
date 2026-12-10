@@ -4,6 +4,11 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     environment: 'node',
+    // Global setup: blocks outbound network requests to third-party hosts
+    // so no test can send a real request carrying a real credential, and
+    // no provider failure can be produced by reaching the live internet.
+    // See tests/setup.ts for the reasoning and for what stays allowed.
+    setupFiles: ['./tests/setup.ts'],
     include: [
       'tests/unit/**/*.test.ts',
       'tests/unit/**/*.test.tsx',

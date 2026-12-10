@@ -41,8 +41,57 @@ import { dispatchNotification } from '@/lib/notifications/dispatcher';
 import { sendPushToCustomer } from '@/lib/notifications/push';
 import { gradeBreachSeverity } from '@/lib/notifications/severity';
 import { sendSms } from '@/lib/notifications/sms';
+import { isTestEnvironment } from '@/lib/test-env';
 
 const log = getLogger();
+
+/**
+ * Record a notification failure.
+ *
+ * **The failure is ALWAYS swallowed** — that is the whole point of this
+ * module, and it does not change in a test. Only the *logging* is
+ * environment-sensitive.
+ *
+ * **Why the log is silent under test.** A test that asserts "a push
+ * failure never escapes the event" has to make the push fail, and the
+ * natural way to do that is to reject with something like `push service
+ * unreachable`. Every one of those rejections then printed a
+ * six-line block of structured ERROR output in the middle of the test
+ * run. Six errors, one per event that pushes, is not a signal — it is
+ * the test suite talking to itself, and a reader cannot tell it apart
+ * from a real provider outage. Worse, it teaches the eye to skip red
+ * lines in the test output, which is exactly the reflex that hides a
+ * genuine failure later.
+ *
+ * The failure is still *observable* under test — just not on stdout.
+ * `tests/unit/push-event-wiring.test.ts` asserts the swallow
+ * behaviour directly (the promise resolves, the email still goes out),
+ * and the logger itself is mockable (`vi.mock('@/lib/logger')`, the
+ * pattern `tests/unit/web-vitals-endpoint.test.ts` already uses) for
+ * anyone who wants to assert on what would have been logged.
+ *
+ * **Production still logs, loudly.** The suppression is keyed on the
+ * test environment, never on the error itself: a real provider outage
+ * on a real server produces the same ERROR line it always did. See
+ * `lib/test-env.ts` for why `NODE_ENV === 'production'` overrides
+ * every other signal.
+ */
+const logNotificationFailure = (
+  label: string,
+  context: Record<string, unknown>,
+  error: unknown,
+): void => {
+  if (isTestEnvironment()) return;
+  log.error(
+    {
+      notification: label,
+      ...context,
+      errorName: error instanceof Error ? error.name : 'Error',
+      errorMessage: error instanceof Error ? error.message : String(error),
+    },
+    `Notification failed: ${label}`,
+  );
+};
 
 /**
  * Run a notification without letting it break the caller.
@@ -59,15 +108,7 @@ const bestEffort = async (
   try {
     await task();
   } catch (error) {
-    log.error(
-      {
-        notification: label,
-        ...context,
-        errorName: error instanceof Error ? error.name : 'Error',
-        errorMessage: error instanceof Error ? error.message : String(error),
-      },
-      `Notification failed: ${label}`,
-    );
+    logNotificationFailure(label, context, error);
   }
 };
 
@@ -97,15 +138,7 @@ const guarded = async (
   try {
     await task();
   } catch (error) {
-    log.error(
-      {
-        notification: label,
-        ...context,
-        errorName: error instanceof Error ? error.name : 'Error',
-        errorMessage: error instanceof Error ? error.message : String(error),
-      },
-      `Notification failed: ${label}`,
-    );
+    logNotificationFailure(label, context, error);
   }
 };
 
