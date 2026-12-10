@@ -1,0 +1,18 @@
+model StaffMessage {
+  id           String   @id @default(cuid())
+  senderId     String
+  sender       User     @relation("SentStaffMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  recipientId  String?  // null if broadcast / department channel or support ticket
+  recipient    User?    @relation("ReceivedStaffMessages", fields: [recipientId], references: [id], onDelete: SetNull)
+  channel      String   @default("DIRECT") // DIRECT | DEPARTMENT | INTERNAL_SUPPORT
+  department   String?  // for department broadcast
+  subject      String?
+  body         String
+  isResolved   Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([senderId])
+  @@index([recipientId])
+  @@index([channel])
+}

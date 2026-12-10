@@ -173,9 +173,9 @@
 
 @layer components {
   .auth-split {
-    @apply relative flex w-full h-screen min-h-screen overflow-hidden m-0 p-0;
+    @apply relative lg:fixed inset-0 w-full lg:w-screen min-h-screen lg:h-screen overflow-y-auto lg:overflow-hidden m-0 p-0;
     background-image:
-      linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.4)),
+      linear-gradient(to bottom, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.5)),
       url('/assets/images/about-banner.webp');
     background-size: cover;
     background-position: center;
@@ -191,7 +191,7 @@
   }
 
   .auth-brand-panel {
-    @apply hidden px-12 py-16 text-cloud sticky top-0 h-screen min-h-screen flex-col justify-between overflow-y-auto;
+    @apply hidden px-12 py-16 text-cloud lg:sticky lg:top-0 h-auto lg:h-screen min-h-screen flex-col justify-between overflow-y-auto;
     background: transparent;
   }
 
@@ -202,7 +202,7 @@
   }
 
   .auth-form-panel {
-    @apply flex w-full min-h-full px-4 py-12 relative overflow-y-auto;
+    @apply flex w-full min-h-screen px-4 py-12 relative z-20 overflow-y-auto;
     background: transparent;
     align-items: center;
     justify-content: center;
@@ -210,11 +210,11 @@
 
   @media (min-width: 1024px) {
     .auth-form-panel {
-      @apply w-[55%] py-0 justify-center;
+      @apply flex w-[55%] min-h-screen py-12 justify-center z-20;
     }
     .auth-form-panel.\!w-full {
       width: 100% !important;
-      @apply py-0 justify-start pl-16;
+      @apply py-12 justify-start pl-16;
     }
   }
 

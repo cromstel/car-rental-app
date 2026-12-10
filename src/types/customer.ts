@@ -8,8 +8,15 @@ import {
   passwordSchema,
 } from './common';
 
-const licenseNotExpired = <T extends { licenseExpiry: Date }>(data: T) =>
-  data.licenseExpiry > new Date();
+/**
+ * A driver's license must not be expired — but only when one has actually
+ * been supplied. Registration no longer requires the license details (they
+ * are collected during booking checkout instead), so `licenseExpiry` is
+ * optional here: absent means "not provided yet", which is a different
+ * state from "provided and expired" and must not be rejected.
+ */
+const licenseNotExpired = <T extends { licenseExpiry?: Date | null }>(data: T) =>
+  !data.licenseExpiry || data.licenseExpiry > new Date();
 const licenseNotExpiredIssue = {
   message: "Your driver's license must not be expired",
   // Zod's `.refine()` second argument wants a mutable `PropertyKey[]` — `as
@@ -38,22 +45,17 @@ const baseRegistrationFields = z.object({
   secondaryPhone: ghanaPhoneSchema.optional(),
   email: z.string().email('Enter a valid email address'),
   emailConfirm: z.string().email('Confirm your email address'),
-  residentialAddress: z.string().min(5, 'Enter your residential address'),
-  // Structured address parts — the form card collects these individually
-  // (Street Name, Postal/GPS Code, Region, City, Country) and the server
-  // flattens them into `residentialAddress` above, which stays the
-  // canonical one-line form. Spread from the shared `addressSchema` so
-  // this form and the staff/branch/corporate forms cannot drift.
+  residentialAddress: z.string().optional(),
   ...addressSchema.shape,
-  ghanaPostGpsCode: ghanaPostGpsCodeSchema,
-  idType: idTypeSchema,
-  idNumber: z.string().min(4, 'Enter your ID number'),
-  licenseNumber: z.string().min(3, "Enter your driver's license number"),
+  ghanaPostGpsCode: ghanaPostGpsCodeSchema.optional(),
+  idType: idTypeSchema.optional(),
+  idNumber: z.string().optional(),
+  licenseNumber: z.string().optional(),
   licenseIssuingAuthority: z.string().optional(),
-  licenseExpiry: z.coerce.date(),
-  emergencyContactName: z.string().min(2, 'Enter an emergency contact name'),
-  emergencyContactPhone: ghanaPhoneSchema,
-  emergencyContactRelation: z.string().min(2, 'Enter the relationship, e.g. Spouse'),
+  licenseExpiry: z.coerce.date().optional(),
+  emergencyContactName: z.string().optional(),
+  emergencyContactPhone: ghanaPhoneSchema.optional(),
+  emergencyContactRelation: z.string().optional(),
   password: passwordSchema,
   passwordConfirm: z.string().min(1, 'Confirm your password'),
   turnstileToken: z.string().min(1, 'Complete the verification challenge'),
@@ -121,6 +123,41 @@ export const registrationSchema = z
   .discriminatedUnion('accountType', [individualRegistrationFields, corporateRegistrationFields])
   .refine(licenseNotExpired, licenseNotExpiredIssue);
 export type RegistrationInput = z.infer<typeof registrationSchema>;
+
+/**
+ * Checkout-time profile completion — PRD §6.1.
+ *
+ * Registration deliberately asks for the minimum that lets a customer
+ * create an account and log in (first name, last name, date of birth,
+ * phone, email, password). The address, Ghana Post GPS code, ID details
+ * and driver's licence are collected LATER, at booking checkout, by this
+ * schema — they are all required here, because a vehicle cannot be
+ * released without a valid licence on file for the whole rental.
+ *
+ * Split out from `baseRegistrationFields` rather than reusing it: the
+ * two sets have opposite optionality. Registration says "these are
+ * optional — ask me later"; checkout says "these are mandatory — you
+ * are booking a car".
+ */
+export const profileCompletionSchema = z
+  .object({
+    // Structured address parts — the server flattens these into
+    // `residentialAddress`, exactly as registration does.
+    ...addressSchema.shape,
+    residentialAddress: z.string().min(5, 'Enter your residential address'),
+    ghanaPostGpsCode: ghanaPostGpsCodeSchema,
+    idType: idTypeSchema,
+    idNumber: z.string().min(4, 'Enter your ID number'),
+    licenseNumber: z.string().min(3, "Enter your driver's license number"),
+    licenseIssuingAuthority: z.string().optional(),
+    licenseExpiry: z.coerce.date(),
+    emergencyContactName: z.string().min(2, 'Enter an emergency contact name'),
+    emergencyContactPhone: ghanaPhoneSchema,
+    emergencyContactRelation: z.string().min(2, 'Enter the relationship, e.g. Spouse'),
+  })
+  .refine(licenseNotExpired, licenseNotExpiredIssue);
+export type ProfileCompletionInput = z.infer<typeof profileCompletionSchema>;
+export type ProfileCompletionFormInput = z.input<typeof profileCompletionSchema>;
 
 export const loginSchema = z.object({
   email: z.string().email(),

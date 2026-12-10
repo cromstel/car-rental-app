@@ -13,7 +13,7 @@ const AuthLoginPage = () => {
   const [mode, setMode] = useState<'password' | 'otp'>('password');
 
   return (
-    <AuthLayout formCardClassName="max-w-md !py-4 sm:!py-4">
+    <AuthLayout noBrandPanel formCardClassName="max-w-md !py-4 sm:!py-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

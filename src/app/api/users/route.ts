@@ -5,6 +5,7 @@ import { prisma } from '@/lib/db/prisma';
 import { staffAuth } from '@/lib/auth/staff';
 import { getStaffSession } from '@/lib/auth/require-staff-session';
 import { createStaffUserSchema } from '@/types/user';
+import { updateStaffUserSchema } from '@/types/user-update';
 
 const generateTemporaryPassword = (): string => randomBytes(12).toString('base64url');
 
@@ -13,8 +14,8 @@ export const GET = async () => {
   if (!sessionUser) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  if (sessionUser.role !== 'ADMIN') {
-    return NextResponse.json({ error: 'Forbidden: Administrator access required' }, { status: 403 });
+  if (sessionUser.role !== 'ADMIN' && sessionUser.role !== 'BRANCH_ADMIN' && sessionUser.role !== 'BRANCH_MANAGER') {
+    return NextResponse.json({ error: 'Forbidden: Administrator or Manager access required' }, { status: 403 });
   }
 
   const users = await prisma.user.findMany({

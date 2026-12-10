@@ -23,7 +23,7 @@ export const LogoFull = ({
   if (variant === 'dark') logoSrc = '/assets/logo/app_logo_dark.avif';
   if (variant === 'light') logoSrc = '/assets/logo/app_logo_light.avif';
 
-  const height = Math.round(Number(width) * (64 / 220));
+  const height = Math.round(Number(width) * (64 / 220) * 1.25);
 
   return (
     <Image

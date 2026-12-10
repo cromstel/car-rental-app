@@ -38,7 +38,7 @@ export const FleetCard = ({
         fill
         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
         className="object-cover w-full h-full object-center transition-transform duration-500 group-hover:scale-105"
-        priority="true"
+        priority
       />
       <div className="absolute top-0 left-0 z-10">
         <span className="inline-flex items-center px-4 py-2 bg-[#0866F5] text-white text-xs font-bold uppercase tracking-wider shadow-md rounded-none">

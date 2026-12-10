@@ -106,9 +106,9 @@ const FleetPage = () => {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-xl font-semibold">Fleet</h1>
+          <h1 className="font-display text-xl font-semibold">Fleet Management</h1>
           <p className="text-sm text-muted-foreground">
-            Vehicle CRUD, status, and maintenance history (PRD §6.3).
+            Vehicle management, status, and maintenance history (PRD §6.3).
           </p>
         </div>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>

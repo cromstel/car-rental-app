@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Sun, Moon } from 'lucide-react';
+import { Sun, Moon, Sparkles } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 import { motion } from 'motion/react';
 
@@ -57,15 +57,13 @@ const AuthLogo = () => {
       <Image
         src={logoSrc}
         alt="CIT Car Rentals"
-        width={120}
-        height={32}
-        priority="true"
+        width={140}
+        height={40}
+        priority
+        style={{ width: 'auto', height: 'auto' }}
         className="w-auto h-[32px] sm:h-[40px]"
         suppressHydrationWarning
       />
-      <span className="font-display text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-muted-foreground group-hover:text-foreground transition-colors">
-        CIT Car Rental Service
-      </span>
     </Link>
   );
 };
@@ -84,15 +82,26 @@ export const AuthLayout = ({
   formCardClassName = 'max-w-md',
   footer,
 }: AuthLayoutProps) => {
-  const containerClass = `auth-split ${className ?? ''}`;
-  const formPanelClass = `auth-form-panel ${noBrandPanel ? '!w-full flex flex-col justify-between' : ''}`;
-  const wrapperClass = `w-full max-w-2xl flex flex-col ${noBrandPanel ? 'items-start sm:ml-12 lg:ml-20' : 'items-center mx-auto'} px-4 ${noBrandPanel ? 'my-auto' : ''}`;
+  const containerClass = `h-screen w-full overflow-hidden flex flex-col lg:flex-row relative text-foreground ${className ?? ''}`;
+  const formPanelClass = `flex-1 flex w-full h-screen px-4 py-0 relative z-20 items-center justify-center overflow-hidden ${noBrandPanel ? 'flex-col justify-between' : ''}`;
+  const wrapperClass = `w-full max-w-2xl flex flex-col items-center mx-auto px-4 py-2`;
 
   return (
     <div className={containerClass}>
+      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        <Image
+          src="/assets/images/hero-banners/citgroup-authen-bg.webp"
+          alt="Authentication background"
+          fill
+          priority
+          quality={100}
+          sizes="100vw"
+          className="object-cover object-center w-full h-full"
+        />
+      </div>
       <ThemeToggle />
       {!noBrandPanel && (
-        <aside className="auth-brand-panel" aria-hidden="true" suppressHydrationWarning>
+        <aside className="hidden lg:flex w-[45%] px-12 py-16 text-cloud sticky top-0 h-screen flex-col justify-between overflow-hidden z-10" aria-hidden="true" suppressHydrationWarning>
           <div className="w-full max-w-md space-y-12 my-auto">
             {brandPanel ?? (
               <div className="space-y-8">
@@ -185,20 +194,21 @@ export const AuthLayout = ({
           </div>
         </aside>
       )}
-      <div className="auth-diagonal" aria-hidden="true">
-        <svg className="auth-diagonal-line" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <line x1="0" y1="0" x2="100" y2="100" />
-        </svg>
-      </div>
       <main className={formPanelClass} role="main">
         <div className={wrapperClass}>
           <motion.div
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className={`auth-form-card ${formCardClassName} w-full`}
+            className={`auth-form-card ${formCardClassName} w-full relative overflow-hidden my-auto`}
           >
-            <div className="sticky top-0 bg-card/95 backdrop-blur-md z-20 mb-6 pb-4 border-b border-border/60 flex items-center justify-center pt-2">
+            <div className="absolute top-0 right-0 z-40 hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-l-xl bg-gold dark:bg-gold text-ink font-semibold shadow-md border-l border-b border-gold-light/40">
+              <Sparkles className="w-3 h-3 text-ink shrink-0" />
+              <span className="font-display text-[10px] sm:text-xs uppercase tracking-wider text-ink whitespace-nowrap">
+                CIT Car Rental Service
+              </span>
+            </div>
+            <div className="relative mb-6 pb-4 border-b border-border/60 flex items-center justify-center pt-2 lg:sticky lg:top-0 lg:bg-card/95 lg:backdrop-blur-md lg:z-20">
               <AuthLogo />
             </div>
             {children}

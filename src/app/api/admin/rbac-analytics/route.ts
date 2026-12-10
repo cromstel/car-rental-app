@@ -1,18 +1,17 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/db/prisma';
-import { requireStaffSession } from '@/lib/auth/require-staff-session';
+import { requireApiRole } from '@/lib/auth/api-staff-session';
+import { handleApiError } from '@/lib/api-error';
 
 /**
  * RBAC Analytics API — provides role-based analytics metrics across staff members,
  * role distribution, department workloads, branch performance, and authentication stats.
  */
-export const GET = async (_request: NextRequest) => {
+export const GET = async (request: NextRequest) => {
+  const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
+
   try {
-    const staff = await requireStaffSession();
-    // Allow ADMIN, BRANCH_ADMIN, and FINANCE_ADMIN to view RBAC analytics
-    if (!['ADMIN', 'BRANCH_ADMIN', 'FINANCE_ADMIN'].includes(staff.role)) {
-      return NextResponse.json({ error: 'Unauthorized role for RBAC analytics' }, { status: 403 });
-    }
+    await requireApiRole('ADMIN', 'BRANCH_ADMIN', 'FINANCE_ADMIN');
 
     const [
       totalStaffCount,
@@ -70,11 +69,8 @@ export const GET = async (_request: NextRequest) => {
       roles,
       departments,
       branchDistribution,
-    });
+    }, { headers: { 'x-request-id': requestId } });
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to fetch RBAC analytics' },
-      { status: 500 }
-    );
+    return handleApiError(error, requestId);
   }
 };

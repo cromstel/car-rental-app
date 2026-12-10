@@ -24,7 +24,7 @@ export const POLICY_KNOWLEDGE_BASE: PolicyEntry[] = [
   {
     topic: 'branches',
     content:
-      'Launch branches: Accra – Kotoka International Airport, Accra – City Centre, and Kumasi. Branches can be added at any time by an Administrator — the branch list here may not be exhaustive; check current branch listings in the app rather than assuming this is the complete list. (PRD §6.2)',
+      'Launch branches: Accra – KIA, Accra – City Centre, and Kumasi. Branches can be added at any time by an Administrator — the branch list here may not be exhaustive; check current branch listings in the app rather than assuming this is the complete list. (PRD §6.2)',
   },
   {
     topic: 'vehicle-types-and-pricing',

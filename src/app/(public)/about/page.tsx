@@ -66,7 +66,7 @@ const MILESTONES = [
 
 const BRANCH_LOCATIONS = [
   {
-    city: 'Accra — Kotoka International Airport',
+    city: 'Accra — KIA',
     address: 'Airport City Terminal, Arrival Concourse',
     hours: '24/7 Flight Pickup & Dropoff',
     contact: 'Dedicated Airport Dispatch',
@@ -108,6 +108,12 @@ const AboutPage = async () => {
       role: 'Head of Fleet & Safety Operations',
       bio: 'Expert in automotive safety compliance, geofence boundary monitoring, and multi-vendor GPS failover protocols.',
       photo: settings?.fleetHeadPhotoUrl ?? '/assets/teams/kofi-boateng.webp',
+    },
+    {
+      name: 'Ama Afriyie',
+      role: 'Head of Customer Success',
+      bio: 'Dedicated leader in customer experience, satisfaction management, and seamless support operations across Ghana.',
+      photo: '/assets/teams/ama-afriyie.webp',
     },
   ];
 
@@ -251,7 +257,7 @@ const AboutPage = async () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {leadership.map((leader, index) => (
               <div
                 key={leader.name}
@@ -263,12 +269,12 @@ const AboutPage = async () => {
                 <div className="absolute -bottom-16 -left-16 w-36 h-36 bg-amber-500/10 rounded-full blur-3xl group-hover:bg-amber-500/20 group-hover:scale-125 transition-all duration-700 pointer-events-none" />
 
                 {/* Photo container with dynamic glow and scaling */}
-                <div className="relative w-[150px] h-[150px] rounded-full overflow-hidden mx-auto border-4 border-gold/60 shadow-xl bg-muted ring-4 ring-gold/20 group-hover:ring-gold/50 group-hover:shadow-gold/20 transition-all duration-500">
+                <div className="relative w-[180px] h-[180px] rounded-full overflow-hidden mx-auto border-4 border-gold/60 shadow-xl bg-muted ring-4 ring-gold/20 group-hover:ring-gold/50 group-hover:shadow-gold/20 transition-all duration-500">
                   <Image
                     src={leader.photo}
                     alt={leader.name}
                     fill
-                    sizes="150px"
+                    sizes="180px"
                     className="object-cover object-center group-hover:scale-115 group-hover:rotate-1 transition-transform duration-700 ease-out"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />

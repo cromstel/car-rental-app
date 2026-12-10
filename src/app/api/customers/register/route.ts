@@ -84,8 +84,17 @@ export const POST = async (request: NextRequest) => {
   }
 
   // Duplicate-account prevention — email, phone, or ID number (IMPLEMENT.md §12).
+  // The ID number is optional now (collected at checkout), so it only
+  // participates in the lookup when the customer actually supplied one —
+  // otherwise an absent ID number would match every unregistered row.
   const existing = await prisma.customer.findFirst({
-    where: { OR: [{ email: input.email }, { phone: input.phone }, { idNumber: input.idNumber }] },
+    where: {
+      OR: [
+        { email: input.email },
+        { phone: input.phone },
+        ...(input.idNumber ? [{ idNumber: input.idNumber }] : []),
+      ],
+    },
     select: { id: true },
   });
   if (existing) {
@@ -121,12 +130,19 @@ export const POST = async (request: NextRequest) => {
       lastName: input.lastName,
       dateOfBirth: input.dateOfBirth,
       phone: input.phone,
-      residentialAddress: residentialAddress || input.residentialAddress,
-      ghanaPostGpsCode: input.ghanaPostGpsCode,
-      idType: input.idType,
-      idNumber: input.idNumber,
-      licenseNumber: input.licenseNumber,
-      licenseExpiry: input.licenseExpiry,
+      // The deferred fields below are nullable on the Customer row and
+      // declared `required: false` in lib/auth/customer.ts, so they may be
+      // omitted entirely. They are only sent when the customer supplied
+      // them — a customer who registered before the checkout-time profile
+      // step existed must not be blocked by an undefined value.
+      ...(residentialAddress || input.residentialAddress
+        ? { residentialAddress: residentialAddress || input.residentialAddress }
+        : {}),
+      ...(input.ghanaPostGpsCode ? { ghanaPostGpsCode: input.ghanaPostGpsCode } : {}),
+      ...(input.idType ? { idType: input.idType } : {}),
+      ...(input.idNumber ? { idNumber: input.idNumber } : {}),
+      ...(input.licenseNumber ? { licenseNumber: input.licenseNumber } : {}),
+      ...(input.licenseExpiry ? { licenseExpiry: input.licenseExpiry } : {}),
     },
     asResponse: true,
   });
@@ -154,10 +170,10 @@ export const POST = async (request: NextRequest) => {
       streetAddress: input.streetAddress || null,
       postalCode: input.postalCode || null,
       country: input.country || 'Ghana',
-      licenseIssuingAuthority: input.licenseIssuingAuthority,
-      emergencyContactName: input.emergencyContactName,
-      emergencyContactPhone: input.emergencyContactPhone,
-      emergencyContactRelation: input.emergencyContactRelation,
+      licenseIssuingAuthority: input.licenseIssuingAuthority || null,
+      emergencyContactName: input.emergencyContactName || null,
+      emergencyContactPhone: input.emergencyContactPhone || null,
+      emergencyContactRelation: input.emergencyContactRelation || null,
       ...(input.accountType === 'CORPORATE'
         ? {
             corporateProfile: {

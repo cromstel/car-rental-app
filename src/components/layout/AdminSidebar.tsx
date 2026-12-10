@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
   Calendar,
+  PlusCircle,
   Users,
   Shield,
   UserCheck,
@@ -32,6 +33,8 @@ import {
   X,
   User,
   LogOut,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { useState } from 'react';
 import { LogoFull } from '@/components/ui/LogoFull';
@@ -39,32 +42,76 @@ import { Button } from '@/components/ui/button';
 import { staffAuthClient } from '@/lib/auth/client';
 import { toast } from 'sonner';
 
-const ADMIN_NAV_ITEMS = [
-  { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/admin/bookings', label: 'Bookings', icon: Calendar },
-  { href: '/admin/customers', label: 'Customers', icon: Users },
-  { href: '/admin/verifications', label: 'Verifications', icon: Shield },
-  { href: '/admin/users', label: 'Staff', icon: UserCheck },
-  { href: '/admin/reports', label: 'Reports', icon: BarChart3 },
-  { href: '/admin/branches', label: 'Branches', icon: Building2 },
-  { href: '/admin/fleet', label: 'Fleet', icon: Car },
-  { href: '/admin/fleet/types', label: 'Vehicle Types', icon: Tag },
-  { href: '/admin/fleet-map', label: 'Fleet Map', icon: MapPin },
-  { href: '/admin/geofences', label: 'Geofences', icon: Map },
-  { href: '/admin/gps/trips', label: 'Trip History', icon: Compass },
-  { href: '/admin/pricing', label: 'Pricing', icon: DollarSign },
-  { href: '/admin/pricing-audit', label: 'Audit Trail', icon: History },
-  { href: '/admin/invoices', label: 'Invoices', icon: FileText },
-  { href: '/admin/corporate-accounts', label: 'Corporate Accounts', icon: Briefcase },
-  { href: '/admin/handover', label: 'Handover', icon: KeyRound },
-  { href: '/admin/no-shows', label: 'No-shows', icon: UserX },
-  { href: '/admin/incidents', label: 'Incidents', icon: AlertTriangle },
-  { href: '/admin/support', label: 'Support', icon: MessageSquare },
-  { href: '/admin/testimonials', label: 'Testimonials', icon: Star },
-  { href: '/admin/newsletter', label: 'Newsletter', icon: Mail },
-  { href: '/admin/tax', label: 'Tax', icon: Receipt },
-  { href: '/admin/backup', label: 'Backups', icon: Database },
-  { href: '/admin/settings', label: 'Site Settings', icon: Settings },
+interface NavItem {
+  href: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+  roles?: string[];
+}
+
+interface NavSection {
+  title: string;
+  items: NavItem[];
+}
+
+const ADMIN_NAV_SECTIONS: NavSection[] = [
+  {
+    title: 'Overview',
+    items: [
+      { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    ],
+  },
+  {
+    title: 'Bookings & Operations',
+    items: [
+      { href: '/admin/bookings', label: 'Bookings Management', icon: Calendar },
+      { href: '/admin/pos/bookings/new', label: 'POS Walk-in Booking', icon: PlusCircle, roles: ['ADMIN', 'BRANCH_ADMIN', 'BRANCH_MANAGER', 'STAFF', 'CUSTOMER_SUPPORT'] },
+      { href: '/admin/handover', label: 'Handover', icon: KeyRound },
+      { href: '/admin/no-shows', label: 'No-shows', icon: UserX },
+    ],
+  },
+  {
+    title: 'Fleet & Telematics',
+    items: [
+      { href: '/admin/fleet', label: 'Fleet Management', icon: Car, roles: ['ADMIN', 'FLEET_MANAGER', 'BRANCH_MANAGER', 'STAFF'] },
+      { href: '/admin/fleet/types', label: 'Vehicle Types', icon: Tag, roles: ['ADMIN', 'FLEET_MANAGER'] },
+      { href: '/admin/fleet-map', label: 'Fleet Map', icon: MapPin },
+      { href: '/admin/geofences', label: 'Geofences', icon: Map, roles: ['ADMIN', 'FLEET_MANAGER'] },
+      { href: '/admin/gps/trips', label: 'Trip History', icon: Compass },
+      { href: '/admin/incidents', label: 'Incidents', icon: AlertTriangle },
+    ],
+  },
+  {
+    title: 'Finance & Billing',
+    items: [
+      { href: '/admin/pricing', label: 'Pricing', icon: DollarSign, roles: ['ADMIN', 'FINANCE_ADMIN'] },
+      { href: '/admin/pricing-audit', label: 'Audit Trail', icon: History, roles: ['ADMIN', 'FINANCE_ADMIN'] },
+      { href: '/admin/invoices', label: 'Invoices', icon: FileText, roles: ['ADMIN', 'FINANCE_ADMIN'] },
+      { href: '/admin/corporate-accounts', label: 'Corporate Accounts', icon: Briefcase, roles: ['ADMIN', 'FINANCE_ADMIN'] },
+      { href: '/admin/tax', label: 'Tax', icon: Receipt, roles: ['ADMIN', 'FINANCE_ADMIN'] },
+    ],
+  },
+  {
+    title: 'Customers & Support',
+    items: [
+      { href: '/admin/customers', label: 'Customers Management', icon: Users },
+      { href: '/admin/verifications', label: 'Verifications', icon: Shield },
+      { href: '/admin/support', label: 'Support', icon: MessageSquare, roles: ['ADMIN', 'CUSTOMER_SUPPORT'] },
+      { href: '/admin/staff-chat', label: 'Staff Chat & Support', icon: MessageSquare },
+      { href: '/admin/testimonials', label: 'Testimonials', icon: Star, roles: ['ADMIN', 'CUSTOMER_SUPPORT'] },
+      { href: '/admin/newsletter', label: 'Newsletter', icon: Mail, roles: ['ADMIN', 'CUSTOMER_SUPPORT'] },
+    ],
+  },
+  {
+    title: 'Administration',
+    items: [
+      { href: '/admin/users', label: 'Staff Management', icon: UserCheck, roles: ['ADMIN', 'BRANCH_ADMIN', 'BRANCH_MANAGER'] },
+      { href: '/admin/branches', label: 'Branches', icon: Building2, roles: ['ADMIN', 'BRANCH_ADMIN'] },
+      { href: '/admin/reports', label: 'Reports', icon: BarChart3, roles: ['ADMIN', 'FINANCE_ADMIN', 'EXECUTIVE'] },
+      { href: '/admin/backup', label: 'Backups', icon: Database, roles: ['ADMIN'] },
+      { href: '/admin/settings', label: 'Site Settings', icon: Settings, roles: ['ADMIN'] },
+    ],
+  },
 ];
 
 export const AdminSidebar = ({
@@ -75,6 +122,7 @@ export const AdminSidebar = ({
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
   const isActive = (href: string) => pathname === href || pathname?.startsWith(`${href}/`);
@@ -97,7 +145,7 @@ export const AdminSidebar = ({
       {/* Mobile Header Bar */}
       <div className="flex h-16 items-center justify-between border-b border-border bg-card px-4 lg:hidden sticky top-0 z-40">
         <Link href="/admin/dashboard" className="flex items-center">
-          <LogoFull width={110} />
+          <LogoFull width={95} />
         </Link>
         <div className="flex items-center gap-2">
           <Button
@@ -128,34 +176,51 @@ export const AdminSidebar = ({
             <div className="space-y-6">
               <div className="sticky top-0 bg-card z-15 pb-2 border-b border-border/40 flex items-center justify-between">
                 <Link href="/admin/dashboard" onClick={() => setMobileOpen(false)}>
-                  <LogoFull width={120} />
+                  <LogoFull width={100} />
                 </Link>
                 <Button variant="ghost" size="icon" onClick={() => setMobileOpen(false)}>
                   <X className="h-5 w-5" />
                 </Button>
               </div>
 
-              <nav className="space-y-1">
-                {ADMIN_NAV_ITEMS.map((item) => {
-                  const Icon = item.icon;
-                  const active = isActive(item.href);
+              <div className="space-y-6">
+                {ADMIN_NAV_SECTIONS.map((section) => {
+                  const visibleItems = section.items.filter((item) => {
+                    if (!item.roles) return true;
+                    return item.roles.includes(staff.role);
+                  });
+                  if (visibleItems.length === 0) return null;
+
                   return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setMobileOpen(false)}
-                      className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                        active
-                          ? 'bg-primary text-primary-foreground font-semibold'
-                          : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-                      }`}
-                    >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      {item.label}
-                    </Link>
+                    <div key={section.title} className="space-y-1.5">
+                      <h4 className="px-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground/70">
+                        {section.title}
+                      </h4>
+                      <nav className="space-y-1">
+                        {visibleItems.map((item) => {
+                          const Icon = item.icon;
+                          const active = isActive(item.href);
+                          return (
+                            <Link
+                              key={item.href}
+                              href={item.href}
+                              onClick={() => setMobileOpen(false)}
+                              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                                active
+                                  ? 'bg-primary text-primary-foreground font-semibold'
+                                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                              }`}
+                            >
+                              <Icon className="h-4 w-4 shrink-0" />
+                              {item.label}
+                            </Link>
+                          );
+                        })}
+                      </nav>
+                    </div>
                   );
                 })}
-              </nav>
+              </div>
             </div>
 
             <div className="border-t border-border pt-4 mt-6 space-y-3">
@@ -181,7 +246,7 @@ export const AdminSidebar = ({
               </Link>
               <div className="pt-2 border-t border-border/50 text-center">
                 <p className="text-[11px] text-muted-foreground font-medium">
-                  Powered by <span className="text-foreground font-semibold">CIT Car Rentals Africa</span>
+                  Powered by <span className="text-foreground font-semibold">CIT Car Rental Service</span>
                 </p>
               </div>
             </div>
@@ -189,65 +254,111 @@ export const AdminSidebar = ({
         </div>
       )}
 
-      {/* Desktop Sticky Sidebar */}
-      <aside className="hidden lg:flex w-72 flex-col border-r border-border bg-card h-screen sticky top-0 shrink-0 justify-between">
-        {/* Sticky Header / Logo Area */}
-        <div className="sticky top-0 bg-card z-20 p-6 pb-4 border-b border-border/40">
-          <Link href="/admin/dashboard" className="flex items-center">
-            <LogoFull width={130} />
-          </Link>
+      {/* Desktop Collapsible Sidebar */}
+      <aside
+        className={`hidden lg:flex flex-col border-r border-border bg-card h-screen sticky top-0 shrink-0 justify-between transition-all duration-300 ${
+          collapsed ? 'w-20' : 'w-72'
+        }`}
+      >
+        {/* Sticky Header / Logo & Collapse Button */}
+        <div className="sticky top-0 bg-card z-20 p-4 pb-4 border-b border-border/40 flex items-center justify-between">
+          {!collapsed && (
+            <Link href="/admin/dashboard" className="flex items-center overflow-hidden">
+              <LogoFull width={105} />
+            </Link>
+          )}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setCollapsed(!collapsed)}
+            className="ml-auto h-8 w-8 text-muted-foreground hover:text-foreground"
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label="Toggle sidebar collapse"
+          >
+            {collapsed ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
+          </Button>
         </div>
 
         {/* Scrollable Navigation Area */}
-        <div className="flex-1 overflow-y-auto p-6 pt-4 space-y-1 pr-2">
-          <nav className="space-y-1">
-            {ADMIN_NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active = isActive(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                    active
-                      ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
-                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-                  }`}
-                >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
+        <div className={`flex-1 overflow-y-auto p-4 pt-4 space-y-6 ${collapsed ? 'px-2' : 'pr-2'}`}>
+          {ADMIN_NAV_SECTIONS.map((section) => {
+            const visibleItems = section.items.filter((item) => {
+              if (!item.roles) return true;
+              return item.roles.includes(staff.role);
+            });
+            if (visibleItems.length === 0) return null;
+
+            return (
+              <div key={section.title} className="space-y-1.5">
+                {!collapsed && (
+                  <h4 className="px-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground/70">
+                    {section.title}
+                  </h4>
+                )}
+                <nav className="space-y-1">
+                  {visibleItems.map((item) => {
+                    const Icon = item.icon;
+                    const active = isActive(item.href);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        title={collapsed ? item.label : undefined}
+                        className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                          collapsed ? 'justify-center px-2' : ''
+                        } ${
+                          active
+                            ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
+                            : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                        }`}
+                      >
+                        <Icon className="h-4 w-4 shrink-0" />
+                        {!collapsed && <span className="truncate">{item.label}</span>}
+                      </Link>
+                    );
+                  })}
+                </nav>
+              </div>
+            );
+          })}
         </div>
 
         {/* Sticky Footer / Actions Area */}
-        <div className="sticky bottom-0 bg-card z-20 p-6 pt-4 border-t border-border space-y-2">
+        <div className={`sticky bottom-0 bg-card z-20 p-4 pt-4 border-t border-border space-y-2 ${collapsed ? 'px-2' : ''}`}>
           <Link
             href="/admin/account"
-            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            title={collapsed ? 'Account Settings' : undefined}
+            className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors ${
+              collapsed ? 'justify-center px-2' : ''
+            }`}
           >
-            <User className="h-4 w-4" /> Account Settings
+            <User className="h-4 w-4 shrink-0" />
+            {!collapsed && <span>Account Settings</span>}
           </Link>
           <button
             onClick={handleSignOut}
             disabled={signingOut}
-            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors w-full text-left"
+            title={collapsed ? (signingOut ? 'Signing out...' : 'Sign out') : undefined}
+            className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors w-full text-left ${
+              collapsed ? 'justify-center px-2' : ''
+            }`}
           >
-            <LogOut className="h-4 w-4" /> {signingOut ? 'Signing out...' : 'Sign out'}
+            <LogOut className="h-4 w-4 shrink-0" />
+            {!collapsed && <span>{signingOut ? 'Signing out...' : 'Sign out'}</span>}
           </button>
-          <div className="flex items-center justify-between pt-2 px-1 border-t border-border/50">
-            <Link
-              href="/"
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-            >
-              ← Public Site
-            </Link>
-            <span className="text-[10px] text-muted-foreground font-medium">
-              Powered by <span className="text-foreground">CIT Group</span>
-            </span>
-          </div>
+          {!collapsed && (
+            <div className="flex items-center justify-between pt-2 px-1 border-t border-border/50">
+              <Link
+                href="/"
+                className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+              >
+                ← Public Site
+              </Link>
+              <span className="text-[10px] text-muted-foreground font-medium">
+                CIT Group
+              </span>
+            </div>
+          )}
         </div>
       </aside>
     </>

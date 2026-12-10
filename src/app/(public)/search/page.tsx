@@ -10,6 +10,7 @@ import {
   type AvailabilitySearch as CITAvailabilitySearch,
 } from '@/components/citgroup/SearchForm';
 import { VehicleResultCard } from '@/components/booking/VehicleResultCard';
+import { CompleteProfileForm } from '@/components/forms/CompleteProfileForm';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -25,6 +26,7 @@ import {
   useAvailability,
   useCreateBooking,
   type AvailabilitySearch,
+  type BookingIssue,
 } from '@/hooks/useAvailability';
 import { useMyLoyalty } from '@/hooks/useMyLoyalty';
 import { validatePointsRedemption } from '@/lib/loyalty';
@@ -57,6 +59,7 @@ const SearchPageContent = () => {
   const [gpsConsent, setGpsConsent] = useState<boolean>(false);
   const [pointsInput, setPointsInput] = useState<string>('0');
   const [refusals, setRefusals] = useState<string[]>([]);
+  const [bookingIssues, setBookingIssues] = useState<BookingIssue[]>([]);
 
   const parsedPoints = parseInt(pointsInput, 10) || 0;
   const searchWithPoints: AvailabilitySearch | null = search
@@ -84,6 +87,7 @@ const SearchPageContent = () => {
     if (!searchWithPoints) return;
     setSelectedVehicleId(vehicleId);
     setRefusals([]);
+    setBookingIssues([]);
 
     const validation = validatePointsRedemption(parsedPoints, pointsBalance, sampleSubtotal ?? 0);
 
@@ -112,6 +116,7 @@ const SearchPageContent = () => {
             }
             const messages = mutationError.issues.map((issue) => issue.message);
             setRefusals(messages.length > 0 ? messages : [mutationError.message]);
+            setBookingIssues(mutationError.issues);
             toast.error(mutationError.message);
             return;
           }
@@ -124,6 +129,8 @@ const SearchPageContent = () => {
       },
     );
   };
+
+  const hasProfileIncomplete = bookingIssues.some((i) => i.code === 'PROFILE_INCOMPLETE');
 
   return (
     <main className="flex flex-col min-h-screen">
@@ -148,6 +155,7 @@ const SearchPageContent = () => {
             onSearch={(next) => {
               setSearch(next);
               setRefusals([]);
+              setBookingIssues([]);
             }}
           />
         </div>
@@ -162,6 +170,26 @@ const SearchPageContent = () => {
                 <li key={message}>{message}</li>
               ))}
             </ul>
+          </div>
+        )}
+
+        {hasProfileIncomplete && (
+          <div className="rounded-2xl border border-gold/40 bg-card p-6 sm:p-8 shadow-xl space-y-6">
+            <div>
+              <h3 className="font-display text-lg font-semibold text-foreground">
+                Complete Your Profile to Continue Booking
+              </h3>
+              <p className="text-sm text-muted-foreground mt-1">
+                To rent a vehicle in Ghana, we need your residential address, ID details, driver&apos;s licence, and an emergency contact. This information is required once and saved securely for future rentals.
+              </p>
+            </div>
+            <CompleteProfileForm
+              onComplete={() => {
+                setRefusals([]);
+                setBookingIssues([]);
+                toast.success('Profile completed! You can now proceed with your booking.');
+              }}
+            />
           </div>
         )}
 
@@ -278,33 +306,18 @@ const SearchPageContent = () => {
   );
 };
 
-const SearchPageSkeleton = () => (
-  <main className="flex flex-col min-h-screen">
-    <HeroSection
-      backgroundImage="/assets/images/hero-banner.webp"
-      backgroundAlt="Premium car rental services in Ghana"
-      badge="Find a Car"
-      title="Find a Vehicle"
-      description="Salon cars and SUVs across our branches, with the full price shown before you commit — no charges added at the counter."
-      minHeight="py-16 md:py-24"
-    />
-    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-8 px-4 sm:px-6 lg:px-8 py-12">
-      <div className="bg-card border border-border/60 rounded-2xl p-6 sm:p-8 shadow-sm animate-pulse">
-        <div className="h-11 rounded-md bg-muted" />
+export default function SearchPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center">
+          <p className="text-muted-foreground">Loading search...</p>
+        </div>
+      }
+    >
+      <div className="min-h-screen bg-background text-foreground">
+        <SearchPageContent />
       </div>
-    </div>
-  </main>
-);
-
-/**
- * `useSearchParams` (reading ?vehicleTypeId= from /fleet) forces a
- * client-side de-opt of the whole route unless it sits inside a Suspense
- * boundary — this wrapper is that boundary.
- */
-const SearchPage = () => (
-  <Suspense fallback={<SearchPageSkeleton />}>
-    <SearchPageContent />
-  </Suspense>
-);
-
-export default SearchPage;
+    </Suspense>
+  );
+}

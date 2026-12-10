@@ -26,6 +26,7 @@
 
 import { prisma } from '@/lib/db/prisma';
 import { getLogger } from '@/lib/logger';
+import { isTestEnvironment } from '@/lib/test-env';
 import { getExpoPushConfig, sendViaExpoPush } from './providers/expo-push';
 import type { PushSendResult } from './providers/types';
 import { renderPush, type PushTemplateName } from './push-templates';
@@ -94,12 +95,15 @@ export const sendPushToCustomer = async <T extends PushTemplateName>({
       await prisma.pushDevice.deleteMany({
         where: { token: { in: dead.map((error) => error.token) } },
       });
-      if (process.env.NODE_ENV !== 'test') {
-        log.info({ customerId, template, removed: dead.length }, 'Removed unregistered push devices');
+      if (!isTestEnvironment()) {
+        log.info(
+          { customerId, template, removed: dead.length },
+          'Removed unregistered push devices',
+        );
       }
     }
 
-    if (process.env.NODE_ENV !== 'test') {
+    if (!isTestEnvironment()) {
       log.warn(
         {
           customerId,

@@ -4,6 +4,8 @@ export interface CustomerListItem {
   id: string;
   accountType: 'INDIVIDUAL' | 'CORPORATE';
   fullName: string;
+  firstName?: string | null;
+  lastName?: string | null;
   email: string;
   phone: string;
   verificationStatus: 'PENDING' | 'VERIFIED' | 'REJECTED';
