@@ -133,6 +133,7 @@ const seedRolesAndPermissions = async () => {
       Permissions.SUPPORT_ESCALATE,
     ],
     ADMIN: Object.values(Permissions),
+    GLOBAL_SUPER_ADMIN: Object.values(Permissions),
   };
 
   const roleDefinitions: { slug: UserRole; name: string; description: string }[] = [
@@ -143,6 +144,7 @@ const seedRolesAndPermissions = async () => {
     { slug: 'FINANCE_ADMIN', name: 'Finance Administrator', description: 'Finance, refunds, and corporate billing administrator' },
     { slug: 'CUSTOMER_SUPPORT', name: 'Customer Support', description: 'Customer support agent' },
     { slug: 'ADMIN', name: 'System Administrator', description: 'Global system administrator with full access' },
+    { slug: 'GLOBAL_SUPER_ADMIN', name: 'Global Super Administrator', description: 'Global super administrator with full system privileges' },
   ];
 
   for (const rDef of roleDefinitions) {
@@ -478,7 +480,7 @@ const seedSuperAdmin = async (): Promise<boolean> => {
     data: {
       fullName: 'System Super Administrator',
       email,
-      role: 'ADMIN',
+      role: 'GLOBAL_SUPER_ADMIN',
       department: 'EXECUTIVE',
       emailVerified: true,
       mfaEnabled: false,
