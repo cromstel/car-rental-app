@@ -99,6 +99,7 @@ export const staffAuth = betterAuth({
       role: { type: 'string', input: false },
       department: { type: 'string', input: false },
       branchId: { type: 'string', required: false, input: false },
+      image: { type: 'string', required: false, input: false },
     },
   },
   session: {

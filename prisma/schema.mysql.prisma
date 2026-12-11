@@ -993,6 +993,7 @@ model SupportMessage {
 
 model StaffMessage {
   id           String   @id @default(cuid())
+  ticketNumber String?  @unique // e.g. TKT-2026-0001
   senderId     String
   sender       User     @relation("SentStaffMessages", fields: [senderId], references: [id], onDelete: Cascade)
   recipientId  String?  // null if broadcast / department channel or support ticket

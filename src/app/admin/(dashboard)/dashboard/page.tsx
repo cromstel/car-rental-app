@@ -72,7 +72,7 @@ const AdminDashboardAnalyticsPage = () => {
   return (
     <div className="space-y-10 pb-12">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">System Operations & Performance Dashboard</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Operations & Performance Analytics</h1>
         <p className="mt-2 text-muted-foreground">
           Visual operational analytics, financial performance metrics, fleet utilization breakdown, and RBAC security compliance.
         </p>
@@ -291,7 +291,7 @@ const AdminDashboardAnalyticsPage = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Roles Graph Breakdown */}
             <div className="rounded-lg border border-border bg-card p-6 space-y-4 shadow-xs">
-              <h3 className="text-lg font-semibold">Staff Count by RBAC Role</h3>
+              <h3 className="text-lg font-semibold">Staff Count by Role</h3>
               <div className="space-y-3">
                 {rbacData.roles.map((r: any) => {
                   const pct = Math.round((r.count / maxRoleCount) * 100);

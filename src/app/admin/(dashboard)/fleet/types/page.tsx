@@ -95,7 +95,7 @@ const VehicleTypesPage = () => {
                 type="number"
                 min="0"
                 step="0.01"
-                className="w-28"
+                className="w-28 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 defaultValue={String(current)}
                 onBlur={(event) => commitField(key, name, event.target.value)}
               />

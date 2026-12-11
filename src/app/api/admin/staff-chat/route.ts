@@ -59,8 +59,8 @@ export async function GET(request: NextRequest) {
     where,
     orderBy: { createdAt: 'asc' },
     include: {
-      sender: { select: { id: true, fullName: true, email: true, role: true, department: true } },
-      recipient: { select: { id: true, fullName: true, email: true, role: true, department: true } },
+      sender: { select: { id: true, fullName: true, email: true, image: true, role: true, department: true } },
+      recipient: { select: { id: true, fullName: true, email: true, image: true, role: true, department: true } },
     },
     take: 100,
   });
@@ -86,6 +86,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Message body is required' }, { status: 400 });
     }
 
+    let ticketNumber: string | undefined = undefined;
+    if (channel === 'INTERNAL_SUPPORT') {
+      const count = await prisma.staffMessage.count({ where: { channel: 'INTERNAL_SUPPORT' } });
+      const year = new Date().getFullYear();
+      ticketNumber = `TKT-${year}-${String(count + 1).padStart(4, '0')}`;
+    }
+
     const message = await prisma.staffMessage.create({
       data: {
         senderId: staff.id,
@@ -94,6 +101,7 @@ export async function POST(request: NextRequest) {
         department: department || staff.department,
         subject: subject || null,
         body: body.trim(),
+        ticketNumber: ticketNumber || null,
       },
       include: {
         sender: { select: { id: true, fullName: true, email: true, role: true, department: true } },

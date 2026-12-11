@@ -12,7 +12,7 @@ const IncidentsPage = async () => {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-xl font-semibold">Incidents</h1>
+        <h1 className="font-display text-xl font-semibold">Incidents Management</h1>
         <p className="text-sm text-muted-foreground">
           Sorted by severity, then by how long each has been waiting — an SOS that came in twenty
           minutes ago sits above a geofence breach that just landed. Remote immobilization is

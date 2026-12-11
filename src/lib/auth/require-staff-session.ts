@@ -20,6 +20,7 @@ export type StaffSessionUser = {
   id: string;
   fullName: string;
   email: string;
+  image?: string | null;
   role: UserRole;
   department: Department;
   branchId: string | null;
@@ -34,6 +35,7 @@ export const getStaffSession = async (): Promise<StaffSessionUser | null> => {
     id: user.id,
     fullName: user.name,
     email: user.email,
+    image: (user as unknown as { image?: string | null }).image ?? null,
     role: (user as unknown as { role: UserRole }).role,
     department: (user as unknown as { department: Department }).department,
     branchId: (user as unknown as { branchId: string | null }).branchId ?? null,

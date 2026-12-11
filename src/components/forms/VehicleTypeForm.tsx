@@ -82,6 +82,7 @@ export const VehicleTypeForm = ({ onSuccess }: { onSuccess?: () => void }) => {
                   type="number"
                   min="0"
                   step="0.01"
+                  className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   {...field}
                   value={numericFieldValue(field.value)}
                 />
@@ -101,6 +102,7 @@ export const VehicleTypeForm = ({ onSuccess }: { onSuccess?: () => void }) => {
                   type="number"
                   min="0"
                   step="0.01"
+                  className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   {...field}
                   value={numericFieldValue(field.value)}
                 />
@@ -113,13 +115,14 @@ export const VehicleTypeForm = ({ onSuccess }: { onSuccess?: () => void }) => {
           control={form.control}
           name="weekendMultiplier"
           render={({ field }) => (
-            <FormItem>
+            <FormItem className="space-y-2">
               <FormLabel>Weekend multiplier</FormLabel>
               <FormControl>
                 <Input
                   type="number"
                   min="0"
                   step="0.05"
+                  className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   {...field}
                   value={numericFieldValue(field.value)}
                 />
@@ -132,13 +135,14 @@ export const VehicleTypeForm = ({ onSuccess }: { onSuccess?: () => void }) => {
           control={form.control}
           name="holidayMultiplier"
           render={({ field }) => (
-            <FormItem>
+            <FormItem className="space-y-2">
               <FormLabel>Holiday multiplier</FormLabel>
               <FormControl>
                 <Input
                   type="number"
                   min="0"
                   step="0.05"
+                  className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   {...field}
                   value={numericFieldValue(field.value)}
                 />

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
+import Link from 'next/link';
 
 import {
   Select,
@@ -36,7 +37,7 @@ const STATUS_BADGE_CLASS: Record<string, string> = {
 
 /**
  * Bookings management — view bookings, filter by branch/status,
- * and cancel bookings with a reason and policy support.
+ * preview booking details, and cancel bookings with a reason and policy support.
  */
 const BookingsCalendarPage = () => {
   const [branchId, setBranchId] = useState<string>(ALL_BRANCHES);
@@ -155,7 +156,9 @@ const BookingsCalendarPage = () => {
                 return (
                   <tr key={booking.id} className="border-t border-border hover:bg-muted/30">
                     <td className="px-4 py-3 text-sm">
-                      <div>{booking.customer.fullName}</div>
+                      <Link href={`/admin/customers/${booking.customer.id}`} className="font-medium hover:underline">
+                        {booking.customer.fullName}
+                      </Link>
                       <div className="text-xs text-muted-foreground">{booking.customer.phone}</div>
                     </td>
                     <td className="px-4 py-3 text-sm">
@@ -178,18 +181,23 @@ const BookingsCalendarPage = () => {
                       GHS {booking.totalGhs.toLocaleString()}
                     </td>
                     <td className="px-4 py-3 text-right text-sm">
-                      {canCancel && (
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => {
-                            setCancellingBookingId(booking.id);
-                            setCancelReason('');
-                          }}
-                        >
-                          Cancel
+                      <div className="flex items-center justify-end gap-2">
+                        <Button asChild variant="outline" size="sm">
+                          <Link href={`/admin/bookings/${booking.id}`}>Preview</Link>
                         </Button>
-                      )}
+                        {canCancel && (
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => {
+                              setCancellingBookingId(booking.id);
+                              setCancelReason('');
+                            }}
+                          >
+                            Cancel
+                          </Button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 );

@@ -66,7 +66,7 @@ const ADMIN_NAV_SECTIONS: NavSection[] = [
     items: [
       { href: '/admin/bookings', label: 'Bookings Management', icon: Calendar },
       { href: '/admin/pos/bookings/new', label: 'POS Walk-in Booking', icon: PlusCircle, roles: ['ADMIN', 'BRANCH_ADMIN', 'BRANCH_MANAGER', 'STAFF', 'CUSTOMER_SUPPORT'] },
-      { href: '/admin/handover', label: 'Handover', icon: KeyRound },
+      { href: '/admin/handover', label: 'Vehicle Handover', icon: KeyRound },
       { href: '/admin/no-shows', label: 'No-shows', icon: UserX },
     ],
   },
@@ -77,7 +77,7 @@ const ADMIN_NAV_SECTIONS: NavSection[] = [
       { href: '/admin/fleet/types', label: 'Vehicle Types', icon: Tag, roles: ['ADMIN', 'FLEET_MANAGER'] },
       { href: '/admin/fleet-map', label: 'Fleet Map', icon: MapPin },
       { href: '/admin/geofences', label: 'Geofences', icon: Map, roles: ['ADMIN', 'FLEET_MANAGER'] },
-      { href: '/admin/gps/trips', label: 'Trip History', icon: Compass },
+      { href: '/admin/gps/trips', label: 'Trip History & Telemetry', icon: Compass },
       { href: '/admin/incidents', label: 'Incidents', icon: AlertTriangle },
     ],
   },

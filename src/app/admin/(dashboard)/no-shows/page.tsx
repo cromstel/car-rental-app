@@ -13,7 +13,7 @@ const NoShowsPage = async () => {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-xl font-semibold">No-shows</h1>
+        <h1 className="font-display text-xl font-semibold">No-shows Management</h1>
         <p className="text-sm text-muted-foreground">
           A booking becomes a no-show <span className="font-medium">2 hours</span> after the
           scheduled pickup if the customer has neither arrived nor contacted the branch. Confirming
