@@ -177,6 +177,7 @@ const CorporateAccountsPage = () => {
                                       <Input
                                         id="credit-limit"
                                         type="number"
+                                        className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                         value={creditLimit}
                                         onChange={(event) => setCreditLimit(event.target.value)}
                                         placeholder={String(

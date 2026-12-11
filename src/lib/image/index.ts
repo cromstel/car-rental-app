@@ -76,6 +76,7 @@ export const optimizeImage = async (input: Buffer): Promise<OptimizedImageOutput
  */
 export const storeOptimizedImage = async (
   input: Buffer,
+  bookingId?: string,
 ): Promise<{ fullUrl: string; thumbnailUrl: string }> => {
   const bucketUrl = process.env.IMAGE_STORAGE_BUCKET_URL;
   if (!bucketUrl) {
@@ -84,8 +85,9 @@ export const storeOptimizedImage = async (
   const { full, thumbnail } = await optimizeImage(input);
   const timestamp = Date.now();
   const randomSuffix = Math.random().toString(36).substring(2, 8);
-  const fullFilename = `img_${timestamp}_${randomSuffix}.webp`;
-  const thumbFilename = `img_${timestamp}_${randomSuffix}_thumb.webp`;
+  const prefix = bookingId ? `booking_${bookingId}_` : '';
+  const fullFilename = `${prefix}img_${timestamp}_${randomSuffix}.webp`;
+  const thumbFilename = `${prefix}img_${timestamp}_${randomSuffix}_thumb.webp`;
 
   // If IMAGE_STORAGE_BUCKET_URL is configured as a local directory or S3/HTTP endpoint
   if (bucketUrl.startsWith('file://') || !bucketUrl.includes('://')) {
@@ -97,9 +99,13 @@ export const storeOptimizedImage = async (
     await fs.mkdir(targetDir, { recursive: true });
     await fs.writeFile(path.join(targetDir, fullFilename), full);
     await fs.writeFile(path.join(targetDir, thumbFilename), thumbnail);
+    const relativePath = targetDir.includes('public')
+      ? targetDir.substring(targetDir.indexOf('public') + 6).replace(/\\/g, '/')
+      : '/uploads';
+    const cleanPath = relativePath.startsWith('/') ? relativePath : `/${relativePath}`;
     return {
-      fullUrl: `/uploads/${fullFilename}`,
-      thumbnailUrl: `/uploads/${thumbFilename}`,
+      fullUrl: `${cleanPath}/${fullFilename}`.replace(/\/+/g, '/'),
+      thumbnailUrl: `${cleanPath}/${thumbFilename}`.replace(/\/+/g, '/'),
     };
   }
 

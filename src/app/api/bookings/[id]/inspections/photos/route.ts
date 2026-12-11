@@ -23,7 +23,7 @@ export const POST = async (
   { params }: { params: Promise<{ id: string }> },
 ) => {
   await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'ADMIN');
-  await params; // bookingId isn't needed here — validated by the inspection-create route itself
+  const { id: bookingId } = await params;
 
   const formData = await request.formData();
   const file = formData.get('photo');
@@ -43,7 +43,7 @@ export const POST = async (
   const buffer = Buffer.from(await file.arrayBuffer());
 
   try {
-    const { fullUrl, thumbnailUrl } = await storeOptimizedImage(buffer);
+    const { fullUrl, thumbnailUrl } = await storeOptimizedImage(buffer, bookingId);
     return NextResponse.json({ fullUrl, thumbnailUrl }, { status: 201 });
   } catch (error) {
     return NextResponse.json(

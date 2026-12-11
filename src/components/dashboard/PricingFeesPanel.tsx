@@ -92,7 +92,7 @@ export const PricingFeesPanel = () => {
                   type="number"
                   min="0"
                   step="0.01"
-                  className="w-28"
+                  className="w-28 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   defaultValue={rule.amountGhs}
                   onBlur={(event) => commitAmount(rule, event.target.value)}
                 />

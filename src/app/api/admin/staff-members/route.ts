@@ -16,6 +16,7 @@ export async function GET() {
       lastName: true,
       fullName: true,
       email: true,
+      image: true,
       role: true,
       department: true,
       branchId: true,

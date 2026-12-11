@@ -151,7 +151,14 @@ export const VehicleForm = ({ onSuccess }: { onSuccess?: () => void }) => {
             <FormItem>
               <FormLabel>Year</FormLabel>
               <FormControl>
-                <Input type="number" {...field} value={numericFieldValue(field.value)} />
+                <Input
+                  type="number"
+                  min="1900"
+                  max="2100"
+                  className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  {...field}
+                  value={numericFieldValue(field.value)}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

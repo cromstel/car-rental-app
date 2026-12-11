@@ -11,12 +11,14 @@ interface StaffUser {
   id: string;
   fullName: string;
   email: string;
+  image?: string | null;
   role: string;
   department: string;
 }
 
 interface MessageItem {
   id: string;
+  ticketNumber?: string | null;
   senderId: string;
   recipientId?: string | null;
   channel: string;
@@ -181,10 +183,10 @@ export default function StaffChatPage() {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Sidebar / Selector */}
         {activeTab === 'DIRECT' && (
-          <div className="bg-card border border-border p-4 space-y-4 rounded-none lg:col-span-1 shadow-sm">
+          <div className="bg-card border border-border p-4 space-y-4 rounded-none lg:col-span-5 shadow-sm h-[600px] flex flex-col">
             <div className="relative">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
@@ -194,21 +196,30 @@ export default function StaffChatPage() {
                 className="pl-9 h-9 text-xs rounded-none bg-muted/30"
               />
             </div>
-            <div className="space-y-1 max-h-[500px] overflow-y-auto">
+            <div className="space-y-1 overflow-y-auto flex-1">
               {filteredStaff.map((staff) => (
                 <button
                   key={staff.id}
                   onClick={() => setSelectedRecipient(staff)}
-                  className={`w-full text-left p-3 rounded-none transition-colors border ${
+                  className={`w-full text-left p-3 rounded-none transition-colors border flex items-center gap-3 ${
                     selectedRecipient?.id === staff.id
                       ? 'bg-primary/10 border-primary font-semibold'
                       : 'bg-card border-border hover:bg-muted/50'
                   }`}
                 >
-                  <div className="text-sm font-medium text-foreground">{staff.fullName}</div>
-                  <div className="text-xs text-muted-foreground flex items-center justify-between mt-1">
-                    <span>{staff.department}</span>
-                    <span className="bg-muted px-1.5 py-0.5 text-[10px] font-mono">{staff.role}</span>
+                  {staff.image ? (
+                    <img src={staff.image} alt={staff.fullName} className="w-8 h-8 rounded-full object-cover border border-border" />
+                  ) : (
+                    <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">
+                      {staff.fullName.charAt(0)}
+                    </div>
+                  )}
+                  <div className="flex-1 overflow-hidden">
+                    <div className="text-sm font-medium text-foreground truncate">{staff.fullName}</div>
+                    <div className="text-xs text-muted-foreground flex items-center justify-between mt-0.5">
+                      <span className="truncate">{staff.department}</span>
+                      <span className="bg-muted px-1 py-0.5 text-[10px] font-mono">{staff.role}</span>
+                    </div>
                   </div>
                 </button>
               ))}
@@ -217,9 +228,9 @@ export default function StaffChatPage() {
         )}
 
         {activeTab === 'DEPARTMENT' && (
-          <div className="bg-card border border-border p-4 space-y-3 rounded-none lg:col-span-1 shadow-sm">
+          <div className="bg-card border border-border p-4 space-y-3 rounded-none lg:col-span-5 shadow-sm h-[600px] flex flex-col">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Select Department</h3>
-            <div className="space-y-1">
+            <div className="space-y-1 overflow-y-auto flex-1">
               {departments.map((dept) => (
                 <button
                   key={dept}
@@ -238,7 +249,7 @@ export default function StaffChatPage() {
         )}
 
         {activeTab === 'INTERNAL_SUPPORT' && (
-          <div className="bg-card border border-border p-4 space-y-3 rounded-none lg:col-span-1 shadow-sm">
+          <div className="bg-card border border-border p-4 space-y-3 rounded-none lg:col-span-5 shadow-sm h-[600px] flex flex-col">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Internal Helpdesk</h3>
             <p className="text-xs text-muted-foreground">
               Submit requests or report issues to IT Engineering, Finance, or Executive Administration. All staff can view their own tickets; admins and IT can resolve them.
@@ -247,7 +258,7 @@ export default function StaffChatPage() {
         )}
 
         {/* Chat / Message Area */}
-        <div className={`bg-card border border-border rounded-none flex flex-col h-[600px] shadow-sm ${activeTab === 'DIRECT' || activeTab === 'DEPARTMENT' ? 'lg:col-span-3' : 'lg:col-span-3'}`}>
+        <div className={`bg-card border border-border rounded-none flex flex-col h-[600px] shadow-sm ${activeTab === 'DIRECT' || activeTab === 'DEPARTMENT' ? 'lg:col-span-7' : 'lg:col-span-7'}`}>
           {/* Header */}
           <div className="p-4 border-b border-border bg-muted/20 flex items-center justify-between">
             <div>
@@ -275,17 +286,28 @@ export default function StaffChatPage() {
               messages.map((msg) => (
                 <div key={msg.id} className="p-4 bg-card border border-border rounded-none space-y-2 shadow-xs">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold text-foreground">{msg.sender.fullName}</span>
-                      <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 font-mono">{msg.sender.role}</span>
-                      <span className="text-xs text-muted-foreground">({msg.sender.department})</span>
+                    <div className="flex items-center gap-2.5">
+                      {msg.sender.image ? (
+                        <img src={msg.sender.image} alt={msg.sender.fullName} className="w-7 h-7 rounded-full object-cover border border-border" />
+                      ) : (
+                        <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-[10px]">
+                          {msg.sender.fullName.charAt(0)}
+                        </div>
+                      )}
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-bold text-foreground">{msg.sender.fullName}</span>
+                          <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 font-mono">{msg.sender.role}</span>
+                          <span className="text-xs text-muted-foreground">({msg.sender.department})</span>
+                        </div>
+                      </div>
                     </div>
                     <span className="text-xs text-muted-foreground">{new Date(msg.createdAt).toLocaleString()}</span>
                   </div>
 
-                  {msg.subject && (
-                    <div className="text-sm font-semibold text-foreground bg-muted/30 p-2 border border-border/50">
-                      Subject: {msg.subject}
+                  {msg.ticketNumber && (
+                    <div className="inline-block bg-primary/10 text-primary px-2 py-0.5 text-xs font-mono font-bold mb-1">
+                      {msg.ticketNumber}
                     </div>
                   )}
 

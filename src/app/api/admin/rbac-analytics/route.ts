@@ -11,7 +11,7 @@ export const GET = async (request: NextRequest) => {
   const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
 
   try {
-    await requireApiRole('ADMIN', 'BRANCH_ADMIN', 'FINANCE_ADMIN');
+    await requireApiRole('ADMIN', 'BRANCH_ADMIN', 'FINANCE_ADMIN', 'STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER');
 
     const [
       totalStaffCount,

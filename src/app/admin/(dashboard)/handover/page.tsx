@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { VehicleInspectionCameraCapture } from '@/components/booking/VehicleInspectionCameraCapture';
+import { FuelGaugeReader } from '@/components/booking/FuelGaugeReader';
 import {
   type HandoverBooking,
   useHandoverList,
@@ -102,6 +103,7 @@ const PickupDialog = ({ booking }: { booking: HandoverBooking }) => {
 
   const pickup = usePickupInspection();
   const uploadPhoto = useUploadInspectionPhoto();
+  const capacity = tankCapacity(booking);
 
   const handleSubmit = async () => {
     try {
@@ -129,7 +131,7 @@ const PickupDialog = ({ booking }: { booking: HandoverBooking }) => {
       <DialogTrigger asChild>
         <Button size="sm">Pickup checklist</Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="sm:max-w-[calc(32rem*1.15)]">
         <DialogHeader>
           <DialogTitle>Pickup Inspection</DialogTitle>
           <DialogDescription>
@@ -138,31 +140,44 @@ const PickupDialog = ({ booking }: { booking: HandoverBooking }) => {
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
-          <div>
-            <Label htmlFor="pickup-mileage">Odometer reading (km)</Label>
-            <Input
-              id="pickup-mileage"
-              type="number"
-              value={mileage}
-              onChange={(event) => setMileage(event.target.value)}
-            />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 items-end">
+            <div className="space-y-2">
+              <Label htmlFor="pickup-mileage">Odometer reading (km)</Label>
+              <Input
+                id="pickup-mileage"
+                type="number"
+                value={mileage}
+                onChange={(event) => setMileage(event.target.value)}
+                className="h-10"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="pickup-fuel">Fuel level (Dropdown)</Label>
+              <Select value={fuelLevel} onValueChange={(value) => setFuelLevel(value as FuelLevelTier)}>
+                <SelectTrigger id="pickup-fuel" className="w-full h-10">
+                  <SelectValue placeholder="Select the fuel level" />
+                </SelectTrigger>
+                <SelectContent>
+                  {FUEL_LEVEL_TIERS.map((tier) => (
+                    <SelectItem key={tier} value={tier}>
+                      {FUEL_TIER_LABELS[tier]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
+
+          {/* Visual Fuel Gauge Reader */}
+          <FuelGaugeReader
+            value={fuelLevel}
+            onChange={(tier) => setFuelLevel(tier)}
+            tankCapacity={capacity}
+            currentLitres={fuelLitres}
+            onLitresChange={setFuelLitres}
+          />
+
           <div className="space-y-2">
-            <Label htmlFor="pickup-fuel">Fuel level</Label>
-            <Select value={fuelLevel} onValueChange={(value) => setFuelLevel(value as FuelLevelTier)}>
-              <SelectTrigger id="pickup-fuel" className="w-full">
-                <SelectValue placeholder="Select the fuel level" />
-              </SelectTrigger>
-              <SelectContent>
-                {FUEL_LEVEL_TIERS.map((tier) => (
-                  <SelectItem key={tier} value={tier}>
-                    {FUEL_TIER_LABELS[tier]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
             <Label htmlFor="pickup-fuel-litres">Fuel in tank (litres)</Label>
             <Input
               id="pickup-fuel-litres"
@@ -172,10 +187,11 @@ const PickupDialog = ({ booking }: { booking: HandoverBooking }) => {
               value={fuelLitres}
               onChange={(event) => setFuelLitres(event.target.value)}
               placeholder="Optional — measured at the pump"
+              className="h-10"
             />
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="pickup-refuelled">Fuel added before handover (litres)</Label>
               <Input
                 id="pickup-refuelled"
@@ -185,9 +201,10 @@ const PickupDialog = ({ booking }: { booking: HandoverBooking }) => {
                 value={refuelledLitres}
                 onChange={(event) => setRefuelledLitres(event.target.value)}
                 placeholder="0"
+                className="h-10"
               />
             </div>
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="pickup-refuelled-cost">Cost of that fuel (GHS)</Label>
               <Input
                 id="pickup-refuelled-cost"
@@ -197,10 +214,11 @@ const PickupDialog = ({ booking }: { booking: HandoverBooking }) => {
                 value={refuelledCostGhs}
                 onChange={(event) => setRefuelledCostGhs(event.target.value)}
                 placeholder="0.00"
+                className="h-10"
               />
             </div>
           </div>
-          <div>
+          <div className="space-y-2">
             <Label htmlFor="pickup-notes">Condition notes</Label>
             <Textarea
               id="pickup-notes"
@@ -300,7 +318,7 @@ const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
       <DialogTrigger asChild>
         <Button size="sm">Return checklist</Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="sm:max-w-[calc(32rem*1.15)]">
         <DialogHeader>
           <DialogTitle>Return Inspection</DialogTitle>
           <DialogDescription>
@@ -309,31 +327,44 @@ const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
-          <div>
-            <Label htmlFor="return-mileage">Odometer reading (km)</Label>
-            <Input
-              id="return-mileage"
-              type="number"
-              value={mileage}
-              onChange={(event) => setMileage(event.target.value)}
-            />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 items-end">
+            <div className="space-y-2">
+              <Label htmlFor="return-mileage">Odometer reading (km)</Label>
+              <Input
+                id="return-mileage"
+                type="number"
+                value={mileage}
+                onChange={(event) => setMileage(event.target.value)}
+                className="h-10"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="return-fuel">Fuel level (Dropdown)</Label>
+              <Select value={fuelLevel} onValueChange={(value) => setFuelLevel(value as FuelLevelTier)}>
+                <SelectTrigger id="return-fuel" className="w-full h-10">
+                  <SelectValue placeholder="Select the fuel level" />
+                </SelectTrigger>
+                <SelectContent>
+                  {FUEL_LEVEL_TIERS.map((tier) => (
+                    <SelectItem key={tier} value={tier}>
+                      {FUEL_TIER_LABELS[tier]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
+
+          {/* Visual Fuel Gauge Reader */}
+          <FuelGaugeReader
+            value={fuelLevel}
+            onChange={(tier) => setFuelLevel(tier)}
+            tankCapacity={capacity}
+            currentLitres={fuelLitres}
+            onLitresChange={setFuelLitres}
+          />
+
           <div className="space-y-2">
-            <Label htmlFor="return-fuel">Fuel level</Label>
-            <Select value={fuelLevel} onValueChange={(value) => setFuelLevel(value as FuelLevelTier)}>
-              <SelectTrigger id="return-fuel" className="w-full">
-                <SelectValue placeholder="Select the fuel level" />
-              </SelectTrigger>
-              <SelectContent>
-                {FUEL_LEVEL_TIERS.map((tier) => (
-                  <SelectItem key={tier} value={tier}>
-                    {FUEL_TIER_LABELS[tier]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
             <Label htmlFor="return-fuel-litres">Fuel in tank (litres)</Label>
             <Input
               id="return-fuel-litres"
@@ -343,6 +374,7 @@ const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
               value={fuelLitres}
               onChange={(event) => setFuelLitres(event.target.value)}
               placeholder="Optional — measured at the pump"
+              className="h-10"
             />
           </div>
           <FuelMeasurementHint
@@ -359,6 +391,7 @@ const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
               step="0.1"
               value={fuelShortfallLitres}
               onChange={(event) => setFuelShortfallLitres(event.target.value)}
+              className="h-10"
             />
             <p className="text-xs text-muted-foreground">
               {measurable
@@ -367,7 +400,7 @@ const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
             </p>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="return-refuelled">Fuel added at return (litres)</Label>
               <Input
                 id="return-refuelled"
@@ -377,9 +410,10 @@ const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
                 value={refuelledLitres}
                 onChange={(event) => setRefuelledLitres(event.target.value)}
                 placeholder="0"
+                className="h-10"
               />
             </div>
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="return-refuelled-cost">Cost of that fuel (GHS)</Label>
               <Input
                 id="return-refuelled-cost"
@@ -389,10 +423,11 @@ const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
                 value={refuelledCostGhs}
                 onChange={(event) => setRefuelledCostGhs(event.target.value)}
                 placeholder="0.00"
+                className="h-10"
               />
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 pt-1">
             <Checkbox
               id="return-cleaning"
               checked={needsCleaning}
@@ -400,13 +435,13 @@ const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
             />
             <Label htmlFor="return-cleaning">Vehicle needs cleaning</Label>
           </div>
-          <div>
-            <Label htmlFor="return-notes">Condition notes / discrepancies</Label>
+          <div className="space-y-2">
+            <Label htmlFor="return-notes">Condition notes</Label>
             <Textarea
               id="return-notes"
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
-              placeholder="New scratches, dents, missing items..."
+              placeholder="Scratches, dents, interior condition..."
               rows={3}
             />
           </div>
@@ -435,125 +470,94 @@ const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
   );
 };
 
-/**
- * Handover worklist — PRD §6.10. Two queues: bookings ready for pickup
- * (CONFIRMED) and ready for return (ACTIVE). Filing a return calls
- * calculateExtraFees/settleDeposit (lib/pricing) through
- * executeReturnInspection, so this is also where the deposit refund/
- * forfeiture workflow lives — see lib/booking/execute-inspection.ts.
- */
-const HandoverPage = () => {
-  const { data, isLoading, error } = useHandoverList();
-
-  if (error) {
-    return (
-      <div className="p-4">
-        <p className="text-red-600">Error loading handover list: {error.message}</p>
-      </div>
-    );
-  }
-
-  const readyForPickup = data?.readyForPickup ?? [];
-  const readyForReturn = data?.readyForReturn ?? [];
+export default function HandoverPage() {
+  const { data: handoverData, isLoading } = useHandoverList();
+  const bookings = handoverData ? [...(handoverData.readyForPickup ?? []), ...(handoverData.readyForReturn ?? [])] : [];
 
   return (
-    <div className="space-y-8">
+    <div className="flex flex-col gap-8">
       <div>
-        <h1 className="text-3xl font-bold">Handover</h1>
-        <p className="mt-2 text-muted-foreground">Pickup and return inspections</p>
+        <h1 className="font-display text-xl font-semibold">Vehicle Handover</h1>
+        <p className="text-sm text-muted-foreground">
+          Record pickup and return vehicle inspection checklists, odometer readings, and fuel levels.
+        </p>
       </div>
 
-      {isLoading && <p className="text-muted-foreground">Loading...</p>}
-
-      {!isLoading && (
-        <>
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold">Ready for pickup ({readyForPickup.length})</h2>
-            {readyForPickup.length === 0 ? (
-              <p className="text-muted-foreground">No confirmed bookings awaiting pickup</p>
-            ) : (
-              <div className="overflow-x-auto rounded-lg border border-border">
-                <table className="w-full">
-                  <thead className="bg-muted/50">
-                    <tr>
-                      <th className="px-4 py-3 text-left text-sm font-medium">Customer</th>
-                      <th className="px-4 py-3 text-left text-sm font-medium">Vehicle</th>
-                      <th className="px-4 py-3 text-left text-sm font-medium">Start Date</th>
-                      <th className="px-4 py-3 text-right text-sm font-medium">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {readyForPickup.map((booking) => (
-                      <tr key={booking.id} className="border-t border-border hover:bg-muted/30">
-                        <td className="px-4 py-3 text-sm">
-                          <div>{booking.customer.fullName}</div>
-                          <div className="text-xs text-muted-foreground">
-                            {booking.customer.phone}
-                          </div>
-                        </td>
-                        <td className="px-4 py-3 text-sm">
-                          {booking.vehicle.make} {booking.vehicle.model} (
-                          {booking.vehicle.plateNumber})
-                        </td>
-                        <td className="px-4 py-3 text-sm">
-                          {new Date(booking.startDate).toLocaleString()}
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          <PickupDialog booking={booking} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold">Ready for return ({readyForReturn.length})</h2>
-            {readyForReturn.length === 0 ? (
-              <p className="text-muted-foreground">No active rentals awaiting return</p>
-            ) : (
-              <div className="overflow-x-auto rounded-lg border border-border">
-                <table className="w-full">
-                  <thead className="bg-muted/50">
-                    <tr>
-                      <th className="px-4 py-3 text-left text-sm font-medium">Customer</th>
-                      <th className="px-4 py-3 text-left text-sm font-medium">Vehicle</th>
-                      <th className="px-4 py-3 text-left text-sm font-medium">Due Back</th>
-                      <th className="px-4 py-3 text-right text-sm font-medium">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {readyForReturn.map((booking) => (
-                      <tr key={booking.id} className="border-t border-border hover:bg-muted/30">
-                        <td className="px-4 py-3 text-sm">
-                          <div>{booking.customer.fullName}</div>
-                          <div className="text-xs text-muted-foreground">
-                            {booking.customer.phone}
-                          </div>
-                        </td>
-                        <td className="px-4 py-3 text-sm">
-                          {booking.vehicle.make} {booking.vehicle.model} (
-                          {booking.vehicle.plateNumber})
-                        </td>
-                        <td className="px-4 py-3 text-sm">
-                          {new Date(booking.endDate).toLocaleString()}
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          <ReturnDialog booking={booking} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
-        </>
-      )}
+      <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-border bg-muted/40 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <th className="px-6 py-4">Vehicle</th>
+                <th className="px-6 py-4">Customer</th>
+                <th className="px-6 py-4">Dates</th>
+                <th className="px-6 py-4">Status</th>
+                <th className="px-6 py-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border text-sm">
+              {isLoading && (
+                <tr>
+                  <td colSpan={5} className="px-6 py-8 text-center text-muted-foreground">
+                    Loading handover queue...
+                  </td>
+                </tr>
+              )}
+              {!isLoading && bookings.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="px-6 py-8 text-center text-muted-foreground">
+                    No active handovers scheduled right now.
+                  </td>
+                </tr>
+              )}
+              {!isLoading &&
+                bookings.map((booking) => (
+                  <tr key={booking.id} className="hover:bg-muted/30 transition-colors">
+                    <td className="px-6 py-4 font-medium text-foreground">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold">
+                          {booking.vehicle.make} {booking.vehicle.model}
+                        </span>
+                        <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-md font-mono">
+                          {booking.vehicle.plateNumber}
+                        </span>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 font-medium text-foreground">
+                      {booking.customer.fullName}
+                      <span className="block text-xs text-muted-foreground">
+                        {booking.customer.phone}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-muted-foreground text-xs">
+                      {new Date(booking.startDate).toLocaleDateString()} →{' '}
+                      {new Date(booking.endDate).toLocaleDateString()}
+                    </td>
+                    <td className="px-6 py-4">
+                      <span
+                        className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${
+                          booking.status === 'ACTIVE'
+                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                            : booking.status === 'CONFIRMED'
+                            ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                            : 'bg-muted text-muted-foreground'
+                        }`}
+                      >
+                        {booking.status}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        {booking.status === 'CONFIRMED' && <PickupDialog booking={booking} />}
+                        {booking.status === 'ACTIVE' && <ReturnDialog booking={booking} />}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
-};
-
-export default HandoverPage;
+}
