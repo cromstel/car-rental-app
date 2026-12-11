@@ -13,6 +13,7 @@ import { staffAuth } from '../src/lib/auth/staff';
 const seedBranches = async () => {
   const branches = [
     {
+      id: 'branch-accra-kia',
       name: 'Accra – KIA',
       city: 'Accra',
       address: 'KIA, Accra',
@@ -20,6 +21,7 @@ const seedBranches = async () => {
       operatingHours: '06:00–22:00 daily',
     },
     {
+      id: 'branch-accra-city',
       name: 'Accra – City Centre',
       city: 'Accra',
       address: 'Airport City, Accra',
@@ -27,6 +29,7 @@ const seedBranches = async () => {
       operatingHours: '07:00–20:00 daily',
     },
     {
+      id: 'branch-kumasi',
       name: 'Kumasi',
       city: 'Kumasi',
       address: 'Adum, Kumasi',
@@ -34,6 +37,7 @@ const seedBranches = async () => {
       operatingHours: '07:00–19:00 daily',
     },
     {
+      id: 'branch-tema',
       name: 'Tema Harbour Branch',
       city: 'Tema',
       address: 'Community 1, Tema',
@@ -41,6 +45,7 @@ const seedBranches = async () => {
       operatingHours: '08:00–18:00 daily',
     },
     {
+      id: 'branch-tamale',
       name: 'Tamale Central',
       city: 'Tamale',
       address: 'Commercial Street, Tamale',
@@ -50,10 +55,21 @@ const seedBranches = async () => {
   ];
 
   for (const branch of branches) {
-    const existing = await prisma.branch.findFirst({ where: { name: branch.name } });
+    const existingByName = await prisma.branch.findUnique({ where: { name: branch.name } });
+    if (existingByName && existingByName.id !== branch.id) {
+      // Delete or update existing branch with same name first
+      await prisma.vehicle.updateMany({ where: { branchId: existingByName.id }, data: { branchId: branch.id } });
+      await prisma.user.updateMany({ where: { branchId: existingByName.id }, data: { branchId: branch.id } });
+      await prisma.geofence.updateMany({ where: { branchId: existingByName.id }, data: { branchId: branch.id } });
+      await prisma.booking.updateMany({ where: { pickupBranchId: existingByName.id }, data: { pickupBranchId: branch.id } });
+      await prisma.booking.updateMany({ where: { dropoffBranchId: existingByName.id }, data: { dropoffBranchId: branch.id } });
+      await prisma.branch.delete({ where: { id: existingByName.id } });
+    }
+
+    const existing = await prisma.branch.findUnique({ where: { id: branch.id } });
     if (existing) {
       await prisma.branch.update({
-        where: { id: existing.id },
+        where: { id: branch.id },
         data: branch,
       });
     } else {
@@ -62,7 +78,7 @@ const seedBranches = async () => {
       });
     }
   }
-  console.log(`Seeded ${branches.length} branches`);
+  console.log(`Seeded ${branches.length} branches with clean IDs`);
 };
 
 const seedVehicleTypesAndFleet = async () => {
