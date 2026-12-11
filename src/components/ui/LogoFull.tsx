@@ -15,13 +15,13 @@ export const LogoFull = ({
 }) => {
   const { theme, mounted } = useTheme();
 
-  let logoSrc = '/assets/logo/app_logo_light.avif';
+  let logoSrc = '/assets/logo/citg-light-theme-app-logo.webp';
   if (mounted) {
     logoSrc =
-      theme === 'dark' ? '/assets/logo/app_logo_dark.avif' : '/assets/logo/app_logo_light.avif';
+      theme === 'dark' ? '/assets/logo/citg-dark-theme-app-logo.webp' : '/assets/logo/citg-light-theme-app-logo.webp';
   }
-  if (variant === 'dark') logoSrc = '/assets/logo/app_logo_dark.avif';
-  if (variant === 'light') logoSrc = '/assets/logo/app_logo_light.avif';
+  if (variant === 'dark') logoSrc = '/assets/logo/citg-dark-theme-app-logo.webp';
+  if (variant === 'light') logoSrc = '/assets/logo/citg-light-theme-app-logo.webp';
 
   const height = Math.round(Number(width) * (64 / 220) * 1.25);
 
