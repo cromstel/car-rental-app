@@ -38,8 +38,8 @@ const jetbrainsMono = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: 'CIT Car Rentals',
-    template: '%s · CIT Car Rentals',
+    default: 'CIT Car Rental Service',
+    template: '%s · CIT Car Rental Service',
   },
   description:
     'Book verified, GPS-tracked rental vehicles across Ghana — Salon Cars and SUVs, transparent GHS pricing, and 24/7 support.',

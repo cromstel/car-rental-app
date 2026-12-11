@@ -120,40 +120,61 @@ const AboutPage = async () => {
   return (
     <main className="flex flex-col min-h-screen">
       <HeroSection
-        backgroundImage="/assets/images/hero-banner.webp"
-        backgroundAlt="CIT Car Rentals fleet in Ghana"
+        backgroundImage="/assets/images/hero-banners/about-hero-banner.webp"
+        backgroundAlt="About CIT Car Rental Service headquarters and leadership in Ghana"
         badge="Ghana's Premier Mobility Platform"
         title="Driving Excellence & Trust Across West Africa"
         description="CIT Car Rentals combines state-of-the-art vehicle fleet management, dual-vendor GPS tracking, rigorous Smile ID KYC verification, and transparent GHS pricing to serve individuals, branches, and corporate clients nationwide."
         overlayOpacity={0.15}
       />
 
-      {/* Stats Bar */}
       <section className="bg-ink text-cloud border-y border-border/40 py-12">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {STATS.map((stat, idx) => {
-              const IconComponent = stat.icon;
-              return (
-                <div
-                  key={stat.label}
-                  className="flex items-start gap-4 p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md group hover:bg-white/10 hover:border-gold/50 hover:-translate-y-1.5 transition-all duration-500 shadow-lg relative overflow-hidden"
-                  style={{ transitionDelay: `${idx * 100}ms` }}
-                >
-                  <div className="absolute top-0 right-0 w-24 h-24 bg-gold/5 rounded-bl-full group-hover:bg-gold/15 transition-colors pointer-events-none" />
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gold text-ink font-bold shadow-md group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
-                    {IconComponent && <IconComponent className="h-6 w-6" />}
-                  </div>
-                  <div className="relative z-10">
-                    <p className="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight group-hover:text-gold transition-colors duration-300">
-                      {stat.value}
-                    </p>
-                    <p className="text-sm font-semibold text-gold mt-0.5">{stat.label}</p>
-                    <p className="text-xs text-gray-300 mt-1">{stat.desc}</p>
-                  </div>
-                </div>
-              );
-            })}
+            <div className="flex items-start gap-4 p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md group hover:bg-white/10 hover:border-gold/50 hover:-translate-y-1.5 transition-all duration-500 shadow-lg relative overflow-hidden" style={{ transitionDelay: '0ms' }}>
+              <div className="absolute top-0 right-0 w-24 h-24 bg-gold/5 rounded-bl-full group-hover:bg-gold/15 transition-colors pointer-events-none" />
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gold text-ink font-bold shadow-md group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
+                <Car className="h-6 w-6" />
+              </div>
+              <div className="relative z-10">
+                <p className="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight group-hover:text-gold transition-colors duration-300">150+</p>
+                <p className="text-sm font-semibold text-gold mt-0.5">Active Fleet Vehicles</p>
+                <p className="text-xs text-gray-300 mt-1">Sedans, 4x4 SUVs &amp; Executive Vans</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-4 p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md group hover:bg-white/10 hover:border-gold/50 hover:-translate-y-1.5 transition-all duration-500 shadow-lg relative overflow-hidden" style={{ transitionDelay: '100ms' }}>
+              <div className="absolute top-0 right-0 w-24 h-24 bg-gold/5 rounded-bl-full group-hover:bg-gold/15 transition-colors pointer-events-none" />
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gold text-ink font-bold shadow-md group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
+                <MapPin className="h-6 w-6" />
+              </div>
+              <div className="relative z-10">
+                <p className="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight group-hover:text-gold transition-colors duration-300">3 Major Hubs</p>
+                <p className="text-sm font-semibold text-gold mt-0.5">Strategic Branches</p>
+                <p className="text-xs text-gray-300 mt-1">Kotoka Airport, Accra Ridge &amp; Kumasi</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-4 p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md group hover:bg-white/10 hover:border-gold/50 hover:-translate-y-1.5 transition-all duration-500 shadow-lg relative overflow-hidden" style={{ transitionDelay: '200ms' }}>
+              <div className="absolute top-0 right-0 w-24 h-24 bg-gold/5 rounded-bl-full group-hover:bg-gold/15 transition-colors pointer-events-none" />
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gold text-ink font-bold shadow-md group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
+                <Shield className="h-6 w-6" />
+              </div>
+              <div className="relative z-10">
+                <p className="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight group-hover:text-gold transition-colors duration-300">10,000+</p>
+                <p className="text-sm font-semibold text-gold mt-0.5">Verified Customers</p>
+                <p className="text-xs text-gray-300 mt-1">Individual &amp; Corporate Travelers</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-4 p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md group hover:bg-white/10 hover:border-gold/50 hover:-translate-y-1.5 transition-all duration-500 shadow-lg relative overflow-hidden" style={{ transitionDelay: '300ms' }}>
+              <div className="absolute top-0 right-0 w-24 h-24 bg-gold/5 rounded-bl-full group-hover:bg-gold/15 transition-colors pointer-events-none" />
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gold text-ink font-bold shadow-md group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
+                <Cpu className="h-6 w-6" />
+              </div>
+              <div className="relative z-10">
+                <p className="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight group-hover:text-gold transition-colors duration-300">99.9%</p>
+                <p className="text-sm font-semibold text-gold mt-0.5">GPS Uptime Guarantee</p>
+                <p className="text-xs text-gray-300 mt-1">Cartrack &amp; Tramigo Dual Failover</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>

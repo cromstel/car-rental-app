@@ -50,8 +50,8 @@ const AuthLogo = () => {
 
   const logoSrc =
     !mounted || theme === 'light'
-      ? '/assets/logo/app_logo_light.avif'
-      : '/assets/logo/app_logo_dark.avif';
+      ? '/assets/logo/citg-light-theme-app-logo.webp'
+      : '/assets/logo/citg-dark-theme-app-logo.webp';
   return (
     <Link href="/" className="flex flex-col items-center gap-1 group">
       <Image

@@ -4,6 +4,7 @@ import { Providers } from '@/providers';
 import { requireStaffSession } from '@/lib/auth/require-staff-session';
 import { AdminSidebar } from '@/components/layout/AdminSidebar';
 import { AdminHeader } from '@/components/layout/AdminHeader';
+import { StaffAiAssistantWidget } from '@/components/support/StaffAiAssistantWidget';
 
 /**
  * Protected admin shell — every route under admin/(dashboard)/* requires a
@@ -23,6 +24,7 @@ const AdminDashboardLayout = async ({ children }: { children: ReactNode }) => {
           <AdminHeader staff={staff} />
           <main className="flex-1 p-8 overflow-y-auto">{children}</main>
         </div>
+        <StaffAiAssistantWidget />
       </div>
     </Providers>
   );

@@ -146,8 +146,13 @@ describe('Image Optimization Pipeline (IMPLEMENT.md §9)', () => {
 
     const { fullUrl, thumbnailUrl } = await storeOptimizedImage(rawInput);
 
-    expect(fullUrl).toMatch(/^\/uploads\/img_\d+_[a-z0-9]+\.webp$/);
-    expect(thumbnailUrl).toMatch(/^\/uploads\/img_\d+_[a-z0-9]+_thumb\.webp$/);
+    const relPath = tempDir.includes('public')
+      ? tempDir.substring(tempDir.indexOf('public') + 6).replace(/\\/g, '/')
+      : path.basename(tempDir);
+    const expectedPrefix = `/${relPath}/`.replace(/\/+/g, '/');
+
+    expect(fullUrl).toMatch(new RegExp(`^${expectedPrefix.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}img_\\d+_[a-z0-9]+\\.webp$`));
+    expect(thumbnailUrl).toMatch(new RegExp(`^${expectedPrefix.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}img_\\d+_[a-z0-9]+_thumb\\.webp$`));
 
     // Verify files were actually written to tempDir
     const files = await fs.readdir(tempDir);
@@ -185,7 +190,10 @@ describe('Image Optimization Pipeline (IMPLEMENT.md §9)', () => {
       .toBuffer();
 
     const result = await storeOptimizedImage(rawInput);
-    expect(result.fullUrl).toContain('/uploads/img_');
+    const relPath = tempDir.includes('public')
+      ? tempDir.substring(tempDir.indexOf('public') + 6).replace(/\\/g, '/')
+      : path.basename(tempDir);
+    expect(result.fullUrl).toContain(`/${relPath}/`);
 
     const files = await fs.readdir(tempDir);
     expect(files.length).toBe(2);

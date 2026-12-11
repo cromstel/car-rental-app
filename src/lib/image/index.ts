@@ -80,7 +80,7 @@ export const storeOptimizedImage = async (
 ): Promise<{ fullUrl: string; thumbnailUrl: string }> => {
   const bucketUrl = process.env.IMAGE_STORAGE_BUCKET_URL;
   if (!bucketUrl) {
-    throw new Error('IMAGE_STORAGE_BUCKET_URL is not set (.env.example, IMPLEMENT.md §4)');
+    throw new Error('IMAGE_STORAGE_BUCKET_URL is not set');
   }
   const { full, thumbnail } = await optimizeImage(input);
   const timestamp = Date.now();
@@ -101,11 +101,12 @@ export const storeOptimizedImage = async (
     await fs.writeFile(path.join(targetDir, thumbFilename), thumbnail);
     const relativePath = targetDir.includes('public')
       ? targetDir.substring(targetDir.indexOf('public') + 6).replace(/\\/g, '/')
-      : '/uploads';
+      : `/${path.basename(targetDir)}`;
     const cleanPath = relativePath.startsWith('/') ? relativePath : `/${relativePath}`;
+    const cleanDir = cleanPath.endsWith('/') ? cleanPath : `${cleanPath}/`;
     return {
-      fullUrl: `${cleanPath}/${fullFilename}`.replace(/\/+/g, '/'),
-      thumbnailUrl: `${cleanPath}/${thumbFilename}`.replace(/\/+/g, '/'),
+      fullUrl: `${cleanDir}${fullFilename}`.replace(/\/+/g, '/'),
+      thumbnailUrl: `${cleanDir}${thumbFilename}`.replace(/\/+/g, '/'),
     };
   }
 

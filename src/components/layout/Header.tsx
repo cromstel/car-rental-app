@@ -101,6 +101,7 @@ export const Header = () => {
     { href: '/', label: t('nav.home') },
     { href: '/fleet', label: t('nav.fleet') },
     { href: '/services', label: t('nav.services') },
+    { href: '/safety', label: 'Safety & GPS' },
     { href: '/about', label: t('nav.about') },
     { href: '/faq', label: t('nav.faq') },
     { href: '/contact', label: t('nav.contact') },
@@ -109,7 +110,7 @@ export const Header = () => {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background">
       <ScrollProgressBar />
-      <div className="mx-auto flex h-[60px] max-w-[1400px] items-center justify-between gap-3 px-2 sm:px-4 lg:px-4">
+      <div className="mx-auto flex h-[60px] w-full max-w-full items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex shrink-0 items-center" aria-label="CITGROUP home">
           <LogoFull width={110} className="w-[110px] sm:w-[125px] md:w-[140px]" />
         </Link>

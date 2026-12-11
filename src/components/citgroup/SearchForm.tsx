@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -25,6 +25,8 @@ const searchFormSchema = z
     vehicleTypeId: z.string().optional(),
     startDate: z.string().min(1, 'Choose a start date'),
     endDate: z.string().min(1, 'Choose a return date'),
+    age: z.string().min(1, 'Select your age'),
+    region: z.string().min(1, 'Select region'),
     flightNumber: z.string().optional(),
     companyName: z.string().optional(),
     employeeCount: z.string().optional(),
@@ -90,11 +92,38 @@ export const CITGroupSearchForm = ({
       vehicleTypeId: ANY_TYPE,
       startDate: todayIso(),
       endDate: defaultEndDateIso(),
+      age: '25',
+      region: 'Greater Accra',
       flightNumber: '',
       companyName: '',
       employeeCount: '1-10',
     },
   });
+
+  useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const { latitude, longitude } = position.coords;
+          let detected = 'Greater Accra';
+          if (latitude > 7.5) {
+            detected = latitude > 10 ? 'Upper East' : 'Northern';
+          } else if (longitude < -1.2) {
+            detected = latitude < 5.5 ? 'Western' : 'Ashanti';
+          } else if (longitude > 0.2) {
+            detected = 'Volta';
+          } else {
+            detected = 'Greater Accra';
+          }
+          form.setValue('region', detected);
+        },
+        () => {
+          form.setValue('region', 'Greater Accra');
+        },
+        { timeout: 10000 }
+      );
+    }
+  }, [form]);
 
   const activeBranches = branchData?.branches.filter((branch) => branch.active) ?? [];
   const vehicleTypes = vehicleTypeData?.vehicleTypes;
@@ -487,48 +516,107 @@ export const CITGroupSearchForm = ({
           )}
 
           <div className="pt-4 space-y-4 border-t border-border/50">
-            <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-              <Sparkles className="w-4 h-4 text-accent shrink-0" />
-              <span>
-                Instant confirmation • No cancellation fees within 24h • Dual GPS protection
-              </span>
-            </div>
+              <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
+              <FormField
+                control={form.control}
+                name="age"
+                render={({ field }) => (
+                  <FormItem className="space-y-0 w-full sm:w-auto">
+                    <FormControl>
+                      <div className="age-select flex items-center gap-2.5 px-3 py-3.5 w-full sm:w-auto">
+                        <span className="os-text age-select__text text-sm font-bold text-foreground">I am</span>
+                        <div data-v-7654ac2c="" className="os-select age-select__select relative flex items-center flex-1 sm:flex-initial" data-test-id="age-select">
+                          <select
+                            data-v-7654ac2c=""
+                            id="age-select-id"
+                            aria-label="select"
+                            data-test-id="os-select"
+                            className="os-select__select appearance-none bg-transparent border-0 px-2 py-1.5 pr-8 text-sm font-bold text-foreground focus:outline-none focus:ring-0 cursor-pointer w-full"
+                            {...field}
+                          >
+                            <option data-v-7654ac2c="" data-test-id="age-select-id-20" value="20" className="bg-background text-foreground">20</option>
+                            <option data-v-7654ac2c="" data-test-id="age-select-id-21" value="21" className="bg-background text-foreground">21</option>
+                            <option data-v-7654ac2c="" data-test-id="age-select-id-22" value="22" className="bg-background text-foreground">22</option>
+                            <option data-v-7654ac2c="" data-test-id="age-select-id-23" value="23" className="bg-background text-foreground">23</option>
+                            <option data-v-7654ac2c="" data-test-id="age-select-id-24" value="24" className="bg-background text-foreground">24</option>
+                            <option data-v-7654ac2c="" data-test-id="age-select-id-25" value="25" className="bg-background text-foreground">25</option>
+                            <option data-v-7654ac2c="" data-test-id="age-select-id-26" value="26+" className="bg-background text-foreground">26+</option>
+                          </select>
+                          <div data-v-7654ac2c="" data-test-id="os-icon" className="os-icon pointer-events-none absolute right-1 flex items-center justify-center text-[#e8a33d]" style={{ width: '20px', height: '20px' }}>
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg" data-test-id="os-icon-svg" aria-hidden="true" className="os-icon__svg text-[#e8a33d]">
+                              <path d="M6 9l6 6 6-6" />
+                            </svg>
+                          </div>
+                        </div>
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="age-select flex items-center gap-2.5 bg-muted/40 border border-border/70 px-4 py-2.5 rounded-none w-full sm:w-auto shadow-sm">
-                <span className="os-text age-select__text text-sm font-bold text-foreground">I am</span>
-                <div data-v-7654ac2c="" className="os-select age-select__select relative flex items-center flex-1 sm:flex-initial" data-test-id="age-select">
-                  <select
-                    data-v-7654ac2c=""
-                    id="age-select-id"
-                    aria-label="select"
-                    data-test-id="os-select"
-                    className="os-select__select appearance-none bg-background border border-border px-3.5 py-2 pr-9 text-sm font-bold text-foreground rounded-none focus:outline-none focus:ring-2 focus:ring-accent/30 cursor-pointer w-full"
-                  >
-                    <option data-v-7654ac2c="" data-test-id="age-select-id-20" value="20">20</option>
-                    <option data-v-7654ac2c="" data-test-id="age-select-id-21" value="21">21</option>
-                    <option data-v-7654ac2c="" data-test-id="age-select-id-22" value="22">22</option>
-                    <option data-v-7654ac2c="" data-test-id="age-select-id-23" value="23">23</option>
-                    <option data-v-7654ac2c="" data-test-id="age-select-id-24" value="24">24</option>
-                    <option data-v-7654ac2c="" data-test-id="age-select-id-25" value="25">25</option>
-                    <option data-v-7654ac2c="" data-test-id="age-select-id-26" value="26+">26+</option>
-                  </select>
-                  <div data-v-7654ac2c="" data-test-id="os-icon" className="os-icon pointer-events-none absolute right-2.5 flex items-center justify-center text-muted-foreground" style={{ width: '20px', height: '20px' }}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-test-id="os-icon-svg" aria-hidden="true" className="os-icon__svg" style={{ fill: 'currentColor' }}>
-                      <path d="M15.46 10.574L10.274 5.39a1.337 1.337 0 00-1.885 0 1.338 1.338 0 000 1.885l4.242 4.243L8.39 15.76a1.339 1.339 0 000 1.886 1.339 1.339 0 001.886 0l5.185-5.186a1.337 1.337 0 000-1.886" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
+              <FormField
+                control={form.control}
+                name="region"
+                render={({ field }) => (
+                  <FormItem className="space-y-0 w-full sm:w-auto">
+                    <FormControl>
+                      <div className="region-select flex items-center gap-2.5 px-3 py-2 w-full sm:w-auto">
+                        <span className="os-text region-select__text text-sm font-bold text-foreground">I live in</span>
+                        <div data-v-7654ac2c="" className="os-select region-select__select relative flex items-center flex-1 sm:flex-initial" data-test-id="region-select">
+                          <select
+                            data-v-7654ac2c=""
+                            id="region-select-id"
+                            aria-label="region select"
+                            data-test-id="os-region-select"
+                            className="os-select__select appearance-none bg-transparent border-0 px-2 py-1.5 pr-8 text-sm font-bold text-foreground focus:outline-none focus:ring-0 cursor-pointer w-full"
+                            {...field}
+                          >
+                            <option value="Ahafo" className="bg-background text-foreground">Ahafo</option>
+                            <option value="Ashanti" className="bg-background text-foreground">Ashanti</option>
+                            <option value="Bono" className="bg-background text-foreground">Bono</option>
+                            <option value="Bono East" className="bg-background text-foreground">Bono East</option>
+                            <option value="Central" className="bg-background text-foreground">Central</option>
+                            <option value="Eastern" className="bg-background text-foreground">Eastern</option>
+                            <option value="Greater Accra" className="bg-background text-foreground">Greater Accra</option>
+                            <option value="North East" className="bg-background text-foreground">North East</option>
+                            <option value="Northern" className="bg-background text-foreground">Northern</option>
+                            <option value="Oti" className="bg-background text-foreground">Oti</option>
+                            <option value="Savannah" className="bg-background text-foreground">Savannah</option>
+                            <option value="Upper East" className="bg-background text-foreground">Upper East</option>
+                            <option value="Upper West" className="bg-background text-foreground">Upper West</option>
+                            <option value="Volta" className="bg-background text-foreground">Volta</option>
+                            <option value="Western" className="bg-background text-foreground">Western</option>
+                            <option value="Western North" className="bg-background text-foreground">Western North</option>
+                          </select>
+                          <div data-v-7654ac2c="" data-test-id="os-icon-region" className="os-icon pointer-events-none absolute right-1 flex items-center justify-center text-[#e8a33d]" style={{ width: '20px', height: '20px' }}>
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg" data-test-id="os-icon-svg" aria-hidden="true" className="os-icon__svg text-[#e8a33d]">
+                              <path d="M6 9l6 6 6-6" />
+                            </svg>
+                          </div>
+                        </div>
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <Button
                 type="submit"
-                className="h-14 px-8 rounded-none bg-black text-white text-base font-bold hover:bg-black/90 shadow-xl shadow-black/30 hover:scale-[1.02] transition-all duration-300 w-full sm:w-auto"
+                className="h-14 px-8 rounded-none bg-black text-white text-base font-bold hover:bg-black/90 shadow-xl shadow-black/30 hover:scale-[1.02] transition-all duration-300 w-full sm:w-auto ml-auto"
               >
                 {activeTab === 'car' && 'Search Available Vehicles'}
                 {activeTab === 'airport' && 'Book Airport Transfer'}
                 {activeTab === 'corporate' && 'Request Corporate Account'}
               </Button>
+            </div>
+
+            <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground pt-1">
+              <Sparkles className="w-4 h-4 text-accent shrink-0" />
+              <span>
+                Instant confirmation • No cancellation fees within 24h • Dual GPS protection
+              </span>
             </div>
           </div>
         </form>

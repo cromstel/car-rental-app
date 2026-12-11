@@ -43,3 +43,14 @@ export const GET = async (
   });
   return NextResponse.json({ vehicle });
 };
+
+export const DELETE = async (
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) => {
+  await requireRole('FLEET_MANAGER', 'ADMIN');
+  const { id } = await params;
+
+  await prisma.vehicle.delete({ where: { id } });
+  return NextResponse.json({ success: true });
+};
