@@ -8,7 +8,7 @@ export const userRoleSchema = z.enum([
   'BRANCH_MANAGER',
   'FLEET_MANAGER',
   'FINANCE_ADMIN',
-  'ADMIN',
+  'GLOBAL_SUPER_ADMIN',
   'BRANCH_ADMIN',
   'CUSTOMER_SUPPORT',
 ]);
