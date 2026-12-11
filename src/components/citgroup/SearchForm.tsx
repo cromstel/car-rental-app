@@ -486,12 +486,40 @@ export const CITGroupSearchForm = ({
             </div>
           )}
 
-          <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-border/50">
-            <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-              <Sparkles className="w-4 h-4 text-accent" />
-              <span>
-                Instant confirmation • No cancellation fees within 24h • Dual GPS protection
-              </span>
+          <div className="pt-4 flex flex-col lg:flex-row items-center justify-between gap-4 border-t border-border/50">
+            <div className="flex flex-col sm:flex-row items-center gap-4 w-full lg:w-auto">
+              <div className="age-select flex items-center gap-2 bg-muted/40 border border-border/70 px-3 py-2 rounded-none">
+                <span className="os-text age-select__text text-sm font-medium text-foreground">I am</span>
+                <div data-v-7654ac2c="" className="os-select age-select__select relative flex items-center" data-test-id="age-select">
+                  <select
+                    data-v-7654ac2c=""
+                    id="age-select-id"
+                    aria-label="select"
+                    data-test-id="os-select"
+                    className="os-select__select appearance-none bg-background border border-border px-3 py-1.5 pr-8 text-sm font-bold text-foreground rounded-none focus:outline-none focus:ring-2 focus:ring-accent/30 cursor-pointer"
+                  >
+                    <option data-v-7654ac2c="" data-test-id="age-select-id-20" value="20">20</option>
+                    <option data-v-7654ac2c="" data-test-id="age-select-id-21" value="21">21</option>
+                    <option data-v-7654ac2c="" data-test-id="age-select-id-22" value="22">22</option>
+                    <option data-v-7654ac2c="" data-test-id="age-select-id-23" value="23">23</option>
+                    <option data-v-7654ac2c="" data-test-id="age-select-id-24" value="24">24</option>
+                    <option data-v-7654ac2c="" data-test-id="age-select-id-25" value="25">25</option>
+                    <option data-v-7654ac2c="" data-test-id="age-select-id-26" value="26+">26+</option>
+                  </select>
+                  <div data-v-7654ac2c="" data-test-id="os-icon" className="os-icon pointer-events-none absolute right-2 flex items-center justify-center" style={{ width: '20px', height: '20px' }}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-test-id="os-icon-svg" aria-hidden="true" className="os-icon__svg" style={{ fill: 'currentColor' }}>
+                      <path d="M15.46 10.574L10.274 5.39a1.337 1.337 0 00-1.885 0 1.338 1.338 0 000 1.885l4.242 4.243L8.39 15.76a1.339 1.339 0 000 1.886 1.339 1.339 0 001.886 0l5.185-5.186a1.337 1.337 0 000-1.886" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+                <Sparkles className="w-4 h-4 text-accent shrink-0" />
+                <span>
+                  Instant confirmation • No cancellation fees within 24h • Dual GPS protection
+                </span>
+              </div>
             </div>
 
             <Button
