@@ -35,7 +35,7 @@ export const HeroSection = ({
   title,
   description,
   children,
-  minHeight = 'py-20 md:h-[600px] md:py-0 flex flex-col justify-center',
+  minHeight = 'relative flex min-h-[600px] w-full items-center overflow-hidden bg-black lg:min-h-[680px]',
   overlayOpacity = 0.25,
   imageFit = 'cover',
 }: HeroSectionProps) => (
@@ -67,14 +67,14 @@ export const HeroSection = ({
       />
     </div>
 
-    <div className="relative z-20 max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="relative z-20 mx-auto w-full max-w-[1400px] px-4 pb-24 pt-36 sm:px-6 lg:px-8 lg:pt-40">
       <div className="max-w-3xl space-y-6">
         {badge && (
           <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-ink/60 backdrop-blur-md px-4 py-1.5 text-sm font-medium text-gold shadow-sm">
             <span>{badge}</span>
           </div>
         )}
-        <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-tight drop-shadow-sm">
+        <h1 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight sm:leading-snug drop-shadow-sm break-words">
           {title}
         </h1>
         <p className="text-lg md:text-xl text-gray-200 leading-relaxed max-w-2xl font-normal drop-shadow-sm">

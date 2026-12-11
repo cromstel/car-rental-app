@@ -76,3 +76,20 @@ export const useUpdateVehicle = () => {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['vehicles'] }),
   });
 };
+
+export const useDeleteVehicle = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const response = await fetch(`/api/vehicles/${id}`, {
+        method: 'DELETE',
+      });
+      if (!response.ok) {
+        const body = (await response.json().catch(() => ({}))) as { error?: unknown };
+        throw new Error(typeof body.error === 'string' ? body.error : 'Failed to delete vehicle');
+      }
+      return response.json();
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['vehicles'] }),
+  });
+};

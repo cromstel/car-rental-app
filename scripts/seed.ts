@@ -9,6 +9,243 @@ import 'dotenv/config';
 
 import { prisma } from '../src/lib/db/prisma';
 import { staffAuth } from '../src/lib/auth/staff';
+import { Permissions, type Permission } from '../src/lib/auth/rbac';
+import type { UserRole } from '../src/types/user';
+
+const seedRolesAndPermissions = async () => {
+  // 1. Seed all canonical permissions
+  const permissionDefinitions: { slug: Permission; module: string; name: string; description: string }[] = [
+    // Bookings
+    { slug: Permissions.BOOKINGS_VIEW, module: 'bookings', name: 'View Bookings', description: 'View rental bookings and details' },
+    { slug: Permissions.BOOKINGS_CREATE, module: 'bookings', name: 'Create Bookings', description: 'Create new rental bookings' },
+    { slug: Permissions.BOOKINGS_UPDATE, module: 'bookings', name: 'Update Bookings', description: 'Update and modify bookings' },
+    { slug: Permissions.BOOKINGS_CANCEL, module: 'bookings', name: 'Cancel Bookings', description: 'Cancel existing bookings and issue refunds' },
+    { slug: Permissions.BOOKINGS_APPROVE_OVERRIDE, module: 'bookings', name: 'Approve Booking Override', description: 'Override booking pricing or availability restrictions' },
+
+    // Fleet & Vehicles
+    { slug: Permissions.FLEET_VIEW, module: 'fleet', name: 'View Fleet', description: 'View vehicle inventory and statuses' },
+    { slug: Permissions.FLEET_CREATE, module: 'fleet', name: 'Create Fleet Vehicle', description: 'Add new vehicles to inventory' },
+    { slug: Permissions.FLEET_UPDATE, module: 'fleet', name: 'Update Fleet Vehicle', description: 'Update vehicle details and specifications' },
+    { slug: Permissions.FLEET_MAINTENANCE, module: 'fleet', name: 'Manage Fleet Maintenance', description: 'Record maintenance logs and inspections' },
+
+    // Financial & Corporate
+    { slug: Permissions.FINANCE_VIEW, module: 'finance', name: 'View Financials', description: 'View financial statements and payment logs' },
+    { slug: Permissions.FINANCE_INVOICE_MANAGE, module: 'finance', name: 'Manage Invoices', description: 'Create and manage corporate invoices' },
+    { slug: Permissions.FINANCE_REFUND_PROCESS, module: 'finance', name: 'Process Refunds', description: 'Process payment refunds and reversals' },
+    { slug: Permissions.FINANCE_APPROVE_HIGH_VALUE, module: 'finance', name: 'Approve High Value Transactions', description: 'Approve high-value refunds and credit limits exceeding threshold' },
+    { slug: Permissions.CORPORATE_REVIEW, module: 'finance', name: 'Review Corporate Profiles', description: 'Review corporate account applications' },
+    { slug: Permissions.CORPORATE_APPROVE, module: 'finance', name: 'Approve Corporate Profiles', description: 'Approve or reject corporate accounts and credit terms' },
+
+    // Verification & KYC
+    { slug: Permissions.KYC_VIEW, module: 'kyc', name: 'View KYC Records', description: 'View customer identity verification records' },
+    { slug: Permissions.KYC_REVIEW, module: 'kyc', name: 'Review KYC', description: 'Review manual customer KYC verification submissions' },
+    { slug: Permissions.KYC_OVERRIDE, module: 'kyc', name: 'Override KYC', description: 'Override customer KYC verification status' },
+
+    // Support
+    { slug: Permissions.SUPPORT_VIEW, module: 'support', name: 'View Support Threads', description: 'View customer support conversations' },
+    { slug: Permissions.SUPPORT_MANAGE, module: 'support', name: 'Manage Support Threads', description: 'Reply to and manage support conversations' },
+    { slug: Permissions.SUPPORT_ESCALATE, module: 'support', name: 'Escalate Support Threads', description: 'Escalate support tickets to senior staff' },
+
+    // System & Administration
+    { slug: Permissions.ADMIN_USERS_MANAGE, module: 'admin', name: 'Manage Users', description: 'Provision and manage staff accounts and roles' },
+    { slug: Permissions.ADMIN_PRICING_MANAGE, module: 'admin', name: 'Manage Pricing Rules', description: 'Configure tax rules, fee rules, and daily rates' },
+    { slug: Permissions.ADMIN_GEOFENCE_MANAGE, module: 'admin', name: 'Manage Geofences', description: 'Configure operational geofences and boundaries' },
+    { slug: Permissions.ADMIN_SETTINGS_MANAGE, module: 'admin', name: 'Manage Site Settings', description: 'Configure global platform settings' },
+    { slug: Permissions.ADMIN_AUDIT_VIEW, module: 'admin', name: 'View Audit Logs', description: 'View system audit logs and pricing change history' },
+  ];
+
+  const permissionMap = new Map<string, string>(); // slug -> id
+  for (const p of permissionDefinitions) {
+    const permRecord = await prisma.permission.upsert({
+      where: { slug: p.slug },
+      update: { module: p.module, name: p.name, description: p.description },
+      create: { slug: p.slug, module: p.module, name: p.name, description: p.description },
+    });
+    permissionMap.set(p.slug, permRecord.id);
+  }
+  console.log(`Seeded ${permissionDefinitions.length} permissions`);
+
+  // 2. Define role permissions mapping (matching src/lib/auth/rbac.ts)
+  const rolePermissionsMap: Record<UserRole, Permission[]> = {
+    STAFF: [
+      Permissions.BOOKINGS_VIEW,
+      Permissions.BOOKINGS_CREATE,
+      Permissions.BOOKINGS_UPDATE,
+      Permissions.FLEET_VIEW,
+      Permissions.KYC_VIEW,
+      Permissions.SUPPORT_VIEW,
+      Permissions.SUPPORT_MANAGE,
+    ],
+    BRANCH_MANAGER: [
+      Permissions.BOOKINGS_VIEW,
+      Permissions.BOOKINGS_CREATE,
+      Permissions.BOOKINGS_UPDATE,
+      Permissions.BOOKINGS_CANCEL,
+      Permissions.FLEET_VIEW,
+      Permissions.FLEET_UPDATE,
+      Permissions.FINANCE_VIEW,
+      Permissions.KYC_VIEW,
+      Permissions.KYC_REVIEW,
+      Permissions.SUPPORT_VIEW,
+      Permissions.SUPPORT_MANAGE,
+      Permissions.SUPPORT_ESCALATE,
+    ],
+    BRANCH_ADMIN: [
+      Permissions.BOOKINGS_VIEW,
+      Permissions.BOOKINGS_CREATE,
+      Permissions.BOOKINGS_UPDATE,
+      Permissions.BOOKINGS_CANCEL,
+      Permissions.FLEET_VIEW,
+      Permissions.FLEET_UPDATE,
+      Permissions.FINANCE_VIEW,
+      Permissions.KYC_VIEW,
+      Permissions.KYC_REVIEW,
+      Permissions.SUPPORT_VIEW,
+      Permissions.SUPPORT_MANAGE,
+      Permissions.SUPPORT_ESCALATE,
+    ],
+    FLEET_MANAGER: [
+      Permissions.BOOKINGS_VIEW,
+      Permissions.FLEET_VIEW,
+      Permissions.FLEET_CREATE,
+      Permissions.FLEET_UPDATE,
+      Permissions.FLEET_MAINTENANCE,
+      Permissions.ADMIN_GEOFENCE_MANAGE,
+      Permissions.SUPPORT_VIEW,
+    ],
+    FINANCE_ADMIN: [
+      Permissions.BOOKINGS_VIEW,
+      Permissions.FINANCE_VIEW,
+      Permissions.FINANCE_INVOICE_MANAGE,
+      Permissions.FINANCE_REFUND_PROCESS,
+      Permissions.FINANCE_APPROVE_HIGH_VALUE,
+      Permissions.CORPORATE_REVIEW,
+      Permissions.CORPORATE_APPROVE,
+      Permissions.ADMIN_PRICING_MANAGE,
+      Permissions.ADMIN_AUDIT_VIEW,
+      Permissions.SUPPORT_VIEW,
+    ],
+    CUSTOMER_SUPPORT: [
+      Permissions.BOOKINGS_VIEW,
+      Permissions.KYC_VIEW,
+      Permissions.SUPPORT_VIEW,
+      Permissions.SUPPORT_MANAGE,
+      Permissions.SUPPORT_ESCALATE,
+    ],
+    ADMIN: Object.values(Permissions),
+  };
+
+  const roleDefinitions: { slug: UserRole; name: string; description: string }[] = [
+    { slug: 'STAFF', name: 'Staff Member', description: 'General operations staff member' },
+    { slug: 'BRANCH_MANAGER', name: 'Branch Manager', description: 'Branch manager with approval and branch oversight' },
+    { slug: 'BRANCH_ADMIN', name: 'Branch Administrator', description: 'Branch administrator' },
+    { slug: 'FLEET_MANAGER', name: 'Fleet Manager', description: 'Fleet and geofence manager' },
+    { slug: 'FINANCE_ADMIN', name: 'Finance Administrator', description: 'Finance, refunds, and corporate billing administrator' },
+    { slug: 'CUSTOMER_SUPPORT', name: 'Customer Support', description: 'Customer support agent' },
+    { slug: 'ADMIN', name: 'System Administrator', description: 'Global system administrator with full access' },
+  ];
+
+  for (const rDef of roleDefinitions) {
+    const roleRecord = await prisma.role.upsert({
+      where: { slug: rDef.slug },
+      update: { name: rDef.name, description: rDef.description },
+      create: { slug: rDef.slug, name: rDef.name, description: rDef.description },
+    });
+
+    // Assign permissions to role
+    const assignedPerms = rolePermissionsMap[rDef.slug] || [];
+    // Clear existing role permissions or sync
+    await prisma.rolePermission.deleteMany({ where: { roleId: roleRecord.id } });
+    for (const permSlug of assignedPerms) {
+      const permId = permissionMap.get(permSlug);
+      if (permId) {
+        await prisma.rolePermission.create({
+          data: {
+            roleId: roleRecord.id,
+            permissionId: permId,
+          },
+        });
+      }
+    }
+  }
+  console.log(`Seeded ${roleDefinitions.length} roles and their permission mappings`);
+};
+
+const backfillStaffUserRoleAssignments = async () => {
+  const users = await prisma.user.findMany({ select: { id: true, role: true, branchId: true } });
+  const roles = await prisma.role.findMany({ select: { id: true, slug: true } });
+  const roleSlugToId = new Map(roles.map((r) => [r.slug, r.id]));
+
+  let backfilledCount = 0;
+  for (const u of users) {
+    const roleId = roleSlugToId.get(u.role);
+    if (!roleId) continue;
+
+    // Check if UserRoleAssignment already exists
+    const existingAssignment = await prisma.userRoleAssignment.findUnique({
+      where: {
+        userId_roleId: {
+          userId: u.id,
+          roleId: roleId,
+        },
+      },
+    });
+
+    if (!existingAssignment) {
+      await prisma.userRoleAssignment.create({
+        data: {
+          userId: u.id,
+          roleId: roleId,
+          scopeType: u.branchId ? 'BRANCH' : 'GLOBAL',
+          scopeId: u.branchId ?? null,
+        },
+      });
+      backfilledCount++;
+    }
+  }
+  console.log(`Backfilled UserRoleAssignment records for ${backfilledCount} staff users`);
+};
+
+const seedApprovalPolicies = async () => {
+  const policies = [
+    {
+      actionType: 'REFUND_HIGH_VALUE',
+      thresholdGhs: 5000,
+      currency: 'GHS',
+      requiredRoleSlug: 'FINANCE_ADMIN',
+    },
+    {
+      actionType: 'CORPORATE_CREDIT_LIMIT_HIGH',
+      thresholdGhs: 20000,
+      currency: 'GHS',
+      requiredRoleSlug: 'FINANCE_ADMIN',
+    },
+    {
+      actionType: 'BOOKING_OVERRIDE',
+      thresholdGhs: 1000,
+      currency: 'GHS',
+      requiredRoleSlug: 'BRANCH_MANAGER',
+    },
+  ];
+
+  for (const policy of policies) {
+    await prisma.approvalPolicy.upsert({
+      where: { actionType: policy.actionType },
+      update: {
+        thresholdGhs: policy.thresholdGhs,
+        currency: policy.currency,
+        requiredRoleSlug: policy.requiredRoleSlug,
+      },
+      create: {
+        actionType: policy.actionType,
+        thresholdGhs: policy.thresholdGhs,
+        currency: policy.currency,
+        requiredRoleSlug: policy.requiredRoleSlug,
+      },
+    });
+  }
+  console.log(`Seeded ${policies.length} default approval policies`);
+};
 
 const seedBranches = async () => {
   const branches = [
@@ -125,10 +362,23 @@ const seedVehicleTypesAndFleet = async () => {
     const existingCount = await prisma.vehicle.count({ where: { vehicleTypeId: vehicleType.id } });
     if (existingCount === 0) {
       const colors = ['White', 'Black', 'Silver', 'Graphite Grey', 'Pearl White'];
+      const samplePhotos = [
+        ['/assets/fleet/toyota-land-cruiser-prado.webp', '/assets/fleet/toyota-land-cruiser-prado_thumb.webp'],
+        ['/assets/fleet/mercedes-benz-e-class.webp', '/assets/fleet/mercedes-benz-e-class_thumb.webp'],
+        ['/assets/fleet/toyota-land-cruiser-vx.webp', '/assets/fleet/toyota-land-cruiser-vx_thumb.webp'],
+        ['/assets/fleet/toyota-hiace-commuter.webp', '/assets/fleet/toyota-hiace-commuter_thumb.webp'],
+        ['/assets/fleet/toyota-camry-luxury.webp', '/assets/fleet/toyota-camry-luxury_thumb.webp'],
+        ['/assets/fleet/toyota-hilux-pickup.webp', '/assets/fleet/toyota-hilux-pickup_thumb.webp'],
+        ['/assets/fleet/hyundai-tucson-suv.webp', '/assets/fleet/hyundai-tucson-suv_thumb.webp'],
+        ['/assets/fleet/kia-sportage-crossover.webp', '/assets/fleet/kia-sportage-crossover_thumb.webp'],
+        ['/assets/fleet/mitsubishi-l200-pickup.webp', '/assets/fleet/mitsubishi-l200-pickup_thumb.webp'],
+        ['/assets/fleet/nissan-patrol-v8.webp', '/assets/fleet/nissan-patrol-v8_thumb.webp'],
+      ];
       for (let i = 1; i <= 10; i++) {
         const branch = branches[(i - 1) % branches.length];
         const plateNumber = `GH-${Math.floor(1000 + Math.random() * 9000)}-${i}`;
         const color = colors[(i - 1) % colors.length];
+        const photos = samplePhotos[(i - 1) % samplePhotos.length];
         await prisma.vehicle.create({
           data: {
             plateNumber,
@@ -143,6 +393,7 @@ const seedVehicleTypesAndFleet = async () => {
             model: typeData.name,
             year: 2024,
             vin: `GHV${plateNumber.replace(/[^A-Z0-9]/g, '')}${i}`,
+            photos: JSON.stringify(photos),
           },
         });
       }
@@ -429,6 +680,7 @@ const seedSampleBookings = async () => {
 };
 
 const main = async () => {
+  await seedRolesAndPermissions();
   await seedBranches();
   await seedVehicleTypesAndFleet();
   await seedTaxRules();
@@ -436,6 +688,8 @@ const main = async () => {
   const superAdminSeeded = await seedSuperAdmin();
   const branchAdminSeeded = await seedBranchAdmin();
   const additionalSeeded = await seedAdditionalDemoUsers();
+  await backfillStaffUserRoleAssignments();
+  await seedApprovalPolicies();
   await seedSampleBookings();
   if (!superAdminSeeded || !branchAdminSeeded || !additionalSeeded) {
     process.exitCode = 1;

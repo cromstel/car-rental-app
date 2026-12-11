@@ -35,7 +35,7 @@ export const SelectTrigger = ({
         data-slot="select-trigger"
         data-size={size}
         className={cn(
-          'flex w-fit items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-2 text-sm whitespace-nowrap shadow-xs outline-none transition-colors',
+          'flex w-fit items-center justify-between gap-2 rounded-none border border-input bg-transparent px-3 py-2 text-sm whitespace-nowrap shadow-xs outline-none transition-colors',
           'data-[size=default]:h-10 data-[size=sm]:h-8',
           'focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40',
           'disabled:cursor-not-allowed disabled:opacity-50',

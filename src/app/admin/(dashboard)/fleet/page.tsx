@@ -1,9 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import { Trash2, Edit, Eye, ShieldCheck, Navigation } from 'lucide-react';
+import { toast } from 'sonner';
+import Image from 'next/image';
 
 import { MaintenanceLogForm } from '@/components/forms/MaintenanceLogForm';
-import { VehicleForm } from '@/components/forms/VehicleForm';
+import { VehicleForm, type VehicleEditData } from '@/components/forms/VehicleForm';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -29,7 +32,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useMaintenanceLogs } from '@/hooks/useMaintenanceLogs';
-import { useUpdateVehicle, useVehicles } from '@/hooks/useVehicles';
+import { useUpdateVehicle, useDeleteVehicle, useVehicles } from '@/hooks/useVehicles';
 import type { VehicleStatus } from '@/types/vehicle';
 
 const STATUS_LABELS: Record<VehicleStatus, string> = {
@@ -49,9 +52,9 @@ const STATUS_BADGE_VARIANT: Record<
   OUT_OF_SERVICE: 'destructive',
 };
 
-/** Maintenance history + log-entry dialog for one vehicle row. Kept as its
- * own component so `useMaintenanceLogs` only fires for the row whose
- * dialog is actually open, not every row in the table. */
+type VehicleRow = ReturnType<typeof useVehicles>['data']['vehicles'][number];
+
+/** Maintenance history + log-entry dialog for one vehicle row. */
 const MaintenanceDialog = ({ vehicleId, label }: { vehicleId: string; label: string }) => {
   const [open, setOpen] = useState(false);
   const { data } = useMaintenanceLogs(open ? vehicleId : '');
@@ -91,16 +94,121 @@ const MaintenanceDialog = ({ vehicleId, label }: { vehicleId: string; label: str
   );
 };
 
+/** Edit vehicle dialog */
+const EditVehicleDialog = ({
+  vehicle,
+  open,
+  onOpenChange,
+}: {
+  vehicle: VehicleEditData;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) => {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[46rem]">
+        <DialogHeader>
+          <DialogTitle>Edit Vehicle — {vehicle.make} {vehicle.model} ({vehicle.plateNumber})</DialogTitle>
+        </DialogHeader>
+        <VehicleForm initialData={vehicle} onSuccess={() => onOpenChange(false)} />
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+/** Preview vehicle dialog */
+const PreviewVehicleDialog = ({
+  vehicle,
+  open,
+  onOpenChange,
+}: {
+  vehicle: VehicleRow | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) => {
+  if (!vehicle) return null;
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-xl overflow-hidden p-0 gap-0">
+        <div className="relative w-full h-64 bg-muted/30">
+          {vehicle.photos && vehicle.photos.length > 0 ? (
+            <Image
+              src={vehicle.photos[0]}
+              alt={`${vehicle.make} ${vehicle.model}`}
+              fill
+              sizes="100vw"
+              className="object-cover w-full h-full"
+            />
+          ) : (
+            <div className="flex items-center justify-center h-full text-muted-foreground text-sm font-medium">
+              No photo available
+            </div>
+          )}
+          <div className="absolute top-4 left-4 z-10">
+            <Badge variant={STATUS_BADGE_VARIANT[vehicle.status]}>
+              {STATUS_LABELS[vehicle.status]}
+            </Badge>
+          </div>
+        </div>
+
+        <div className="p-6 space-y-4">
+          <div>
+            <span className="text-xs font-semibold text-primary uppercase tracking-widest">
+              {vehicle.vehicleType.name} · {vehicle.branch.name}
+            </span>
+            <h2 className="font-display text-2xl font-bold text-foreground mt-0.5">
+              {vehicle.year} {vehicle.make} {vehicle.model} ({vehicle.color})
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4 text-sm bg-muted/40 p-4 rounded-xl border border-border/60">
+            <div>
+              <span className="text-muted-foreground block text-xs">License Plate</span>
+              <span className="font-semibold text-foreground">{vehicle.plateNumber}</span>
+            </div>
+            <div>
+              <span className="text-muted-foreground block text-xs">VIN</span>
+              <span className="font-semibold text-foreground font-mono">{vehicle.vin || 'N/A'}</span>
+            </div>
+            <div>
+              <span className="text-muted-foreground block text-xs">Transmission / Fuel</span>
+              <span className="font-semibold text-foreground">{vehicle.transmission || 'N/A'} · {vehicle.fuelType || 'N/A'}</span>
+            </div>
+            <div>
+              <span className="text-muted-foreground block text-xs">Seating Capacity</span>
+              <span className="font-semibold text-foreground">{vehicle.seatingCapacity} Seater</span>
+            </div>
+            <div>
+              <span className="text-muted-foreground block text-xs">GPS Telematics</span>
+              <span className="font-semibold text-foreground">{vehicle.gpsProvider} ({vehicle.gpsDeviceId || 'Unassigned'})</span>
+            </div>
+            <div>
+              <span className="text-muted-foreground block text-xs">Daily Rate Override</span>
+              <span className="font-semibold text-foreground">{vehicle.dailyRateOverrideGhs ? `GH₵ ${vehicle.dailyRateOverrideGhs}` : 'Standard Type Rate'}</span>
+            </div>
+          </div>
+
+          <div className="flex justify-end pt-2">
+            <Button onClick={() => onOpenChange(false)}>Close Preview</Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 /**
  * Fleet management — PRD §6.3, GUIDE.md §4. Vehicle CRUD, status changes,
- * and maintenance logging. Server-side role checks live in the API routes
- * (IMPLEMENT.md §12) — this page renders for any staff viewer with fleet
- * visibility; only Fleet Manager/Admin sessions can actually mutate.
+ * and maintenance logging.
  */
 const FleetPage = () => {
   const { data, isLoading } = useVehicles();
   const updateVehicle = useUpdateVehicle();
+  const deleteVehicle = useDeleteVehicle();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingVehicle, setEditingVehicle] = useState<VehicleEditData | null>(null);
+  const [previewingVehicle, setPreviewingVehicle] = useState<VehicleRow | null>(null);
 
   return (
     <div className="flex flex-col gap-6">
@@ -115,7 +223,7 @@ const FleetPage = () => {
           <DialogTrigger asChild>
             <Button>Add vehicle</Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl">
+          <DialogContent className="sm:max-w-[46rem]">
             <DialogHeader>
               <DialogTitle>Add vehicle</DialogTitle>
             </DialogHeader>
@@ -133,7 +241,7 @@ const FleetPage = () => {
             <TableHead>Type</TableHead>
             <TableHead>GPS</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead />
+            <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -145,7 +253,7 @@ const FleetPage = () => {
             </TableRow>
           )}
           {data?.vehicles.map((vehicle) => (
-            <TableRow key={vehicle.id}>
+            <TableRow key={vehicle.id} className="hover:bg-muted/50 cursor-pointer" onClick={() => setPreviewingVehicle(vehicle)}>
               <TableCell className="font-medium">
                 {vehicle.year} {vehicle.make} {vehicle.model}
               </TableCell>
@@ -156,7 +264,7 @@ const FleetPage = () => {
                 {vehicle.gpsProvider}
                 {vehicle.gpsDeviceId ? ` · ${vehicle.gpsDeviceId}` : ' · unassigned'}
               </TableCell>
-              <TableCell>
+              <TableCell onClick={(e) => e.stopPropagation()}>
                 <Select
                   value={vehicle.status}
                   onValueChange={(status) =>
@@ -179,16 +287,72 @@ const FleetPage = () => {
                   </SelectContent>
                 </Select>
               </TableCell>
-              <TableCell>
-                <MaintenanceDialog
-                  vehicleId={vehicle.id}
-                  label={`${vehicle.make} ${vehicle.model} (${vehicle.plateNumber})`}
-                />
+              <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-end gap-1">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
+                    title="Preview Vehicle"
+                    onClick={() => setPreviewingVehicle(vehicle)}
+                  >
+                    <Eye className="w-4 h-4" />
+                  </Button>
+                  <MaintenanceDialog
+                    vehicleId={vehicle.id}
+                    label={`${vehicle.make} ${vehicle.model} (${vehicle.plateNumber})`}
+                  />
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
+                    title="Edit Vehicle"
+                    onClick={() => setEditingVehicle(vehicle)}
+                  >
+                    <Edit className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 w-8 p-0 text-destructive hover:text-destructive hover:bg-destructive/10"
+                    title="Delete Vehicle"
+                    onClick={() => {
+                      if (confirm(`Are you sure you want to delete ${vehicle.make} ${vehicle.model} (${vehicle.plateNumber})?`)) {
+                        deleteVehicle.mutate(vehicle.id, {
+                          onSuccess: () => toast.success('Vehicle deleted successfully'),
+                          onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to delete vehicle'),
+                        });
+                      }
+                    }}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
               </TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
+
+      {editingVehicle && (
+        <EditVehicleDialog
+          vehicle={editingVehicle}
+          open={Boolean(editingVehicle)}
+          onOpenChange={(open) => {
+            if (!open) setEditingVehicle(null);
+          }}
+        />
+      )}
+
+      {previewingVehicle && (
+        <PreviewVehicleDialog
+          vehicle={previewingVehicle}
+          open={Boolean(previewingVehicle)}
+          onOpenChange={(open) => {
+            if (!open) setPreviewingVehicle(null);
+          }}
+        />
+      )}
     </div>
   );
 };

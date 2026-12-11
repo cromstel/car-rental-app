@@ -64,6 +64,13 @@ const PUBLIC_CUSTOMER_PATHS = new Set([
   '/turnstile-embed', // Mobile registration flow uses this before sign-in
 ]);
 
+// Helper to check if pathname matches public paths or dynamic fleet category routes
+function isPublicCustomerPath(pathname: string): boolean {
+  if (PUBLIC_CUSTOMER_PATHS.has(pathname)) return true;
+  if (pathname.startsWith('/fleet/category/')) return true;
+  return false;
+}
+
 // Rate limit configs
 const RATE_LIMITS = {
   // Auth endpoints
@@ -188,7 +195,7 @@ export const proxy = async (request: NextRequest) => {
       !pathname.startsWith('/api/') &&
       !pathname.startsWith('/admin/') &&
       !pathname.startsWith('/_next/');
-    if (isCustomerPortalPath && !PUBLIC_CUSTOMER_PATHS.has(pathname)) {
+    if (isCustomerPortalPath && !isPublicCustomerPath(pathname)) {
       const hasCustomerSession = hasSessionCookie(request, CUSTOMER_SESSION_COOKIE);
       if (!hasCustomerSession) {
         const loginUrl = new URL('/auth/login', request.url);

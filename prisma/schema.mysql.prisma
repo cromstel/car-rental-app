@@ -1075,11 +1075,115 @@ model User {
   sessions            StaffSession[]
   accounts            StaffAccount[]
   twoFactor           StaffTwoFactor[]
+  userRoleAssignments UserRoleAssignment[]
+  approvalRequestsRequested ApprovalRequest[] @relation("ApprovalRequestsRequested")
+  approvalRequestsApproved ApprovalRequest[] @relation("ApprovalRequestsApproved")
+  accessAuditLogs     AccessAuditLog[]  @relation("UserAccessAuditLogs")
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 
   @@index([role])
   @@index([branchId])
+}
+
+model Role {
+  id                  String               @id @default(cuid())
+  slug                String               @unique
+  name                String
+  description         String?
+  rolePermissions     RolePermission[]
+  userRoleAssignments UserRoleAssignment[]
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+}
+
+model Permission {
+  id              String           @id @default(cuid())
+  slug            String           @unique
+  module          String
+  name            String
+  description     String?
+  rolePermissions RolePermission[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+model RolePermission {
+  id           String     @id @default(cuid())
+  roleId       String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permissionId String
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@index([roleId])
+  @@index([permissionId])
+}
+
+model ApprovalPolicy {
+  id               String   @id @default(cuid())
+  actionType       String   @unique
+  thresholdGhs     Decimal
+  currency         String   @default("GHS")
+  requiredRoleSlug String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model ApprovalRequest {
+  id             String    @id @default(cuid())
+  actionType     String
+  targetType     String
+  targetId       String
+  requestedById  String
+  requestedBy    User      @relation("ApprovalRequestsRequested", fields: [requestedById], references: [id], onDelete: Cascade)
+  approverId     String?
+  approver       User?     @relation("ApprovalRequestsApproved", fields: [approverId], references: [id], onDelete: SetNull)
+  status         String    @default("PENDING") // PENDING | APPROVED | REJECTED | EXPIRED
+  requestPayload Json
+  amountGhs      Decimal?
+  reason         String
+  decisionReason String?
+  requestedAt    DateTime  @default(now())
+  decidedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([requestedById])
+  @@index([approverId])
+  @@index([status])
+}
+
+model AccessAuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  actor      User     @relation("UserAccessAuditLogs", fields: [actorId], references: [id], onDelete: Cascade)
+  action     String
+  targetType String
+  targetId   String?
+  scope      String
+  outcome    String   // SUCCESS | FAILURE | UNAUTHORIZED
+  reason     String?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId])
+  @@index([createdAt])
+}
+
+model UserRoleAssignment {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roleId    String
+  role      Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  scopeType String   @default("BRANCH") // OWN, BRANCH, BRANCH_SET, COMPANY, TENANT, PLATFORM
+  scopeId   String?
+
+  @@unique([userId, roleId])
+  @@index([userId])
+  @@index([roleId])
 }
 
 enum Department {
