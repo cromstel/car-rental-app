@@ -20,7 +20,7 @@ export const GET = async (
       'BRANCH_MANAGER',
       'FLEET_MANAGER',
       'FINANCE_ADMIN',
-      'ADMIN',
+      'GLOBAL_SUPER_ADMIN',
       'BRANCH_ADMIN',
       'CUSTOMER_SUPPORT',
     );

@@ -101,7 +101,7 @@ describe('AI support agent guardrails', () => {
     messageCreate.mockResolvedValue({ id: 'msg_1' });
     customerFindUnique.mockResolvedValue({
       verificationStatus: 'VERIFIED',
-      accountType: 'INDIVIDUAL',
+      accountType: 'PRIVATE',
     });
     bookingFindFirst.mockResolvedValue({
       id: 'bk_1',

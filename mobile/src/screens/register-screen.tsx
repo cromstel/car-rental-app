@@ -21,7 +21,7 @@ const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL;
 const ID_TYPES = ['GHANA_CARD', 'PASSPORT', 'VOTERS_ID'] as const;
 
 const defaultValues = {
-  accountType: 'INDIVIDUAL',
+  accountType: 'PRIVATE',
   firstName: '',
   lastName: '',
   dateOfBirth: '',

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { Providers } from '@/providers';
 import { requireStaffSession } from '@/lib/auth/require-staff-session';
-import { AdminSidebar } from '@/components/layout/AdminSidebar';
+import { DashboardSidebar } from '@/components/layout/DashboardSidebar';
 import { AdminHeader } from '@/components/layout/AdminHeader';
 import { StaffAiAssistantWidget } from '@/components/support/StaffAiAssistantWidget';
 
@@ -19,7 +19,7 @@ const AdminDashboardLayout = async ({ children }: { children: ReactNode }) => {
   return (
     <Providers>
       <div className="flex min-h-screen bg-background">
-        <AdminSidebar staff={staff} />
+        <DashboardSidebar portal="staff" user={staff} />
         <div className="flex-1 flex flex-col min-w-0">
           <AdminHeader staff={staff} />
           <main className="flex-1 p-8 overflow-y-auto">{children}</main>

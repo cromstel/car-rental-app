@@ -20,7 +20,7 @@ export const POST = async (
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) => {
-  await requireRole('BRANCH_MANAGER', 'FLEET_MANAGER', 'ADMIN');
+  await requireRole('BRANCH_MANAGER', 'FLEET_MANAGER', 'GLOBAL_SUPER_ADMIN');
   const { id } = await params;
 
   const body = await request.json();

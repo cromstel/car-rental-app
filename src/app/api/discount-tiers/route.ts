@@ -36,7 +36,7 @@ import { discountTierCreateSchema, discountTierListQuerySchema } from '@/types/v
  * refuses it with a 409 instead of picking one arbitrarily.
  */
 export const GET = async (request: NextRequest) => {
-  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'ADMIN');
+  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
 
   const parsedQuery = discountTierListQuerySchema.safeParse(
     Object.fromEntries(request.nextUrl.searchParams),
@@ -73,7 +73,7 @@ export const GET = async (request: NextRequest) => {
 };
 
 export const POST = async (request: NextRequest) => {
-  const user = await requireRole('FINANCE_ADMIN', 'ADMIN');
+  const user = await requireRole('FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
   const logger = getLogger();
 
   const body = await request.json();

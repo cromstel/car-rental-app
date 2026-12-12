@@ -14,7 +14,7 @@ export const GET = async () => {
   if (!sessionUser) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  if (sessionUser.role !== 'ADMIN' && sessionUser.role !== 'BRANCH_ADMIN' && sessionUser.role !== 'BRANCH_MANAGER') {
+  if (sessionUser.role !== 'GLOBAL_SUPER_ADMIN' && sessionUser.role !== 'BRANCH_ADMIN' && sessionUser.role !== 'BRANCH_MANAGER') {
     return NextResponse.json({ error: 'Forbidden: Administrator or Manager access required' }, { status: 403 });
   }
 
@@ -44,7 +44,7 @@ export const POST = async (request: NextRequest) => {
   if (!sessionUser) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  if (sessionUser.role !== 'ADMIN') {
+  if (sessionUser.role !== 'GLOBAL_SUPER_ADMIN') {
     return NextResponse.json({ error: 'Forbidden: Administrator access required' }, { status: 403 });
   }
 

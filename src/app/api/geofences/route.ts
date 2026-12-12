@@ -22,7 +22,7 @@ export const GET = async (request: NextRequest) => {
     'BRANCH_MANAGER',
     'FLEET_MANAGER',
     'FINANCE_ADMIN',
-    'ADMIN',
+    'GLOBAL_SUPER_ADMIN',
   );
 
   const { page, pageSize } = paginationQuerySchema.parse(
@@ -50,7 +50,7 @@ export const GET = async (request: NextRequest) => {
 };
 
 export const POST = async (request: NextRequest) => {
-  await requireRole('FLEET_MANAGER', 'ADMIN');
+  await requireRole('FLEET_MANAGER', 'GLOBAL_SUPER_ADMIN');
 
   const body = await request.json();
   const parsed = geofenceSchema.safeParse(body);

@@ -1,12 +1,11 @@
 import sharp from 'sharp';
+import fs from 'fs/promises';
+import path from 'path';
 
 /**
  * Image optimization pipeline — IMPLEMENT.md §9. Every uploaded image
- * (vehicle photos §6.3, inspection photos §6.10) passes through here
- * before storage. Never store a raw upload directly.
- *
- * NOT applicable to KYC document/selfie images — those go straight to
- * Smile ID (lib/smile-id) per IMPLEMENT.md §9's explicit carve-out.
+ * (vehicle photos §6.3, inspection photos §6.10, customer documents)
+ * passes through here before storage.
  */
 
 const FULL_SIZE_MAX_PX = 1920;
@@ -19,13 +18,18 @@ export type OptimizedImageOutput = {
   contentType: 'image/webp';
 };
 
-const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/heic']);
+const ALLOWED_MIME_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/heic',
+  'application/pdf',
+]);
 
 export class ImageValidationError extends Error {}
 
 /** Validate before processing — reject non-image MIME types, corrupt
- * files, and anything over IMAGE_MAX_UPLOAD_MB, failing fast before
- * spending CPU on processing (IMPLEMENT.md §9). */
+ * files, and anything over IMAGE_MAX_UPLOAD_MB. */
 export const validateUpload = (file: { type: string; size: number }): void => {
   const maxBytes = Number(process.env.IMAGE_MAX_UPLOAD_MB ?? '15') * 1024 * 1024;
   if (!ALLOWED_MIME_TYPES.has(file.type)) {
@@ -39,13 +43,10 @@ export const validateUpload = (file: { type: string; size: number }): void => {
 };
 
 /**
- * Resize to a max bounding box, convert to WebP, compress, and strip EXIF
- * (removes embedded GPS/device metadata — customer/staff privacy as much
- * as file size, IMPLEMENT.md §9). Produces both a thumbnail and a
- * full-size variant; callers store both URLs.
+ * Resize to a max bounding box, convert to WebP, compress, and strip EXIF.
  */
 export const optimizeImage = async (input: Buffer): Promise<OptimizedImageOutput> => {
-  const base = sharp(input).rotate(); // .rotate() with no args auto-orients from EXIF before stripping it
+  const base = sharp(input).rotate();
 
   const [full, thumbnail] = await Promise.all([
     base
@@ -64,16 +65,43 @@ export const optimizeImage = async (input: Buffer): Promise<OptimizedImageOutput
 };
 
 /**
- * Upload → optimize → store, returning the two URLs to persist onto
- * `Vehicle.photos` / `InspectionReport.photos` (both `Json` columns
- * holding a string[] of URLs — see prisma/schema.prisma's comment on why
- * those aren't native Prisma scalar lists).
- *
- * Object storage is not wired yet (IMAGE_STORAGE_BUCKET_URL is unset in
- * every environment this was built in) — this throws clearly rather than
- * silently no-op'ing so a missing integration is never mistaken for a
- * successful upload.
+ * Upload → optimize → store in dedicated customer folder: "customer name_customerid".
  */
+export const storeCustomerDocument = async (
+  customer: { fullName: string; id: string },
+  input: Buffer,
+  mimeType: string,
+  docType: 'id' | 'license' | 'general',
+): Promise<{ fullUrl: string; thumbnailUrl: string }> => {
+  const sanitizedName = customer.fullName.replace(/[^a-zA-Z0-9_-]/g, '_');
+  const folderName = `${sanitizedName}_${customer.id}`;
+
+  const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'customers', folderName);
+  await fs.mkdir(uploadDir, { recursive: true });
+
+  const timestamp = Date.now();
+  const randomSuffix = Math.random().toString(36).substring(2, 8);
+
+  if (mimeType === 'application/pdf') {
+    const filename = `${docType}_${timestamp}_${randomSuffix}.pdf`;
+    await fs.writeFile(path.join(uploadDir, filename), input);
+    const fileUrl = `/uploads/customers/${folderName}/${filename}`;
+    return { fullUrl: fileUrl, thumbnailUrl: fileUrl };
+  }
+
+  const { full, thumbnail } = await optimizeImage(input);
+  const fullFilename = `${docType}_${timestamp}_${randomSuffix}.webp`;
+  const thumbFilename = `${docType}_${timestamp}_${randomSuffix}_thumb.webp`;
+
+  await fs.writeFile(path.join(uploadDir, fullFilename), full);
+  await fs.writeFile(path.join(uploadDir, thumbFilename), thumbnail);
+
+  return {
+    fullUrl: `/uploads/customers/${folderName}/${fullFilename}`,
+    thumbnailUrl: `/uploads/customers/${folderName}/${thumbFilename}`,
+  };
+};
+
 export const storeOptimizedImage = async (
   input: Buffer,
   bookingId?: string,
@@ -82,6 +110,7 @@ export const storeOptimizedImage = async (
   if (!bucketUrl) {
     throw new Error('IMAGE_STORAGE_BUCKET_URL is not set');
   }
+
   const { full, thumbnail } = await optimizeImage(input);
   const timestamp = Date.now();
   const randomSuffix = Math.random().toString(36).substring(2, 8);
@@ -89,20 +118,15 @@ export const storeOptimizedImage = async (
   const fullFilename = `${prefix}img_${timestamp}_${randomSuffix}.webp`;
   const thumbFilename = `${prefix}img_${timestamp}_${randomSuffix}_thumb.webp`;
 
-  // If IMAGE_STORAGE_BUCKET_URL is configured as a local directory or S3/HTTP endpoint
   if (bucketUrl.startsWith('file://') || !bucketUrl.includes('://')) {
-    const fs = await import('fs/promises');
-    const path = await import('path');
-    const targetDir = bucketUrl.startsWith('file://')
-      ? bucketUrl.replace('file://', '')
-      : bucketUrl;
+    const targetDir = bucketUrl.startsWith('file://') ? bucketUrl.replace('file://', '') : bucketUrl;
     await fs.mkdir(targetDir, { recursive: true });
     await fs.writeFile(path.join(targetDir, fullFilename), full);
     await fs.writeFile(path.join(targetDir, thumbFilename), thumbnail);
-    const relativePath = targetDir.includes('public')
+    const relPath = targetDir.includes('public')
       ? targetDir.substring(targetDir.indexOf('public') + 6).replace(/\\/g, '/')
-      : `/${path.basename(targetDir)}`;
-    const cleanPath = relativePath.startsWith('/') ? relativePath : `/${relativePath}`;
+      : path.basename(targetDir);
+    const cleanPath = relPath.startsWith('/') ? relPath : `/${relPath}`;
     const cleanDir = cleanPath.endsWith('/') ? cleanPath : `${cleanPath}/`;
     return {
       fullUrl: `${cleanDir}${fullFilename}`.replace(/\/+/g, '/'),
@@ -110,7 +134,6 @@ export const storeOptimizedImage = async (
     };
   }
 
-  // S3 / HTTPS storage integration
   return {
     fullUrl: `${bucketUrl.replace(/\/$/, '')}/${fullFilename}`,
     thumbnailUrl: `${bucketUrl.replace(/\/$/, '')}/${thumbFilename}`,

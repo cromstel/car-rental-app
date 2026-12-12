@@ -16,7 +16,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
   en: {
     // Navigation
     'nav.home': 'Home',
-    'nav.fleet': 'Our Fleet',
+    'nav.fleet': 'Fleet',
     'nav.services': 'Services',
     'nav.about': 'About',
     'nav.faq': 'FAQ',
@@ -73,7 +73,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
   fr: {
     // Navigation
     'nav.home': 'Accueil',
-    'nav.fleet': 'Notre Flotte',
+    'nav.fleet': 'Flotte',
     'nav.services': 'Services',
     'nav.about': 'À Propos',
     'nav.faq': 'FAQ',
@@ -130,7 +130,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
   es: {
     // Navigation
     'nav.home': 'Inicio',
-    'nav.fleet': 'Nuestra Flota',
+    'nav.fleet': 'Flota',
     'nav.services': 'Servicios',
     'nav.about': 'Acerca de',
     'nav.faq': 'Preguntas Frecuentes',
@@ -187,7 +187,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
   sv: {
     // Navigation
     'nav.home': 'Hem',
-    'nav.fleet': 'Vår Flotta',
+    'nav.fleet': 'Flotta',
     'nav.services': 'Tjänster',
     'nav.about': 'Om oss',
     'nav.faq': 'FAQ',
@@ -244,7 +244,7 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
   da: {
     // Navigation
     'nav.home': 'Hjem',
-    'nav.fleet': 'Vores Flåde',
+    'nav.fleet': 'Flåde',
     'nav.services': 'Tjenester',
     'nav.about': 'Om os',
     'nav.faq': 'FAQ',
@@ -310,8 +310,10 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguageState] = useState<Language>('en');
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
     const saved = localStorage.getItem('cit-language');
     if (saved && (saved === 'en' || saved === 'fr' || saved === 'es' || saved === 'sv' || saved === 'da')) {
       setLanguageState(saved as Language);

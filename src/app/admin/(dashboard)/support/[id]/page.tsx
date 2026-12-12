@@ -54,7 +54,7 @@ const SupportConversationDetailPage = async ({ params }: { params: Promise<{ id:
     'BRANCH_MANAGER',
     'FLEET_MANAGER',
     'FINANCE_ADMIN',
-    'ADMIN',
+    'GLOBAL_SUPER_ADMIN',
   );
   const { id } = await params;
 

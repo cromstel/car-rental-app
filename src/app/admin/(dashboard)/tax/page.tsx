@@ -18,7 +18,7 @@ import { TaxRulesPanel } from '@/components/dashboard/TaxRulesPanel';
  * so the difference from the doc is deliberate rather than drift.
  */
 const TaxPage = async () => {
-  await requireRole('FINANCE_ADMIN', 'ADMIN');
+  await requireRole('FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
 
   return (
     <div className="flex flex-col gap-8">

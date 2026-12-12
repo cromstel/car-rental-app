@@ -7,7 +7,7 @@ import { InvoicesPanel } from '@/components/dashboard/InvoicesPanel';
  * behind it (IMPLEMENT.md §12, CVE-2025-29927 — see ../tax/page.tsx).
  */
 const InvoicesPage = async () => {
-  await requireRole('FINANCE_ADMIN', 'ADMIN');
+  await requireRole('FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
 
   return (
     <div className="flex flex-col gap-6">

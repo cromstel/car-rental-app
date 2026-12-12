@@ -14,11 +14,14 @@ export const LogoIcon = ({
   size?: number;
   variant?: 'light' | 'dark' | 'auto';
 }) => {
-  const { theme } = useTheme();
-  let logoSrc =
-    theme === 'dark' ? '/assets/logo/app_logo_dark.avif' : '/assets/logo/app_logo_light.avif';
-  if (variant === 'dark') logoSrc = '/assets/logo/app_logo_dark.avif';
-  if (variant === 'light') logoSrc = '/assets/logo/app_logo_light.avif';
+  const { theme, mounted } = useTheme();
+  let logoSrc = '/assets/logo/citg-light-theme-app-logo.webp';
+  if (mounted) {
+    logoSrc =
+      theme === 'dark' ? '/assets/logo/citg-dark-theme-app-logo.webp' : '/assets/logo/citg-light-theme-app-logo.webp';
+  }
+  if (variant === 'dark') logoSrc = '/assets/logo/citg-dark-theme-app-logo.webp';
+  if (variant === 'light') logoSrc = '/assets/logo/citg-light-theme-app-logo.webp';
 
   return (
     <Image

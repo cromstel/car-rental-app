@@ -8,7 +8,7 @@ import { NoShowsPanel } from '@/components/dashboard/NoShowsPanel';
  * (IMPLEMENT.md §12, CVE-2025-29927).
  */
 const NoShowsPage = async () => {
-  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'ADMIN');
+  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'GLOBAL_SUPER_ADMIN');
 
   return (
     <div className="flex flex-col gap-6">

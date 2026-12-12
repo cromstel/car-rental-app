@@ -61,6 +61,9 @@ export const POST = async (request: NextRequest) => {
   const updated = await prisma.customer.update({
     where: { id: customer.id },
     data: {
+      firstName: input.firstName,
+      lastName: input.lastName,
+      fullName: `${input.firstName} ${input.lastName}`,
       residentialAddress,
       streetAddress: input.streetAddress || null,
       postalCode: input.postalCode || null,

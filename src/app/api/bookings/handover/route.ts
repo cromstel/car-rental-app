@@ -15,7 +15,7 @@ import { requireRole } from '@/lib/auth/require-staff-session';
  * isReturnEligibleStatus in lib/booking/inspection.ts.
  */
 export const GET = async (request: NextRequest) => {
-  const user = await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'ADMIN');
+  const user = await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'GLOBAL_SUPER_ADMIN');
 
   const branchScopedRoles = new Set(['STAFF', 'BRANCH_MANAGER']);
   const requestedBranchId = request.nextUrl.searchParams.get('branchId') ?? undefined;

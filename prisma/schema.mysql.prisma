@@ -212,7 +212,7 @@ model StaffTwoFactor {
 
 model Customer {
   id                 String   @id @default(cuid())
-  accountType         AccountType @default(INDIVIDUAL)
+  accountType         AccountType @default(PRIVATE)
   firstName           String
   lastName            String
   fullName            String   // Derived: firstName + ' ' + lastName, for Better Auth compatibility
@@ -1196,7 +1196,7 @@ enum Department {
 }
 
 enum AccountType {
-  INDIVIDUAL
+  PRIVATE
   CORPORATE
 }
 

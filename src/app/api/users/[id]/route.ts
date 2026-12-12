@@ -11,7 +11,7 @@ export const GET = async (
   if (!sessionUser) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  if (sessionUser.role !== 'ADMIN') {
+  if (sessionUser.role !== 'GLOBAL_SUPER_ADMIN') {
     return NextResponse.json({ error: 'Forbidden: Administrator access required' }, { status: 403 });
   }
 
@@ -50,7 +50,7 @@ export const PATCH = async (
   if (!sessionUser) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  if (sessionUser.role !== 'ADMIN') {
+  if (sessionUser.role !== 'GLOBAL_SUPER_ADMIN') {
     return NextResponse.json({ error: 'Forbidden: Administrator access required' }, { status: 403 });
   }
 
@@ -121,7 +121,7 @@ export const DELETE = async (
   if (!sessionUser) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  if (sessionUser.role !== 'ADMIN') {
+  if (sessionUser.role !== 'GLOBAL_SUPER_ADMIN') {
     return NextResponse.json({ error: 'Forbidden: Administrator access required' }, { status: 403 });
   }
 

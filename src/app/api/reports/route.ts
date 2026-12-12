@@ -22,7 +22,7 @@ export const GET = async (request: NextRequest) => {
   const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
 
   try {
-    await requireApiRole('FINANCE_ADMIN', 'ADMIN', 'STAFF', 'BRANCH_MANAGER', 'BRANCH_ADMIN', 'FLEET_MANAGER', 'CUSTOMER_SUPPORT');
+    await requireApiRole('FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN', 'STAFF', 'BRANCH_MANAGER', 'BRANCH_ADMIN', 'FLEET_MANAGER', 'CUSTOMER_SUPPORT');
 
     const fromParam = request.nextUrl.searchParams.get('from');
     const toParam = request.nextUrl.searchParams.get('to');

@@ -10,7 +10,7 @@ const paginationSchema = z.object({
 });
 
 export async function GET(request: NextRequest) {
-  await requireRole('FINANCE_ADMIN', 'ADMIN');
+  await requireRole('FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
 
   const { searchParams } = request.nextUrl;
   const { page, limit, status } = paginationSchema.parse({

@@ -43,7 +43,7 @@ export const GET = async (request: NextRequest) => {
 export const POST = async (request: NextRequest) => {
   // Branch creation is an Administrator-only action (PRD §6.2, §5;
   // GUIDE.md §3 — "To add a new branch (Administrator only)").
-  await requireRole('ADMIN');
+  await requireRole('GLOBAL_SUPER_ADMIN');
 
   const body = await request.json();
   const parsed = branchSchema.safeParse(body);

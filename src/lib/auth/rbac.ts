@@ -130,7 +130,6 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permissions.SUPPORT_MANAGE,
     Permissions.SUPPORT_ESCALATE,
   ],
-  ADMIN: Object.values(Permissions), // ADMIN has all permissions
   GLOBAL_SUPER_ADMIN: Object.values(Permissions),
 };
 
@@ -144,7 +143,7 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
  */
 export const hasPermission = (userRole: string, permission: string): boolean => {
   if (!userRole) return false;
-  if (userRole === 'ADMIN' || userRole === 'GLOBAL_SUPER_ADMIN') return true;
+  if (userRole === 'GLOBAL_SUPER_ADMIN') return true;
   const permissions = ROLE_PERMISSIONS[userRole as UserRole];
   if (!permissions) return false;
   return permissions.includes(permission as Permission);
@@ -187,7 +186,7 @@ export type ResolvedScope =
  * CUSTOMER_SUPPORT is evaluated based on branch assignment or global if unassigned.
  */
 export const resolveScope = (user: UserScopeContext): ResolvedScope => {
-  const globalRoles: UserRole[] = ['ADMIN', 'GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN', 'FLEET_MANAGER'];
+  const globalRoles: UserRole[] = ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN', 'FLEET_MANAGER'];
   if (globalRoles.includes(user.role)) {
     return { type: 'GLOBAL' };
   }
@@ -263,7 +262,7 @@ export const requireApprovalAuthorization = (
 
   // 2. High-value threshold check
   if (context.amountGhs !== undefined && context.amountGhs >= threshold) {
-    const allowedRoles: UserRole[] = ['FINANCE_ADMIN', 'ADMIN', 'GLOBAL_SUPER_ADMIN'];
+    const allowedRoles: UserRole[] = ['FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN'];
     if (!allowedRoles.includes(context.role)) {
       throw new AuthorizationError(
         ErrorCode.INSUFFICIENT_ROLE,
@@ -275,7 +274,7 @@ export const requireApprovalAuthorization = (
 
   // 3. Explicit finance/admin requirement if requested
   if (options?.requireFinanceOrAdmin) {
-    const allowedRoles: UserRole[] = ['FINANCE_ADMIN', 'ADMIN', 'GLOBAL_SUPER_ADMIN'];
+    const allowedRoles: UserRole[] = ['FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN'];
     if (!allowedRoles.includes(context.role)) {
       throw new AuthorizationError(
         ErrorCode.INSUFFICIENT_ROLE,

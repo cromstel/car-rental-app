@@ -16,7 +16,7 @@ import { requireRole } from '@/lib/auth/require-staff-session';
  * look at.
  */
 export const GET = async (request: NextRequest) => {
-  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'ADMIN');
+  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
 
   const readyOnly = request.nextUrl.searchParams.get('readyOnly') !== 'false';
 

@@ -22,7 +22,7 @@ const recordCashSchema = z.object({
 });
 
 export const POST = async (request: NextRequest) => {
-  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'ADMIN');
+  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
 
   const body = await request.json();
   const parsed = recordCashSchema.safeParse(body);

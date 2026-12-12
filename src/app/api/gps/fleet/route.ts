@@ -19,7 +19,7 @@ export const GET = async () => {
     'BRANCH_MANAGER',
     'FLEET_MANAGER',
     'FINANCE_ADMIN',
-    'ADMIN',
+    'GLOBAL_SUPER_ADMIN',
   );
 
   const branchScopedRoles = new Set(['STAFF', 'BRANCH_MANAGER']);

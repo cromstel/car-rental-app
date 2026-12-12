@@ -8,6 +8,7 @@
 import 'dotenv/config';
 
 import { prisma } from '../src/lib/db/prisma';
+import { customerAuth } from '../src/lib/auth/customer';
 import { staffAuth } from '../src/lib/auth/staff';
 import { Permissions, type Permission } from '../src/lib/auth/rbac';
 import type { UserRole } from '../src/types/user';
@@ -473,7 +474,7 @@ const seedSuperAdmin = async (): Promise<boolean> => {
   }
 
   const password = process.env.SEED_ADMIN_PASSWORD ?? 'CHANGEME';
-  const ctx = await staffAuth.$context;
+  const ctx = await import('../src/lib/auth/staff').then(m => m.staffAuth.$context);
   const passwordHash = await ctx.password.hash(password);
 
   const user = await prisma.user.create({
@@ -510,7 +511,7 @@ const seedBranchAdmin = async (): Promise<boolean> => {
   }
 
   const password = process.env.SEED_ADMIN_PASSWORD ?? 'CHANGEME';
-  const ctx = await staffAuth.$context;
+  const ctx = await import('../src/lib/auth/staff').then(m => m.staffAuth.$context);
   const passwordHash = await ctx.password.hash(password);
 
   const user = await prisma.user.create({
@@ -548,7 +549,7 @@ const seedAdditionalDemoUsers = async (): Promise<boolean> => {
   ];
 
   const password = process.env.SEED_ADMIN_PASSWORD ?? 'CHANGEME';
-  const ctx = await staffAuth.$context;
+  const ctx = await import('../src/lib/auth/staff').then(m => m.staffAuth.$context);
   const passwordHash = await ctx.password.hash(password);
 
   for (const demo of demoUsers) {
@@ -619,7 +620,7 @@ const seedSampleBookings = async () => {
           dateOfBirth: new Date('1990-05-15'),
           emailVerified: true,
           verificationStatus: 'VERIFIED',
-          accountType: 'INDIVIDUAL',
+          accountType: 'PRIVATE',
           residentialAddress: '15 Liberation Road, Accra',
           ghanaPostGpsCode: cData.gps,
           idType: 'GHANA_CARD',
@@ -681,6 +682,96 @@ const seedSampleBookings = async () => {
   }
 };
 
+const seedDemoCustomerAndBooking = async () => {
+  const email = 'demo.customer@cit-car-rentals.com';
+  const password = 'CHANGEME';
+
+  let customer = await prisma.customer.findUnique({ where: { email } });
+  if (!customer) {
+    const ctx = await customerAuth.$context;
+    const passwordHash = await ctx.password.hash(password);
+
+    customer = await prisma.customer.create({
+      data: {
+        email,
+        fullName: 'Demo Customer',
+        firstName: 'Demo',
+        lastName: 'Customer',
+        phone: '+233241234567',
+        accountType: 'PRIVATE',
+        verificationStatus: 'VERIFIED',
+        emailVerified: true,
+        dateOfBirth: new Date('1990-01-01'),
+        idType: 'GHANA_CARD',
+        idNumber: 'GHA-111222333-9',
+        licenseNumber: 'GHA-111222333-9',
+        licenseExpiry: new Date('2030-12-31'),
+      },
+    });
+
+    await prisma.customerAccount.create({
+      data: {
+        customerId: customer.id,
+        issuer: 'credential',
+        providerId: 'credential',
+        accountId: customer.id,
+        password: passwordHash,
+      },
+    });
+    console.log(`Seeded demo customer: ${email}`);
+  } else {
+    console.log(`Demo customer ${email} already exists — skipping`);
+  }
+
+  const vehicle = await prisma.vehicle.findFirst({ include: { vehicleType: true } });
+  const branch = await prisma.branch.findFirst();
+
+  if (vehicle && branch) {
+    const existingBooking = await prisma.booking.findFirst({ where: { customerId: customer.id } });
+    if (!existingBooking) {
+      const dailyRate = Number(vehicle.vehicleType.baseDailyRateGhs);
+      const totalGhs = dailyRate * 3;
+      const depositGhs = Number(vehicle.vehicleType.depositGhs);
+
+      const booking = await prisma.booking.create({
+        data: {
+          customerId: customer.id,
+          vehicleId: vehicle.id,
+          pickupBranchId: branch.id,
+          dropoffBranchId: branch.id,
+          startDate: new Date(Date.now() + 86400000 * 2),
+          endDate: new Date(Date.now() + 86400000 * 5),
+          status: 'CONFIRMED',
+          baseAmountGhs: totalGhs,
+          discountGhs: 0,
+          depositGhs,
+          oneWayFeeGhs: 0,
+          vatGhs: totalGhs * 0.15,
+          nhilGhs: totalGhs * 0.025,
+          getfundGhs: totalGhs * 0.025,
+          totalGhs: totalGhs * 1.2,
+          gpsConsentAcceptedAt: new Date(),
+          sourceChannel: 'DIRECT',
+        },
+      });
+
+      await prisma.payment.create({
+        data: {
+          bookingId: booking.id,
+          amountGhs: totalGhs * 1.2,
+          method: 'CARD',
+          status: 'PAID',
+          paystackReference: `DEMO-REF-${Date.now()}`,
+        },
+      });
+
+      console.log(`Seeded demo booking ${booking.id} for demo customer`);
+    } else {
+      console.log('Demo booking already exists for demo customer — skipping');
+    }
+  }
+};
+
 const main = async () => {
   await seedRolesAndPermissions();
   await seedBranches();
@@ -693,6 +784,7 @@ const main = async () => {
   await backfillStaffUserRoleAssignments();
   await seedApprovalPolicies();
   await seedSampleBookings();
+  await seedDemoCustomerAndBooking();
   if (!superAdminSeeded || !branchAdminSeeded || !additionalSeeded) {
     process.exitCode = 1;
     return;

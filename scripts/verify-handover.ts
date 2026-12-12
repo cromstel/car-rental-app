@@ -53,7 +53,7 @@ const makeCustomer = async (key: string, corporate = false) =>
   prisma.customer.create({
     data: {
       id: `${PREFIX}-cust-${key}`,
-      accountType: corporate ? 'CORPORATE' : 'INDIVIDUAL',
+      accountType: corporate ? 'CORPORATE' : 'PRIVATE',
       fullName: `Verify Handover ${key}`,
       dateOfBirth: new Date('1990-01-01'),
       phone: '+233200000000',

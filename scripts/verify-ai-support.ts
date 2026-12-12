@@ -67,7 +67,7 @@ const main = async () => {
       idNumber: `TEST-${Date.now()}`,
       licenseNumber: `LICENSE-${Date.now()}`,
       licenseExpiry: '2030-01-01',
-      accountType: 'INDIVIDUAL',
+      accountType: 'PRIVATE',
       password: testPassword,
       turnstileToken: 'test', // This will fail CAPTCHA but we don't need to verify that path
     }),

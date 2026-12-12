@@ -45,13 +45,12 @@ describe('Image Optimization Pipeline (IMPLEMENT.md §9)', () => {
     // Valid HEIC under 15MB
     expect(() => validateUpload({ type: 'image/heic', size: 4 * 1024 * 1024 })).not.toThrow();
 
-    // Reject non-image MIME type
-    expect(() => validateUpload({ type: 'application/pdf', size: 1024 })).toThrow(
-      ImageValidationError,
-    );
+    // Valid PDF (for document uploads) under 15MB
+    expect(() => validateUpload({ type: 'application/pdf', size: 1024 })).not.toThrow();
 
+    // Reject non-image / unsupported MIME type
     expect(() => validateUpload({ type: 'text/plain', size: 100 })).toThrow(
-      /Unsupported file type/,
+      ImageValidationError,
     );
 
     // Reject file over limit (default 15MB)

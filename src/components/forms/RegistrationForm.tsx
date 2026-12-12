@@ -40,11 +40,11 @@ import {
 import { useRegisterCustomer } from '@/hooks/useRegisterCustomer';
 import {
   corporateRegistrationFields,
-  individualRegistrationFields,
+  privateRegistrationFields,
   type CorporateRegistrationFormInput,
   type CorporateRegistrationInput,
-  type IndividualRegistrationFormInput,
-  type IndividualRegistrationInput,
+  type PrivateRegistrationFormInput,
+  type PrivateRegistrationInput,
 } from '@/types/customer';
 
 const sharedFieldDefaults = {
@@ -78,17 +78,17 @@ const TOTAL_STEPS = 2;
 
 export const RegistrationForm = () => {
   const router = useRouter();
-  const [accountType, setAccountType] = useState<'INDIVIDUAL' | 'CORPORATE'>('INDIVIDUAL');
+  const [accountType, setAccountType] = useState<'PRIVATE' | 'CORPORATE'>('PRIVATE');
   const [currentStep, setCurrentStep] = useState(1);
   const registerMutation = useRegisterCustomer();
 
-  const individualForm = useForm<
-    IndividualRegistrationFormInput,
+  const privateForm = useForm<
+    PrivateRegistrationFormInput,
     unknown,
-    IndividualRegistrationInput
+    PrivateRegistrationInput
   >({
-    resolver: zodResolver(individualRegistrationFields),
-    defaultValues: { accountType: 'INDIVIDUAL', ...sharedFieldDefaults } as never,
+    resolver: zodResolver(privateRegistrationFields),
+    defaultValues: { accountType: 'PRIVATE', ...sharedFieldDefaults } as never,
     mode: 'onTouched',
   });
 
@@ -109,9 +109,9 @@ export const RegistrationForm = () => {
     mode: 'onTouched',
   });
 
-  const activeForm = accountType === 'INDIVIDUAL' ? individualForm : corporateForm;
-  type SharedFieldValues = Omit<IndividualRegistrationFormInput, 'accountType'>;
-  const tabForm = accountType === 'INDIVIDUAL' ? individualForm : corporateForm;
+  const activeForm = accountType === 'PRIVATE' ? privateForm : corporateForm;
+  type SharedFieldValues = Omit<PrivateRegistrationFormInput, 'accountType'>;
+  const tabForm = accountType === 'PRIVATE' ? privateForm : corporateForm;
   const tabSharedForm = tabForm as unknown as UseFormReturn<SharedFieldValues>;
 
   const handleNextStep = async () => {
@@ -136,10 +136,10 @@ export const RegistrationForm = () => {
   };
 
   const onSubmit = activeForm.handleSubmit(
-    async (values: IndividualRegistrationFormInput | CorporateRegistrationFormInput) => {
+    async (values: PrivateRegistrationFormInput | CorporateRegistrationFormInput) => {
       try {
         await registerMutation.mutateAsync(
-          values as IndividualRegistrationInput | CorporateRegistrationInput,
+          values as PrivateRegistrationInput | CorporateRegistrationInput,
         );
         toast.success('Account created — check your email to verify your address.');
         router.push('/verify');
@@ -162,7 +162,7 @@ export const RegistrationForm = () => {
         <Select
           value={accountType}
           onValueChange={(value) => {
-            setAccountType(value as 'INDIVIDUAL' | 'CORPORATE');
+            setAccountType(value as 'PRIVATE' | 'CORPORATE');
             setCurrentStep(1);
           }}
         >
@@ -170,7 +170,7 @@ export const RegistrationForm = () => {
             <SelectValue placeholder="Select Account Type" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="INDIVIDUAL">Individual Account</SelectItem>
+            <SelectItem value="PRIVATE">Private Account</SelectItem>
             <SelectItem value="CORPORATE">Corporate Account</SelectItem>
           </SelectContent>
         </Select>
