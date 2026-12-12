@@ -12,7 +12,23 @@ const SupportPage = async () => {
   await requireCustomerSession();
 
   return (
-    <main className="mx-auto flex w-full max-w-[1400px] flex-col gap-8 px-4 sm:px-6 lg:px-8 py-12">
+    <main className="mx-auto flex w-full max-w-[1400px] flex-col gap-4 px-3 sm:px-4 lg:px-6 py-4">
+      {/* Header */}
+      <header className="relative overflow-hidden rounded-xl bg-gradient-to-br from-primary/15 via-primary/5 to-card border border-primary/20 p-5 shadow-sm text-center">
+        <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
+        <div className="relative z-10 flex flex-col items-center gap-2">
+          <div className="inline-flex items-center justify-center h-10 w-10 rounded-full bg-primary/20 text-primary shadow-xs">
+            <MessageSquare className="h-5 w-5" />
+          </div>
+          <div>
+            <h1 className="font-display text-2xl font-bold tracking-tight">Customer Support</h1>
+            <p className="mt-1 text-xs sm:text-sm text-muted-foreground max-w-md mx-auto">
+              Get instant answers 24/7 from our AI support agent or escalate to a human specialist when needed.
+            </p>
+          </div>
+        </div>
+      </header>
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Chat Widget */}
         <div className="lg:col-span-2">
@@ -25,7 +41,7 @@ const SupportPage = async () => {
           <Card className="border-border/60 shadow-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg font-display">
-                <MessageSquare className="w-5 h-5 text-gold" />
+                <MessageSquare className="w-5 h-5 text-primary" />
                 How it works
               </CardTitle>
             </CardHeader>
@@ -53,7 +69,7 @@ const SupportPage = async () => {
           <Card className="border-border/60 shadow-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg font-display">
-                <Clock className="w-5 h-5 text-gold" />
+                <Clock className="w-5 h-5 text-primary" />
                 Response time
               </CardTitle>
             </CardHeader>
@@ -69,7 +85,7 @@ const SupportPage = async () => {
           <Card className="border-border/60 shadow-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg font-display">
-                <AlertCircle className="w-5 h-5 text-gold" />
+                <AlertCircle className="w-5 h-5 text-primary" />
                 Quick answers
               </CardTitle>
             </CardHeader>

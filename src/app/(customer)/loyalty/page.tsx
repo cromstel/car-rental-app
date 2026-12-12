@@ -107,20 +107,19 @@ const LoyaltyPage = () => {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-10">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <Link
-          href="/bookings"
-          className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to bookings
-        </Link>
-        <LogoIcon size={32} />
-      </div>
-
-      <header className="text-center">
-        <h1 className="font-display text-3xl font-semibold">Loyalty</h1>
-        <p className="mt-2 text-muted-foreground">Your points, tier, and rental rewards</p>
+      <header className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/15 via-primary/5 to-card border border-primary/20 p-8 shadow-sm text-center">
+        <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
+        <div className="relative z-10 flex flex-col items-center gap-3">
+          <div className="inline-flex items-center justify-center h-12 w-12 rounded-full bg-primary/20 text-primary shadow-xs">
+            <Award className="h-6 w-6" />
+          </div>
+          <div>
+            <h1 className="font-display text-3xl font-bold tracking-tight">CIT Rewards & Loyalty</h1>
+            <p className="mt-1.5 text-sm text-muted-foreground max-w-md mx-auto">
+              Earn points on every kilometre, climb membership tiers for exclusive multipliers, and redeem discounts on your next rental.
+            </p>
+          </div>
+        </div>
       </header>
 
       {/* Tier Card */}
