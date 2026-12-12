@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
-import { AlertCircle, Send, Loader2, UserCheck } from 'lucide-react';
+import { AlertCircle, Send, Loader2, UserCheck, Bot } from 'lucide-react';
 
 type Message = {
   id: string;
@@ -71,12 +71,6 @@ export const ChatWidget = ({
         setConversationId(data.conversationId);
       }
 
-      // The server is the source of truth for the thread. The previous
-      // version appended to a local `messages` array and rendered THAT
-      // whenever it was non-empty — which permanently shadowed the
-      // persisted history, so a reloaded or reopened thread lost every
-      // earlier message (and any staff reply). Invalidate the query
-      // instead and let the persisted history come back.
       setInput('');
       queryClient.invalidateQueries({ queryKey: ['conversation', data.conversationId] });
     },
@@ -98,10 +92,6 @@ export const ChatWidget = ({
         <p className="text-sm text-gray-600">
           {takenOver ? 'Handled by a CIT staff member' : 'AI-powered support agent'}
         </p>
-        {/* Data Protection Act, 2012 (Act 843): every message in this thread
-            is logged to SupportMessage for QA and compliance, and may be
-            reviewed by staff when the conversation escalates. The customer
-            is told before they type, not after. */}
         <p className="mt-1 text-xs text-gray-500">
           Conversations are recorded for quality and security. See our{' '}
           <a href="/privacy" className="underline hover:text-gray-700">
@@ -113,6 +103,21 @@ export const ChatWidget = ({
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        {/* AI Greeting / Introduction on empty / new conversation */}
+        {(!conversationId || displayMessages.length === 0) && (
+          <div className="flex justify-start">
+            <Card className="max-w-md px-4 py-3 bg-primary/10 border border-primary/20 text-foreground shadow-xs">
+              <div className="flex items-center gap-2 mb-1.5 text-primary">
+                <Bot className="h-4 w-4" />
+                <p className="text-xs font-semibold uppercase tracking-wider">CIT AI Assistant</p>
+              </div>
+              <p className="text-sm">
+                Hello! 👋 I am your 24/7 AI support assistant for CIT Car Rentals across Ghana. How can I help you with your booking, vehicle rental, pricing, or verification today?
+              </p>
+            </Card>
+          </div>
+        )}
+
         {isLoadingConversation && <Loader2 className="animate-spin text-gray-400 mx-auto" />}
 
         {displayMessages.map((msg) => (
@@ -121,12 +126,18 @@ export const ChatWidget = ({
             className={`flex ${msg.sender === 'CUSTOMER' ? 'justify-end' : 'justify-start'}`}
           >
             <Card
-              className={`max-w-xs px-4 py-2 ${
+              className={`max-w-xs sm:max-w-md px-4 py-2 ${
                 msg.sender === 'CUSTOMER' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-900'
               }`}
             >
               {msg.sender === 'STAFF' && (
                 <p className="mb-1 text-xs font-semibold text-green-700">CIT staff</p>
+              )}
+              {msg.sender === 'AI_AGENT' && (
+                <div className="flex items-center gap-1.5 mb-1 text-xs font-semibold text-primary">
+                  <Bot className="h-3.5 w-3.5" />
+                  <span>CIT AI Assistant</span>
+                </div>
               )}
               <p className="text-sm">{msg.content}</p>
               <p
@@ -138,8 +149,7 @@ export const ChatWidget = ({
           </div>
         ))}
 
-        {/* Human-handoff notice — the honest signal that this thread is no
-            longer unattended. */}
+        {/* Human-handoff notice */}
         {takenOver && (
           <div className="flex gap-2 p-3 bg-green-50 border border-green-200 rounded text-sm text-green-800">
             <UserCheck className="flex-shrink-0 w-4 h-4 mt-0.5" />
