@@ -72,6 +72,8 @@ export const CompleteProfileForm = ({ onComplete, defaultValues }: CompleteProfi
   const form = useForm<ProfileCompletionFormInput, unknown, ProfileCompletionInput>({
     resolver: zodResolver(profileCompletionSchema),
     defaultValues: {
+      firstName: '',
+      lastName: '',
       residentialAddress: '',
       streetAddress: '',
       postalCode: '',
@@ -120,6 +122,60 @@ export const CompleteProfileForm = ({ onComplete, defaultValues }: CompleteProfi
   return (
     <Form {...form}>
       <form onSubmit={onSubmit} className="space-y-6" noValidate>
+        {/* Personal Details */}
+        <div className="space-y-4">
+          <div className="flex items-center gap-2 border-b border-border/60 pb-2">
+            <User className="w-4 h-4 text-primary" />
+            <h3 className="font-display font-semibold text-sm text-foreground uppercase tracking-wider">
+              Personal Information
+            </h3>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormField
+              control={form.control}
+              name="firstName"
+              render={({ field }) => (
+                <FormItem className="relative">
+                  <FormLabel>First Name</FormLabel>
+                  <div className="relative flex items-center">
+                    <User className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                    <FormControl>
+                      <Input
+                        placeholder="First Name *"
+                        className="pl-10 h-11"
+                        autoComplete="given-name"
+                        {...field}
+                      />
+                    </FormControl>
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="lastName"
+              render={({ field }) => (
+                <FormItem className="relative">
+                  <FormLabel>Last Name</FormLabel>
+                  <div className="relative flex items-center">
+                    <User className="absolute left-3.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+                    <FormControl>
+                      <Input
+                        placeholder="Last Name *"
+                        className="pl-10 h-11"
+                        autoComplete="family-name"
+                        {...field}
+                      />
+                    </FormControl>
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+        </div>
+
         {/* Residential address */}
         <div className="space-y-4">
           <div className="flex items-center gap-2 border-b border-border/60 pb-2">

@@ -5,16 +5,33 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
  */
 export type MeResponse = {
   id: string;
+  firstName: string;
+  lastName: string;
   fullName: string;
   email: string;
   phone: string;
+  dateOfBirth: string | null;
+  gender: string | null;
+  nationality: string | null;
   emailVerified: boolean;
   phoneVerified: boolean;
   verificationStatus: 'PENDING' | 'VERIFIED' | 'REJECTED';
   idType: string;
+  idNumber: string | null;
   idDocumentUrl: string | null;
+  licenseNumber: string | null;
   licenseDocumentUrl: string | null;
   licenseExpiry: string;
+  residentialAddress: string | null;
+  streetAddress: string | null;
+  postalCode: string | null;
+  city: string | null;
+  region: string | null;
+  country: string | null;
+  ghanaPostGpsCode: string | null;
+  emergencyContactName: string | null;
+  emergencyContactPhone: string | null;
+  emergencyContactRelation: string | null;
 };
 
 const fetchMe = async (): Promise<{ customer: MeResponse }> => {

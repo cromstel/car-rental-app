@@ -7,7 +7,7 @@ import { getAvailableBackups, createBackup, deleteBackup, restoreBackup, saveUpl
  */
 export async function GET(request: NextRequest) {
   try {
-    const { denied } = await requireSweepAccess(request, '/api/admin/backups', 'ADMIN', 'FINANCE_ADMIN');
+    const { denied } = await requireSweepAccess(request, '/api/admin/backups', 'GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN');
     if (denied) return denied;
 
     const backups = getAvailableBackups();
@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   try {
-    const { denied } = await requireSweepAccess(request, '/api/admin/backups', 'ADMIN', 'FINANCE_ADMIN');
+    const { denied } = await requireSweepAccess(request, '/api/admin/backups', 'GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN');
     if (denied) return denied;
 
     const contentType = request.headers.get('content-type') || '';
@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
  */
 export async function DELETE(request: NextRequest) {
   try {
-    const { denied } = await requireSweepAccess(request, '/api/admin/backups', 'ADMIN', 'FINANCE_ADMIN');
+    const { denied } = await requireSweepAccess(request, '/api/admin/backups', 'GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN');
     if (denied) return denied;
 
     const { searchParams } = new URL(request.url);

@@ -6,7 +6,7 @@ import { NewsletterSubscribersPanel } from '@/components/dashboard/NewsletterSub
  * to view, search, and export email newsletter subscribers.
  */
 const NewsletterSubscribersPage = async () => {
-  await requireRole('ADMIN', 'CUSTOMER_SUPPORT', 'FINANCE_ADMIN');
+  await requireRole('GLOBAL_SUPER_ADMIN', 'CUSTOMER_SUPPORT', 'FINANCE_ADMIN');
 
   return (
     <div className="flex flex-col gap-8">

@@ -3,10 +3,10 @@ import { BackupManagerPanel } from '@/components/dashboard/BackupManagerPanel';
 
 /**
  * Backup & Restore administration page.
- * Requires ADMIN or FINANCE_ADMIN role.
+ * Requires GLOBAL_SUPER_ADMIN or FINANCE_ADMIN role.
  */
 const BackupPage = async () => {
-  await requireRole('ADMIN', 'FINANCE_ADMIN');
+  await requireRole('FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
 
   return (
     <div className="flex flex-col gap-8">

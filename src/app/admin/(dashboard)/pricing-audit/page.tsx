@@ -7,7 +7,7 @@ import { PricingAuditPanel } from '@/components/dashboard/PricingAuditPanel';
  * Admin and Administrator — the audit trail is historical fact.
  */
 const PricingAuditPage = async () => {
-  await requireRole('FINANCE_ADMIN', 'ADMIN');
+  await requireRole('FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
 
   return (
     <div className="flex flex-col gap-6">

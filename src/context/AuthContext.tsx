@@ -20,7 +20,7 @@ export type AuthSessionUser =
       id: string;
       fullName: string;
       email: string;
-      accountType: 'INDIVIDUAL' | 'CORPORATE';
+      accountType: 'PRIVATE' | 'CORPORATE';
       verificationStatus: VerificationStatus;
       mfaEnabled: boolean;
     }

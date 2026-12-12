@@ -16,7 +16,7 @@ import { PricingFeesPanel } from '@/components/dashboard/PricingFeesPanel';
  * IMPLEMENT.md §12, see the note in ../tax/page.tsx.
  */
 const PricingPage = async () => {
-  await requireRole('FINANCE_ADMIN', 'ADMIN');
+  await requireRole('FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
 
   return (
     <div className="flex flex-col gap-8">

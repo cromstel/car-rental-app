@@ -4,7 +4,7 @@ import { requireRole } from '@/lib/auth/require-staff-session';
 
 export const GET = async () => {
   try {
-    await requireRole('ADMIN', 'BRANCH_MANAGER', 'CUSTOMER_SUPPORT');
+    await requireRole('GLOBAL_SUPER_ADMIN', 'BRANCH_MANAGER', 'CUSTOMER_SUPPORT');
     const reviews = await prisma.review.findMany({
       orderBy: { createdAt: 'desc' },
     });

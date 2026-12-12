@@ -28,7 +28,7 @@ const issueInvoiceSchema = z.object({
 });
 
 export const GET = async (request: NextRequest) => {
-  await requireRole('FINANCE_ADMIN', 'ADMIN');
+  await requireRole('FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
 
   const { page, pageSize } = paginationQuerySchema.parse(
     Object.fromEntries(request.nextUrl.searchParams),
@@ -75,7 +75,7 @@ export const GET = async (request: NextRequest) => {
 };
 
 export const POST = async (request: NextRequest) => {
-  await requireRole('FINANCE_ADMIN', 'ADMIN');
+  await requireRole('FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
   const logger = getLogger();
 
   const body = await request.json();

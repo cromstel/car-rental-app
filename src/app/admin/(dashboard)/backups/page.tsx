@@ -8,7 +8,7 @@ import { BackupRestorePanel } from '@/components/dashboard/BackupRestorePanel';
  * download backups, configure automated schedules, and manage restore points.
  */
 const BackupPage = async () => {
-  await requireRole('ADMIN', 'FINANCE_ADMIN');
+  await requireRole('GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN');
 
   let initialBackups = [];
   try {

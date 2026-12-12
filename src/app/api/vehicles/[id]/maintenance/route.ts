@@ -10,7 +10,7 @@ export const GET = async (
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) => {
-  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'ADMIN');
+  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
   const { id } = await params;
   const maintenanceLogs = await prisma.maintenanceLog.findMany({
     where: { vehicleId: id },
@@ -23,7 +23,7 @@ export const POST = async (
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) => {
-  await requireRole('FLEET_MANAGER', 'ADMIN');
+  await requireRole('FLEET_MANAGER', 'GLOBAL_SUPER_ADMIN');
   const { id } = await params;
 
   const body = await request.json();

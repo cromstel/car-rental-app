@@ -23,7 +23,7 @@ export type CustomerSessionUser = {
   id: string;
   fullName: string;
   email: string;
-  accountType: 'INDIVIDUAL' | 'CORPORATE';
+  accountType: 'PRIVATE' | 'CORPORATE';
   verificationStatus: string;
 };
 
@@ -35,7 +35,7 @@ export const getCustomerSession = async (): Promise<CustomerSessionUser | null> 
     id: user.id,
     fullName: user.name,
     email: user.email,
-    accountType: (user as unknown as { accountType: 'INDIVIDUAL' | 'CORPORATE' }).accountType,
+    accountType: (user as unknown as { accountType: 'PRIVATE' | 'CORPORATE' }).accountType,
     verificationStatus: (user as unknown as { verificationStatus: string }).verificationStatus,
   };
 };

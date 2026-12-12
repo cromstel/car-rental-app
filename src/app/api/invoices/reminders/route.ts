@@ -65,7 +65,7 @@ export const GET = async (request: NextRequest) => {
     request,
     '/api/invoices/reminders',
     'FINANCE_ADMIN',
-    'ADMIN',
+    'GLOBAL_SUPER_ADMIN',
   );
   if (denied.denied) return denied.denied;
   const now = new Date();
@@ -91,7 +91,7 @@ export const POST = async (request: NextRequest) => {
     request,
     '/api/invoices/reminders',
     'FINANCE_ADMIN',
-    'ADMIN',
+    'GLOBAL_SUPER_ADMIN',
   );
   if (denied.denied) return denied.denied;
   const now = new Date();

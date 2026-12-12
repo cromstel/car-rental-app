@@ -42,7 +42,7 @@ const STAFF_ROLES: UserRole[] = [
   'BRANCH_MANAGER',
   'FLEET_MANAGER',
   'FINANCE_ADMIN',
-  'ADMIN',
+  'GLOBAL_SUPER_ADMIN',
 ];
 
 const actionSchema = z.discriminatedUnion('action', [

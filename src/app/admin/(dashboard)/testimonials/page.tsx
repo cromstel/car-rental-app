@@ -6,7 +6,7 @@ import { TestimonialsAdminPanel } from '@/components/dashboard/TestimonialsAdmin
  * to view, approve, unpublish, or delete user-submitted testimonies.
  */
 const TestimonialsAdminPage = async () => {
-  await requireRole('ADMIN', 'CUSTOMER_SUPPORT', 'FINANCE_ADMIN');
+  await requireRole('GLOBAL_SUPER_ADMIN', 'CUSTOMER_SUPPORT', 'FINANCE_ADMIN');
 
   return (
     <div className="flex flex-col gap-8">

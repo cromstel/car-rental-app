@@ -64,8 +64,8 @@ vi.mock('next/link', () => ({
 // The login mutation hooks call Better Auth over fetch on submit; the a11y
 // render never submits, so stub the client module to avoid any network setup.
 vi.mock('@/lib/auth/client', () => ({
-  customerAuthClient: { signIn: { email: vi.fn() } },
-  staffAuthClient: { signIn: { email: vi.fn() } },
+  customerAuthClient: { signIn: { email: vi.fn() }, useSession: () => ({ data: null }) },
+  staffAuthClient: { signIn: { email: vi.fn() }, useSession: () => ({ data: null }) },
 }));
 
 import { LoginForm } from '@/components/auth/LoginForm';

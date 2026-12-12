@@ -12,8 +12,7 @@ import { ErrorCode } from '@/lib/errors/codes';
 
 describe('RBAC & Authorization Module', () => {
   describe('hasPermission and requirePermission', () => {
-    it('correctly evaluates permissions for ADMIN and GLOBAL_SUPER_ADMIN', () => {
-      expect(hasPermission('ADMIN', Permissions.BOOKINGS_CANCEL)).toBe(true);
+    it('correctly evaluates permissions for GLOBAL_SUPER_ADMIN', () => {
       expect(hasPermission('GLOBAL_SUPER_ADMIN', Permissions.BOOKINGS_CANCEL)).toBe(true);
       expect(hasPermission('GLOBAL_SUPER_ADMIN', Permissions.FINANCE_REFUND_PROCESS)).toBe(true);
     });
@@ -46,9 +45,7 @@ describe('RBAC & Authorization Module', () => {
 
   describe('resolveScope and requireBranchScope', () => {
     it('resolves GLOBAL scope for admin roles', () => {
-      const scope1 = resolveScope({ userId: 'u1', role: 'ADMIN', branchId: 'branch-accra-kia' });
       const scope2 = resolveScope({ userId: 'u1-super', role: 'GLOBAL_SUPER_ADMIN', branchId: 'branch-accra-kia' });
-      expect(scope1).toEqual({ type: 'GLOBAL' });
       expect(scope2).toEqual({ type: 'GLOBAL' });
     });
 
@@ -59,7 +56,7 @@ describe('RBAC & Authorization Module', () => {
 
     it('allows global roles to access any branch', () => {
       expect(() =>
-        requireBranchScope({ userId: 'u1', role: 'ADMIN', branchId: 'branch-accra-kia' }, 'branch-kumasi'),
+        requireBranchScope({ userId: 'u1-super', role: 'GLOBAL_SUPER_ADMIN', branchId: 'branch-accra-kia' }, 'branch-kumasi'),
       ).not.toThrow();
     });
 

@@ -14,7 +14,7 @@ export interface PendingVerificationCustomer {
   fullName: string;
   email: string;
   phone: string;
-  accountType: 'INDIVIDUAL' | 'CORPORATE';
+  accountType: 'PRIVATE' | 'CORPORATE';
   emailVerified: boolean;
   phoneVerified: boolean;
   idType: string;

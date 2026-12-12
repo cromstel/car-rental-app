@@ -15,7 +15,7 @@ import { requireRole } from '@/lib/auth/require-staff-session';
  * decision about what the pricing calculator knows how to apply.
  */
 export const GET = async () => {
-  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'ADMIN');
+  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
 
   const feeRules = await prisma.feeRule.findMany({
     orderBy: { code: 'asc' },

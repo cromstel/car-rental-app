@@ -7,7 +7,7 @@ import { SocialSettingsPanel } from '@/components/dashboard/SocialSettingsPanel'
  * contact channels site-wide.
  */
 const SiteSettingsPage = async () => {
-  await requireRole('ADMIN', 'CUSTOMER_SUPPORT', 'FINANCE_ADMIN');
+  await requireRole('GLOBAL_SUPER_ADMIN', 'CUSTOMER_SUPPORT', 'FINANCE_ADMIN');
 
   return (
     <div className="flex flex-col gap-8">

@@ -29,7 +29,7 @@ export const GET = async (
     'BRANCH_MANAGER',
     'FLEET_MANAGER',
     'FINANCE_ADMIN',
-    'ADMIN',
+    'GLOBAL_SUPER_ADMIN',
   );
   const { bookingId } = await params;
 

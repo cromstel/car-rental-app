@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 export interface CustomerListItem {
   id: string;
-  accountType: 'INDIVIDUAL' | 'CORPORATE';
+  accountType: 'PRIVATE' | 'CORPORATE';
   fullName: string;
   firstName?: string | null;
   lastName?: string | null;

@@ -44,7 +44,7 @@ export const GET = async (request: NextRequest) => {
 
 export const POST = async (request: NextRequest) => {
   // Fleet configuration is a Fleet Manager/Admin action (PRD §6.3, GUIDE.md §4).
-  await requireRole('FLEET_MANAGER', 'ADMIN');
+  await requireRole('FLEET_MANAGER', 'GLOBAL_SUPER_ADMIN');
 
   const body = await request.json();
   const parsed = vehicleTypeSchema.safeParse(body);

@@ -17,7 +17,7 @@ export const CardHeader = ({ className, ...props }: ComponentProps<'div'>) => (
   <div
     data-slot="card-header"
     className={cn(
-      'grid auto-rows-min grid-rows-[auto_auto] items-start gap-1.5 px-6 pt-6',
+      'grid auto-rows-min grid-rows-[auto_auto] items-start gap-1.5 p-6 py-4 sm:py-6',
       className,
     )}
     {...props}
@@ -49,13 +49,13 @@ export const CardAction = ({ className, ...props }: ComponentProps<'div'>) => (
 );
 
 export const CardContent = ({ className, ...props }: ComponentProps<'div'>) => (
-  <div data-slot="card-content" className={cn('px-6', className)} {...props} />
+  <div data-slot="card-content" className={cn('p-6 py-4 sm:py-6 pt-0', className)} {...props} />
 );
 
 export const CardFooter = ({ className, ...props }: ComponentProps<'div'>) => (
   <div
     data-slot="card-footer"
-    className={cn('flex items-center px-6 pb-6', className)}
+    className={cn('flex items-center p-6 py-4 sm:py-6 pt-0', className)}
     {...props}
   />
 );

@@ -13,7 +13,7 @@ export const metadata = {
 };
 
 const SupportConversationsPage = async () => {
-  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'ADMIN');
+  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
 
   const conversations = await prisma.supportConversation.findMany({
     include: {

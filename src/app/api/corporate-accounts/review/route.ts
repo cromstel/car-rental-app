@@ -68,7 +68,7 @@ export const GET = async (request: NextRequest) => {
     request,
     '/api/corporate-accounts/review',
     'FINANCE_ADMIN',
-    'ADMIN',
+    'GLOBAL_SUPER_ADMIN',
   );
   if (denied.denied) return denied.denied;
 
@@ -97,7 +97,7 @@ export const POST = async (request: NextRequest) => {
     request,
     '/api/corporate-accounts/review',
     'FINANCE_ADMIN',
-    'ADMIN',
+    'GLOBAL_SUPER_ADMIN',
   );
   if (denied.denied) return denied.denied;
 

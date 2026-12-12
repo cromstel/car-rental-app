@@ -64,7 +64,7 @@ export const GET = async (request: NextRequest) => {
     'STAFF',
     'BRANCH_MANAGER',
     'FLEET_MANAGER',
-    'ADMIN',
+    'GLOBAL_SUPER_ADMIN',
   );
   if (denied.denied) return denied.denied;
   const now = new Date();
@@ -95,7 +95,7 @@ export const POST = async (request: NextRequest) => {
     'STAFF',
     'BRANCH_MANAGER',
     'FLEET_MANAGER',
-    'ADMIN',
+    'GLOBAL_SUPER_ADMIN',
   );
   if (denied.denied) return denied.denied;
   const now = new Date();

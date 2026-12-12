@@ -7,7 +7,7 @@ import { getAvailableBackups, createBackup, deleteBackup, restoreBackup } from '
  */
 export async function GET() {
   try {
-    await requireRole('ADMIN', 'FINANCE_ADMIN');
+    await requireRole('GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN');
     const backups = getAvailableBackups();
     return NextResponse.json({ backups });
   } catch (error: any) {
@@ -20,7 +20,7 @@ export async function GET() {
  */
 export async function POST(request: Request) {
   try {
-    await requireRole('ADMIN', 'FINANCE_ADMIN');
+    await requireRole('GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN');
     const body = await request.json().catch(() => ({}));
     const { action, filename } = body;
 
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
  */
 export async function DELETE(request: Request) {
   try {
-    await requireRole('ADMIN', 'FINANCE_ADMIN');
+    await requireRole('GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN');
     const { searchParams } = new URL(request.url);
     const filename = searchParams.get('filename');
     if (!filename) {

@@ -32,7 +32,7 @@ export const GET = async (
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) => {
-  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'ADMIN');
+  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'GLOBAL_SUPER_ADMIN');
   const { id } = await params;
 
   const incident = await prisma.incident.findUnique({
@@ -67,7 +67,7 @@ export const PATCH = async (
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) => {
-  const staff = await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'ADMIN');
+  const staff = await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'GLOBAL_SUPER_ADMIN');
   const { id } = await params;
 
   const body = await request.json();
@@ -84,7 +84,7 @@ export const PATCH = async (
   if (parsed.data.immobilize) {
     // Re-checked here rather than at the top: the other two actions are
     // open to any staff member, and immobilizing a moving vehicle is not.
-    if (staff.role !== 'FLEET_MANAGER' && staff.role !== 'ADMIN') {
+    if (staff.role !== 'FLEET_MANAGER' && staff.role !== 'GLOBAL_SUPER_ADMIN') {
       return NextResponse.json(
         { error: 'Only a Fleet Manager or Administrator can immobilize a vehicle.' },
         { status: 403 },

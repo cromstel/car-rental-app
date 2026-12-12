@@ -16,7 +16,7 @@ export const POST = async (
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) => {
-  const admin = await requireRole('ADMIN');
+  const admin = await requireRole('GLOBAL_SUPER_ADMIN');
   const { id } = await params;
 
   if (id === admin.id) {

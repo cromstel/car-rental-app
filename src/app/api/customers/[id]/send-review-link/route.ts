@@ -9,7 +9,7 @@ export const POST = async (
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) => {
-  await requireRole('ADMIN', 'CUSTOMER_SUPPORT', 'FINANCE_ADMIN');
+  await requireRole('GLOBAL_SUPER_ADMIN', 'CUSTOMER_SUPPORT', 'FINANCE_ADMIN');
 
   try {
     const { id } = await params;

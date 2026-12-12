@@ -14,7 +14,7 @@ import { paginationQuerySchema } from '@/types/common';
  * changed what and when across every pricing setting.
  */
 export const GET = async (request: NextRequest) => {
-  await requireRole('FINANCE_ADMIN', 'ADMIN');
+  await requireRole('FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
 
   const { page, pageSize } = paginationQuerySchema.parse(
     Object.fromEntries(request.nextUrl.searchParams),

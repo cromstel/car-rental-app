@@ -19,7 +19,7 @@ const isVerificationStatus = (value: string | undefined): value is VerificationS
  * enough yet to need one.
  */
 export const GET = async (request: NextRequest) => {
-  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'ADMIN');
+  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
 
   const { page, pageSize } = paginationQuerySchema.parse(
     Object.fromEntries(request.nextUrl.searchParams),

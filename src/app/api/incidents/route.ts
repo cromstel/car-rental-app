@@ -18,7 +18,7 @@ import { buildPoliceReport, planIncidentResponse } from '@/lib/gps/safety';
 const SEVERITY_ORDER = { CRITICAL: 0, HIGH: 1, MEDIUM: 2 } as const;
 
 export const GET = async (request: NextRequest) => {
-  const staff = await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'ADMIN');
+  const staff = await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'GLOBAL_SUPER_ADMIN');
   const includeResolved = request.nextUrl.searchParams.get('includeResolved') === 'true';
 
   const incidents = await prisma.incident.findMany({
@@ -94,7 +94,7 @@ const reportTheftSchema = z.object({
 });
 
 export const POST = async (request: NextRequest) => {
-  const staff = await requireRole('BRANCH_MANAGER', 'FLEET_MANAGER', 'ADMIN');
+  const staff = await requireRole('BRANCH_MANAGER', 'FLEET_MANAGER', 'GLOBAL_SUPER_ADMIN');
 
   const body = await request.json();
   const parsed = reportTheftSchema.safeParse(body);

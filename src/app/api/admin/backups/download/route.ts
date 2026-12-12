@@ -9,7 +9,7 @@ import { BACKUP_DIR } from '@/lib/backup/manager';
  */
 export async function GET(request: Request) {
   try {
-    await requireRole('ADMIN', 'FINANCE_ADMIN');
+    await requireRole('GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN');
     const { searchParams } = new URL(request.url);
     const filename = searchParams.get('filename');
     if (!filename) {

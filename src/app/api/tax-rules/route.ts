@@ -16,7 +16,7 @@ import { taxRuleCreateSchema } from '@/types/tax';
  * see whether VAT is being charged. Only writes are role-restricted.
  */
 export const GET = async () => {
-  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'ADMIN');
+  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
 
   const taxRules = await prisma.taxRule.findMany({
     orderBy: { name: 'asc' },
@@ -31,7 +31,7 @@ export const POST = async (request: NextRequest) => {
   // "If a new tax or levy is introduced in the future, an Administrator
   // can add it as a new rule here"). Finance/Billing Admin activates and
   // rates existing rules; see [id]/route.ts.
-  const user = await requireRole('ADMIN');
+  const user = await requireRole('GLOBAL_SUPER_ADMIN');
 
   const body = await request.json();
   const parsed = taxRuleCreateSchema.safeParse(body);

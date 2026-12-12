@@ -108,7 +108,7 @@ const main = async () => {
 
   console.log('\n1. Registration creates the account and fills in every KYC field\n');
   const registerBody = {
-    accountType: 'INDIVIDUAL',
+    accountType: 'PRIVATE',
     fullName: 'Kyc Verify Mensah',
     dateOfBirth: '1995-06-15',
     phone: PHONE,
@@ -133,7 +133,7 @@ const main = async () => {
 
   const created = await prisma.customer.findUnique({ where: { email: EMAIL } });
   check('a Customer row exists', Boolean(created), true);
-  check('accountType saved', created?.accountType, 'INDIVIDUAL');
+  check('accountType saved', created?.accountType, 'PRIVATE');
   check('phone saved', created?.phone, PHONE);
   check('ghanaPostGpsCode saved', created?.ghanaPostGpsCode, 'GA-000-0000');
   check('verificationStatus starts PENDING', created?.verificationStatus, 'PENDING');

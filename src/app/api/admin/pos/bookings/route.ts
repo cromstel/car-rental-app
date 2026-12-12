@@ -53,7 +53,7 @@ export async function POST(req: Request) {
           dateOfBirth: new Date('1990-01-01'), // Default temporary DOB for walk-in counter registration
           emailVerified: true,
           verificationStatus: 'VERIFIED',
-          accountType: 'INDIVIDUAL',
+          accountType: 'PRIVATE',
         },
       });
     } else {

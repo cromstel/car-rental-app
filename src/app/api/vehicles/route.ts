@@ -23,7 +23,7 @@ export const GET = async (request: NextRequest) => {
     'BRANCH_MANAGER',
     'FLEET_MANAGER',
     'FINANCE_ADMIN',
-    'ADMIN',
+    'GLOBAL_SUPER_ADMIN',
   );
 
   const { page, pageSize } = paginationQuerySchema.parse(
@@ -64,7 +64,7 @@ export const GET = async (request: NextRequest) => {
 export const POST = async (request: NextRequest) => {
   // Adding a vehicle to the fleet is a Fleet Manager/Admin action
   // (PRD §6.3, GUIDE.md §4 — "Go to Fleet → Add Vehicle").
-  await requireRole('FLEET_MANAGER', 'ADMIN');
+  await requireRole('FLEET_MANAGER', 'GLOBAL_SUPER_ADMIN');
 
   const body = await request.json();
   const parsed = vehicleSchema.safeParse(body);

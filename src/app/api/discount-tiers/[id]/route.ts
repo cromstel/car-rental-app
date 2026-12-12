@@ -36,7 +36,7 @@ export const GET = async (
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) => {
-  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'ADMIN');
+  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
   const { id } = await params;
 
   const tier = await prisma.discountTier.findUnique({
@@ -62,7 +62,7 @@ export const PATCH = async (
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) => {
-  const user = await requireRole('FINANCE_ADMIN', 'ADMIN');
+  const user = await requireRole('FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
   const logger = getLogger();
   const { id } = await params;
 
@@ -206,7 +206,7 @@ export const DELETE = async (
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) => {
-  const user = await requireRole('FINANCE_ADMIN', 'ADMIN');
+  const user = await requireRole('FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
   const logger = getLogger();
   const { id } = await params;
 

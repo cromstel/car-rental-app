@@ -34,7 +34,7 @@ import { useBranches } from '@/hooks/useBranches';
 import { useCreateStaffUser, useStaffUsers, useToggleStaffActive } from '@/hooks/useStaffUsers';
 import { createStaffUserSchema, type CreateStaffUserInput } from '@/types/user';
 
-const ROLES = ['STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'ADMIN'];
+const ROLES = ['STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN'];
 const DEPARTMENTS = [
   'OPERATIONS',
   'FLEET_MAINTENANCE',

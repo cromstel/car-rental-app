@@ -138,7 +138,7 @@ const main = async () => {
       emergencyContactName: 'Test Contact',
       emergencyContactPhone: '0244000000',
       emergencyContactRelation: 'Spouse',
-      accountType: 'INDIVIDUAL',
+      accountType: 'PRIVATE',
       password: 'TestPassword123!',
       turnstileToken: 'test',
     }),

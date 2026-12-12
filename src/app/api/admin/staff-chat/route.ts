@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
     };
   } else if (channel === 'INTERNAL_SUPPORT') {
     // Support tickets created by staff or assigned/viewable by IT_ENGINEERING / EXECUTIVE / ADMIN
-    if (['ADMIN', 'IT_ENGINEERING', 'EXECUTIVE', 'BRANCH_ADMIN'].includes(staff.role)) {
+    if (['GLOBAL_SUPER_ADMIN', 'IT_ENGINEERING', 'EXECUTIVE', 'BRANCH_ADMIN'].includes(staff.role)) {
       where = {
         channel: 'INTERNAL_SUPPORT',
       };
