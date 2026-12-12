@@ -41,7 +41,7 @@ const ForgotPasswordPage = () => {
   });
 
   return (
-    <AuthLayout>
+    <AuthLayout noBrandPanel formCardClassName="max-w-md !py-4 sm:!py-4">
       <AnimatePresence mode="wait">
         {!sent ? (
           <motion.div
@@ -103,78 +103,27 @@ const ForgotPasswordPage = () => {
                 href="/auth/login"
                 className="font-medium text-primary underline-offset-4 hover:underline"
               >
-                Log in
+                Sign in
               </Link>
             </motion.p>
           </motion.div>
         ) : (
           <motion.div
             key="success"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             className="text-center"
           >
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.2 }}
-              className="mx-auto mb-4 w-16 h-16 rounded-full bg-success/10 flex items-center justify-center"
-            >
-              <svg
-                width="32"
-                height="32"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="text-success"
-                aria-hidden="true"
-              >
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                <polyline points="22 4 12 14.01 9 11.01" />
-              </svg>
-            </motion.div>
-            <motion.h2
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-              className="font-display mb-2 text-xl font-semibold text-foreground"
-            >
-              Check your inbox
-            </motion.h2>
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-              className="text-sm text-muted-foreground mb-6"
-            >
-              If an account exists for that email, a reset link is on its way. It expires in 15
-              minutes.
-            </motion.p>
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <Link href="/auth/login">
-                <Button variant="outline">Back to sign in</Button>
-              </Link>
-            </motion.div>
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-4 text-center text-sm text-muted-foreground"
-            >
-              Don&apos;t have an account?{' '}
-              <Link
-                href="/auth/register"
-                className="font-medium text-primary underline-offset-4 hover:underline"
-              >
-                Create one
-              </Link>
-            </motion.p>
+            <h1 className="font-display mb-3 text-2xl font-semibold text-foreground">
+              Check your email
+            </h1>
+            <p className="mb-6 text-sm text-muted-foreground">
+              If an account exists for {form.getValues('email')}, we have sent a password reset link.
+            </p>
+            <Button asChild variant="outline" size="lg">
+              <Link href="/auth/login">Return to sign in</Link>
+            </Button>
           </motion.div>
         )}
       </AnimatePresence>
