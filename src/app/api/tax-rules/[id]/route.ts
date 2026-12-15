@@ -25,7 +25,7 @@ export const PATCH = async (
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) => {
-  const user = await requireRole('FINANCE_ADMIN');
+  const user = await requireRole('FINANCE_ADMIN', 'ADMIN');
   const { id } = await params;
 
   const body = await request.json();
