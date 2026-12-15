@@ -85,7 +85,7 @@ const CreateUserDialog = () => {
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : handleClose())}>
       <DialogTrigger asChild>
-        <Button>Add staff account</Button>
+        <Button>Add staff member</Button>
       </DialogTrigger>
       <DialogContent>
         {createdCredential ? (
@@ -105,7 +105,7 @@ const CreateUserDialog = () => {
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>Add staff account</DialogTitle>
+              <DialogTitle>Add staff member</DialogTitle>
               <DialogDescription>
                 MFA enrollment is mandatory — the new account is redirected to set up TOTP before it
                 can reach anything else.
