@@ -1,8 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import Image from 'next/image';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,9 +13,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, User, Mail, Phone, Shield, Calendar, Eye, EyeOff, ArrowLeft, MapPin, Lock, FileCheck } from 'lucide-react';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Loader2, User, Mail, Phone, Shield, Calendar, Eye, EyeOff, MapPin, Lock, FileCheck, Upload } from 'lucide-react';
 import { useMe, useSendPhoneOtp, useVerifyPhoneOtp } from '@/hooks/useMe';
 import { CompleteProfileForm } from '@/components/forms/CompleteProfileForm';
+import { AddressFields } from '@/components/forms/AddressFields';
+import { z } from 'zod';
 
 const STATUS_VARIANT: Record<string, 'success' | 'warning' | 'destructive' | 'default'> = {
   VERIFIED: 'success',
@@ -20,6 +26,12 @@ const STATUS_VARIANT: Record<string, 'success' | 'warning' | 'destructive' | 'de
   REJECTED: 'destructive',
   default: 'default',
 };
+
+const profileSchema = z.object({
+  firstName: z.string().min(2, 'First name must be at least 2 characters'),
+  lastName: z.string().min(2, 'Last name must be at least 2 characters'),
+  phone: z.string().min(6, 'Valid phone number is required'),
+});
 
 const ProfilePage = () => {
   const [activeTab, setActiveTab] = useState<'info' | 'address' | 'verification' | 'security'>('info');
@@ -30,10 +42,32 @@ const ProfilePage = () => {
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [phoneOtpCode, setPhoneOtpCode] = useState('');
   const [phoneOtpSent, setPhoneOtpSent] = useState(false);
+  const [profileImagePreview, setProfileImagePreview] = useState<string | null>(null);
+  const [imageBase64, setImageBase64] = useState<string | null>(null);
+  const [imageMimeType, setImageMimeType] = useState<string | null>(null);
+  const [isUpdatingProfile, setIsUpdatingProfile] = useState(false);
 
   const { data, isLoading, error, refetch } = useMe();
   const sendOtp = useSendPhoneOtp();
   const verifyOtp = useVerifyPhoneOtp();
+
+  const profileForm = useForm({
+    resolver: zodResolver(profileSchema),
+    defaultValues: { firstName: '', lastName: '', phone: '' },
+  });
+
+  useEffect(() => {
+    if (data?.customer) {
+      profileForm.reset({
+        firstName: data.customer.firstName || '',
+        lastName: data.customer.lastName || '',
+        phone: data.customer.phone || '',
+      });
+      if ((data.customer as any).image) {
+        setProfileImagePreview((data.customer as any).image);
+      }
+    }
+  }, [data, profileForm]);
 
   if (isLoading) {
     return (
@@ -60,6 +94,55 @@ const ProfilePage = () => {
   }
 
   const { customer } = data!;
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.type !== 'image/jpeg' && file.type !== 'image/png' && file.type !== 'image/webp') {
+      toast.error('Only JPEG, PNG and WebP images are accepted');
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('Image size must be under 2MB');
+      return;
+    }
+
+    setImageMimeType(file.type);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      setProfileImagePreview(result);
+      const base64Data = result.split(',')[1];
+      setImageBase64(base64Data);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const onUpdateProfile = profileForm.handleSubmit(async (values) => {
+    setIsUpdatingProfile(true);
+    try {
+      const payload = {
+        ...values,
+        ...(imageBase64 && imageMimeType ? { imageBase64, imageMimeType } : {}),
+      };
+
+      const response = await fetch('/api/customers/me', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const resData = await response.json();
+      if (!response.ok) throw new Error(resData.error ?? 'Failed to update profile');
+      toast.success('Profile and avatar updated successfully');
+      refetch();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not update profile');
+    } finally {
+      setIsUpdatingProfile(false);
+    }
+  });
 
   const handleSendPhoneOtp = async () => {
     try {
@@ -89,8 +172,8 @@ const ProfilePage = () => {
       toast.error('Please enter your current password');
       return;
     }
-    if (newPassword.length < 12) {
-      toast.error('Password must be at least 12 characters');
+    if (newPassword.length < 6) {
+      toast.error('Password must be at least 6 characters');
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -120,7 +203,7 @@ const ProfilePage = () => {
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-10">
       <header className="text-center">
         <h1 className="font-display text-3xl font-semibold">Account & Profile</h1>
-        <p className="mt-2 text-muted-foreground">Manage your personal information, address, KYC verification, and security</p>
+        <p className="mt-2 text-muted-foreground">Manage your personal information, avatar, address, KYC verification, and security</p>
       </header>
 
       {/* Recommended Tab Navigation */}
@@ -173,49 +256,115 @@ const ProfilePage = () => {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <User className="h-5 w-5 text-primary" />
-              Account Information
+              Account Information & Avatar
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="grid gap-6 sm:grid-cols-2">
-              <div className="p-4 rounded-lg bg-muted/40 border border-border/40">
-                <Label className="text-xs text-muted-foreground uppercase tracking-wider">First Name</Label>
-                <p className="mt-1 font-semibold text-base">{customer.firstName}</p>
-              </div>
-              <div className="p-4 rounded-lg bg-muted/40 border border-border/40">
-                <Label className="text-xs text-muted-foreground uppercase tracking-wider">Last Name</Label>
-                <p className="mt-1 font-semibold text-base">{customer.lastName}</p>
-              </div>
-              <div className="p-4 rounded-lg bg-muted/40 border border-border/40">
-                <Label className="text-xs text-muted-foreground uppercase tracking-wider">Email Address</Label>
-                <p className="mt-1 font-semibold text-base">{customer.email}</p>
-              </div>
-              <div className="p-4 rounded-lg bg-muted/40 border border-border/40">
-                <Label className="text-xs text-muted-foreground uppercase tracking-wider">Phone Number</Label>
-                <p className="mt-1 font-semibold text-base">{customer.phone}</p>
-              </div>
-              <div className="p-4 rounded-lg bg-muted/40 border border-border/40">
-                <Label className="text-xs text-muted-foreground uppercase tracking-wider">Date of Birth</Label>
-                <p className="mt-1 font-semibold text-base">
-                  {customer.dateOfBirth
-                    ? new Date(customer.dateOfBirth).toLocaleDateString('en-GB')
-                    : 'Not set'}
-                </p>
-              </div>
-              <div className="p-4 rounded-lg bg-muted/40 border border-border/40">
-                <Label className="text-xs text-muted-foreground uppercase tracking-wider">License Expiry</Label>
-                <p className="mt-1 font-semibold text-base">
-                  {customer.licenseExpiry
-                    ? new Date(customer.licenseExpiry).toLocaleDateString('en-GB')
-                    : 'Not set'}
-                </p>
-              </div>
-            </div>
-            <div className="flex justify-end pt-2">
-              <Button onClick={() => setActiveTab('address')} variant="outline" className="gap-2">
-                Edit Address & Details →
-              </Button>
-            </div>
+            <Form {...profileForm}>
+              <form onSubmit={onUpdateProfile} className="space-y-6">
+                {/* Avatar Upload Box */}
+                <div className="flex items-center gap-6 p-4 rounded-xl border border-border bg-muted/30">
+                  <div className="relative w-20 h-20 rounded-full overflow-hidden border-2 border-primary/40 bg-muted shrink-0 shadow-md">
+                    {profileImagePreview ? (
+                      <Image
+                        src={profileImagePreview}
+                        alt="Customer Avatar"
+                        fill
+                        className="object-cover object-center"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-muted-foreground bg-primary/10 font-bold text-lg">
+                        {customer.firstName?.[0] || 'C'}
+                      </div>
+                    )}
+                  </div>
+                  <div className="space-y-1.5 flex-1">
+                    <label className="text-sm font-semibold block text-foreground">Profile Picture / Avatar</label>
+                    <p className="text-xs text-muted-foreground">JPEG, PNG or WebP under 2MB. Automatically resized and optimized to 256x256px WebP.</p>
+                    <label className="inline-flex items-center gap-2 mt-2 px-3.5 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-medium cursor-pointer hover:bg-primary/90 transition-colors shadow-sm">
+                      <Upload className="h-3.5 w-3.5" /> Choose image
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={handleImageChange}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                <div className="grid gap-6 sm:grid-cols-2">
+                  <FormField
+                    control={profileForm.control}
+                    name="firstName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>First Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="First Name" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={profileForm.control}
+                    name="lastName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Last Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Last Name" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="p-4 rounded-lg bg-muted/40 border border-border/40">
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wider">Email Address</Label>
+                    <p className="mt-1 font-semibold text-base">{customer.email}</p>
+                  </div>
+                  <FormField
+                    control={profileForm.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Phone Number</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Phone Number" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="p-4 rounded-lg bg-muted/40 border border-border/40">
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wider">Date of Birth</Label>
+                    <p className="mt-1 font-semibold text-base">
+                      {customer.dateOfBirth
+                        ? new Date(customer.dateOfBirth).toLocaleDateString('en-GB')
+                        : 'Not set'}
+                    </p>
+                  </div>
+                  <div className="p-4 rounded-lg bg-muted/40 border border-border/40">
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wider">License Expiry</Label>
+                    <p className="mt-1 font-semibold text-base">
+                      {customer.licenseExpiry
+                        ? new Date(customer.licenseExpiry).toLocaleDateString('en-GB')
+                        : 'Not set'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex justify-between pt-2">
+                  <Button type="submit" disabled={isUpdatingProfile}>
+                    {isUpdatingProfile ? 'Saving...' : 'Save Profile & Avatar'}
+                  </Button>
+                  <Button onClick={() => setActiveTab('address')} type="button" variant="outline" className="gap-2">
+                    Edit Address & Details →
+                  </Button>
+                </div>
+              </form>
+            </Form>
           </CardContent>
         </Card>
       )}
@@ -413,7 +562,7 @@ const ProfilePage = () => {
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Your password must be at least 12 characters. Use a robust mix of letters, numbers, and symbols.
+              Your password must be at least 6 characters. Use a robust mix of letters, numbers, and symbols.
             </p>
             <div className="space-y-4 max-w-md">
               <div>
@@ -478,5 +627,7 @@ const ProfilePage = () => {
     </main>
   );
 };
+
+ProfilePage;
 
 export default ProfilePage;

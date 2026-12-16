@@ -22,6 +22,37 @@ export const PATCH = async (
   return NextResponse.json({ vehicleType });
 };
 
+export const DELETE = async (
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) => {
+  await requireRole('FLEET_MANAGER', 'GLOBAL_SUPER_ADMIN');
+  const { id } = await params;
+
+  const existing = await prisma.vehicleType.findUnique({
+    where: { id },
+    include: {
+      vehicles: { select: { id: true }, take: 1 },
+      discountTiers: { select: { id: true }, take: 1 },
+    },
+  });
+
+  if (!existing) {
+    return NextResponse.json({ error: 'Vehicle type not found' }, { status: 404 });
+  }
+
+  if (existing.vehicles.length > 0) {
+    return NextResponse.json(
+      { error: 'Cannot delete vehicle type that has associated vehicles.' },
+      { status: 400 },
+    );
+  }
+
+  await prisma.vehicleType.delete({ where: { id } });
+
+  return NextResponse.json({ success: true, message: 'Vehicle type deleted successfully' });
+};
+
 export const GET = async (
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> },

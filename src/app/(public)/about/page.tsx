@@ -92,28 +92,28 @@ const AboutPage = async () => {
 
   const leadership = [
     {
-      name: 'Kwame Mensah',
-      role: 'Chief Executive Officer',
+      name: settings?.ceoName ?? 'Kwame Mensah',
+      role: settings?.ceoRole ?? 'Chief Executive Officer',
       bio: 'Over 15 years of executive experience in West African logistics, fleet operations, and infrastructure mobility.',
       photo: settings?.ceoPhotoUrl ?? '/assets/teams/kwame-mensah.webp',
     },
     {
-      name: 'Dr. Abena Serwaa',
-      role: 'Chief Technology Officer',
+      name: settings?.ctoName ?? 'Dr. Abena Serwaa',
+      role: settings?.ctoRole ?? 'Chief Technology Officer',
       bio: 'Former senior software architect specializing in secure real-time telemetry systems, Next.js architecture, and cloud resilience.',
       photo: settings?.ctoPhotoUrl ?? '/assets/teams/abena-serwaa.webp',
     },
     {
-      name: 'Kofi Boateng',
-      role: 'Head of Fleet & Safety Operations',
+      name: settings?.fleetHeadName ?? 'Kofi Boateng',
+      role: settings?.fleetHeadRole ?? 'Head of Fleet & Safety Operations',
       bio: 'Expert in automotive safety compliance, geofence boundary monitoring, and multi-vendor GPS failover protocols.',
       photo: settings?.fleetHeadPhotoUrl ?? '/assets/teams/kofi-boateng.webp',
     },
     {
-      name: 'Ama Afriyie',
-      role: 'Head of Customer Success',
+      name: settings?.customerSuccessName ?? 'Ama Afriyie',
+      role: settings?.customerSuccessRole ?? 'Head of Customer Success',
       bio: 'Dedicated leader in customer experience, satisfaction management, and seamless support operations across Ghana.',
-      photo: '/assets/teams/ama-afriyie.webp',
+      photo: settings?.customerSuccessPhotoUrl ?? '/assets/teams/ama-afriyie.webp',
     },
   ];
 

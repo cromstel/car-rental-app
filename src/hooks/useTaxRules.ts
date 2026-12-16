@@ -19,6 +19,29 @@ const fetchTaxRules = async (): Promise<{ taxRules: TaxRule[] }> => {
 export const useTaxRules = () =>
   useQuery({ queryKey: ['tax-rules'], queryFn: fetchTaxRules, staleTime: 60 * 1000 });
 
+export const useCreateTaxRule = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { name: string; ratePct: number; active?: boolean }) => {
+      const response = await fetch('/api/tax-rules', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(input),
+      });
+      if (!response.ok) {
+        const body = (await response.json().catch(() => ({}))) as { error?: any };
+        const msg = typeof body.error === 'string' ? body.error : 'Failed to create tax rule';
+        throw new Error(msg);
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tax-rules'] });
+      queryClient.invalidateQueries({ queryKey: ['pricing-audit'] });
+    },
+  });
+};
+
 export const useUpdateTaxRule = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -36,7 +59,26 @@ export const useUpdateTaxRule = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tax-rules'] });
-      // The change just wrote audit rows — keep the history panel honest.
+      queryClient.invalidateQueries({ queryKey: ['pricing-audit'] });
+    },
+  });
+};
+
+export const useDeleteTaxRule = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const response = await fetch(`/api/tax-rules/${id}`, {
+        method: 'DELETE',
+      });
+      if (!response.ok) {
+        const body = (await response.json().catch(() => ({}))) as { error?: unknown };
+        throw new Error(typeof body.error === 'string' ? body.error : 'Failed to delete tax rule');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tax-rules'] });
       queryClient.invalidateQueries({ queryKey: ['pricing-audit'] });
     },
   });

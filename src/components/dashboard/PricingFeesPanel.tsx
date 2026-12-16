@@ -1,9 +1,33 @@
 'use client';
 
+import { useState } from 'react';
 import { toast } from 'sonner';
+import { MoreHorizontal } from 'lucide-react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import {
   Table,
@@ -14,7 +38,89 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useFeeRules, useUpdateFeeRule, type FeeRule } from '@/hooks/useFeeRules';
-import { FEE_UNIT_LABELS } from '@/types/fee';
+import { FEE_UNIT_LABELS, feeRuleUpdateSchema, type FeeRuleUpdateInput } from '@/types/fee';
+import { numericFieldValue } from '@/lib/utils';
+
+const EditFeeRuleDialog = ({
+  rule,
+  open,
+  onOpenChange,
+}: {
+  rule: FeeRule | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) => {
+  const updateFeeRule = useUpdateFeeRule();
+  const form = useForm<FeeRuleUpdateInput>({
+    resolver: zodResolver(feeRuleUpdateSchema),
+    values: rule ? {
+      amountGhs: Number(rule.amountGhs),
+      active: rule.active,
+    } : {
+      amountGhs: 0,
+      active: true,
+    },
+  });
+
+  const onSubmit = form.handleSubmit(async (values) => {
+    if (!rule) return;
+    try {
+      await updateFeeRule.mutateAsync({
+        id: rule.id,
+        amountGhs: values.amountGhs,
+        active: values.active,
+      });
+      toast.success('Fee updated successfully');
+      onOpenChange(false);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to update fee');
+    }
+  });
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Edit Fee / Threshold</DialogTitle>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={onSubmit} className="space-y-4">
+            <div>
+              <span className="text-muted-foreground text-xs">Fee Name</span>
+              <p className="font-medium text-base">{rule?.label}</p>
+            </div>
+            <FormField
+              control={form.control}
+              name="amountGhs"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Amount ({rule ? (FEE_UNIT_LABELS[rule.unit] ?? rule.unit) : ''})</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      {...field}
+                      value={numericFieldValue(field.value)}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <div className="flex justify-end gap-2 pt-2">
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                Cancel
+              </Button>
+              <Button type="submit">Save changes</Button>
+            </div>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+};
 
 /**
  * Extra-fee configuration — PRD §6.4. Two of these rows aren't fees at all
@@ -32,6 +138,7 @@ import { FEE_UNIT_LABELS } from '@/types/fee';
 export const PricingFeesPanel = () => {
   const { data, isLoading } = useFeeRules();
   const updateFeeRule = useUpdateFeeRule();
+  const [editRule, setEditRule] = useState<FeeRule | null>(null);
 
   const mutate = (input: { id: string; amountGhs?: number; active?: boolean }) =>
     updateFeeRule.mutate(input, {
@@ -73,7 +180,7 @@ export const PricingFeesPanel = () => {
             <TableHead>Unit</TableHead>
             <TableHead>Status</TableHead>
             <TableHead>Last changed by</TableHead>
-            <TableHead />
+            <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -108,19 +215,38 @@ export const PricingFeesPanel = () => {
               <TableCell className="text-sm text-muted-foreground">
                 {rule.updatedBy?.fullName ?? '—'}
               </TableCell>
-              <TableCell>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => mutate({ id: rule.id, active: !rule.active })}
-                >
-                  {rule.active ? 'Deactivate' : 'Activate'}
-                </Button>
+              <TableCell className="text-right">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 p-0">
+                      <span className="sr-only">Open menu</span>
+                      <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => setEditRule(rule)}>
+                      Edit amount
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => mutate({ id: rule.id, active: !rule.active })}
+                    >
+                      {rule.active ? 'Deactivate fee' : 'Activate fee'}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
+
+      <EditFeeRuleDialog
+        rule={editRule}
+        open={Boolean(editRule)}
+        onOpenChange={(open) => {
+          if (!open) setEditRule(null);
+        }}
+      />
     </div>
   );
 };

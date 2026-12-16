@@ -8,6 +8,7 @@ export const LogoIcon = ({
   className,
   size = 32,
   variant = 'auto',
+  style,
   ...props
 }: Omit<ComponentProps<typeof Image>, 'src' | 'alt' | 'width' | 'height'> & {
   className?: string;
@@ -30,7 +31,7 @@ export const LogoIcon = ({
       width={size}
       height={size}
       className={className}
-      style={{ width: 'auto', height: 'auto' }}
+      style={{ width: 'auto', height: 'auto', ...style }}
       priority
       {...props}
     />

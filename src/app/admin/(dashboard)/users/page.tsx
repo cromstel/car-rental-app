@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
+import { MoreHorizontal } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -14,6 +15,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
   Form,
   FormControl,
@@ -58,10 +65,6 @@ const CreateUserDialog = () => {
     resolver: zodResolver(createStaffUserSchema),
     defaultValues: { firstName: '', lastName: '', email: '', role: 'STAFF', department: 'OPERATIONS' },
   });
-  // `useWatch` rather than `form.watch()`: watch() returns a fresh function
-  // the React Compiler can't memoize, so it bails out of optimizing this
-  // whole component. useWatch subscribes to just this field and is the
-  // memoization-safe equivalent.
   const role = useWatch({ control: form.control, name: 'role' });
 
   const onSubmit = form.handleSubmit(async (values) => {
@@ -85,9 +88,9 @@ const CreateUserDialog = () => {
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : handleClose())}>
       <DialogTrigger asChild>
-        <Button>Add staff member</Button>
+        <Button className="rounded-none">Add staff member</Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="rounded-none">
         {createdCredential ? (
           <>
             <DialogHeader>
@@ -97,18 +100,18 @@ const CreateUserDialog = () => {
                 again. They can change it from Account settings after signing in.
               </DialogDescription>
             </DialogHeader>
-            <div className="rounded-md border border-border bg-muted/50 p-4 font-mono text-sm">
-              {createdCredential.temporaryPassword}
+            <div className="rounded-none border border-border bg-muted/50 p-4 font-mono text-sm">
+              <p><strong>Email:</strong> {createdCredential.email}</p>
+              <p className="mt-2"><strong>Temp Password:</strong> {createdCredential.temporaryPassword}</p>
             </div>
-            <Button onClick={handleClose}>Done</Button>
+            <Button onClick={handleClose} className="w-full rounded-none">Done</Button>
           </>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>Add staff member</DialogTitle>
+              <DialogTitle>Provision New Staff Account</DialogTitle>
               <DialogDescription>
-                MFA enrollment is mandatory — the new staff member is redirected to set up TOTP before it
-                can reach anything else.
+                Create staff credentials and assign initial RBAC role, department, and branch.
               </DialogDescription>
             </DialogHeader>
             <Form {...form}>
@@ -121,7 +124,7 @@ const CreateUserDialog = () => {
                       <FormItem>
                         <FormLabel>First Name</FormLabel>
                         <FormControl>
-                          <Input placeholder="First name" {...field} />
+                          <Input placeholder="Kwame" {...field} className="rounded-none" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -134,7 +137,7 @@ const CreateUserDialog = () => {
                       <FormItem>
                         <FormLabel>Last Name</FormLabel>
                         <FormControl>
-                          <Input placeholder="Last name" {...field} />
+                          <Input placeholder="Mensah" {...field} className="rounded-none" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -148,7 +151,7 @@ const CreateUserDialog = () => {
                     <FormItem>
                       <FormLabel>Email Address</FormLabel>
                       <FormControl>
-                        <Input type="email" placeholder="staff@citcarrentals.com" {...field} />
+                        <Input type="email" placeholder="kwame.mensah@citcarrentals.com" {...field} className="rounded-none" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -159,14 +162,14 @@ const CreateUserDialog = () => {
                   name="role"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Role</FormLabel>
+                      <FormLabel>RBAC Role</FormLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
-                          <SelectTrigger className="w-full">
+                          <SelectTrigger className="w-full rounded-none">
                             <SelectValue />
                           </SelectTrigger>
                         </FormControl>
-                        <SelectContent>
+                        <SelectContent className="rounded-none">
                           {ROLES.map((r) => (
                             <SelectItem key={r} value={r}>
                               {r.replaceAll('_', ' ')}
@@ -186,11 +189,11 @@ const CreateUserDialog = () => {
                       <FormLabel>Department</FormLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
-                          <SelectTrigger className="w-full">
+                          <SelectTrigger className="w-full rounded-none">
                             <SelectValue />
                           </SelectTrigger>
                         </FormControl>
-                        <SelectContent>
+                        <SelectContent className="rounded-none">
                           {DEPARTMENTS.map((d) => (
                             <SelectItem key={d} value={d}>
                               {d.replaceAll('_', ' ')}
@@ -208,14 +211,14 @@ const CreateUserDialog = () => {
                     name="branchId"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Branch</FormLabel>
+                        <FormLabel>Branch Scope</FormLabel>
                         <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
-                            <SelectTrigger className="w-full">
+                            <SelectTrigger className="w-full rounded-none">
                               <SelectValue placeholder="Select a branch" />
                             </SelectTrigger>
                           </FormControl>
-                          <SelectContent>
+                          <SelectContent className="rounded-none">
                             {branchData?.branches.map((branch) => (
                               <SelectItem key={branch.id} value={branch.id}>
                                 {branch.name}
@@ -228,7 +231,7 @@ const CreateUserDialog = () => {
                     )}
                   />
                 )}
-                <Button type="submit" disabled={createUser.isPending} className="w-full">
+                <Button type="submit" disabled={createUser.isPending} className="w-full rounded-none">
                   {createUser.isPending ? 'Creating…' : 'Create account'}
                 </Button>
               </form>
@@ -240,20 +243,14 @@ const CreateUserDialog = () => {
   );
 };
 
-/**
- * Staff user management — PRD §5, §6.14. Administrator only, enforced
- * again server-side in app/api/users/route.ts. Accounts are provisioned
- * here directly (never self-service, PRD §5) with mandatory MFA
- * enrollment on first login.
- */
 const UsersPage = () => {
   const { data, isLoading, error } = useStaffUsers();
   const toggleActive = useToggleStaffActive();
 
-  const handleToggle = async (userId: string, currentlyActive: boolean) => {
+  const handleToggle = async (userId: string, currentlyActive: boolean, fullName: string) => {
     try {
       await toggleActive.mutateAsync(userId);
-      toast.success(currentlyActive ? 'Account deactivated' : 'Account reactivated');
+      toast.success(currentlyActive ? `Deactivated ${fullName}` : `Reactivated ${fullName}`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to update account status');
     }
@@ -273,8 +270,8 @@ const UsersPage = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Staff Management</h1>
-          <p className="mt-2 text-muted-foreground">Manage and configure staff members across departments and branches</p>
+          <h1 className="font-display text-xl font-semibold">Staff Management</h1>
+          <p className="text-sm text-muted-foreground">Manage and configure staff members across departments and branches with strict RBAC</p>
         </div>
         <CreateUserDialog />
       </div>
@@ -282,51 +279,66 @@ const UsersPage = () => {
       {isLoading && <p className="text-muted-foreground">Loading...</p>}
 
       {!isLoading && users.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <div className="overflow-x-auto border border-border">
           <table className="w-full">
-            <thead className="bg-muted/50">
+            <thead className="bg-muted/50 border-b border-border">
               <tr>
-                <th className="px-4 py-3 text-left text-sm font-medium">Name</th>
-                <th className="px-4 py-3 text-left text-sm font-medium">Email</th>
-                <th className="px-4 py-3 text-left text-sm font-medium">Role</th>
-                <th className="px-4 py-3 text-left text-sm font-medium">Department</th>
-                <th className="px-4 py-3 text-left text-sm font-medium">Branch</th>
-                <th className="px-4 py-3 text-left text-sm font-medium">MFA</th>
-                <th className="px-4 py-3 text-left text-sm font-medium">Status</th>
-                <th className="px-4 py-3 text-right text-sm font-medium">Actions</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Name</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Email</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Role</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Department</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Branch</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">MFA</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Status</th>
+                <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
             <tbody>
               {users.map((user) => (
                 <tr key={user.id} className="border-t border-border hover:bg-muted/30">
                   <td className="px-4 py-3 text-sm font-medium">{user.fullName}</td>
-                  <td className="px-4 py-3 text-sm">{user.email}</td>
-                  <td className="px-4 py-3 text-sm">{user.role.replaceAll('_', ' ')}</td>
+                  <td className="px-4 py-3 text-sm text-muted-foreground">{user.email}</td>
+                  <td className="px-4 py-3 text-sm">
+                    <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-primary/10 text-primary">
+                      {user.role.replaceAll('_', ' ')}
+                    </span>
+                  </td>
                   <td className="px-4 py-3 text-sm">{user.department.replaceAll('_', ' ')}</td>
                   <td className="px-4 py-3 text-sm">{user.branch?.name ?? '—'}</td>
                   <td className="px-4 py-3 text-sm">
                     {user.mfaEnabled ? (
-                      <span className="text-green-700">Enrolled</span>
+                      <span className="text-green-600 font-medium">Enrolled</span>
                     ) : (
-                      <span className="text-yellow-700">Pending</span>
+                      <span className="text-amber-600 font-medium">Pending</span>
                     )}
                   </td>
                   <td className="px-4 py-3 text-sm">
                     {user.active ? (
-                      <span className="text-green-700">Active</span>
+                      <span className="text-green-600 font-medium">Active</span>
                     ) : (
-                      <span className="text-red-700">Deactivated</span>
+                      <span className="text-red-600 font-medium">Deactivated</span>
                     )}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleToggle(user.id, user.active)}
-                      disabled={toggleActive.isPending}
-                    >
-                      {user.active ? 'Deactivate' : 'Reactivate'}
-                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 p-0 rounded-none">
+                          <span className="sr-only">Open menu</span>
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="rounded-none">
+                        <DropdownMenuItem onClick={() => toast.info(`Viewing profile for ${user.fullName}`)}>
+                          View Details
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() => handleToggle(user.id, user.active, user.fullName)}
+                          className={user.active ? 'text-red-600' : 'text-green-600'}
+                        >
+                          {user.active ? 'Deactivate Account' : 'Reactivate Account'}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </td>
                 </tr>
               ))}

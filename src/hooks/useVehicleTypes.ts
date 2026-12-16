@@ -60,3 +60,22 @@ export const useUpdateVehicleType = () => {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['vehicle-types'] }),
   });
 };
+
+export const useDeleteVehicleType = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const response = await fetch(`/api/vehicle-types/${id}`, {
+        method: 'DELETE',
+      });
+      if (!response.ok) {
+        const body = (await response.json().catch(() => ({}))) as { error?: unknown };
+        throw new Error(
+          typeof body.error === 'string' ? body.error : 'Failed to delete vehicle type',
+        );
+      }
+      return response.json();
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['vehicle-types'] }),
+  });
+};

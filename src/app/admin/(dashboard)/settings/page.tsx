@@ -1,10 +1,14 @@
 import { requireRole } from '@/lib/auth/require-staff-session';
-import { SocialSettingsPanel } from '@/components/dashboard/SocialSettingsPanel';
+import { AdminSettingsHub } from '@/components/dashboard/SocialSettingsPanel';
 
 /**
- * Site Settings & Social Links Administration — allows administrators and
- * support managers to update Facebook, Instagram, WhatsApp numbers, and
- * contact channels site-wide.
+ * Comprehensive Administrative Settings Hub — supports 6 distinct sub-tabs:
+ * 1. General / Branding Settings
+ * 2. Social & Contact Settings
+ * 3. AI Support & LLM Configuration
+ * 4. Leadership Team Photos
+ * 5. Notifications & Webhooks
+ * 6. Security & MFA Policies
  */
 const SiteSettingsPage = async () => {
   await requireRole('GLOBAL_SUPER_ADMIN', 'CUSTOMER_SUPPORT', 'FINANCE_ADMIN');
@@ -12,14 +16,13 @@ const SiteSettingsPage = async () => {
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h1 className="font-display text-xl font-semibold">Social & Contact Settings</h1>
+        <h1 className="font-display text-xl font-semibold">Administrative Settings Hub</h1>
         <p className="text-sm text-muted-foreground">
-          Configure social media URLs (Facebook, Instagram), WhatsApp click-to-chat numbers, and
-          support contact details displayed across the floating widget and site footer.
+          Configure platform branding, social channels, AI support models, leadership team photos, notification webhooks, and security policies.
         </p>
       </div>
 
-      <SocialSettingsPanel />
+      <AdminSettingsHub />
     </div>
   );
 };

@@ -162,10 +162,14 @@ export async function restoreBackup(filename: string): Promise<boolean> {
       // 3. Payments
 
       for (const c of customers) {
+        const fixedC = {
+          ...c,
+          accountType: c.accountType === 'INDIVIDUAL' ? 'PRIVATE' : c.accountType,
+        };
         await tx.customer.upsert({
-          where: { id: c.id },
-          create: c,
-          update: c,
+          where: { id: fixedC.id },
+          create: fixedC,
+          update: fixedC,
         });
       }
 

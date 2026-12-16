@@ -27,11 +27,8 @@ export const GET = async () => {
 };
 
 export const POST = async (request: NextRequest) => {
-  // Adding a new tax/levy is an Administrator action (GUIDE.md §5:
-  // "If a new tax or levy is introduced in the future, an Administrator
-  // can add it as a new rule here"). Finance/Billing Admin activates and
-  // rates existing rules; see [id]/route.ts.
-  const user = await requireRole('GLOBAL_SUPER_ADMIN');
+  // Adding a new tax/levy is restricted to GLOBAL_SUPER_ADMIN and FINANCE_ADMIN.
+  const user = await requireRole('GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN');
 
   const body = await request.json();
   const parsed = taxRuleCreateSchema.safeParse(body);

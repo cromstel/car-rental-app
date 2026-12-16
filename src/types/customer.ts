@@ -47,6 +47,7 @@ const baseRegistrationFields = z.object({
   emergencyContactRelation: z.string().optional(),
   password: passwordSchema,
   passwordConfirm: z.string().min(1, 'Confirm your password'),
+  acceptTerms: z.literal(true, 'You must accept the Terms of Service and Privacy Policy'),
   turnstileToken: z.string().min(1, 'Complete the verification challenge'),
 });
 
@@ -137,3 +138,26 @@ export const profileCompletionSchema = profileCompletionFields.refine(
 
 export type ProfileCompletionInput = z.infer<typeof profileCompletionSchema>;
 export type ProfileCompletionFormInput = z.input<typeof profileCompletionFields>;
+
+export const adminCustomerCreateSchema = z.object({
+  firstName: z.string().min(1, 'Enter first name'),
+  lastName: z.string().min(1, 'Enter last name'),
+  email: z.string().email('Enter valid email'),
+  phone: z.string().min(10, 'Enter valid phone number'),
+  accountType: z.enum(['PRIVATE', 'CORPORATE']).default('PRIVATE'),
+  dateOfBirth: z.coerce.date().optional(),
+  verificationStatus: z.enum(['PENDING', 'VERIFIED', 'REJECTED']).optional(),
+  residentialAddress: z.string().optional(),
+  idType: z.string().optional(),
+  idNumber: z.string().optional(),
+  licenseNumber: z.string().optional(),
+  licenseExpiry: z.coerce.date().optional(),
+});
+export type AdminCustomerCreateInput = z.infer<typeof adminCustomerCreateSchema>;
+
+export const adminCustomerUpdateSchema = adminCustomerCreateSchema.partial().extend({
+  blacklisted: z.boolean().optional(),
+  blacklistReason: z.string().nullable().optional(),
+});
+export type AdminCustomerUpdateInput = z.infer<typeof adminCustomerUpdateSchema>;
+

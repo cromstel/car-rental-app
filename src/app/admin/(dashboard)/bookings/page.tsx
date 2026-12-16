@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import Link from 'next/link';
+import { MoreHorizontal } from 'lucide-react';
 
 import {
   Select,
@@ -19,6 +20,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Textarea } from '@/components/ui/textarea';
 import { useBookingsCalendar } from '@/hooks/useBookingsCalendar';
 import { useBranches } from '@/hooks/useBranches';
@@ -181,23 +188,30 @@ const BookingsCalendarPage = () => {
                       GHS {booking.totalGhs.toLocaleString()}
                     </td>
                     <td className="px-4 py-3 text-right text-sm">
-                      <div className="flex items-center justify-end gap-2">
-                        <Button asChild variant="outline" size="sm">
-                          <Link href={`/admin/bookings/${booking.id}`}>Preview</Link>
-                        </Button>
-                        {canCancel && (
-                          <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => {
-                              setCancellingBookingId(booking.id);
-                              setCancelReason('');
-                            }}
-                          >
-                            Cancel
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 p-0">
+                            <span className="sr-only">Open menu</span>
+                            <MoreHorizontal className="h-4 w-4" />
                           </Button>
-                        )}
-                      </div>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem asChild>
+                            <Link href={`/admin/bookings/${booking.id}`}>Preview details</Link>
+                          </DropdownMenuItem>
+                          {canCancel && (
+                            <DropdownMenuItem
+                              variant="destructive"
+                              onClick={() => {
+                                setCancellingBookingId(booking.id);
+                                setCancelReason('');
+                              }}
+                            >
+                              Cancel booking
+                            </DropdownMenuItem>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </td>
                   </tr>
                 );

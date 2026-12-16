@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { useRouter } from 'next/navigation';
 
 import { Badge } from '@/components/ui/badge';
 import { CancelBookingDialog } from '@/components/booking/CancelBookingDialog';
@@ -53,6 +54,7 @@ const BookingRow = ({ booking }: { booking: MyBooking }) => {
   const [method, setMethod] = useState<PaymentMethodName>('CARD');
   const [momoProvider, setMomoProvider] = useState<MomoProviderName>('MTN');
   const initiatePayment = useInitiatePayment();
+  const router = useRouter();
 
   const dueGhs = Number(booking.totalGhs) + Number(booking.depositGhs);
 
@@ -167,16 +169,24 @@ const BookingRow = ({ booking }: { booking: MyBooking }) => {
       {/* PRD §6.7 — cancellation is only offered while the booking is still
           awaiting pickup. Once it is ACTIVE the vehicle has been handed
           over and ending it early is a return, not a cancellation. */}
-      {CANCELLABLE_STATUSES.includes(booking.status) && (
+      {(booking.status === 'COMPLETED' || booking.status === 'CANCELLED') && (
         <div className="flex items-center justify-between border-t border-border pt-3">
           <p className="text-xs text-muted-foreground">
-            Free cancellation up to 24 hours before pickup; 5% of the rental charge after that. Your
-            deposit always comes back in full.
+            Want this vehicle again? Pre-fill search details with this vehicle type and branch.
           </p>
-          <CancelBookingDialog
-            bookingId={booking.id}
-            vehicleLabel={`${booking.vehicle.make} ${booking.vehicle.model}`}
-          />
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              const params = new URLSearchParams({
+                branchId: booking.pickupBranchId ?? '',
+                vehicleTypeId: booking.vehicle.vehicleType.id,
+              });
+              router.push(`/search?${params.toString()}`);
+            }}
+          >
+            Rebook Fleet →
+          </Button>
         </div>
       )}
     </motion.article>
@@ -190,7 +200,7 @@ const BookingsClient = () => {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-10">
       <header>
-        <h1 className="font-display text-3xl font-semibold">Your bookings</h1>
+        <h1 className="font-display text-3xl font-semibold">My Bookings</h1>
         <p className="text-muted-foreground">
           Everything you&rsquo;ve reserved, and anything still waiting on payment.
         </p>

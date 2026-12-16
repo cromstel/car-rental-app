@@ -23,7 +23,7 @@ const TaxPage = async () => {
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h1 className="font-display text-xl font-semibold">Tax</h1>
+        <h1 className="font-display text-xl font-semibold">Admin Tax Configuration</h1>
         <p className="text-sm text-muted-foreground">
           Which taxes CIT charges is your declaration, not a code setting (PRD §6.4a). Every change
           here is recorded against your account.

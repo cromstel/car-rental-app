@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Bot, Send, Loader2, Sparkles, X, Minimize2, Maximize2, ShieldAlert, CheckCircle2 } from 'lucide-react';
+import { Bot, Send, Loader2, Sparkles, X, Minimize2, Maximize2, ChevronUp, ChevronDown, MessageSquareCode, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -19,6 +19,7 @@ export function StaffAiAssistantWidget() {
   const [isMounted, setIsMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<StaffAiMessage[]>([
     {
@@ -37,7 +38,7 @@ export function StaffAiAssistantWidget() {
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isOpen]);
+  }, [messages, isOpen, isCollapsed]);
 
   const mutation = useMutation({
     mutationFn: async (question: string) => {
@@ -101,39 +102,48 @@ export function StaffAiAssistantWidget() {
 
   if (!isOpen) {
     return (
-      <div className="fixed bottom-6 right-6 z-50">
-        <Button
+      <div className="fixed bottom-12 right-6 z-50 group flex items-center gap-2">
+        <button
           onClick={() => setIsOpen(true)}
-          className="rounded-none shadow-2xl bg-primary hover:bg-primary/90 text-primary-foreground h-14 px-6 flex items-center gap-3 border border-border/40"
-          size="lg"
+          className="rounded-none shadow-2xl bg-primary hover:bg-primary/90 text-primary-foreground h-12 w-12 sm:h-auto sm:w-auto sm:py-2.5 sm:px-4 flex items-center justify-center sm:gap-2.5 border border-border/40 transition-all duration-300 hover:scale-105 hover:shadow-primary/45"
+          title="Open Staff AI Assistant (SAM)"
         >
-          <div className="relative">
-            <Bot className="w-6 h-6" />
-            <span className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full border-2 border-background animate-pulse" />
+          <div className="relative flex items-center justify-center">
+            <div className="absolute inset-0 bg-accent/20 rounded-none animate-ping opacity-75" />
+            <div className="w-8 h-8 sm:w-7 sm:h-7 bg-white/15 rounded-none flex items-center justify-center backdrop-blur-xs relative z-10 border border-white/30">
+              <MessageCircle className="w-4 h-4 text-white animate-pulse" />
+            </div>
+            <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-green-500 rounded-none border-2 border-background z-20 shadow-xs" />
           </div>
-          <div className="text-left">
-            <p className="text-xs font-semibold uppercase tracking-wider text-primary-foreground/80">CIT Staff AI (SAM)</p>
-            <p className="text-sm font-bold">Operations Assistant</p>
+          <div className="text-left hidden sm:block">
+            <div className="flex items-center gap-1.5">
+              <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-primary-foreground/80">SAM AI</p>
+              <span className="inline-block w-1.5 h-1.5 rounded-none bg-accent animate-pulse" />
+            </div>
+            <p className="text-xs font-bold leading-tight">Operations Assistant</p>
           </div>
-        </Button>
+        </button>
       </div>
     );
   }
 
   return (
-    <div className={`fixed bottom-6 right-6 z-50 w-96 sm:w-[420px] bg-card border border-border shadow-2xl rounded-none flex flex-col transition-all duration-300 ${isMinimized ? 'h-16' : 'h-[580px]'}`}>
+    <div className={`fixed bottom-12 right-6 z-50 w-96 sm:w-[420px] bg-card border border-border shadow-2xl rounded-none flex flex-col transition-all duration-300 ${isCollapsed ? 'h-16' : isMinimized ? 'h-16' : 'h-[580px]'}`}>
       {/* Header */}
       <div className="p-4 bg-primary text-primary-foreground flex items-center justify-between border-b border-border/20">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 bg-white/10 rounded-none flex items-center justify-center">
-            <Bot className="w-5 h-5 text-white" />
+        <div className="flex items-center gap-3 cursor-pointer" onClick={() => setIsCollapsed(!isCollapsed)}>
+          <div className="w-8 h-8 bg-white/15 rounded-none flex items-center justify-center relative border border-white/20 shadow-xs">
+            <Bot className="w-4 h-4 text-white" />
+            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-green-500 rounded-full border border-primary" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <h3 className="font-display font-bold text-sm">Staff AI Assistant (SAM)</h3>
               <Badge variant="success" className="text-[10px] py-0 px-1.5 uppercase font-mono bg-green-600 text-white">Online</Badge>
             </div>
-            <p className="text-[11px] text-primary-foreground/80">Assisting staff & system operators</p>
+            <p className="text-[11px] text-primary-foreground/85">
+              {isCollapsed ? 'Click to expand chat' : 'Assisting staff & operations'}
+            </p>
           </div>
         </div>
         <div className="flex items-center gap-1">
@@ -141,7 +151,17 @@ export function StaffAiAssistantWidget() {
             variant="ghost"
             size="sm"
             className="h-8 w-8 p-0 text-primary-foreground hover:bg-white/10 rounded-none"
+            onClick={() => setIsCollapsed(!isCollapsed)}
+            title={isCollapsed ? 'Expand' : 'Fold / Collapse widget'}
+          >
+            {isCollapsed ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 w-8 p-0 text-primary-foreground hover:bg-white/10 rounded-none"
             onClick={() => setIsMinimized(!isMinimized)}
+            title={isMinimized ? 'Restore size' : 'Minimize view'}
           >
             {isMinimized ? <Maximize2 className="w-4 h-4" /> : <Minimize2 className="w-4 h-4" />}
           </Button>
@@ -150,13 +170,14 @@ export function StaffAiAssistantWidget() {
             size="sm"
             className="h-8 w-8 p-0 text-primary-foreground hover:bg-white/10 rounded-none"
             onClick={() => setIsOpen(false)}
+            title="Close assistant"
           >
             <X className="w-4 h-4" />
           </Button>
         </div>
       </div>
 
-      {!isMinimized && (
+      {!isCollapsed && !isMinimized && (
         <>
           {/* Chat Body */}
           <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-muted/20">

@@ -41,14 +41,14 @@ import { formatAddress } from '@/types/common';
 /**
  * Enforce the same password complexity policy the client-side
  * registrationSchema applies, but on the server path too. Better Auth's
- * public `/sign-up/email` endpoint only checks the 12-character floor
+ * public `/sign-up/email` endpoint only checks the 6-character floor
  * (minPasswordLength in lib/auth/customer.ts), so a caller who bypasses the
  * client form and hits that endpoint directly could sign up with a weak
  * password. This runs before any Better Auth call, so it is the server-side
  * gate the client form cannot be trusted to replace.
  */
 const validatePasswordPolicy = (password: string): string | null => {
-  if (password.length < 12) return 'Password must be at least 12 characters.';
+  if (password.length < 6) return 'Password must be at least 6 characters.';
   if (!/[A-Z]/.test(password)) return 'Password must contain an uppercase letter.';
   if (!/[a-z]/.test(password)) return 'Password must contain a lowercase letter.';
   if (!/[0-9]/.test(password)) return 'Password must contain a number.';

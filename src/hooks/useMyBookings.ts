@@ -9,6 +9,7 @@ export type MyBooking = {
   totalGhs: string;
   depositGhs: string;
   gpsConsentAcceptedAt?: string | null;
+  pickupBranchId?: string;
   vehicle: {
     id: string;
     make: string;

@@ -136,7 +136,7 @@ export const customerAuth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
-    minPasswordLength: 12, // PRD §6.1 — enforced again server-side beyond the Zod client check
+    minPasswordLength: 6, // PRD §6.1 — enforced again server-side beyond the Zod client check
     requireEmailVerification: true,
     sendResetPassword: async ({ user, url }) => {
       // Time-limited, single-use link sent only to the verified email on

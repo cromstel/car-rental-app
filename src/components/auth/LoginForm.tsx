@@ -6,7 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'motion/react';
-import { Mail, Lock } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import { useState } from 'react';
 
 import {
   Form,
@@ -29,6 +30,9 @@ export const LoginForm = ({ realm }: { realm: 'customer' | 'staff' }) => {
   const staffLogin = useStaffLogin();
   const mutation = realm === 'customer' ? customerLogin : staffLogin;
 
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
+
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
@@ -36,7 +40,10 @@ export const LoginForm = ({ realm }: { realm: 'customer' | 'staff' }) => {
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
-      await mutation.mutateAsync(values);
+      await mutation.mutateAsync({
+        ...values,
+        rememberMe,
+      } as any);
       router.push(realm === 'customer' ? '/search' : '/admin');
       router.refresh();
     } catch (error) {
@@ -118,13 +125,25 @@ export const LoginForm = ({ realm }: { realm: 'customer' | 'staff' }) => {
                     )}
                     <FormControl>
                       <Input
-                        type="password"
+                        type={showPassword ? 'text' : 'password'}
                         autoComplete="current-password"
                         placeholder={realm === 'staff' ? 'Password' : '••••••••••••'}
-                        className={realm === 'staff' ? 'pl-10 h-11' : ''}
+                        className={`${realm === 'staff' ? 'pl-10 ' : ''}pr-10 h-11`}
                         {...field}
                       />
                     </FormControl>
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3.5 text-muted-foreground hover:text-foreground focus:outline-none transition-colors"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
                   </div>
                   <FormMessage />
                 </FormItem>
@@ -142,7 +161,8 @@ export const LoginForm = ({ realm }: { realm: 'customer' | 'staff' }) => {
             <input
               id="remember"
               type="checkbox"
-              defaultChecked
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
               name="remember"
               className="h-4 w-4 rounded border-border text-primary accent-primary focus:ring-primary/40 cursor-pointer"
             />
