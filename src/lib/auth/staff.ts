@@ -102,7 +102,7 @@ export const staffAuth = betterAuth({
   emailAndPassword: {
     enabled: true,
     disableSignUp: true, // staff accounts are provisioned by an Administrator only — PRD §5, never self-service
-    minPasswordLength: 12,
+    minPasswordLength: 6,
     requireEmailVerification: false, // internal accounts are provisioned pre-verified (User.emailVerified defaults true)
     sendResetPassword: async ({ user, url }) => {
       await sendEmail({
