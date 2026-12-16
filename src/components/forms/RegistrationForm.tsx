@@ -219,6 +219,7 @@ export const RegistrationForm = () => {
                         <User className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                         <FormControl>
                           <Input
+                            id="firstName"
                             placeholder="Firstname"
                             className="pl-9 h-9 text-sm"
                             autoComplete="given-name"
@@ -239,6 +240,7 @@ export const RegistrationForm = () => {
                         <User className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                         <FormControl>
                           <Input
+                            id="lastName"
                             placeholder="Lastname"
                             className="pl-9 h-9 text-sm"
                             autoComplete="family-name"
@@ -259,6 +261,7 @@ export const RegistrationForm = () => {
                         <Calendar className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                         <FormControl>
                           <Input
+                            id="dateOfBirth"
                             type={field.value ? 'date' : 'text'}
                             placeholder="Date of Birth *"
                             onFocus={(e) => {
@@ -293,9 +296,11 @@ export const RegistrationForm = () => {
                         <Phone className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                         <FormControl>
                           <Input
+                            id="phone"
                             placeholder="Phone (e.g. 024XXXXXXX) *"
                             className="pl-9 h-9 text-sm"
                             autoComplete="tel"
+                            name="phone"
                             {...field}
                           />
                         </FormControl>
@@ -324,6 +329,7 @@ export const RegistrationForm = () => {
                             <Building2 className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                             <FormControl>
                               <Input
+                                id="companyName"
                                 placeholder="Company Name *"
                                 className="pl-9 h-9 text-sm"
                                 autoComplete="organization"
@@ -344,9 +350,11 @@ export const RegistrationForm = () => {
                             <Receipt className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                             <FormControl>
                               <Input
+                                id="tin"
                                 placeholder="GRA TIN Number *"
                                 className="pl-9 h-9 text-sm"
                                 autoComplete="off"
+                                name="tin"
                                 {...field}
                               />
                             </FormControl>
@@ -364,6 +372,7 @@ export const RegistrationForm = () => {
                             <User className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                             <FormControl>
                               <Input
+                                id="billingContactName"
                                 placeholder="Billing Contact Name *"
                                 className="pl-9 h-9 text-sm"
                                 autoComplete="name"
