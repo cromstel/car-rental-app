@@ -1,9 +1,11 @@
 'use client';
 
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Mail } from 'lucide-react';
+import { Mail, Edit, Trash2 } from 'lucide-react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -14,8 +16,30 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { useCustomerDetail, useToggleBlacklist } from '@/hooks/useCustomers';
+import {
+  useCustomerDetail,
+  useToggleBlacklist,
+  useUpdateCustomer,
+  useDeleteCustomer,
+} from '@/hooks/useCustomers';
+import { adminCustomerUpdateSchema, type AdminCustomerUpdateInput } from '@/types/customer';
 
 /**
  * Customer detail — PRD §6.14: profile, verification history, booking
@@ -23,11 +47,35 @@ import { useCustomerDetail, useToggleBlacklist } from '@/hooks/useCustomers';
  */
 const CustomerDetailPage = () => {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const { data: customer, isLoading, error } = useCustomerDetail(params.id);
   const toggleBlacklist = useToggleBlacklist();
+  const updateCustomer = useUpdateCustomer();
+  const deleteCustomer = useDeleteCustomer();
+
   const [blacklistDialogOpen, setBlacklistDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [reason, setReason] = useState('');
   const [sendingReviewLink, setSendingReviewLink] = useState(false);
+
+  const editForm = useForm({
+    resolver: zodResolver(adminCustomerUpdateSchema),
+    values: customer ? {
+      firstName: customer.firstName ?? '',
+      lastName: customer.lastName ?? '',
+      email: customer.email ?? '',
+      phone: customer.phone ?? '',
+      accountType: (customer.accountType ?? 'PRIVATE') as 'PRIVATE' | 'CORPORATE',
+      verificationStatus: (customer.verificationStatus ?? 'PENDING') as 'PENDING' | 'VERIFIED' | 'REJECTED',
+    } : {
+      firstName: '',
+      lastName: '',
+      email: '',
+      phone: '',
+      accountType: 'PRIVATE' as const,
+      verificationStatus: 'PENDING' as const,
+    },
+  });
 
   const handleToggleBlacklist = async (blacklisted: boolean) => {
     try {
@@ -37,6 +85,27 @@ const CustomerDetailPage = () => {
       setReason('');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to update blacklist status');
+    }
+  };
+
+  const onUpdateSubmit = editForm.handleSubmit(async (values) => {
+    try {
+      await updateCustomer.mutateAsync({ customerId: params.id, data: values });
+      toast.success('Customer updated successfully');
+      setEditDialogOpen(false);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to update customer');
+    }
+  });
+
+  const handleDelete = async () => {
+    if (!window.confirm('Are you sure you want to delete this customer?')) return;
+    try {
+      await deleteCustomer.mutateAsync(params.id);
+      toast.success('Customer deleted successfully');
+      router.push('/admin/customers');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to delete customer');
     }
   };
 
@@ -91,6 +160,133 @@ const CustomerDetailPage = () => {
             {sendingReviewLink ? 'Sending...' : 'Send Review Request Email'}
           </Button>
 
+          <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" className="flex items-center gap-2">
+                <Edit className="w-4 h-4" />
+                Edit
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>Edit Customer</DialogTitle>
+                <DialogDescription>Update customer profile information.</DialogDescription>
+              </DialogHeader>
+              <Form {...editForm}>
+                <form onSubmit={onUpdateSubmit} className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={editForm.control}
+                      name="firstName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>First name</FormLabel>
+                          <FormControl>
+                            <Input {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={editForm.control}
+                      name="lastName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Last name</FormLabel>
+                          <FormControl>
+                            <Input {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <FormField
+                    control={editForm.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Email</FormLabel>
+                        <FormControl>
+                          <Input {...field} type="email" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={editForm.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Phone</FormLabel>
+                        <FormControl>
+                          <Input {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={editForm.control}
+                    name="accountType"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Account type</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select type" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="PRIVATE">Private</SelectItem>
+                            <SelectItem value="CORPORATE">Corporate</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={editForm.control}
+                    name="verificationStatus"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Verification status</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select status" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="PENDING">Pending</SelectItem>
+                            <SelectItem value="VERIFIED">Verified</SelectItem>
+                            <SelectItem value="REJECTED">Rejected</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="flex justify-end gap-3 pt-2">
+                    <Button type="button" variant="outline" onClick={() => setEditDialogOpen(false)}>
+                      Cancel
+                    </Button>
+                    <Button type="submit">Save changes</Button>
+                  </div>
+                </form>
+              </Form>
+            </DialogContent>
+          </Dialog>
+
+          <Button variant="destructive" onClick={handleDelete} className="flex items-center gap-2">
+            <Trash2 className="w-4 h-4" />
+            Delete
+          </Button>
+
           {customer.blacklisted ? (
             <Button variant="outline" onClick={() => handleToggleBlacklist(false)}>
               Remove from blacklist
@@ -126,6 +322,7 @@ const CustomerDetailPage = () => {
           )}
         </div>
       </div>
+
 
       {customer.blacklisted && customer.blacklistReason && (
         <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">

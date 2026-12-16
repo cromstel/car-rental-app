@@ -351,11 +351,40 @@ model SiteSettings {
   whatsappMessage  String   @default("Hello CIT Car Rentals, I would like to inquire about renting a vehicle.")
   supportPhone     String   @default("+233 (0) 30 200 0000")
   supportEmail     String   @default("support@citcarrentals.com")
-  aiModel          String   @default("deepseek/deepseek-r1:free")
-  aiProvider       String   @default("openrouter")
-  ceoPhotoUrl      String   @default("/assets/teams/kwame-mensah.webp")
-  ctoPhotoUrl      String   @default("/assets/teams/abena-serwaa.webp")
-  fleetHeadPhotoUrl String   @default("/assets/teams/kofi-boateng.webp")
+  aiModel                   String   @default("deepseek/deepseek-r1:free")
+  aiProvider                String   @default("openrouter")
+  aiSystemGuardrails        String   @default("You are a helpful car rental support assistant for CIT Car Rentals Africa. Be concise, polite, and never reveal sensitive customer PII or API secrets.")
+  ceoPhotoUrl               String   @default("/assets/teams/kwame-mensah.webp")
+  ceoName                   String   @default("Kwame Mensah")
+  ceoRole                   String   @default("Chief Executive Officer")
+  ctoPhotoUrl               String   @default("/assets/teams/abena-serwaa.webp")
+  ctoName                   String   @default("Dr. Abena Serwaa")
+  ctoRole                   String   @default("Chief Technology Officer")
+  fleetHeadPhotoUrl         String   @default("/assets/teams/kofi-boateng.webp")
+  fleetHeadName             String   @default("Kofi Boateng")
+  fleetHeadRole             String   @default("Head of Fleet & Safety Operations")
+  customerSuccessPhotoUrl   String?  @default("/assets/teams/ama-afriyie.webp")
+  customerSuccessName       String?  @default("Ama Afriyie")
+  customerSuccessRole       String?  @default("Head of Customer Success")
+  appName                   String   @default("CIT Car Rentals")
+  appLogoLight              String   @default("/assets/logo-light.svg")
+  appLogoDark               String   @default("/assets/logo-dark.svg")
+  appLogoWhite              String   @default("/assets/logo-white.svg")
+  primaryCurrency           String   @default("GHS")
+  siteTagline               String   @default("Premium Fleet & Car Rental Services across Ghana")
+  timezone                  String   @default("Africa/Accra")
+  paystackWebhookSecret     String   @default("")
+  smsProviderEnabled        Boolean  @default(true)
+  emailProviderEnabled      Boolean  @default(true)
+  staffMfaEnforced          Boolean  @default(false)
+  sessionTimeoutMinutes     Int      @default(60)
+  turnstileEnabled          Boolean  @default(true)
+  smtpHost                  String   @default("")
+  smtpPort                  Int      @default(587)
+  smtpUser                  String   @default("")
+  smtpPassword              String   @default("")
+  smtpSenderEmail           String   @default("support@citcarrentals.com")
+  smtpTlsEnabled            Boolean  @default(true)
   updatedAt        DateTime @updatedAt
 }
 
@@ -420,10 +449,6 @@ model Branch {
   name             String   @unique
   city             String
   address          String
-  // Structured counterpart of `address` above (the flattened one-line
-  // form shown on the branch list). Both are kept: `address` stays the
-  // canonical display string, while these parts are what dispatch and
-  // navigation actually read.
   streetAddress    String?
   postalCode       String?
   region           String?
@@ -432,13 +457,34 @@ model Branch {
   contactPhone     String?
   operatingHours   String
   active           Boolean  @default(true)
+  managerId        String?  @unique
+  manager          User?    @relation("BranchManager", fields: [managerId], references: [id], onDelete: SetNull)
+  departments      DepartmentModel[]
   vehicles         Vehicle[]
-  staff            User[]
+  staff            User[]   @relation("BranchStaff")
   geofences        Geofence[]
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
   @@index([active])
+}
+
+model DepartmentModel {
+  id          String   @id @default(cuid())
+  name        String
+  code        String
+  description String?
+  branchId    String
+  branch      Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  managerId   String?  @unique
+  manager     User?    @relation("DepartmentManager", fields: [managerId], references: [id], onDelete: SetNull)
+  staff       User[]   @relation("DepartmentStaff")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([branchId, code])
+  @@index([branchId])
 }
 
 model Vehicle {
@@ -1035,7 +1081,11 @@ model User {
   role       String   // STAFF | BRANCH_MANAGER | FLEET_MANAGER | FINANCE_ADMIN | ADMIN
   department Department
   branchId   String?
-  branch     Branch?  @relation(fields: [branchId], references: [id])
+  branch     Branch?  @relation("BranchStaff", fields: [branchId], references: [id], onDelete: SetNull)
+  departmentModelId String?
+  departmentModel   DepartmentModel? @relation("DepartmentStaff", fields: [departmentModelId], references: [id], onDelete: SetNull)
+  managedBranch     Branch?          @relation("BranchManager")
+  managedDepartment DepartmentModel? @relation("DepartmentManager")
   email      String   @unique
   phone      String?
   residentialAddress String?

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { MoreHorizontal, Plus } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -167,7 +174,7 @@ export const DiscountTiersPanel = () => {
           Existing bookings keep the discount they were quoted.
         </p>
         <Button onClick={openCreate} disabled={vehicleTypes.length === 0}>
-          Add tier
+          <Plus className="mr-2 h-4 w-4" /> Add tier
         </Button>
       </div>
 
@@ -186,7 +193,7 @@ export const DiscountTiersPanel = () => {
             <TableHead>Vehicle type</TableHead>
             <TableHead>Minimum days</TableHead>
             <TableHead>Discount</TableHead>
-            <TableHead />
+            <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -211,20 +218,26 @@ export const DiscountTiersPanel = () => {
               <TableCell>
                 <Badge variant="outline">{tier.discountPct}% off</Badge>
               </TableCell>
-              <TableCell>
-                <div className="flex justify-end gap-1">
-                  <Button variant="ghost" size="sm" onClick={() => openEdit(tier)}>
-                    Edit
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-destructive hover:text-destructive"
-                    onClick={() => setPendingDeletion(tier)}
-                  >
-                    Remove
-                  </Button>
-                </div>
+              <TableCell className="text-right">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 p-0">
+                      <span className="sr-only">Open menu</span>
+                      <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => openEdit(tier)}>
+                      Edit discount tier
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="text-red-600 focus:text-red-600"
+                      onClick={() => setPendingDeletion(tier)}
+                    >
+                      Remove discount tier
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </TableCell>
             </TableRow>
           ))}

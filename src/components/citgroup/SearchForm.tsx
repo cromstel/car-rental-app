@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { Car, Plane, Building2, MapPin, Calendar, Users, Briefcase, Sparkles } from 'lucide-react';
+import { Car, Plane, Building2, MapPin, Calendar, Users, Briefcase } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
@@ -240,7 +240,7 @@ export const CITGroupSearchForm = ({
                           id="search-start-date"
                           type="date"
                           min={todayIso()}
-                          className="h-14 bg-background/80 backdrop-blur border-border/80 rounded-none text-base shadow-sm pl-12 pr-4 relative focus:ring-2 focus:ring-accent/30"
+                          className="h-14 bg-background/80 backdrop-blur border-border/80 rounded-none text-base shadow-sm pl-12 pr-12 relative focus:ring-2 focus:ring-accent/30 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:top-1/2 [&::-webkit-calendar-picker-indicator]:-translate-y-1/2 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-75 hover:[&::-webkit-calendar-picker-indicator]:opacity-100"
                           {...field}
                         />
                       </FormControl>
@@ -262,7 +262,7 @@ export const CITGroupSearchForm = ({
                           id="search-end-date"
                           type="date"
                           min={field.value || todayIso()}
-                          className="h-14 bg-background/80 backdrop-blur border-border/80 rounded-none text-base shadow-sm pl-12 pr-4 relative focus:ring-2 focus:ring-accent/30"
+                          className="h-14 bg-background/80 backdrop-blur border-border/80 rounded-none text-base shadow-sm pl-12 pr-12 relative focus:ring-2 focus:ring-accent/30 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:top-1/2 [&::-webkit-calendar-picker-indicator]:-translate-y-1/2 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-75 hover:[&::-webkit-calendar-picker-indicator]:opacity-100"
                           {...field}
                         />
                       </FormControl>
@@ -370,7 +370,7 @@ export const CITGroupSearchForm = ({
                           id="airport-start-date"
                           type="date"
                           min={todayIso()}
-                          className="h-14 bg-background/80 backdrop-blur border-border/80 rounded-none text-base shadow-sm pl-12 pr-4 relative focus:ring-2 focus:ring-accent/30"
+                          className="h-14 bg-background/80 backdrop-blur border-border/80 rounded-none text-base shadow-sm pl-12 pr-12 relative focus:ring-2 focus:ring-accent/30 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:top-1/2 [&::-webkit-calendar-picker-indicator]:-translate-y-1/2 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-75 hover:[&::-webkit-calendar-picker-indicator]:opacity-100"
                           {...field}
                         />
                       </FormControl>
@@ -502,7 +502,7 @@ export const CITGroupSearchForm = ({
                           id="corporate-start-date"
                           type="date"
                           min={todayIso()}
-                          className="h-14 bg-background/80 backdrop-blur border-border/80 rounded-none text-base shadow-sm pl-12 pr-4 relative focus:ring-2 focus:ring-accent/30"
+                          className="h-14 bg-background/80 backdrop-blur border-border/80 rounded-none text-base shadow-sm pl-12 pr-12 relative focus:ring-2 focus:ring-accent/30 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:top-1/2 [&::-webkit-calendar-picker-indicator]:-translate-y-1/2 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-75 hover:[&::-webkit-calendar-picker-indicator]:opacity-100"
                           {...field}
                         />
                       </FormControl>
@@ -612,12 +612,6 @@ export const CITGroupSearchForm = ({
               </Button>
             </div>
 
-            <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground pt-1">
-              <Sparkles className="w-4 h-4 text-accent shrink-0" />
-              <span>
-                Instant confirmation • No cancellation fees within 24h • Dual GPS protection
-              </span>
-            </div>
           </div>
         </form>
       </Form>

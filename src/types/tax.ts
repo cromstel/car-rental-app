@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-/** Tax Configuration — PRD §6.4a, IMPLEMENT.md §14. Finance/Billing Admin
- * self-service only — never a value only engineers can change. */
 export const taxRuleUpdateSchema = z.object({
   taxRuleId: z.string().min(1),
   active: z.boolean(),

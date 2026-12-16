@@ -245,7 +245,7 @@
   }
 
   .auth-form-card {
-    @apply w-full max-w-2xl bg-card border-l border-border rounded-none !rounded-none shadow-2xl p-8 sm:p-12 overflow-y-visible flex flex-col;
+    @apply w-full bg-card border-l border-border rounded-none !rounded-none shadow-2xl p-8 sm:p-12 overflow-y-visible flex flex-col;
     animation: auth-panel-in 500ms ease-out 100ms both;
   }
 

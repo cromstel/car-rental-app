@@ -9,23 +9,11 @@ import {
 } from '@/lib/pricing/audit';
 import { taxRuleUpdateSchema } from '@/types/tax';
 
-/**
- * Activate/deactivate a tax rule or edit its rate — PRD §6.4a,
- * IMPLEMENT.md §14. **Finance/Billing Admin only.** This is the single
- * most consequential setting in the system: activating VAT before CIT is
- * actually VAT-registered with the GRA would mean charging a tax CIT isn't
- * legally set up to collect (GUIDE.md §5).
- *
- * The change and its audit row are written in ONE transaction — GUIDE.md
- * §5 tells the admin their change "is recorded against your account with a
- * timestamp," so the record must not be able to fail independently of the
- * change it describes.
- */
 export const PATCH = async (
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) => {
-  const user = await requireRole('FINANCE_ADMIN');
+  const user = await requireRole('FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
   const { id } = await params;
 
   const body = await request.json();
@@ -47,33 +35,54 @@ export const PATCH = async (
     },
   );
 
-  if (changes.length === 0) {
-    return NextResponse.json({ taxRule: existing, changed: false });
-  }
-
   const taxRule = await prisma.$transaction(async (tx: PrismaTransactionClient) => {
     const updated = await tx.taxRule.update({
       where: { id },
       data: {
         ...parsed.data,
-        // The declaration is the admin's, and it is re-stamped on every
-        // change — "who declared the CURRENT state," while PricingAuditLog
-        // keeps the full before/after history (PRD §6.4).
         declaredById: user.id,
         declaredAt: new Date(),
       },
     });
 
+    if (changes.length > 0) {
+      await recordPricingChanges(tx, {
+        entity: 'TAX_RULE',
+        entityId: id,
+        entityLabel: existing.name,
+        changedById: user.id,
+        changes,
+      });
+    }
+
+    return updated;
+  });
+
+  return NextResponse.json({ taxRule, changed: changes.length > 0 });
+};
+
+export const DELETE = async (
+  _request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) => {
+  const user = await requireRole('GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN');
+  const { id } = await params;
+
+  const existing = await prisma.taxRule.findUnique({ where: { id } });
+  if (!existing) {
+    return NextResponse.json({ error: 'Tax rule not found' }, { status: 404 });
+  }
+
+  await prisma.$transaction(async (tx: PrismaTransactionClient) => {
+    await tx.taxRule.delete({ where: { id } });
     await recordPricingChanges(tx, {
       entity: 'TAX_RULE',
       entityId: id,
       entityLabel: existing.name,
       changedById: user.id,
-      changes,
+      changes: [{ field: 'status', oldValue: existing.active ? 'active' : 'inactive', newValue: 'deleted' }],
     });
-
-    return updated;
   });
 
-  return NextResponse.json({ taxRule, changed: true });
+  return NextResponse.json({ success: true });
 };

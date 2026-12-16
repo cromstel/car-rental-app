@@ -26,10 +26,10 @@ import {
   FormControl,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Select,
   SelectContent,
@@ -71,10 +71,11 @@ const sharedFieldDefaults = {
   emergencyContactRelation: '',
   password: '',
   passwordConfirm: '',
+  acceptTerms: false,
   turnstileToken: '',
 } as const;
 
-const TOTAL_STEPS = 2;
+const TOTAL_STEPS = 3;
 
 export const RegistrationForm = () => {
   const router = useRouter();
@@ -117,10 +118,12 @@ export const RegistrationForm = () => {
   const handleNextStep = async () => {
     let fieldsToValidate: string[] = [];
     if (currentStep === 1) {
-      fieldsToValidate = ['firstName', 'lastName', 'dateOfBirth', 'phone', 'email', 'emailConfirm'];
+      fieldsToValidate = ['firstName', 'lastName', 'dateOfBirth', 'phone'];
       if (accountType === 'CORPORATE') {
         fieldsToValidate.push('companyName', 'tin', 'billingContactName', 'billingContactPhone');
       }
+    } else if (currentStep === 2) {
+      fieldsToValidate = ['email', 'emailConfirm'];
     }
 
     const isValid = await activeForm.trigger(fieldsToValidate as never);
@@ -212,12 +215,11 @@ export const RegistrationForm = () => {
                   name="firstName"
                   render={({ field }) => (
                     <FormItem className="relative space-y-1">
-                      <FormLabel className="text-xs">First Name</FormLabel>
                       <div className="relative flex items-center">
                         <User className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                         <FormControl>
                           <Input
-                            placeholder="Kwame"
+                            placeholder="Firstname"
                             className="pl-9 h-9 text-sm"
                             autoComplete="given-name"
                             {...field}
@@ -233,12 +235,11 @@ export const RegistrationForm = () => {
                   name="lastName"
                   render={({ field }) => (
                     <FormItem className="relative space-y-1">
-                      <FormLabel className="text-xs">Last Name</FormLabel>
                       <div className="relative flex items-center">
                         <User className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                         <FormControl>
                           <Input
-                            placeholder="Mensah"
+                            placeholder="Lastname"
                             className="pl-9 h-9 text-sm"
                             autoComplete="family-name"
                             {...field}
@@ -254,7 +255,6 @@ export const RegistrationForm = () => {
                   name="dateOfBirth"
                   render={({ field }) => (
                     <FormItem className="relative space-y-1">
-                      <FormLabel className="text-xs">Date of Birth</FormLabel>
                       <div className="relative flex items-center">
                         <Calendar className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                         <FormControl>
@@ -276,7 +276,7 @@ export const RegistrationForm = () => {
                                     .slice(0, 10)
                                 : ''
                             }
-                            onChange={(e) => field.onChange(e.target.valueAsDate ?? undefined)}
+                            onChange={(e) => field.onChange(new Date(e.target.value).toISOString().split('T')[0])}
                           />
                         </FormControl>
                       </div>
@@ -289,7 +289,6 @@ export const RegistrationForm = () => {
                   name="phone"
                   render={({ field }) => (
                     <FormItem className="relative space-y-1">
-                      <FormLabel className="text-xs">Phone</FormLabel>
                       <div className="relative flex items-center">
                         <Phone className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                         <FormControl>
@@ -297,50 +296,6 @@ export const RegistrationForm = () => {
                             placeholder="Phone (e.g. 024XXXXXXX) *"
                             className="pl-9 h-9 text-sm"
                             autoComplete="tel"
-                            {...field}
-                          />
-                        </FormControl>
-                      </div>
-                      <FormMessage className="text-[10px]" />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={tabSharedForm.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem className="relative space-y-1">
-                      <FormLabel className="text-xs">Email Address</FormLabel>
-                      <div className="relative flex items-center">
-                        <Mail className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
-                        <FormControl>
-                          <Input
-                            type="email"
-                            placeholder="Email Address *"
-                            className="pl-9 h-9 text-sm"
-                            autoComplete="email"
-                            {...field}
-                          />
-                        </FormControl>
-                      </div>
-                      <FormMessage className="text-[10px]" />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={tabSharedForm.control}
-                  name="emailConfirm"
-                  render={({ field }) => (
-                    <FormItem className="relative space-y-1">
-                      <FormLabel className="text-xs">Confirm Email Address</FormLabel>
-                      <div className="relative flex items-center">
-                        <Mail className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
-                        <FormControl>
-                          <Input
-                            type="email"
-                            placeholder="Confirm Email Address *"
-                            className="pl-9 h-9 text-sm"
-                            autoComplete="email"
                             {...field}
                           />
                         </FormControl>
@@ -365,7 +320,6 @@ export const RegistrationForm = () => {
                       name="companyName"
                       render={({ field }) => (
                         <FormItem className="sm:col-span-2 relative space-y-1">
-                          <FormLabel className="text-xs">Company Name</FormLabel>
                           <div className="relative flex items-center">
                             <Building2 className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                             <FormControl>
@@ -386,7 +340,6 @@ export const RegistrationForm = () => {
                       name="tin"
                       render={({ field }) => (
                         <FormItem className="sm:col-span-2 relative space-y-1">
-                          <FormLabel className="text-xs">GRA TIN Number</FormLabel>
                           <div className="relative flex items-center">
                             <Receipt className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                             <FormControl>
@@ -407,7 +360,6 @@ export const RegistrationForm = () => {
                       name="billingContactName"
                       render={({ field }) => (
                         <FormItem className="relative space-y-1">
-                          <FormLabel className="text-xs">Billing Contact Name</FormLabel>
                           <div className="relative flex items-center">
                             <User className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                             <FormControl>
@@ -428,7 +380,6 @@ export const RegistrationForm = () => {
                       name="billingContactPhone"
                       render={({ field }) => (
                         <FormItem className="relative space-y-1">
-                          <FormLabel className="text-xs">Billing Contact Phone</FormLabel>
                           <div className="relative flex items-center">
                             <Phone className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                             <FormControl>
@@ -450,13 +401,72 @@ export const RegistrationForm = () => {
             </div>
           )}
 
-          {/* Step 2: Account Security */}
+          {/* Step 2: Contact & Email */}
           {currentStep === 2 && (
+            <div className="space-y-3 animate-in fade-in duration-200">
+              <div className="flex items-center gap-2 border-b border-border/60 pb-1.5">
+                <Mail className="w-3.5 h-3.5 text-primary" />
+                <h3 className="font-display font-semibold text-xs text-foreground uppercase tracking-wider">
+                  2. Contact & Email
+                </h3>
+              </div>
+              <p className="text-[11px] text-muted-foreground leading-tight">
+                We will send a verification email to confirm your address.
+              </p>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <FormField
+                  control={tabSharedForm.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem className="relative space-y-1">
+                      <div className="relative flex items-center">
+                        <Mail className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                        <FormControl>
+                          <Input
+                            type="email"
+                            placeholder="Email Address *"
+                            className="pl-9 h-9 text-sm"
+                            autoComplete="email"
+                            {...field}
+                          />
+                        </FormControl>
+                      </div>
+                      <FormMessage className="text-[10px]" />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={tabSharedForm.control}
+                  name="emailConfirm"
+                  render={({ field }) => (
+                    <FormItem className="relative space-y-1">
+                      <div className="relative flex items-center">
+                        <Mail className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                        <FormControl>
+                          <Input
+                            type="email"
+                            placeholder="Confirm Email Address *"
+                            className="pl-9 h-9 text-sm"
+                            autoComplete="email"
+                            {...field}
+                          />
+                        </FormControl>
+                      </div>
+                      <FormMessage className="text-[10px]" />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Step 3: Account Security */}
+          {currentStep === 3 && (
             <div className="space-y-3 animate-in fade-in duration-200">
               <div className="flex items-center gap-2 border-b border-border/60 pb-1.5">
                 <Lock className="w-3.5 h-3.5 text-primary" />
                 <h3 className="font-display font-semibold text-xs text-foreground uppercase tracking-wider">
-                  2. Account Security
+                  3. Account Security
                 </h3>
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -464,14 +474,13 @@ export const RegistrationForm = () => {
                   control={tabSharedForm.control}
                   name="password"
                   render={({ field }) => (
-                    <FormItem className="relative sm:col-span-2 space-y-1">
-                      <FormLabel className="text-xs">Password</FormLabel>
+                    <FormItem className="relative space-y-1">
                       <div className="relative flex items-center">
                         <Lock className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                         <FormControl>
                           <Input
                             type="password"
-                            placeholder="Password (min. 12 chars) *"
+                            placeholder="Password (min. 6 chars) *"
                             className="pl-9 h-9 text-sm"
                             autoComplete="new-password"
                             {...field}
@@ -488,7 +497,6 @@ export const RegistrationForm = () => {
                   name="passwordConfirm"
                   render={({ field }) => (
                     <FormItem className="relative space-y-1">
-                      <FormLabel className="text-xs">Confirm Password</FormLabel>
                       <div className="relative flex items-center">
                         <Lock className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                         <FormControl>
@@ -516,25 +524,43 @@ export const RegistrationForm = () => {
                   )}
                 />
               </div>
-              <p className="text-[11px] text-muted-foreground text-center pt-1">
-                By creating an account, you agree to our{' '}
-                <Link
-                  href="/terms"
-                  target="_blank"
-                  className="text-primary underline hover:underline font-medium"
-                >
-                  Terms of Service
-                </Link>{' '}
-                and{' '}
-                <Link
-                  href="/privacy"
-                  target="_blank"
-                  className="text-primary underline hover:underline font-medium"
-                >
-                  Privacy Policy
-                </Link>
-                .
-              </p>
+              <FormField
+                control={tabSharedForm.control}
+                name="acceptTerms"
+                render={({ field }) => (
+                  <FormItem className="flex flex-nowrap items-start gap-2 space-y-0 pt-1">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={(v) => field.onChange(v)}
+                        className="mt-0.5 h-4 w-4 shrink-0"
+                      />
+                    </FormControl>
+                    <div className="min-w-0 space-y-1">
+                      <p className="text-[11px] leading-tight text-muted-foreground">
+                        By creating an account, you agree to our{' '}
+                        <Link
+                          href="/terms"
+                          target="_blank"
+                          className="font-medium text-primary underline hover:underline"
+                        >
+                          Terms of Service
+                        </Link>{' '}
+                        and{' '}
+                        <Link
+                          href="/privacy"
+                          target="_blank"
+                          className="font-medium text-primary underline hover:underline"
+                        >
+                          Privacy Policy
+                        </Link>
+                        .
+                      </p>
+                      <FormMessage className="text-[10px] text-destructive" />
+                    </div>
+                  </FormItem>
+                )}
+              />
             </div>
           )}
 
@@ -551,22 +577,24 @@ export const RegistrationForm = () => {
                   <ArrowLeft className="w-3.5 h-3.5" /> Back
                 </Button>
               )}
-              <p className="text-xs text-muted-foreground">
-                Already have an account?{' '}
-                <Link
-                  href="/auth/login"
-                  className="font-medium text-primary underline-offset-4 hover:underline"
-                >
-                  Log in
-                </Link>
-              </p>
+              {currentStep === 1 && (
+                <p className="text-xs text-muted-foreground">
+                  Already have an account?{' '}
+                  <Link
+                    href="/auth/login"
+                    className="font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    Log in
+                  </Link>
+                </p>
+              )}
             </div>
 
             {currentStep < TOTAL_STEPS ? (
               <Button
                 type="button"
                 onClick={handleNextStep}
-                className="gap-1.5 bg-gold text-ink hover:bg-gold/90 font-semibold px-6 h-9 text-sm"
+                className="gap-1.5 bg-gold text-ink hover:bg-gold/90 font-semibold px-6 h-9 text-sm w-full md:w-auto"
               >
                 Next Step <ArrowRight className="w-3.5 h-3.5" />
               </Button>
@@ -586,3 +614,4 @@ export const RegistrationForm = () => {
     </div>
   );
 };
+
