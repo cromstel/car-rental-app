@@ -271,7 +271,6 @@ export const RegistrationForm = () => {
                               if (!e.currentTarget.value) e.currentTarget.type = 'text';
                             }}
                             className="pl-9 pr-9 h-9 text-sm [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:right-3 [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-75 hover:[&::-webkit-calendar-picker-indicator]:opacity-100"
-                            autoComplete="bday"
                             value={
                               field.value
                                 ? new Date(field.value as string | number | Date)
