@@ -392,6 +392,7 @@ export const RegistrationForm = () => {
                             <Phone className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                             <FormControl>
                               <Input
+                                id="billingContactPhone"
                                 placeholder="Billing Contact Phone *"
                                 className="pl-9 h-9 text-sm"
                                 autoComplete="tel"
@@ -431,7 +432,7 @@ export const RegistrationForm = () => {
                         <Mail className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                         <FormControl>
                           <Input
-                            type="email"
+                            id="email"
                             placeholder="Email Address *"
                             className="pl-9 h-9 text-sm"
                             autoComplete="email"
@@ -452,7 +453,7 @@ export const RegistrationForm = () => {
                         <Mail className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                         <FormControl>
                           <Input
-                            type="email"
+                            id="emailConfirm"
                             placeholder="Confirm Email Address *"
                             className="pl-9 h-9 text-sm"
                             autoComplete="email"
@@ -487,7 +488,7 @@ export const RegistrationForm = () => {
                         <Lock className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                         <FormControl>
                           <Input
-                            type="password"
+                            id="password"
                             placeholder="Password (min. 6 chars) *"
                             className="pl-9 h-9 text-sm"
                             autoComplete="new-password"
@@ -509,7 +510,7 @@ export const RegistrationForm = () => {
                         <Lock className="absolute left-3.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                         <FormControl>
                           <Input
-                            type="password"
+                            id="passwordConfirm"
                             placeholder="Confirm Password *"
                             className="pl-9 h-9 text-sm"
                             autoComplete="new-password"
