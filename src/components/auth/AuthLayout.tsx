@@ -200,7 +200,7 @@ export const AuthLayout = ({
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className={`auth-form-card ${formCardClassName} w-full relative overflow-y-auto h-screen lg:h-auto my-auto`}
+            className={`auth-form-card ${formCardClassName} w-full relative overflow-y-auto max-h-screen lg:h-auto my-auto`}
           >
             <div className="absolute top-0 right-0 z-40 hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-gold dark:bg-gold text-ink font-semibold shadow-md border-l border-b border-gold-light/40">
               <span className="font-display text-[10px] sm:text-xs uppercase tracking-wider text-ink whitespace-nowrap">
