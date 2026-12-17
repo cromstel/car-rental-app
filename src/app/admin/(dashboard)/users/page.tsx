@@ -45,7 +45,7 @@ const DEPARTMENTS = [
 ];
 const BRANCH_SCOPED_ROLES = new Set(['STAFF', 'BRANCH_MANAGER']);
 
-const CreateUserDialog = () => {
+function CreateUserDialog() {
   const [open, setOpen] = useState(false);
   const [createdCredential, setCreatedCredential] = useState<{
     email: string;
@@ -223,7 +223,7 @@ const CreateUserDialog = () => {
       </DialogContent>
     </Dialog>
   );
-};
+}
 
 /**
  * Staff user management — PRD §5, §6.14. Administrator only, enforced
@@ -231,8 +231,10 @@ const CreateUserDialog = () => {
  * here directly (never self-service, PRD §5) with mandatory MFA
  * enrollment on first login.
  */
-const UsersPage = () => {
-  const { data, isLoading, error } = useStaffUsers();
+function UsersPage() {
+  const [selectedBranchId, setSelectedBranchId] = useState<string>('all');
+  const { data: branchData } = useBranches();
+  const { data, isLoading, error } = useStaffUsers(selectedBranchId === 'all' ? undefined : selectedBranchId);
   const toggleActive = useToggleStaffActive();
 
   const handleToggle = async (userId: string, currentlyActive: boolean) => {
@@ -261,7 +263,24 @@ const UsersPage = () => {
           <h1 className="text-3xl font-bold">Staff Accounts</h1>
           <p className="mt-2 text-muted-foreground">Create and manage internal user accounts</p>
         </div>
-        <CreateUserDialog />
+        <div className="flex items-center gap-4">
+          <div className="w-64">
+            <Select value={selectedBranchId} onValueChange={setSelectedBranchId}>
+              <SelectTrigger>
+                <SelectValue placeholder="Filter by branch" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Branches</SelectItem>
+                {branchData?.branches.map((b) => (
+                  <SelectItem key={b.id} value={b.id}>
+                    {b.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <CreateUserDialog />
+        </div>
       </div>
 
       {isLoading && <p className="text-muted-foreground">Loading...</p>}
@@ -321,6 +340,6 @@ const UsersPage = () => {
       )}
     </div>
   );
-};
+}
 
 export default UsersPage;

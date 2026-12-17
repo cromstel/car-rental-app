@@ -35,10 +35,14 @@ import { createStaffUserSchema } from '@/types/user';
  */
 const generateTemporaryPassword = (): string => randomBytes(12).toString('base64url');
 
-export const GET = async () => {
+export const GET = async (request: NextRequest) => {
   await requireRole('ADMIN');
 
+  const { searchParams } = new URL(request.url);
+  const branchId = searchParams.get('branchId');
+
   const users = await prisma.user.findMany({
+    where: branchId ? { branchId } : undefined,
     orderBy: { createdAt: 'desc' },
     select: {
       id: true,
