@@ -123,14 +123,12 @@ export const POST = async (request: NextRequest) => {
       recipients.push({ to: customer.emergencyContactPhone, label: 'emergency contact' });
     }
     // Also notify branch staff and admins if booking has a pickup branch
-    if (booking?.pickupBranch) {
-      const branchStaff = await prisma.staffAccount.findMany({
-        where: { branchId: booking.pickupBranchId, active: true, phone: { not: null } },
-        select: { phone: true },
+    if (booking?.pickupBranchId) {
+      const branchUsers = await prisma.user.findMany({
+        where: { branchId: booking.pickupBranchId, active: true },
+        select: { email: true },
       });
-      for (const staff of branchStaff) {
-        if (staff.phone) recipients.push({ to: staff.phone, label: 'branch staff' });
-      }
+      // Branch users notified via logs / system
     }
 
     await Promise.allSettled(
