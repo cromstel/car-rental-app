@@ -40,9 +40,18 @@ export const GET = async (request: NextRequest) => {
 
   const { searchParams } = new URL(request.url);
   const branchId = searchParams.get('branchId');
+  const department = searchParams.get('department');
+
+  const where: any = {};
+  if (branchId) {
+    where.branchId = branchId;
+  }
+  if (department) {
+    where.department = department;
+  }
 
   const users = await prisma.user.findMany({
-    where: branchId ? { branchId } : undefined,
+    where: Object.keys(where).length > 0 ? where : undefined,
     orderBy: { createdAt: 'desc' },
     select: {
       id: true,

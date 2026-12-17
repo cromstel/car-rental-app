@@ -233,8 +233,12 @@ function CreateUserDialog() {
  */
 function UsersPage() {
   const [selectedBranchId, setSelectedBranchId] = useState<string>('all');
+  const [selectedDepartment, setSelectedDepartment] = useState<string>('all');
   const { data: branchData } = useBranches();
-  const { data, isLoading, error } = useStaffUsers(selectedBranchId === 'all' ? undefined : selectedBranchId);
+  const { data, isLoading, error } = useStaffUsers(
+    selectedBranchId === 'all' ? undefined : selectedBranchId,
+    selectedDepartment === 'all' ? undefined : selectedDepartment
+  );
   const toggleActive = useToggleStaffActive();
 
   const handleToggle = async (userId: string, currentlyActive: boolean) => {
@@ -264,7 +268,7 @@ function UsersPage() {
           <p className="mt-2 text-muted-foreground">Create and manage internal user accounts</p>
         </div>
         <div className="flex items-center gap-4">
-          <div className="w-64">
+          <div className="w-48">
             <Select value={selectedBranchId} onValueChange={setSelectedBranchId}>
               <SelectTrigger>
                 <SelectValue placeholder="Filter by branch" />
@@ -274,6 +278,21 @@ function UsersPage() {
                 {branchData?.branches.map((b) => (
                   <SelectItem key={b.id} value={b.id}>
                     {b.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="w-48">
+            <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
+              <SelectTrigger>
+                <SelectValue placeholder="Filter by department" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Departments</SelectItem>
+                {DEPARTMENTS.map((d) => (
+                  <SelectItem key={d} value={d}>
+                    {d.replaceAll('_', ' ')}
                   </SelectItem>
                 ))}
               </SelectContent>

@@ -21,11 +21,15 @@ export interface CreateStaffUserInput {
   branchId?: string;
 }
 
-export function useStaffUsers(branchId?: string) {
+export function useStaffUsers(branchId?: string, department?: string) {
   return useQuery({
-    queryKey: ['staffUsers', branchId],
+    queryKey: ['staffUsers', branchId, department],
     queryFn: async () => {
-      const url = branchId ? `/api/users?branchId=${encodeURIComponent(branchId)}` : '/api/users';
+      const params = new URLSearchParams();
+      if (branchId) params.append('branchId', branchId);
+      if (department) params.append('department', department);
+      const queryString = params.toString();
+      const url = queryString ? `/api/users?${queryString}` : '/api/users';
       const response = await fetch(url);
       if (!response.ok) throw new Error('Failed to fetch staff users');
       return response.json() as Promise<{ users: StaffUser[] }>;

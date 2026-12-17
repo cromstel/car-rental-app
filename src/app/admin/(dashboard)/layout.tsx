@@ -22,6 +22,7 @@ const NAV_LINKS = [
   { href: '/admin/fleet/types', label: 'Vehicle Types' },
   { href: '/admin/fleet-map', label: 'Fleet Map' },
   { href: '/admin/geofences', label: 'Geofences' },
+  { href: '/admin/users', label: 'Staff Users' },
   { href: '/admin/gps/trips', label: 'Trip History' },
   { href: '/admin/pricing', label: 'Pricing' },
   { href: '/admin/pricing-audit', label: 'Audit Trail' },
