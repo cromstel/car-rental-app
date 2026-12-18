@@ -80,7 +80,7 @@ const PaymentMethodsPage = () => {
           <ArrowLeft className="h-4 w-4" />
           Back to bookings
         </Link>
-        <LogoIcon size={32} />
+        <div className="font-display text-lg font-bold">CIT Car Rentals</div>
       </div>
 
       <header className="text-center">
