@@ -63,7 +63,7 @@ export const createBookingSchema = z
     // route stamps `Booking.gpsConsentAcceptedAt` only when this is true
     // (TODO-CHECKLIST.md §15.9).
     gpsTrackingConsent: z.boolean({
-      error: 'You must explicitly accept or decline GPS tracking for this rental.',
+      message: 'You must explicitly accept or decline GPS tracking for this rental.',
     }),
     // Which channel the booking ARRIVED through (TODO-CHECKLIST.md §11).
     //
