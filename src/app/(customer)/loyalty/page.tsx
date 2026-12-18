@@ -5,7 +5,6 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { LogoIcon } from '@/components/ui/LogoIcon';
 import { Loader2, Award, Star, ArrowLeft, TrendingUp } from 'lucide-react';
 import { useMyLoyalty } from '@/hooks/useMyLoyalty';
 import {
