@@ -45,7 +45,7 @@ const DEPARTMENTS = [
 ];
 const BRANCH_SCOPED_ROLES = new Set(['STAFF', 'BRANCH_MANAGER']);
 
-function CreateUserDialog() {
+const CreateUserDialog = () => {
   const [open, setOpen] = useState(false);
   const [createdCredential, setCreatedCredential] = useState<{
     email: string;
@@ -231,7 +231,7 @@ function CreateUserDialog() {
  * here directly (never self-service, PRD §5) with mandatory MFA
  * enrollment on first login.
  */
-function UsersPage() {
+const UsersPage = () => {
   const [selectedBranchId, setSelectedBranchId] = useState<string>('all');
   const [selectedDepartment, setSelectedDepartment] = useState<string>('all');
   const { data: branchData } = useBranches();
