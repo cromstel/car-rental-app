@@ -66,7 +66,7 @@ export const FUEL_TIER_LABELS: Record<FuelLevelTier, string> = {
   EMPTY: 'Empty',
 };
 
-const round2 = (value: number): number => Math.round(value * 100) / 100;
+// helper round2 removed
 
 /**
  * The litres a tier represents, given the vehicle's tank capacity.
@@ -192,4 +192,4 @@ export const litresPer100Km = (
   return round2((consumedLitres / kmDriven) * 100);
 };
 
-const round2 = (value: number): number => Math.round(value * 100) / 100;
+// helper round2 removed
