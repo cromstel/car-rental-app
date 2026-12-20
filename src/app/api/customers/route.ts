@@ -9,6 +9,24 @@ import { customerAuth } from '@/lib/auth/customer';
 import { paginationQuerySchema } from '@/types/common';
 import { adminCustomerCreateSchema } from '@/types/customer';
 
+// Better Auth's types don't include additionalFields defined in
+// lib/auth/customer.ts's configuration, so we define a type for the extended body.
+type SignUpBody = {
+  email: string;
+  password: string;
+  name: string;
+  firstName: string;
+  lastName: string;
+  dateOfBirth: Date;
+  phone: string;
+  residentialAddress?: string;
+  ghanaPostGpsCode?: string;
+  idType?: string;
+  idNumber?: string;
+  licenseNumber?: string;
+  licenseExpiry?: Date;
+};
+
 const VERIFICATION_STATUSES: VerificationStatus[] = ['PENDING', 'VERIFIED', 'REJECTED'];
 const isVerificationStatus = (value: string | undefined): value is VerificationStatus =>
   value !== undefined && (VERIFICATION_STATUSES as string[]).includes(value);
@@ -112,21 +130,26 @@ export const POST = async (request: NextRequest) => {
     }
 
     const tempPassword = randomBytes(12).toString('base64url');
+
+    // Build the sign-up body with proper type assertion for additionalFields
+    const signUpBody: SignUpBody = {
+      email: input.email,
+      password: tempPassword,
+      name: `${input.firstName} ${input.lastName}`,
+      firstName: input.firstName,
+      lastName: input.lastName,
+      dateOfBirth: input.dateOfBirth ?? new Date('1990-01-01'),
+      phone: input.phone,
+    };
+
+    if (input.residentialAddress) signUpBody.residentialAddress = input.residentialAddress;
+    if (input.idType) signUpBody.idType = input.idType;
+    if (input.idNumber) signUpBody.idNumber = input.idNumber;
+    if (input.licenseNumber) signUpBody.licenseNumber = input.licenseNumber;
+    if (input.licenseExpiry) signUpBody.licenseExpiry = input.licenseExpiry;
+
     const signUpResponse = await customerAuth.api.signUpEmail({
-      body: {
-        email: input.email,
-        password: tempPassword,
-        name: `${input.firstName} ${input.lastName}`,
-        firstName: input.firstName,
-        lastName: input.lastName,
-        dateOfBirth: input.dateOfBirth ?? new Date('1990-01-01'),
-        phone: input.phone,
-        ...(input.residentialAddress ? { residentialAddress: input.residentialAddress } : {}),
-        ...(input.idType ? { idType: input.idType } : {}),
-        ...(input.idNumber ? { idNumber: input.idNumber } : {}),
-        ...(input.licenseNumber ? { licenseNumber: input.licenseNumber } : {}),
-        ...(input.licenseExpiry ? { licenseExpiry: input.licenseExpiry } : {}),
-      },
+      body: signUpBody as unknown as SignUpBody,
       asResponse: true,
     });
 

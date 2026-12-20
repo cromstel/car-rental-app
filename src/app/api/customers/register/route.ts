@@ -47,6 +47,22 @@ import { formatAddress } from '@/types/common';
  * password. This runs before any Better Auth call, so it is the server-side
  * gate the client form cannot be trusted to replace.
  */
+type SignUpBody = {
+  email: string;
+  password: string;
+  name: string;
+  firstName: string;
+  lastName: string;
+  dateOfBirth: Date;
+  phone: string;
+  residentialAddress?: string;
+  ghanaPostGpsCode?: string;
+  idType?: string;
+  idNumber?: string;
+  licenseNumber?: string;
+  licenseExpiry?: Date;
+};
+
 const validatePasswordPolicy = (password: string): string | null => {
   if (password.length < 6) return 'Password must be at least 6 characters.';
   if (!/[A-Z]/.test(password)) return 'Password must contain an uppercase letter.';
@@ -118,8 +134,7 @@ export const POST = async (request: NextRequest) => {
     country: input.country,
   });
 
-  const signUpResponse = await customerAuth.api.signUpEmail({
-    body: {
+  const signUpBody = {
       email: input.email,
       password: input.password,
       name: `${input.firstName} ${input.lastName}`.trim(),
@@ -143,7 +158,10 @@ export const POST = async (request: NextRequest) => {
       ...(input.idNumber ? { idNumber: input.idNumber } : {}),
       ...(input.licenseNumber ? { licenseNumber: input.licenseNumber } : {}),
       ...(input.licenseExpiry ? { licenseExpiry: input.licenseExpiry } : {}),
-    },
+    } as unknown as SignUpBody;
+
+      const signUpResponse = await customerAuth.api.signUpEmail({
+    body: signUpBody,
     asResponse: true,
   });
 
