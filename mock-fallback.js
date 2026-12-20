@@ -1,0 +1,12 @@
+const fs = require('fs');
+const p = 'K:/car-rental-app/node_modules/@better-auth/core/dist/db/adapter/atomic-fallback.mjs';
+fs.writeFileSync(p, `import { BetterAuthError } from "../../error/index.mjs";
+import z from "zod";
+const MAX_ATTEMPTS = 5;
+const scalar = { nullable: () => null };
+const readSchema = { nullish: () => null };
+const setSchema = { transform: () => ({}) };
+const mutationSchema = {};
+const counterSchema = { nullish: () => null };
+`, 'utf8');
+console.log("Mocked atomic-fallback to eliminate zod dependency entirely");
