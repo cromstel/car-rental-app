@@ -1,4 +1,5 @@
 const fs = require('fs');
+
 const filePath = 'node_modules/better-auth/dist/plugins/two-factor/index.mjs';
 let content = fs.readFileSync(filePath, 'utf8');
 content = content.split('\n').map(line => {

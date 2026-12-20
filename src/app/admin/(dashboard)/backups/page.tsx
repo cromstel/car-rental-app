@@ -22,7 +22,8 @@ const BackupPage = async () => {
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Database Backup & Restore</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Enterprise disaster recovery management: automated scheduling, point-in-time database snapshots, and secure encryption.
+          Enterprise disaster recovery management: automated scheduling, point-in-time database
+          snapshots, and secure encryption.
         </p>
       </div>
 

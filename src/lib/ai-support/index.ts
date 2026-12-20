@@ -31,9 +31,9 @@ import { searchPolicyKnowledgeBase } from '@/lib/ai-support/policy-knowledge-bas
  * arbitrary request input.
  */
 
-let anthropicClient: Anthropic | null = null;
+const anthropicClient: Anthropic | null = null;
 const getClient = (providerParam?: string): Anthropic => {
-  let provider = providerParam || 'openrouter';
+  const provider = providerParam || 'openrouter';
   try {
     // If not passed explicitly, we can attempt to read from DB settings or process.env
   } catch {}
@@ -52,10 +52,14 @@ const getClient = (providerParam?: string): Anthropic => {
     apiKey = process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY;
     baseURL = 'https://api.groq.com/openai/v1';
   } else if (providerLower === 'google' || providerLower === 'google-ai-studio') {
-    apiKey = process.env.GOOGLE_AI_STUDIO_API_KEY || process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY;
+    apiKey =
+      process.env.GOOGLE_AI_STUDIO_API_KEY ||
+      process.env.GEMINI_API_KEY ||
+      process.env.OPENAI_API_KEY;
     baseURL = 'https://generativelanguage.googleapis.com/v1beta/openai/';
   } else if (providerLower === 'huggingface' || providerLower === 'hf') {
-    apiKey = process.env.HUGGINGFACE_API_KEY || process.env.HF_API_KEY || process.env.OPENAI_API_KEY;
+    apiKey =
+      process.env.HUGGINGFACE_API_KEY || process.env.HF_API_KEY || process.env.OPENAI_API_KEY;
     baseURL = 'https://api-inference.huggingface.co/v1';
   } else {
     // Default or openrouter
@@ -65,7 +69,9 @@ const getClient = (providerParam?: string): Anthropic => {
   }
 
   if (!apiKey) {
-    throw new Error('NVIDIA_API_KEY, GROQ_API_KEY, GOOGLE_AI_STUDIO_API_KEY, GEMINI_API_KEY, HUGGINGFACE_API_KEY, OPENROUTER_API_KEY, or OPENAI_API_KEY is not set (.env.example)');
+    throw new Error(
+      'NVIDIA_API_KEY, GROQ_API_KEY, GOOGLE_AI_STUDIO_API_KEY, GEMINI_API_KEY, HUGGINGFACE_API_KEY, OPENROUTER_API_KEY, or OPENAI_API_KEY is not set (.env.example)',
+    );
   }
 
   return new Anthropic({

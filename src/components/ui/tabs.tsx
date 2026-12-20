@@ -16,10 +16,7 @@ export const Tabs = ({ className, ...props }: ComponentProps<typeof TabsPrimitiv
 export const TabsList = ({ className, ...props }: ComponentProps<typeof TabsPrimitive.List>) => (
   <TabsPrimitive.List
     data-slot="tabs-list"
-    className={cn(
-      'inline-flex h-9 w-fit items-center justify-center bg-muted p-1',
-      className,
-    )}
+    className={cn('inline-flex h-9 w-fit items-center justify-center bg-muted p-1', className)}
     data-slot-rounded="none"
     {...props}
   />

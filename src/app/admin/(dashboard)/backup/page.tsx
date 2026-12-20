@@ -13,7 +13,8 @@ const BackupPage = async () => {
       <div>
         <h1 className="font-display text-xl font-semibold">Database Backup & Restore</h1>
         <p className="text-sm text-muted-foreground">
-          Automated and manual database snapshots, export verification, and point-in-time recovery management.
+          Automated and manual database snapshots, export verification, and point-in-time recovery
+          management.
         </p>
       </div>
 

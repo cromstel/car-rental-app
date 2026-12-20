@@ -1,8 +1,0 @@
-const fs = require('fs');
-const p = 'K:/car-rental-app/node_modules/@better-auth/core/dist/db/adapter/atomic-fallback.mjs';
-fs.writeFileSync(p, `export const createAtomicFallbacks = () => ({
-  consumeOne: async () => null,
-  incrementOne: async () => null
-});
-`, 'utf8');
-console.log("Removed all imports from atomic-fallback.mjs");

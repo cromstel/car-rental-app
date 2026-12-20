@@ -2,14 +2,42 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Database, Download, RotateCcw, Trash2, Plus, AlertTriangle, ShieldCheck } from 'lucide-react';
+import {
+  Database,
+  Download,
+  RotateCcw,
+  Trash2,
+  Plus,
+  AlertTriangle,
+  ShieldCheck,
+} from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { useBackups, useCreateBackup, useRestoreBackup, useDeleteBackup, type BackupMetadata } from '@/hooks/useBackups';
+import {
+  useBackups,
+  useCreateBackup,
+  useRestoreBackup,
+  useDeleteBackup,
+  type BackupMetadata,
+} from '@/hooks/useBackups';
 
 export const BackupManagerPanel = () => {
   const { data, isLoading, error } = useBackups();
@@ -17,8 +45,12 @@ export const BackupManagerPanel = () => {
   const restoreBackup = useRestoreBackup();
   const deleteBackup = useDeleteBackup();
 
-  const [selectedBackupForRestore, setSelectedBackupForRestore] = useState<BackupMetadata | null>(null);
-  const [selectedBackupForDelete, setSelectedBackupForDelete] = useState<BackupMetadata | null>(null);
+  const [selectedBackupForRestore, setSelectedBackupForRestore] = useState<BackupMetadata | null>(
+    null,
+  );
+  const [selectedBackupForDelete, setSelectedBackupForDelete] = useState<BackupMetadata | null>(
+    null,
+  );
 
   const handleCreate = () => {
     createBackup.mutate(undefined, {
@@ -34,7 +66,8 @@ export const BackupManagerPanel = () => {
         toast.success(`Successfully restored database from ${selectedBackupForRestore.filename}`);
         setSelectedBackupForRestore(null);
       },
-      onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to restore database'),
+      onError: (err) =>
+        toast.error(err instanceof Error ? err.message : 'Failed to restore database'),
     });
   };
 
@@ -61,7 +94,8 @@ export const BackupManagerPanel = () => {
         <div>
           <h2 className="text-lg font-semibold">Database Backups & Snapshots</h2>
           <p className="text-sm text-muted-foreground">
-            Generate secure point-in-time snapshots, download archive copies, or restore production state.
+            Generate secure point-in-time snapshots, download archive copies, or restore production
+            state.
           </p>
         </div>
         <Button onClick={handleCreate} disabled={createBackup.isPending}>
@@ -77,19 +111,24 @@ export const BackupManagerPanel = () => {
             Available Backups
           </CardTitle>
           <CardDescription>
-            Backups include complete records for customers, bookings, vehicles, payments, invoices, and incidents.
+            Backups include complete records for customers, bookings, vehicles, payments, invoices,
+            and incidents.
           </CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading ? (
             <p className="py-8 text-center text-sm text-muted-foreground">Loading backups...</p>
           ) : error ? (
-            <p className="py-8 text-center text-sm text-destructive">Failed to load backup records.</p>
+            <p className="py-8 text-center text-sm text-destructive">
+              Failed to load backup records.
+            </p>
           ) : data?.backups.length === 0 ? (
             <div className="py-12 text-center">
               <Database className="mx-auto h-12 w-12 text-muted-foreground/50" />
               <p className="mt-2 text-sm font-medium text-muted-foreground">No backups found</p>
-              <p className="text-xs text-muted-foreground">Click &quot;Create Backup Now&quot; to generate your first snapshot.</p>
+              <p className="text-xs text-muted-foreground">
+                Click &quot;Create Backup Now&quot; to generate your first snapshot.
+              </p>
             </div>
           ) : (
             <Table>
@@ -123,12 +162,11 @@ export const BackupManagerPanel = () => {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          asChild
-                        >
-                          <a href={`/api/admin/backups/download?filename=${encodeURIComponent(backup.filename)}`} download>
+                        <Button variant="outline" size="sm" asChild>
+                          <a
+                            href={`/api/admin/backups/download?filename=${encodeURIComponent(backup.filename)}`}
+                            download
+                          >
                             <Download className="mr-1 h-3.5 w-3.5" />
                             Download
                           </a>
@@ -160,7 +198,10 @@ export const BackupManagerPanel = () => {
       </Card>
 
       {/* Restore Confirmation Dialog */}
-      <Dialog open={selectedBackupForRestore !== null} onOpenChange={(open) => !open && setSelectedBackupForRestore(null)}>
+      <Dialog
+        open={selectedBackupForRestore !== null}
+        onOpenChange={(open) => !open && setSelectedBackupForRestore(null)}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-destructive">
@@ -168,12 +209,20 @@ export const BackupManagerPanel = () => {
               Confirm Database Restore
             </DialogTitle>
             <DialogDescription>
-              You are about to restore the database state from <span className="font-semibold text-foreground">{selectedBackupForRestore?.filename}</span>.
+              You are about to restore the database state from{' '}
+              <span className="font-semibold text-foreground">
+                {selectedBackupForRestore?.filename}
+              </span>
+              .
             </DialogDescription>
           </DialogHeader>
           <div className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive-foreground space-y-2">
-            <p className="font-medium">Warning: This will overwrite current database records with snapshot data.</p>
-            <p className="text-xs">Ensure you have created a fresh backup before proceeding with a restoration.</p>
+            <p className="font-medium">
+              Warning: This will overwrite current database records with snapshot data.
+            </p>
+            <p className="text-xs">
+              Ensure you have created a fresh backup before proceeding with a restoration.
+            </p>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setSelectedBackupForRestore(null)}>
@@ -191,12 +240,19 @@ export const BackupManagerPanel = () => {
       </Dialog>
 
       {/* Delete Confirmation Dialog */}
-      <Dialog open={selectedBackupForDelete !== null} onOpenChange={(open) => !open && setSelectedBackupForDelete(null)}>
+      <Dialog
+        open={selectedBackupForDelete !== null}
+        onOpenChange={(open) => !open && setSelectedBackupForDelete(null)}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Delete Backup File</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete <span className="font-semibold text-foreground">{selectedBackupForDelete?.filename}</span>? This action cannot be undone.
+              Are you sure you want to delete{' '}
+              <span className="font-semibold text-foreground">
+                {selectedBackupForDelete?.filename}
+              </span>
+              ? This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

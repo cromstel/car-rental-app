@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 import { requireRole } from '@/lib/auth/require-staff-session';
-import { getAvailableBackups, createBackup, deleteBackup, restoreBackup } from '@/lib/backup/manager';
+import {
+  getAvailableBackups,
+  createBackup,
+  deleteBackup,
+  restoreBackup,
+} from '@/lib/backup/manager';
 
 /**
  * GET /api/admin/backup — list available backups
@@ -29,14 +34,20 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'Filename is required for restore' }, { status: 400 });
       }
       await restoreBackup(filename);
-      return NextResponse.json({ success: true, message: `Successfully restored database from ${filename}` });
+      return NextResponse.json({
+        success: true,
+        message: `Successfully restored database from ${filename}`,
+      });
     }
 
     // Default action: create backup
     const backup = await createBackup();
     return NextResponse.json({ success: true, backup });
   } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Failed to process backup request' }, { status: 500 });
+    return NextResponse.json(
+      { error: error.message || 'Failed to process backup request' },
+      { status: 500 },
+    );
   }
 }
 
@@ -59,6 +70,9 @@ export async function DELETE(request: Request) {
 
     return NextResponse.json({ success: true });
   } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Failed to delete backup' }, { status: 500 });
+    return NextResponse.json(
+      { error: error.message || 'Failed to delete backup' },
+      { status: 500 },
+    );
   }
 }

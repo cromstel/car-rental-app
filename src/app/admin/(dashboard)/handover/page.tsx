@@ -62,9 +62,9 @@ const FuelMeasurementHint = ({
   if (!capacity) {
     return (
       <p className="text-xs text-muted-foreground">
-        This vehicle has no tank capacity on file, so fuel can only be recorded as a level —
-        litres consumed and shortfall cannot be measured. Add the tank capacity in Fleet to
-        enable measurement.
+        This vehicle has no tank capacity on file, so fuel can only be recorded as a level — litres
+        consumed and shortfall cannot be measured. Add the tank capacity in Fleet to enable
+        measurement.
       </p>
     );
   }
@@ -149,7 +149,10 @@ const PickupDialog = ({ booking }: { booking: HandoverBooking }) => {
           </div>
           <div className="space-y-2">
             <Label htmlFor="pickup-fuel">Fuel level</Label>
-            <Select value={fuelLevel} onValueChange={(value) => setFuelLevel(value as FuelLevelTier)}>
+            <Select
+              value={fuelLevel}
+              onValueChange={(value) => setFuelLevel(value as FuelLevelTier)}
+            >
               <SelectTrigger id="pickup-fuel" className="w-full">
                 <SelectValue placeholder="Select the fuel level" />
               </SelectTrigger>
@@ -255,8 +258,7 @@ const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
   const pickupReport = booking.inspectionReports?.[0];
   const capacity = tankCapacity(booking);
   const pickupTier = pickupReport?.fuelLevel ?? null;
-  const pickupBaseline =
-    pickupReport?.fuelLitres ?? litresForTier(pickupTier, capacity);
+  const pickupBaseline = pickupReport?.fuelLitres ?? litresForTier(pickupTier, capacity);
   const measurable = pickupBaseline != null && capacity != null;
 
   const handleSubmit = async () => {
@@ -320,7 +322,10 @@ const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
           </div>
           <div className="space-y-2">
             <Label htmlFor="return-fuel">Fuel level</Label>
-            <Select value={fuelLevel} onValueChange={(value) => setFuelLevel(value as FuelLevelTier)}>
+            <Select
+              value={fuelLevel}
+              onValueChange={(value) => setFuelLevel(value as FuelLevelTier)}
+            >
               <SelectTrigger id="return-fuel" className="w-full">
                 <SelectValue placeholder="Select the fuel level" />
               </SelectTrigger>

@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+
 function walk(dir) {
     fs.readdirSync(dir).forEach(file => {
         const fullPath = path.join(dir, file);

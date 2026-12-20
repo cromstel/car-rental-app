@@ -138,7 +138,11 @@ export const SearchForm = ({
               <FormLabel>Return to</FormLabel>
               <Select onValueChange={field.onChange} value={field.value || undefined}>
                 <FormControl>
-                  <SelectTrigger id="booking-dropoff-branch-id" name="dropoffBranchId" className="w-full">
+                  <SelectTrigger
+                    id="booking-dropoff-branch-id"
+                    name="dropoffBranchId"
+                    className="w-full"
+                  >
                     <SelectValue placeholder="Same branch" />
                   </SelectTrigger>
                 </FormControl>
@@ -203,7 +207,11 @@ export const SearchForm = ({
               <FormLabel>Vehicle type</FormLabel>
               <Select onValueChange={field.onChange} value={field.value}>
                 <FormControl>
-                  <SelectTrigger id="booking-vehicle-type-id" name="vehicleTypeId" className="w-full">
+                  <SelectTrigger
+                    id="booking-vehicle-type-id"
+                    name="vehicleTypeId"
+                    className="w-full"
+                  >
                     <SelectValue placeholder="Any" />
                   </SelectTrigger>
                 </FormControl>

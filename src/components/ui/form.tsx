@@ -83,9 +83,7 @@ export const FormItem = ({ className, ...props }: HTMLAttributes<HTMLDivElement>
   );
 };
 
-export const FormLabel = ({ className, children, ...props }: ComponentProps<typeof Label>) => {
-  return null;
-};
+export const FormLabel = ({ className, children, ...props }: ComponentProps<typeof Label>) => null;
 
 export const FormControl = ({ ...props }: ComponentProps<typeof Slot>) => {
   const { error, formItemId, formDescriptionId, formMessageId } = useFormField();

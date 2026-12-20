@@ -223,7 +223,7 @@ const CreateUserDialog = () => {
       </DialogContent>
     </Dialog>
   );
-}
+};
 
 /**
  * Staff user management — PRD §5, §6.14. Administrator only, enforced
@@ -237,7 +237,7 @@ const UsersPage = () => {
   const { data: branchData } = useBranches();
   const { data, isLoading, error } = useStaffUsers(
     selectedBranchId === 'all' ? undefined : selectedBranchId,
-    selectedDepartment === 'all' ? undefined : selectedDepartment
+    selectedDepartment === 'all' ? undefined : selectedDepartment,
   );
   const toggleActive = useToggleStaffActive();
 
@@ -359,6 +359,6 @@ const UsersPage = () => {
       )}
     </div>
   );
-}
+};
 
 export default UsersPage;

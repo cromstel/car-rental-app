@@ -41,7 +41,14 @@ export const getAvailableBackups = (): BackupMetadata[] => {
       const filePath = path.join(BACKUP_DIR, file);
       const stats = fs.statSync(filePath);
 
-      let recordCounts = { customers: 0, bookings: 0, vehicles: 0, payments: 0, invoices: 0, incidents: 0 };
+      let recordCounts = {
+        customers: 0,
+        bookings: 0,
+        vehicles: 0,
+        payments: 0,
+        invoices: 0,
+        incidents: 0,
+      };
       if (file.endsWith('.json')) {
         try {
           const content = fs.readFileSync(filePath, 'utf-8');
@@ -114,7 +121,7 @@ export async function createBackup(): Promise<BackupMetadata> {
   const dbUrl = process.env.DATABASE_URL || '';
   if (dbUrl.startsWith('file:')) {
     const dbFilePath = dbUrl.replace('file:', '').trim();
-    const resolvedDbPath = path.resolve(/*turbopackIgnore: true*/ process.cwd(), dbFilePath);
+    const resolvedDbPath = path.resolve(/* turbopackIgnore: true */ process.cwd(), dbFilePath);
     if (fs.existsSync(resolvedDbPath)) {
       const sqliteFilename = `backup-${timestamp}.db`;
       const sqlitePath = path.join(BACKUP_DIR, sqliteFilename);
@@ -150,7 +157,14 @@ export async function restoreBackup(filename: string): Promise<boolean> {
       throw new Error('Invalid JSON backup format');
     }
 
-    const { customers = [], vehicles = [], bookings = [], payments = [], invoices = [], incidents = [] } = snapshot.data;
+    const {
+      customers = [],
+      vehicles = [],
+      bookings = [],
+      payments = [],
+      invoices = [],
+      incidents = [],
+    } = snapshot.data;
 
     // Perform restoration inside a Prisma transaction or ordered upserts/creations
     await prisma.$transaction(async (tx) => {
@@ -211,14 +225,15 @@ export async function restoreBackup(filename: string): Promise<boolean> {
     });
 
     return true;
-  } else if (filename.endsWith('.db')) {
+  }
+  if (filename.endsWith('.db')) {
     // SQLite file restore: replace dev.db if DATABASE_URL points to it
     const dbUrl = process.env.DATABASE_URL || '';
     if (!dbUrl.startsWith('file:')) {
       throw new Error('SQLite file restore is only supported for SQLite databases');
     }
     const dbFilePath = dbUrl.replace('file:', '').trim();
-    const resolvedDbPath = path.resolve(/*turbopackIgnore: true*/ process.cwd(), dbFilePath);
+    const resolvedDbPath = path.resolve(/* turbopackIgnore: true */ process.cwd(), dbFilePath);
 
     // Disconnect prisma connection before replacing file if needed, or copy file over
     fs.copyFileSync(resolved, resolvedDbPath);
@@ -251,13 +266,21 @@ export const deleteBackup = (filename: string): boolean => {
 export async function saveUploadedBackup(file: File): Promise<BackupMetadata> {
   ensureBackupDir();
   const safeName = file.name.replace(/[^a-zA-Z0-9_.-]/g, '_');
-  const filename = safeName.endsWith('.json') || safeName.endsWith('.db') ? safeName : `${safeName}.json`;
+  const filename =
+    safeName.endsWith('.json') || safeName.endsWith('.db') ? safeName : `${safeName}.json`;
   const filePath = path.join(BACKUP_DIR, filename);
   const buffer = Buffer.from(await file.arrayBuffer());
   fs.writeFileSync(filePath, buffer);
 
   const stats = fs.statSync(filePath);
-  let recordCounts = { customers: 0, bookings: 0, vehicles: 0, payments: 0, invoices: 0, incidents: 0 };
+  let recordCounts = {
+    customers: 0,
+    bookings: 0,
+    vehicles: 0,
+    payments: 0,
+    invoices: 0,
+    incidents: 0,
+  };
   if (filename.endsWith('.json')) {
     try {
       const content = fs.readFileSync(filePath, 'utf-8');
