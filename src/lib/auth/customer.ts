@@ -84,9 +84,6 @@ export const customerAuth = betterAuth({
       emailVerified: 'emailVerified',
       name: 'fullName',
       image: 'image',
-      // twoFactor plugin's flag lives directly on Customer.mfaEnabled —
-      // one column, no duplicate "is MFA on" state (see schema.prisma).
-      twoFactorEnabled: 'mfaEnabled',
     },
     additionalFields: {
       accountType: { type: 'string', input: false },

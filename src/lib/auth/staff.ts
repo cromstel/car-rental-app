@@ -77,9 +77,6 @@ export const staffAuth = betterAuth({
       email: 'email',
       emailVerified: 'emailVerified',
       name: 'fullName',
-      // Kept for the core model's benefit; the remap that actually
-      // matters for this field is on the twoFactor plugin below.
-      twoFactorEnabled: 'mfaEnabled',
     },
     additionalFields: {
       role: { type: 'string', input: false },
