@@ -1,5 +1,15 @@
 import { z } from 'zod';
 
+declare module 'zod' {
+  interface ZodType {
+    '~standard': {
+      version: 1;
+      vendor: 'zod';
+      validate(value: unknown): { value: unknown } | { issues: readonly { message: string; path?: readonly (string | number)[]; }[] };
+    };
+  }
+}
+
 const standardProp = {
   version: 1,
   vendor: 'zod',
