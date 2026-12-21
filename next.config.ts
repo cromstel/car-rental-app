@@ -33,6 +33,10 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
 
+  experimental: {
+    agentUpgrade: false,
+  },
+
   // sharp is a native Node module used by the server-side image pipeline
   // (src/lib/image) — keep it out of the Server Components bundle and let
   // Next `require` it natively.
