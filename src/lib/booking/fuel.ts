@@ -191,5 +191,3 @@ export const litresPer100Km = (
   if (consumedLitres <= 0 || kmDriven <= 0) return null;
   return round2((consumedLitres / kmDriven) * 100);
 };
-
-const round2 = (value: number): number => Math.round(value * 100) / 100;
