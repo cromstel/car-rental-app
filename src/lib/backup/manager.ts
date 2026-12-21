@@ -53,8 +53,8 @@ export const getAvailableBackups = (): BackupMetadata[] => {
         try {
           const content = fs.readFileSync(filePath, 'utf-8');
           const data = JSON.parse(content);
-          if (data && data.recordCounts) {
-            recordCounts = data.recordCounts;
+          if (data && data.recordCounts && typeof data.recordCounts === 'object') {
+            recordCounts = { ...recordCounts, ...data.recordCounts };
           }
         } catch {
           // ignore parse errors
@@ -285,8 +285,8 @@ export async function saveUploadedBackup(file: File): Promise<BackupMetadata> {
     try {
       const content = fs.readFileSync(filePath, 'utf-8');
       const data = JSON.parse(content);
-      if (data && data.recordCounts) {
-        recordCounts = data.recordCounts;
+      if (data && data.recordCounts && typeof data.recordCounts === 'object') {
+        recordCounts = { ...recordCounts, ...data.recordCounts };
       }
     } catch {
       // ignore parse errors

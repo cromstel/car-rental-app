@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { requireRole } from '@/lib/auth/require-staff-session';
 import {
   getAvailableBackups,
@@ -23,7 +23,7 @@ export async function GET() {
 /**
  * POST /api/admin/backup — trigger a new backup or restore from snapshot
  */
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
     await requireRole('ADMIN', 'FINANCE_ADMIN');
     const body = await request.json().catch(() => ({}));
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
 /**
  * DELETE /api/admin/backup — delete a backup
  */
-export async function DELETE(request: Request) {
+export async function DELETE(request: NextRequest) {
   try {
     await requireRole('ADMIN', 'FINANCE_ADMIN');
     const { searchParams } = new URL(request.url);
