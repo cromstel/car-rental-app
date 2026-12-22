@@ -3,6 +3,8 @@ import { prisma } from '@/lib/db/prisma';
 import { requireApiRole } from '@/lib/auth/api-staff-session';
 import { handleApiError } from '@/lib/api-error';
 
+/* eslint-disable no-underscore-dangle */
+
 /**
  * RBAC Analytics API — provides role-based analytics metrics across staff members,
  * role distribution, department workloads, branch performance, and authentication stats.

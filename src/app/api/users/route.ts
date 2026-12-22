@@ -5,7 +5,6 @@ import { prisma } from '@/lib/db/prisma';
 import { staffAuth } from '@/lib/auth/staff';
 import { getStaffSession } from '@/lib/auth/require-staff-session';
 import { createStaffUserSchema } from '@/types/user';
-import { updateStaffUserSchema } from '@/types/user-update';
 
 const generateTemporaryPassword = (): string => randomBytes(12).toString('base64url');
 
