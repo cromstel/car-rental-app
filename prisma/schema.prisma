@@ -250,6 +250,7 @@ model Customer {
   licenseExpiry       DateTime?
   licenseDocumentUrl  String?
   verificationStatus  VerificationStatus @default(PENDING)
+  resubmitCount       Int @default(0) // Number of times verification was resubmitted
   blacklisted         Boolean  @default(false)
   blacklistReason     String?
 
