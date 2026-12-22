@@ -172,6 +172,9 @@ export const sendViaSmtp = async (
           socket.destroy();
           resolve({ id: null });
           break;
+        default:
+          // eslint-disable-next-line no-console
+          console.warn(`Unhandled SMTP step: ${step}`);
       }
     };
 

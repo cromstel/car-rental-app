@@ -69,13 +69,14 @@ export default function StaffChatPage() {
       .then((data) => {
         if (data.staffMembers) {
           setStaffList(data.staffMembers);
+
           if (data.staffMembers.length > 0 && !selectedRecipient) {
             setSelectedRecipient(data.staffMembers[0]);
           }
         }
       })
       .catch(() => toast.error('Failed to fetch staff members'));
-  }, []);
+  }, [selectedRecipient]);
 
   const loadMessages = useCallback(async () => {
     setLoading(true);
@@ -129,8 +130,8 @@ export default function StaffChatPage() {
       setNewMessage('');
       setSubjectInput('');
       loadMessages();
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to send message');
+    } catch (err) {
+      toast.error((err as Error).message || 'Failed to send message');
     }
   };
 
@@ -174,6 +175,7 @@ export default function StaffChatPage() {
       {/* Tabs */}
       <div className="flex border-b border-border gap-2">
         <button
+          type="button"
           onClick={() => setActiveTab('DIRECT')}
           className={`flex items-center gap-2 px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
             activeTab === 'DIRECT'
@@ -184,6 +186,7 @@ export default function StaffChatPage() {
           <Users className="w-4 h-4" /> Direct Messaging
         </button>
         <button
+          type="button"
           onClick={() => setActiveTab('DEPARTMENT')}
           className={`flex items-center gap-2 px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
             activeTab === 'DEPARTMENT'
@@ -194,6 +197,7 @@ export default function StaffChatPage() {
           <Building className="w-4 h-4" /> Department Broadcasts
         </button>
         <button
+          type="button"
           onClick={() => setActiveTab('INTERNAL_SUPPORT')}
           className={`flex items-center gap-2 px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
             activeTab === 'INTERNAL_SUPPORT'
@@ -221,6 +225,7 @@ export default function StaffChatPage() {
             <div className="space-y-1 overflow-y-auto flex-1">
               {filteredStaff.map((staff) => (
                 <button
+                  type="button"
                   key={staff.id}
                   onClick={() => setSelectedRecipient(staff)}
                   className={`w-full text-left p-3 rounded-none transition-colors border flex items-center gap-3 ${
@@ -265,6 +270,7 @@ export default function StaffChatPage() {
             <div className="space-y-1 overflow-y-auto flex-1">
               {departments.map((dept) => (
                 <button
+                  type="button"
                   key={dept}
                   onClick={() => setSelectedDept(dept)}
                   className={`w-full text-left p-3 rounded-none transition-colors border text-sm font-medium ${
@@ -302,11 +308,11 @@ export default function StaffChatPage() {
               <h2 className="text-sm font-bold font-display">
                 {activeTab === 'DIRECT' && selectedRecipient
                   ? `Chat with ${selectedRecipient.fullName} (${selectedRecipient.role})`
-                  : ''}
-                {activeTab === 'DEPARTMENT'
-                  ? `${selectedDept.replace('_', ' ')} Department Channel`
-                  : ''}
-                {activeTab === 'INTERNAL_SUPPORT' ? 'Internal IT & Support Ticketing' : ''}
+                  : activeTab === 'DEPARTMENT'
+                    ? `${selectedDept.replace('_', ' ')} Department Channel`
+                    : activeTab === 'INTERNAL_SUPPORT'
+                      ? 'Internal IT & Support Ticketing'
+                      : ''}
               </h2>
               <p className="text-xs text-muted-foreground">
                 {activeTab === 'DIRECT' && selectedRecipient ? selectedRecipient.email : ''}
@@ -379,6 +385,7 @@ export default function StaffChatPage() {
                         {msg.isResolved ? 'Resolved' : 'Open Ticket'}
                       </span>
                       <button
+                        type="button"
                         onClick={() => handleToggleResolve(msg.id, msg.isResolved)}
                         className="text-primary hover:underline font-medium flex items-center gap-1"
                       >

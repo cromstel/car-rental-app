@@ -261,6 +261,7 @@ export const reconcilePayments = async (
       perPage: 100,
     });
 
+    // eslint-disable-next-line no-restricted-syntax
     for (const tx of transactions.data) {
       if (tx.status !== 'success') continue;
 
@@ -270,6 +271,7 @@ export const reconcilePayments = async (
 
       if (!payment) {
         errors.push(`No payment record for Paystack transaction: ${tx.reference}`);
+        // eslint-disable-next-line no-continue
         continue;
       }
 
@@ -298,6 +300,7 @@ export const reconcilePayments = async (
           });
 
           await notifyBookingConfirmed(payment.bookingId);
+          // eslint-disable-next-line no-plusplus
           updated++;
         } else {
           errors.push(
