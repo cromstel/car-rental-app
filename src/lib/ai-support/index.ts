@@ -31,12 +31,8 @@ import { searchPolicyKnowledgeBase } from '@/lib/ai-support/policy-knowledge-bas
  * arbitrary request input.
  */
 
-const anthropicClient: Anthropic | null = null;
 const getClient = (providerParam?: string): Anthropic => {
   const provider = providerParam || 'openrouter';
-  try {
-    // If not passed explicitly, we can attempt to read from DB settings or process.env
-  } catch {}
 
   const providerLower = (provider || 'openrouter').toLowerCase();
 
@@ -143,6 +139,11 @@ const getCustomerOwnContext = async (customerId: string) => {
   return { customer, latestBooking };
 };
 
+type SiteSettingsWithAiFields = {
+  aiModel?: string;
+  aiProvider?: string;
+};
+
 export const handleSupportChatMessage = async (
   customerId: string,
   content: string,
@@ -226,14 +227,17 @@ export const handleSupportChatMessage = async (
   try {
     const dbSettings = await prisma.siteSettings.findUnique({ where: { id: 'default' } });
     if (dbSettings) {
-      if ((dbSettings as any).aiModel) {
-        activeModel = (dbSettings as any).aiModel;
+      const typedSettings = dbSettings as SiteSettingsWithAiFields;
+      if (typedSettings.aiModel) {
+        activeModel = typedSettings.aiModel;
       }
-      if ((dbSettings as any).aiProvider) {
-        activeProvider = (dbSettings as any).aiProvider;
+      if (typedSettings.aiProvider) {
+        activeProvider = typedSettings.aiProvider;
       }
     }
-  } catch {}
+  } catch {
+    // Fall back to default values if settings cannot be read
+  }
 
   const response = await getClient(activeProvider).messages.create({
     model: activeModel,
