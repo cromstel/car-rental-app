@@ -51,18 +51,19 @@ export const STAFF_KNOWLEDGE_BASE: StaffKnowledgeEntry[] = [
 
 export const searchStaffKnowledgeBase = (query: string): StaffKnowledgeEntry[] => {
   const q = query.toLowerCase();
+  const words = q.split(/\s+/).filter((word) => word.length > 2);
+
   const scored = STAFF_KNOWLEDGE_BASE.map((entry) => {
-    let score = 0;
-    for (const word of q.split(/\s+/)) {
+    const score = words.reduce((acc, word) => {
       if (
-        word.length > 2 &&
-        (entry.topic.includes(word) ||
-          entry.title.toLowerCase().includes(word) ||
-          entry.content.toLowerCase().includes(word))
+        entry.topic.includes(word) ||
+        entry.title.toLowerCase().includes(word) ||
+        entry.content.toLowerCase().includes(word)
       ) {
-        score += 1;
+        return acc + 1;
       }
-    }
+      return acc;
+    }, 0);
     return { entry, score };
   }).filter((s) => s.score > 0);
 

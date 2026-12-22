@@ -36,7 +36,7 @@ export const getAvailableBackups = (): BackupMetadata[] => {
   const files = fs.readdirSync(BACKUP_DIR);
   const backups: BackupMetadata[] = [];
 
-  for (const file of files) {
+  files.forEach((file) => {
     if (file.endsWith('.db') || file.endsWith('.json')) {
       const filePath = path.join(BACKUP_DIR, file);
       const stats = fs.statSync(filePath);
@@ -69,7 +69,7 @@ export const getAvailableBackups = (): BackupMetadata[] => {
         recordCounts,
       });
     }
-  }
+  });
 
   // Sort by newest first
   return backups.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
@@ -121,7 +121,7 @@ export async function createBackup(): Promise<BackupMetadata> {
   const dbUrl = process.env.DATABASE_URL || '';
   if (dbUrl.startsWith('file:')) {
     const dbFilePath = dbUrl.replace('file:', '').trim();
-    const resolvedDbPath = path.resolve(/* turbopackIgnore: true */ process.cwd(), dbFilePath);
+    const resolvedDbPath = path.resolve(process.cwd(), dbFilePath);
     if (fs.existsSync(resolvedDbPath)) {
       const sqliteFilename = `backup-${timestamp}.db`;
       const sqlitePath = path.join(BACKUP_DIR, sqliteFilename);
@@ -166,66 +166,59 @@ export async function restoreBackup(filename: string): Promise<boolean> {
       incidents = [],
     } = snapshot.data;
 
-    // Perform restoration inside a Prisma transaction or ordered upserts/creations
+    // Perform restoration inside a Prisma transaction with parallel upserts
     await prisma.$transaction(async (tx) => {
-      // Clear dependent tables first or upsert records
-      // To ensure a clean restore matching snapshot, we can upsert or create records safely.
-      // Since foreign keys exist, let's upsert records in dependency order:
-      // 1. Customers, Vehicles
-      // 2. Bookings, Invoices, Incidents
-      // 3. Payments
+      // Transform customers with fixed accountType
+      const transformedCustomers = customers.map((c) => ({
+        ...c,
+        accountType: c.accountType === 'INDIVIDUAL' ? 'PRIVATE' : c.accountType,
+      }));
 
-      for (const c of customers) {
-        const fixedC = {
-          ...c,
-          accountType: c.accountType === 'INDIVIDUAL' ? 'PRIVATE' : c.accountType,
-        };
-        await tx.customer.upsert({
-          where: { id: fixedC.id },
-          create: fixedC,
-          update: fixedC,
-        });
-      }
-
-      for (const v of vehicles) {
-        await tx.vehicle.upsert({
-          where: { id: v.id },
-          create: v,
-          update: v,
-        });
-      }
-
-      for (const b of bookings) {
-        await tx.booking.upsert({
-          where: { id: b.id },
-          create: b,
-          update: b,
-        });
-      }
-
-      for (const inv of invoices) {
-        await tx.invoice.upsert({
-          where: { id: inv.id },
-          create: inv,
-          update: inv,
-        });
-      }
-
-      for (const inc of incidents) {
-        await tx.incident.upsert({
-          where: { id: inc.id },
-          create: inc,
-          update: inc,
-        });
-      }
-
-      for (const p of payments) {
-        await tx.payment.upsert({
-          where: { id: p.id },
-          create: p,
-          update: p,
-        });
-      }
+      // Use Promise.all for parallel upserts within transaction
+      await Promise.all([
+        ...transformedCustomers.map((c) =>
+          tx.customer.upsert({
+            where: { id: c.id },
+            create: c,
+            update: c,
+          }),
+        ),
+        ...vehicles.map((v) =>
+          tx.vehicle.upsert({
+            where: { id: v.id },
+            create: v,
+            update: v,
+          }),
+        ),
+        ...bookings.map((b) =>
+          tx.booking.upsert({
+            where: { id: b.id },
+            create: b,
+            update: b,
+          }),
+        ),
+        ...invoices.map((inv) =>
+          tx.invoice.upsert({
+            where: { id: inv.id },
+            create: inv,
+            update: inv,
+          }),
+        ),
+        ...incidents.map((inc) =>
+          tx.incident.upsert({
+            where: { id: inc.id },
+            create: inc,
+            update: inc,
+          }),
+        ),
+        ...payments.map((p) =>
+          tx.payment.upsert({
+            where: { id: p.id },
+            create: p,
+            update: p,
+          }),
+        ),
+      ]);
     });
 
     return true;
@@ -237,7 +230,7 @@ export async function restoreBackup(filename: string): Promise<boolean> {
       throw new Error('SQLite file restore is only supported for SQLite databases');
     }
     const dbFilePath = dbUrl.replace('file:', '').trim();
-    const resolvedDbPath = path.resolve(/* turbopackIgnore: true */ process.cwd(), dbFilePath);
+    const resolvedDbPath = path.resolve(process.cwd(), dbFilePath);
 
     // Disconnect prisma connection before replacing file if needed, or copy file over
     fs.copyFileSync(resolved, resolvedDbPath);
