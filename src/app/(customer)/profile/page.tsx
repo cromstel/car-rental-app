@@ -233,6 +233,7 @@ const ProfilePage = () => {
       {/* Recommended Tab Navigation */}
       <div className="flex items-center justify-center border-b border-border gap-2 overflow-x-auto pb-px">
         <button
+          type="button"
           onClick={() => setActiveTab('info')}
           className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
             activeTab === 'info'
@@ -243,6 +244,7 @@ const ProfilePage = () => {
           <User className="h-4 w-4" /> Account Info
         </button>
         <button
+          type="button"
           onClick={() => setActiveTab('address')}
           className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
             activeTab === 'address'
@@ -253,6 +255,7 @@ const ProfilePage = () => {
           <MapPin className="h-4 w-4" /> Address & Details
         </button>
         <button
+          type="button"
           onClick={() => setActiveTab('verification')}
           className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
             activeTab === 'verification'
@@ -263,6 +266,7 @@ const ProfilePage = () => {
           <FileCheck className="h-4 w-4" /> Verification & KYC
         </button>
         <button
+          type="button"
           onClick={() => setActiveTab('security')}
           className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
             activeTab === 'security'
@@ -660,6 +664,7 @@ const ProfilePage = () => {
                 />
               </div>
               <Button
+                type="submit"
                 onClick={handleChangePassword}
                 disabled={
                   isChangingPassword || newPassword.length < 12 || newPassword !== confirmPassword
