@@ -5,6 +5,7 @@ import { RegistrationForm } from '@/components/forms/RegistrationForm';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 
 export const metadata: Metadata = { title: 'Create your account' };
+export const dynamic = 'force-dynamic';
 
 const AgeRequirementBanner = () => (
   <div className="flex items-start gap-3 rounded-xl border border-border bg-secondary/80 p-4 text-xs text-foreground shadow-sm mb-4">

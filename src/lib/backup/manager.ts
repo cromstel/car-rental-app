@@ -36,7 +36,7 @@ export const getAvailableBackups = (): BackupMetadata[] => {
   const files = fs.readdirSync(BACKUP_DIR);
   const backups: BackupMetadata[] = [];
 
-  for (const file of files) {
+  files.forEach((file) => {
     if (file.endsWith('.db') || file.endsWith('.json')) {
       const filePath = path.join(BACKUP_DIR, file);
       const stats = fs.statSync(filePath);
@@ -69,7 +69,7 @@ export const getAvailableBackups = (): BackupMetadata[] => {
         recordCounts,
       });
     }
-  }
+  });
 
   // Sort by newest first
   return backups.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
@@ -168,60 +168,65 @@ export async function restoreBackup(filename: string): Promise<boolean> {
 
     // Perform restoration inside a Prisma transaction or ordered upserts/creations
     await prisma.$transaction(async (tx) => {
-      // Clear dependent tables first or upsert records
-      // To ensure a clean restore matching snapshot, we can upsert or create records safely.
-      // Since foreign keys exist, let's upsert records in dependency order:
-      // 1. Customers, Vehicles
-      // 2. Bookings, Invoices, Incidents
-      // 3. Payments
+      await Promise.all(
+        customers.map((c: any) =>
+          tx.customer.upsert({
+            where: { id: c.id },
+            create: c,
+            update: c,
+          }),
+        ),
+      );
 
-      for (const c of customers) {
-        await tx.customer.upsert({
-          where: { id: c.id },
-          create: c,
-          update: c,
-        });
-      }
+      await Promise.all(
+        vehicles.map((v: any) =>
+          tx.vehicle.upsert({
+            where: { id: v.id },
+            create: v,
+            update: v,
+          }),
+        ),
+      );
 
-      for (const v of vehicles) {
-        await tx.vehicle.upsert({
-          where: { id: v.id },
-          create: v,
-          update: v,
-        });
-      }
+      await Promise.all(
+        bookings.map((b: any) =>
+          tx.booking.upsert({
+            where: { id: b.id },
+            create: b,
+            update: b,
+          }),
+        ),
+      );
 
-      for (const b of bookings) {
-        await tx.booking.upsert({
-          where: { id: b.id },
-          create: b,
-          update: b,
-        });
-      }
+      await Promise.all(
+        invoices.map((inv: any) =>
+          tx.invoice.upsert({
+            where: { id: inv.id },
+            create: inv,
+            update: inv,
+          }),
+        ),
+      );
 
-      for (const inv of invoices) {
-        await tx.invoice.upsert({
-          where: { id: inv.id },
-          create: inv,
-          update: inv,
-        });
-      }
+      await Promise.all(
+        incidents.map((inc: any) =>
+          tx.incident.upsert({
+            where: { id: inc.id },
+            create: inc,
+            update: inc,
+          }),
+        ),
+      );
 
-      for (const inc of incidents) {
-        await tx.incident.upsert({
-          where: { id: inc.id },
-          create: inc,
-          update: inc,
-        });
-      }
-
-      for (const p of payments) {
-        await tx.payment.upsert({
-          where: { id: p.id },
-          create: p,
-          update: p,
-        });
-      }
+      await Promise.all(
+        payments.map((p: any) =>
+          tx.payment.upsert({
+            where: { id: p.id },
+            create: p,
+            update: p,
+          }),
+        ),
+      );
     });
 
     return true;

@@ -31,12 +31,15 @@ import { searchPolicyKnowledgeBase } from '@/lib/ai-support/policy-knowledge-bas
  * arbitrary request input.
  */
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const anthropicClient: Anthropic | null = null;
 const getClient = (providerParam?: string): Anthropic => {
   const provider = providerParam || 'openrouter';
   try {
     // If not passed explicitly, we can attempt to read from DB settings or process.env
-  } catch {}
+  } catch {
+    // Ignored
+  }
 
   const providerLower = (provider || 'openrouter').toLowerCase();
 
@@ -226,14 +229,16 @@ export const handleSupportChatMessage = async (
   try {
     const dbSettings = await prisma.siteSettings.findUnique({ where: { id: 'default' } });
     if (dbSettings) {
-      if ((dbSettings as any).aiModel) {
-        activeModel = (dbSettings as any).aiModel;
+      if (dbSettings.aiModel) {
+        activeModel = dbSettings.aiModel;
       }
-      if ((dbSettings as any).aiProvider) {
-        activeProvider = (dbSettings as any).aiProvider;
+      if (dbSettings.aiProvider) {
+        activeProvider = dbSettings.aiProvider;
       }
     }
-  } catch {}
+  } catch {
+    // Ignored
+  }
 
   const response = await getClient(activeProvider).messages.create({
     model: activeModel,

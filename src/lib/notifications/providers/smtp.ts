@@ -172,6 +172,8 @@ export const sendViaSmtp = async (
           socket.destroy();
           resolve({ id: null });
           break;
+        default:
+          break;
       }
     };
 

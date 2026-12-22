@@ -38,7 +38,7 @@ export const POST = async (
   try {
     const report = await executePickupInspection({
       bookingId: id,
-      ...parsed.data,
+      ...(parsed.data as any),
       inspectedById: staff.id,
     });
     return NextResponse.json({ report }, { status: 201 });

@@ -93,6 +93,6 @@ export const POST = async (request: NextRequest) => {
 
   // New vehicles always start Available (GUIDE.md §4) — status isn't a
   // field on the create form, it's a system default.
-  const vehicle = await prisma.vehicle.create({ data: { ...parsed.data, status: 'AVAILABLE' } });
+  const vehicle = await prisma.vehicle.create({ data: { ...parsed.data, status: 'AVAILABLE' } as any });
   return NextResponse.json({ vehicle }, { status: 201 });
 };

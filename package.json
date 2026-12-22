@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "postinstall": "prisma generate",
     "dev": "next dev --port 3030",
     "build": "next build --webpack",
     "start": "next start --port 3030",

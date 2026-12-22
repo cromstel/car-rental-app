@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
+import Link from 'next/link';
+import { standardSchemaResolver as zodResolver } from '@hookform/resolvers/standard-schema';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { motion, AnimatePresence } from 'motion/react';
@@ -20,6 +20,8 @@ import { Input } from '@/components/ui/input';
 import { useForgotPassword } from '@/hooks/usePasswordReset';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 
+export const dynamic = 'force-dynamic';
+
 const forgotPasswordSchema = z.object({ email: z.string().email() });
 
 /** Request a password-reset link — PRD §6.1. Always shows the same
@@ -30,7 +32,7 @@ const ForgotPasswordPage = () => {
   const [sent, setSent] = useState(false);
   const forgotPassword = useForgotPassword();
 
-  const form = useForm({
+  const form = useForm<z.infer<typeof forgotPasswordSchema>>({
     resolver: zodResolver(forgotPasswordSchema),
     defaultValues: { email: '' },
   });
@@ -87,94 +89,38 @@ const ForgotPasswordPage = () => {
                     </FormItem>
                   )}
                 />
-                <Button type="submit" size="lg" disabled={forgotPassword.isPending}>
-                  {forgotPassword.isPending ? 'Sending...' : 'Send reset link'}
+                <Button
+                  type="submit"
+                  disabled={forgotPassword.isPending}
+                  className="w-full bg-gold text-ink hover:bg-gold/90 h-12 text-base font-medium rounded-xl shadow-lg transition-all"
+                >
+                  {forgotPassword.isPending ? 'Sending link...' : 'Send reset link'}
                 </Button>
               </form>
             </Form>
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-6 text-center text-sm text-muted-foreground"
-            >
-              Remember your password?{' '}
-              <Link
-                href="/auth/login"
-                className="font-medium text-primary underline-offset-4 hover:underline"
-              >
-                Log in
+            <div className="mt-6 text-center">
+              <Link href="/login" className="text-sm font-medium text-accent hover:underline">
+                Back to sign in
               </Link>
-            </motion.p>
+            </div>
           </motion.div>
         ) : (
           <motion.div
             key="success"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="text-center"
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="rounded-2xl border border-border/60 bg-card p-6 text-center shadow-sm"
           >
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.2 }}
-              className="mx-auto mb-4 w-16 h-16 rounded-full bg-success/10 flex items-center justify-center"
-            >
-              <svg
-                width="32"
-                height="32"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="text-success"
-                aria-hidden="true"
-              >
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                <polyline points="22 4 12 14.01 9 11.01" />
-              </svg>
-            </motion.div>
-            <motion.h2
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-              className="font-display mb-2 text-xl font-semibold text-foreground"
-            >
-              Check your inbox
-            </motion.h2>
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-              className="text-sm text-muted-foreground mb-6"
-            >
-              If an account exists for that email, a reset link is on its way. It expires in 15
-              minutes.
-            </motion.p>
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <Link href="/auth/login">
-                <Button variant="outline">Back to sign in</Button>
-              </Link>
-            </motion.div>
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-4 text-center text-sm text-muted-foreground"
-            >
-              Don&apos;t have an account?{' '}
-              <Link
-                href="/auth/register"
-                className="font-medium text-primary underline-offset-4 hover:underline"
-              >
-                Create one
-              </Link>
-            </motion.p>
+            <h2 className="font-display mb-2 text-xl font-semibold text-foreground">
+              Check your email
+            </h2>
+            <p className="mb-6 text-sm text-muted-foreground">
+              If an account exists with that email, we have sent instructions to reset your password.
+            </p>
+            <Button asChild className="w-full bg-gold text-ink hover:bg-gold/90">
+              <Link href="/login">Return to sign in</Link>
+            </Button>
           </motion.div>
         )}
       </AnimatePresence>

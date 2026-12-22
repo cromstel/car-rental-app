@@ -23,8 +23,9 @@ export async function GET(request: NextRequest) {
 
     const backups = getAvailableBackups();
     return NextResponse.json({ backups });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Unauthorized' }, { status: 401 });
+  } catch (error: unknown) {
+    const err = error as Error;
+    return NextResponse.json({ error: err.message || 'Unauthorized' }, { status: 401 });
   }
 }
 
@@ -76,9 +77,10 @@ export async function POST(request: NextRequest) {
     // Default action: create backup snapshot
     const backup = await createBackup();
     return NextResponse.json({ success: true, backup });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const err = error as Error;
     return NextResponse.json(
-      { error: error.message || 'Failed to process backup request' },
+      { error: err.message || 'Failed to process backup request' },
       { status: 500 },
     );
   }
@@ -109,9 +111,10 @@ export async function DELETE(request: NextRequest) {
     }
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const err = error as Error;
     return NextResponse.json(
-      { error: error.message || 'Failed to delete backup' },
+      { error: err.message || 'Failed to delete backup' },
       { status: 500 },
     );
   }

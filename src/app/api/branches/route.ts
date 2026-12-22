@@ -51,6 +51,6 @@ export const POST = async (request: NextRequest) => {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
-  const branch = await prisma.branch.create({ data: parsed.data });
+  const branch = await prisma.branch.create({ data: parsed.data as any });
   return NextResponse.json({ branch }, { status: 201 });
 };

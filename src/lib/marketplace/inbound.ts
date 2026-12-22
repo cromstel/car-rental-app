@@ -63,7 +63,7 @@ export const parseInboundBooking = (body: unknown): InboundBookingRequest => {
   if (!parsed.success) {
     throw new InboundBookingValidationError(parsed.error);
   }
-  return parsed.data;
+  return parsed.data as InboundBookingRequest;
 };
 
 /** The wire-level idempotency envelope a partner POSTs. */

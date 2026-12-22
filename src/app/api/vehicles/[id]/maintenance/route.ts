@@ -34,7 +34,7 @@ export const POST = async (
 
   const { vehicleId, ...data } = parsed.data;
   const maintenanceLog = await prisma.maintenanceLog.create({
-    data: { ...data, vehicle: { connect: { id: vehicleId } } },
+    data: { ...data, vehicle: { connect: { id: vehicleId } } } as any,
   });
   return NextResponse.json({ maintenanceLog }, { status: 201 });
 };

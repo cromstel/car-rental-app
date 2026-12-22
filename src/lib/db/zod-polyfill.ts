@@ -7,48 +7,71 @@ declare module 'zod' {
       vendor: 'zod';
       validate(value: unknown): { value: unknown } | { issues: readonly { message: string; path?: readonly (string | number)[]; }[] };
     };
+    '_zod': {
+      def: unknown;
+    };
   }
 }
 
-const standardProp = {
-  version: 1,
-  vendor: 'zod',
-  validate(value: unknown) {
-    const result = (this as any).safeParse(value);
-    if (result.success) {
+try {
+  const standardProp = {
+    version: 1,
+    vendor: 'zod',
+    validate(value: unknown) {
+      if (!this || typeof (this as any).safeParse !== 'function') {
+        return {
+          issues: [{ message: 'Invalid input: not a Zod schema' }],
+        };
+      }
+      const result = (this as z.ZodTypeAny).safeParse(value);
+      if (!result.success) {
+        return {
+          issues: result.error.issues.map((issue: { message: string; path?: readonly (string | number)[] }) => ({
+            message: issue.message,
+            path: issue.path,
+          })),
+        };
+      }
       return { value: result.data };
-    }
-    return {
-      issues: result.error.issues.map((issue: any) => ({
-        message: issue.message,
-        path: issue.path,
-      })),
-    };
-  },
-};
+    },
+  };
 
-const polyfillZod = (target: any) => {
-  if (target && target.prototype) {
-    try {
-      Object.defineProperty(target.prototype, '~standard', {
+  const patchPrototype = (proto: any) => {
+    if (proto && typeof proto === 'object') {
+      Object.defineProperty(proto, '~standard', {
         get() {
           return standardProp;
         },
         configurable: true,
       });
-    } catch {}
-  }
-};
+      Object.defineProperty(proto, '_zod', {
+        get() {
+          if (!this || typeof (this as any)._def === 'undefined') {
+            return { def: null, traits: new Set() };
+          }
+          return { def: (this as any)._def, traits: new Set(['$ZodError']) };
+        },
+        configurable: true,
+      });
+      Object.defineProperty(proto, '_def', {
+        get() {
+          return (this as any).__def || {};
+        },
+        configurable: true,
+      });
+    }
+  };
 
-polyfillZod(z.ZodType);
-polyfillZod(z.ZodObject);
-polyfillZod(z.ZodEffects);
-polyfillZod(z.ZodString);
-polyfillZod(z.ZodNumber);
-polyfillZod(z.ZodBoolean);
-polyfillZod(z.ZodEnum);
-polyfillZod(z.ZodOptional);
-polyfillZod(z.ZodDefault);
-polyfillZod(z.ZodArray);
-polyfillZod(z.ZodRecord);
-polyfillZod(z.ZodNullable);
+  if (z.ZodType && z.ZodType.prototype) {
+    patchPrototype(z.ZodType.prototype);
+  }
+
+  // Also patch common zod classes/prototypes directly if accessible
+  ['ZodString', 'ZodNumber', 'ZodObject', 'ZodArray', 'ZodBoolean', 'ZodEnum', 'ZodEffects', 'ZodOptional', 'ZodNullable', 'ZodDefault', 'ZodType'].forEach((name) => {
+    if ((z as any)[name] && (z as any)[name].prototype) {
+      patchPrototype((z as any)[name].prototype);
+    }
+  });
+} catch {
+  // Ignored
+}

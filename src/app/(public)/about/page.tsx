@@ -104,16 +104,17 @@ const BRANCH_LOCATIONS = [
   },
 ];
 
-export const AboutPage = () => (
-  <main className="flex flex-col min-h-screen">
-    <HeroSection
-      backgroundImage="/assets/images/hero-banner.webp"
-      backgroundAlt="CIT Car Rentals fleet in Ghana"
-      badge="Ghana's Premier Mobility Platform"
-      title="Driving Excellence & Trust Across West Africa"
-      description="CIT Car Rentals combines state-of-the-art vehicle fleet management, dual-vendor GPS tracking, rigorous Smile ID KYC verification, and transparent GHS pricing to serve individuals, branches, and corporate clients nationwide."
-      overlayOpacity={0.15}
-    />
+export default function AboutPage() {
+  return (
+    <main className="flex flex-col min-h-screen">
+      <HeroSection
+        backgroundImage="/assets/images/hero-banner.webp"
+        backgroundAlt="CIT Car Rentals fleet in Ghana"
+        badge="Ghana's Premier Mobility Platform"
+        title="Driving Excellence & Trust Across West Africa"
+        description="CIT Car Rentals combines state-of-the-art vehicle fleet management, dual-vendor GPS tracking, rigorous Smile ID KYC verification, and transparent GHS pricing to serve individuals, branches, and corporate clients nationwide."
+        overlayOpacity={0.15}
+      />
 
     {/* Stats Bar */}
     <section className="bg-ink text-cloud border-y border-border/40 py-12">
@@ -374,6 +375,5 @@ export const AboutPage = () => (
       </section>
     </div>
   </main>
-);
-
-export default AboutPage;
+  );
+}

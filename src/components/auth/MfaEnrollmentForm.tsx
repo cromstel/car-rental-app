@@ -32,7 +32,7 @@ export const MfaEnrollmentForm = () => {
   const handleEnable = async () => {
     setSubmitting(true);
     try {
-      const { data, error } = await staffAuthClient.twoFactor.enable({ password, method: 'totp' });
+      const { data, error } = await (staffAuthClient as any).twoFactor.enable({ password, method: 'totp' });
       if (error) throw new Error(error.message ?? 'Could not start MFA enrollment');
       // The response type is a `method`-discriminated union regardless of
       // what we requested — passing `method: 'totp'` above doesn't narrow
@@ -53,7 +53,7 @@ export const MfaEnrollmentForm = () => {
   const handleVerify = async () => {
     setSubmitting(true);
     try {
-      const { error } = await staffAuthClient.twoFactor.verifyTotp({ code });
+      const { error } = await (staffAuthClient as any).twoFactor.verifyTotp({ code });
       if (error) throw new Error(error.message ?? 'Invalid code');
       toast.success("MFA enabled — you're all set.");
       router.push('/admin');

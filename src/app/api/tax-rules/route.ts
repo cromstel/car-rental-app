@@ -52,7 +52,7 @@ export const POST = async (request: NextRequest) => {
       ...parsed.data,
       declaredById: user.id,
       declaredAt: new Date(),
-    },
+    } as any,
   });
 
   return NextResponse.json({ taxRule }, { status: 201 });

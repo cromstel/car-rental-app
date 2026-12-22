@@ -16,7 +16,7 @@ export const useChangeStaffPassword = () =>
       currentPassword: string;
       newPassword: string;
     }) => {
-      const { data, error } = await staffAuthClient.changePassword({
+      const { data, error } = await (staffAuthClient as any).changePassword({
         currentPassword,
         newPassword,
         revokeOtherSessions: true,

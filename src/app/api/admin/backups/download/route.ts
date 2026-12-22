@@ -33,7 +33,8 @@ export async function GET(request: Request) {
         'Content-Length': stat.size.toString(),
       },
     });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Download failed' }, { status: 500 });
+  } catch (error: unknown) {
+    const err = error as Error;
+    return NextResponse.json({ error: err.message || 'Download failed' }, { status: 500 });
   }
 }

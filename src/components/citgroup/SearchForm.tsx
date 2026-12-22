@@ -59,12 +59,12 @@ export type AvailabilitySearch = {
 const SetActiveBranchItems = ({
   activeBranches,
 }: {
-  activeBranches: Array<{ id: string; name: string }>;
+  activeBranches: Array<{ id: string; name?: string | null }>;
 }) => (
   <>
     {activeBranches.map((branch) => (
       <SelectItem key={branch.id} value={branch.id}>
-        {branch.name}
+        {branch.name ?? branch.id}
       </SelectItem>
     ))}
   </>

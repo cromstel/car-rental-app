@@ -10,7 +10,7 @@ import { customerAuthClient } from '@/lib/auth/client';
 export const useForgotPassword = () =>
   useMutation({
     mutationFn: async (email: string) => {
-      const { data, error } = await customerAuthClient.requestPasswordReset({
+      const { data, error } = await (customerAuthClient as any).requestPasswordReset({
         email,
         redirectTo: '/reset-password',
       });
@@ -22,7 +22,7 @@ export const useForgotPassword = () =>
 export const useResetPassword = () =>
   useMutation({
     mutationFn: async ({ newPassword, token }: { newPassword: string; token: string }) => {
-      const { data, error } = await customerAuthClient.resetPassword({ newPassword, token });
+      const { data, error } = await (customerAuthClient as any).resetPassword({ newPassword, token });
       if (error) throw new Error(error.message ?? 'Could not reset your password');
       return data;
     },

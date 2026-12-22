@@ -4,6 +4,7 @@ import { LoginForm } from '@/components/auth/LoginForm';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 
 export const metadata: Metadata = { title: 'Staff sign in' };
+export const dynamic = 'force-dynamic';
 
 const AdminLoginPage = () => (
   <AuthLayout noBrandPanel formCardClassName="max-w-md">

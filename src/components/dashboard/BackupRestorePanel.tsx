@@ -170,6 +170,7 @@ export const BackupRestorePanel = ({ initialBackups }: { initialBackups: BackupI
                 className="hidden"
               />
               <button
+                type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
                 className="inline-flex items-center gap-2 rounded-lg border border-input bg-background px-4 py-2.5 text-sm font-medium shadow-sm hover:bg-muted transition-colors disabled:opacity-50"
@@ -182,6 +183,7 @@ export const BackupRestorePanel = ({ initialBackups }: { initialBackups: BackupI
                 Upload Backup
               </button>
               <button
+                type="button"
                 onClick={handleCreateBackup}
                 disabled={loading}
                 className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90 disabled:opacity-50"
@@ -240,8 +242,9 @@ export const BackupRestorePanel = ({ initialBackups }: { initialBackups: BackupI
               </div>
 
               <div>
-                <label className="text-xs text-muted-foreground block mb-1">Frequency</label>
+                <label htmlFor="backup-frequency-select" className="text-xs text-muted-foreground block mb-1">Frequency</label>
                 <select
+                  id="backup-frequency-select"
                   value={backupSchedule}
                   onChange={(e) => {
                     setBackupSchedule(e.target.value);
@@ -274,6 +277,7 @@ export const BackupRestorePanel = ({ initialBackups }: { initialBackups: BackupI
             </p>
           </div>
           <button
+            type="button"
             onClick={fetchBackups}
             className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
           >
@@ -332,6 +336,7 @@ export const BackupRestorePanel = ({ initialBackups }: { initialBackups: BackupI
                     </td>
                     <td className="px-6 py-4 text-right space-x-2">
                       <button
+                        type="button"
                         onClick={() => setRestoringFile(b.filename)}
                         className="inline-flex items-center gap-1 rounded bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/20 transition-colors"
                       >
@@ -346,6 +351,7 @@ export const BackupRestorePanel = ({ initialBackups }: { initialBackups: BackupI
                         Download
                       </a>
                       <button
+                        type="button"
                         onClick={() => setConfirmDelete(b.filename)}
                         className="inline-flex items-center gap-1 rounded bg-destructive/10 px-3 py-1.5 text-xs font-medium text-destructive hover:bg-destructive/20 transition-colors"
                       >
@@ -378,6 +384,7 @@ export const BackupRestorePanel = ({ initialBackups }: { initialBackups: BackupI
             </p>
             <div className="flex justify-end gap-3">
               <button
+                type="button"
                 onClick={() => setRestoringFile(null)}
                 disabled={loading}
                 className="rounded-lg border border-input px-4 py-2 text-sm font-medium hover:bg-muted"
@@ -385,6 +392,7 @@ export const BackupRestorePanel = ({ initialBackups }: { initialBackups: BackupI
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={() => handleRestore(restoringFile)}
                 disabled={loading}
                 className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
@@ -412,12 +420,14 @@ export const BackupRestorePanel = ({ initialBackups }: { initialBackups: BackupI
             </p>
             <div className="flex justify-end gap-3">
               <button
+                type="button"
                 onClick={() => setConfirmDelete(null)}
                 className="rounded-lg border border-input px-4 py-2 text-sm font-medium hover:bg-muted"
               >
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={() => handleDelete(confirmDelete)}
                 className="rounded-lg bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground hover:bg-destructive/90"
               >

@@ -60,7 +60,7 @@ export const POST = async (request: NextRequest) => {
 
   const { vertices, ...rest } = parsed.data;
   const geofence = await prisma.geofence.create({
-    data: { ...rest, vertices: vertices ?? undefined },
+    data: { ...rest, vertices: vertices ?? undefined } as any,
   });
   return NextResponse.json({ geofence }, { status: 201 });
 };

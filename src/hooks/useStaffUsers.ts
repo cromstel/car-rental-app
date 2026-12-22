@@ -1,4 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { CreateStaffUserInput } from '@/types/user';
+
+export type { CreateStaffUserInput };
 
 export interface StaffUser {
   id: string;
@@ -11,14 +14,6 @@ export interface StaffUser {
   mfaEnabled: boolean;
   active: boolean;
   createdAt: string;
-}
-
-export interface CreateStaffUserInput {
-  fullName: string;
-  email: string;
-  role: string;
-  department: string;
-  branchId?: string;
 }
 
 export function useStaffUsers(branchId?: string, department?: string) {

@@ -9,7 +9,6 @@ import {
   Trash2,
   Plus,
   AlertTriangle,
-  ShieldCheck,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -122,7 +121,7 @@ export const BackupManagerPanel = () => {
             <p className="py-8 text-center text-sm text-destructive">
               Failed to load backup records.
             </p>
-          ) : data?.backups.length === 0 ? (
+          ) : !data || data.backups.length === 0 ? (
             <div className="py-12 text-center">
               <Database className="mx-auto h-12 w-12 text-muted-foreground/50" />
               <p className="mt-2 text-sm font-medium text-muted-foreground">No backups found</p>

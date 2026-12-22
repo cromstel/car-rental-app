@@ -42,7 +42,7 @@ export const GET = async (request: NextRequest) => {
   const branchId = searchParams.get('branchId');
   const department = searchParams.get('department');
 
-  const where: any = {};
+  const where: Record<string, string> = {};
   if (branchId) {
     where.branchId = branchId;
   }

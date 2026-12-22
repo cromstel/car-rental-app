@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { VerificationStatus } from '@prisma/client';
 import {
   dateOfBirthSchema,
   ghanaPhoneSchema,
@@ -6,6 +7,8 @@ import {
   idTypeSchema,
   passwordSchema,
 } from './common';
+
+export type { VerificationStatus };
 
 const licenseNotExpired = <T extends { licenseExpiry: Date }>(data: T) =>
   data.licenseExpiry > new Date();
@@ -122,9 +125,8 @@ export type PasswordlessOtpRequestInput = z.infer<typeof passwordlessOtpRequestS
 
 export const passwordlessOtpVerifySchema = z.object({
   emailOrPhone: z.string().min(3),
-  code: z.string().length(6, 'Enter the 6-digit code'),
+  code: z.string().min(6).max(6),
 });
 export type PasswordlessOtpVerifyInput = z.infer<typeof passwordlessOtpVerifySchema>;
 
 export const verificationStatusSchema = z.enum(['PENDING', 'VERIFIED', 'REJECTED']);
-export type VerificationStatus = z.infer<typeof verificationStatusSchema>;

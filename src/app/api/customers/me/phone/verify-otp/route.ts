@@ -14,7 +14,7 @@ import { checkRateLimit } from '@/lib/redis';
  * guessed at leisure.
  */
 const verifyOtpSchema = z.object({
-  code: z.string().length(6),
+  code: z.string().min(6).max(6),
 });
 
 export const POST = async (request: NextRequest) => {

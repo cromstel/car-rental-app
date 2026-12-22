@@ -57,6 +57,6 @@ export const POST = async (request: NextRequest) => {
     return NextResponse.json({ error: `"${parsed.data.name}" already exists` }, { status: 409 });
   }
 
-  const vehicleType = await prisma.vehicleType.create({ data: parsed.data });
+  const vehicleType = await prisma.vehicleType.create({ data: parsed.data as any });
   return NextResponse.json({ vehicleType }, { status: 201 });
 };

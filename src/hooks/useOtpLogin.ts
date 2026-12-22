@@ -9,7 +9,7 @@ import { customerAuthClient } from '@/lib/auth/client';
 export const useSendSignInOtp = () =>
   useMutation({
     mutationFn: async (email: string) => {
-      const { data, error } = await customerAuthClient.emailOtp.sendVerificationOtp({
+      const { data, error } = await (customerAuthClient as any).emailOtp.sendVerificationOtp({
         email,
         type: 'sign-in',
       });
@@ -21,7 +21,7 @@ export const useSendSignInOtp = () =>
 export const useSignInWithOtp = () =>
   useMutation({
     mutationFn: async ({ email, otp }: { email: string; otp: string }) => {
-      const { data, error } = await customerAuthClient.signIn.emailOtp({ email, otp });
+      const { data, error } = await (customerAuthClient as any).signIn.emailOtp({ email, otp });
       if (error) throw new Error(error.message ?? 'Invalid or expired code');
       return data;
     },
