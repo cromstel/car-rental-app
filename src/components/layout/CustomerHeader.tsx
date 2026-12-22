@@ -58,8 +58,20 @@ export const CustomerHeader = () => {
   const { language, setLanguage } = useTranslation();
 
   const [notifications, setNotifications] = useState([
-    { id: '1', title: 'Booking Confirmed', desc: 'Your Toyota Land Cruiser rental is confirmed for tomorrow.', time: '2h ago', unread: true },
-    { id: '2', title: 'KYC Verified', desc: 'Your identity verification was successfully approved.', time: '1d ago', unread: false },
+    {
+      id: '1',
+      title: 'Booking Confirmed',
+      desc: 'Your Toyota Land Cruiser rental is confirmed for tomorrow.',
+      time: '2h ago',
+      unread: true,
+    },
+    {
+      id: '2',
+      title: 'KYC Verified',
+      desc: 'Your identity verification was successfully approved.',
+      time: '1d ago',
+      unread: false,
+    },
   ]);
 
   const unreadCount = notifications.filter((n) => n.unread).length;

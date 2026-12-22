@@ -47,7 +47,15 @@ export const PasswordStrengthMeter: React.FC<PasswordStrengthMeterProps> = ({ pa
     <div className="space-y-2 pt-2">
       <div className="flex items-center justify-between text-xs font-medium">
         <span className="text-muted-foreground">Password Strength:</span>
-        <span className={score <= 2 ? 'text-destructive font-bold' : score <= 4 ? 'text-amber-500 font-bold' : 'text-emerald-500 font-bold'}>
+        <span
+          className={
+            score <= 2
+              ? 'text-destructive font-bold'
+              : score <= 4
+                ? 'text-amber-500 font-bold'
+                : 'text-emerald-500 font-bold'
+          }
+        >
           {getLabel(score)}
         </span>
       </div>
@@ -63,7 +71,10 @@ export const PasswordStrengthMeter: React.FC<PasswordStrengthMeterProps> = ({ pa
       </div>
       <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1 pt-1 text-[11px] text-muted-foreground">
         {criteria.map((item) => (
-          <li key={item.label} className={`flex items-center gap-1.5 ${item.met ? 'text-emerald-600 font-medium' : ''}`}>
+          <li
+            key={item.label}
+            className={`flex items-center gap-1.5 ${item.met ? 'text-emerald-600 font-medium' : ''}`}
+          >
             <span>{item.met ? '✓' : '•'}</span>
             <span>{item.label}</span>
           </li>

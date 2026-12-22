@@ -21,13 +21,7 @@ import {
 import { CloudflareTurnstile } from '@/components/auth/CloudflareTurnstile';
 import { PasswordStrengthMeter } from '@/components/auth/PasswordStrengthMeter';
 import { Button } from '@/components/ui/button';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormMessage,
-} from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -83,11 +77,7 @@ export const RegistrationForm = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const registerMutation = useRegisterCustomer();
 
-  const privateForm = useForm<
-    PrivateRegistrationFormInput,
-    unknown,
-    PrivateRegistrationInput
-  >({
+  const privateForm = useForm<PrivateRegistrationFormInput, unknown, PrivateRegistrationInput>({
     resolver: zodResolver(privateRegistrationFields),
     defaultValues: { accountType: 'PRIVATE', ...sharedFieldDefaults } as never,
     mode: 'onTouched',
@@ -207,7 +197,8 @@ export const RegistrationForm = () => {
                 </h3>
               </div>
               <p className="text-[11px] text-muted-foreground leading-tight">
-                Create your account in under a minute. Address and licensing details are collected securely later during booking checkout.
+                Create your account in under a minute. Address and licensing details are collected
+                securely later during booking checkout.
               </p>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <FormField
@@ -278,7 +269,9 @@ export const RegistrationForm = () => {
                                     .slice(0, 10)
                                 : ''
                             }
-                            onChange={(e) => field.onChange(new Date(e.target.value).toISOString().split('T')[0])}
+                            onChange={(e) =>
+                              field.onChange(new Date(e.target.value).toISOString().split('T')[0])
+                            }
                           />
                         </FormControl>
                       </div>
@@ -623,4 +616,3 @@ export const RegistrationForm = () => {
     </div>
   );
 };
-

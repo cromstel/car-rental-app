@@ -4,13 +4,7 @@ import { useState } from 'react';
 import { type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 import { ChevronDown, ChevronUp, Globe, Hash, MapPin, MapPinned, Navigation } from 'lucide-react';
 
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -100,7 +94,8 @@ export const AddressFields = <
   const [country, setCountry] = useState<string>('');
   const isGhana = country.trim().toLowerCase() === 'ghana';
 
-  const field = (name: string) => (namePrefix ? `${namePrefix}.${name}` : name) as FieldPath<TValues>;
+  const field = (name: string) =>
+    (namePrefix ? `${namePrefix}.${name}` : name) as FieldPath<TValues>;
 
   return (
     <div className={className ?? 'grid grid-cols-1 gap-4 sm:grid-cols-2'}>
@@ -353,7 +348,11 @@ export const AddressSectionToggle = ({
     className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
     aria-expanded={open}
   >
-    {open ? <ChevronUp className="h-4 w-4" aria-hidden="true" /> : <ChevronDown className="h-4 w-4" aria-hidden="true" />}
+    {open ? (
+      <ChevronUp className="h-4 w-4" aria-hidden="true" />
+    ) : (
+      <ChevronDown className="h-4 w-4" aria-hidden="true" />
+    )}
     {label}
   </button>
 );

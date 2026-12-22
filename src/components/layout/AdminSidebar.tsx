@@ -57,15 +57,24 @@ interface NavSection {
 const ADMIN_NAV_SECTIONS: NavSection[] = [
   {
     title: 'Overview',
-    items: [
-      { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    ],
+    items: [{ href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard }],
   },
   {
     title: 'Bookings & Operations',
     items: [
       { href: '/admin/bookings', label: 'Bookings Management', icon: Calendar },
-      { href: '/admin/pos/bookings/new', label: 'POS Walk-in Booking', icon: PlusCircle, roles: ['GLOBAL_SUPER_ADMIN', 'BRANCH_ADMIN', 'BRANCH_MANAGER', 'STAFF', 'CUSTOMER_SUPPORT'] },
+      {
+        href: '/admin/pos/bookings/new',
+        label: 'POS Walk-in Booking',
+        icon: PlusCircle,
+        roles: [
+          'GLOBAL_SUPER_ADMIN',
+          'BRANCH_ADMIN',
+          'BRANCH_MANAGER',
+          'STAFF',
+          'CUSTOMER_SUPPORT',
+        ],
+      },
       { href: '/admin/handover', label: 'Vehicle Handover', icon: KeyRound },
       { href: '/admin/no-shows', label: 'No-shows', icon: UserX },
     ],
@@ -73,10 +82,25 @@ const ADMIN_NAV_SECTIONS: NavSection[] = [
   {
     title: 'Fleet & Telematics',
     items: [
-      { href: '/admin/fleet', label: 'Fleet Management', icon: Car, roles: ['GLOBAL_SUPER_ADMIN', 'FLEET_MANAGER', 'BRANCH_MANAGER', 'STAFF'] },
-      { href: '/admin/fleet/types', label: 'Vehicle Types', icon: Tag, roles: ['GLOBAL_SUPER_ADMIN', 'FLEET_MANAGER'] },
+      {
+        href: '/admin/fleet',
+        label: 'Fleet Management',
+        icon: Car,
+        roles: ['GLOBAL_SUPER_ADMIN', 'FLEET_MANAGER', 'BRANCH_MANAGER', 'STAFF'],
+      },
+      {
+        href: '/admin/fleet/types',
+        label: 'Vehicle Types',
+        icon: Tag,
+        roles: ['GLOBAL_SUPER_ADMIN', 'FLEET_MANAGER'],
+      },
       { href: '/admin/fleet-map', label: 'Fleet Map', icon: MapPin },
-      { href: '/admin/geofences', label: 'Geofences', icon: Map, roles: ['GLOBAL_SUPER_ADMIN', 'FLEET_MANAGER'] },
+      {
+        href: '/admin/geofences',
+        label: 'Geofences',
+        icon: Map,
+        roles: ['GLOBAL_SUPER_ADMIN', 'FLEET_MANAGER'],
+      },
       { href: '/admin/gps/trips', label: 'Trip History & Telemetry', icon: Compass },
       { href: '/admin/incidents', label: 'Incidents', icon: AlertTriangle },
     ],
@@ -84,11 +108,36 @@ const ADMIN_NAV_SECTIONS: NavSection[] = [
   {
     title: 'Finance & Billing',
     items: [
-      { href: '/admin/pricing', label: 'Pricing', icon: DollarSign, roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'] },
-      { href: '/admin/pricing-audit', label: 'Audit Trail', icon: History, roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'] },
-      { href: '/admin/invoices', label: 'Invoices', icon: FileText, roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'] },
-      { href: '/admin/corporate-accounts', label: 'Corporate Accounts', icon: Briefcase, roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'] },
-      { href: '/admin/tax', label: 'Tax', icon: Receipt, roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'] },
+      {
+        href: '/admin/pricing',
+        label: 'Pricing',
+        icon: DollarSign,
+        roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'],
+      },
+      {
+        href: '/admin/pricing-audit',
+        label: 'Audit Trail',
+        icon: History,
+        roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'],
+      },
+      {
+        href: '/admin/invoices',
+        label: 'Invoices',
+        icon: FileText,
+        roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'],
+      },
+      {
+        href: '/admin/corporate-accounts',
+        label: 'Corporate Accounts',
+        icon: Briefcase,
+        roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'],
+      },
+      {
+        href: '/admin/tax',
+        label: 'Tax',
+        icon: Receipt,
+        roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'],
+      },
     ],
   },
   {
@@ -96,20 +145,55 @@ const ADMIN_NAV_SECTIONS: NavSection[] = [
     items: [
       { href: '/admin/customers', label: 'Customers Management', icon: Users },
       { href: '/admin/verifications', label: 'Verifications', icon: Shield },
-      { href: '/admin/support', label: 'Support', icon: MessageSquare, roles: ['GLOBAL_SUPER_ADMIN', 'CUSTOMER_SUPPORT'] },
+      {
+        href: '/admin/support',
+        label: 'Support',
+        icon: MessageSquare,
+        roles: ['GLOBAL_SUPER_ADMIN', 'CUSTOMER_SUPPORT'],
+      },
       { href: '/admin/staff-chat', label: 'Staff Chat & Support', icon: MessageSquare },
-      { href: '/admin/testimonials', label: 'Testimonials', icon: Star, roles: ['GLOBAL_SUPER_ADMIN', 'CUSTOMER_SUPPORT'] },
-      { href: '/admin/newsletter', label: 'Newsletter', icon: Mail, roles: ['GLOBAL_SUPER_ADMIN', 'CUSTOMER_SUPPORT'] },
+      {
+        href: '/admin/testimonials',
+        label: 'Testimonials',
+        icon: Star,
+        roles: ['GLOBAL_SUPER_ADMIN', 'CUSTOMER_SUPPORT'],
+      },
+      {
+        href: '/admin/newsletter',
+        label: 'Newsletter',
+        icon: Mail,
+        roles: ['GLOBAL_SUPER_ADMIN', 'CUSTOMER_SUPPORT'],
+      },
     ],
   },
   {
     title: 'Administration',
     items: [
-      { href: '/admin/users', label: 'Staff Management', icon: UserCheck, roles: ['GLOBAL_SUPER_ADMIN', 'BRANCH_ADMIN', 'BRANCH_MANAGER'] },
-      { href: '/admin/branches', label: 'Branches', icon: Building2, roles: ['GLOBAL_SUPER_ADMIN', 'BRANCH_ADMIN'] },
-      { href: '/admin/reports', label: 'Reports', icon: BarChart3, roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN', 'EXECUTIVE'] },
+      {
+        href: '/admin/users',
+        label: 'Staff Management',
+        icon: UserCheck,
+        roles: ['GLOBAL_SUPER_ADMIN', 'BRANCH_ADMIN', 'BRANCH_MANAGER'],
+      },
+      {
+        href: '/admin/branches',
+        label: 'Branches',
+        icon: Building2,
+        roles: ['GLOBAL_SUPER_ADMIN', 'BRANCH_ADMIN'],
+      },
+      {
+        href: '/admin/reports',
+        label: 'Reports',
+        icon: BarChart3,
+        roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN', 'EXECUTIVE'],
+      },
       { href: '/admin/backup', label: 'Backups', icon: Database, roles: ['GLOBAL_SUPER_ADMIN'] },
-      { href: '/admin/settings', label: 'Site Settings', icon: Settings, roles: ['GLOBAL_SUPER_ADMIN'] },
+      {
+        href: '/admin/settings',
+        label: 'Site Settings',
+        icon: Settings,
+        roles: ['GLOBAL_SUPER_ADMIN'],
+      },
     ],
   },
 ];
@@ -246,7 +330,8 @@ export const AdminSidebar = ({
               </Link>
               <div className="pt-2 border-t border-border/50 text-center">
                 <p className="text-[11px] text-muted-foreground font-medium">
-                  Powered by <span className="text-foreground font-semibold">CIT Car Rental Service</span>
+                  Powered by{' '}
+                  <span className="text-foreground font-semibold">CIT Car Rental Service</span>
                 </p>
               </div>
             </div>
@@ -324,7 +409,9 @@ export const AdminSidebar = ({
         </div>
 
         {/* Sticky Footer / Actions Area */}
-        <div className={`sticky bottom-0 bg-card z-20 p-4 pt-4 border-t border-border space-y-2 ${collapsed ? 'px-2' : ''}`}>
+        <div
+          className={`sticky bottom-0 bg-card z-20 p-4 pt-4 border-t border-border space-y-2 ${collapsed ? 'px-2' : ''}`}
+        >
           <Link
             href="/admin/account"
             title={collapsed ? 'Account Settings' : undefined}
@@ -354,9 +441,7 @@ export const AdminSidebar = ({
               >
                 ← Public Site
               </Link>
-              <span className="text-[10px] text-muted-foreground font-medium">
-                CIT Group
-              </span>
+              <span className="text-[10px] text-muted-foreground font-medium">CIT Group</span>
             </div>
           )}
         </div>

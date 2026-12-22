@@ -77,7 +77,8 @@ const InvoicesClient = () => {
           <div>
             <h1 className="font-display text-3xl font-bold tracking-tight">Corporate Invoices</h1>
             <p className="mt-1.5 text-sm text-muted-foreground max-w-md mx-auto">
-              Track corporate and direct-billed invoices, review payment terms, due dates, and line items.
+              Track corporate and direct-billed invoices, review payment terms, due dates, and line
+              items.
             </p>
           </div>
         </div>

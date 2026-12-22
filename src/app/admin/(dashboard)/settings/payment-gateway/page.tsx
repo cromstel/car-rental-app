@@ -12,7 +12,8 @@ const PaymentGatewaySettingsPage = async () => {
       <div>
         <h1 className="font-display text-xl font-semibold">Payment Gateway Management</h1>
         <p className="text-sm text-muted-foreground">
-          Configure Paystack API integration, webhook HMAC signing secrets, live/test modes, and currency routing (PRD §6.6).
+          Configure Paystack API integration, webhook HMAC signing secrets, live/test modes, and
+          currency routing (PRD §6.6).
         </p>
       </div>
 

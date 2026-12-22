@@ -52,14 +52,16 @@ const baseRegistrationFields = z.object({
 });
 
 // Refine emailConfirm to match email
-const emailMatchRefinement = (data: { email: string; emailConfirm: string }) => data.email === data.emailConfirm;
+const emailMatchRefinement = (data: { email: string; emailConfirm: string }) =>
+  data.email === data.emailConfirm;
 const emailMatchIssue = {
   message: 'Emails do not match',
   path: ['emailConfirm'],
 };
 
 // Refine passwordConfirm to match password
-const passwordMatchRefinement = (data: { password: string; passwordConfirm: string }) => data.password === data.passwordConfirm;
+const passwordMatchRefinement = (data: { password: string; passwordConfirm: string }) =>
+  data.password === data.passwordConfirm;
 const passwordMatchIssue = {
   message: 'Passwords do not match',
   path: ['passwordConfirm'],
@@ -90,7 +92,11 @@ export const corporateRegistrationFields = baseRegistrationFields
     billingContactPhone: ghanaPhoneSchema,
     billingStreet: z.string().min(2, 'Enter the billing street name').optional().or(z.literal('')),
     billingPostalCode: z.string().optional().or(z.literal('')),
-    billingRegion: z.string().min(2, 'Enter the billing region or state').optional().or(z.literal('')),
+    billingRegion: z
+      .string()
+      .min(2, 'Enter the billing region or state')
+      .optional()
+      .or(z.literal('')),
     billingCity: z.string().min(2, 'Enter the billing city').optional().or(z.literal('')),
     billingCountry: z.string().min(2, 'Select a billing country').optional().or(z.literal('')),
   })
@@ -160,4 +166,3 @@ export const adminCustomerUpdateSchema = adminCustomerCreateSchema.partial().ext
   blacklistReason: z.string().nullable().optional(),
 });
 export type AdminCustomerUpdateInput = z.infer<typeof adminCustomerUpdateSchema>;
-

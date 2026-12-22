@@ -13,7 +13,8 @@ const BackupPage = async () => {
       <div>
         <h1 className="font-display text-xl font-semibold">System Backup & Restore Management</h1>
         <p className="text-sm text-muted-foreground">
-          Comprehensive database and full system snapshots, automated daily/weekly/monthly schedules, and disaster recovery restoration.
+          Comprehensive database and full system snapshots, automated daily/weekly/monthly
+          schedules, and disaster recovery restoration.
         </p>
       </div>
 

@@ -111,7 +111,9 @@ export const MfaEnrollmentForm = () => {
           </div>
         )}
         <details className="text-xs text-muted-foreground mt-2">
-          <summary className="cursor-pointer font-medium hover:text-foreground">Or view setup key (TOTP URI)</summary>
+          <summary className="cursor-pointer font-medium hover:text-foreground">
+            Or view setup key (TOTP URI)
+          </summary>
           <div className="relative rounded-md border border-border bg-muted p-3 mt-2">
             <code className="block text-xs font-mono break-all text-ink">{totpUri}</code>
             <Button
@@ -125,8 +127,8 @@ export const MfaEnrollmentForm = () => {
           </div>
         </details>
         <p className="mt-2 text-xs text-muted-foreground">
-          Scan this QR code with your authenticator app (Google Authenticator, Authy, 1Password, etc.), then
-          enter the 6-digit code below.
+          Scan this QR code with your authenticator app (Google Authenticator, Authy, 1Password,
+          etc.), then enter the 6-digit code below.
         </p>
       </div>
 

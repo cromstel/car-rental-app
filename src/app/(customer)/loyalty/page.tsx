@@ -114,9 +114,12 @@ const LoyaltyPage = () => {
             <Award className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="font-display text-3xl font-bold tracking-tight">CIT Rewards & Loyalty</h1>
+            <h1 className="font-display text-3xl font-bold tracking-tight">
+              CIT Rewards & Loyalty
+            </h1>
             <p className="mt-1.5 text-sm text-muted-foreground max-w-md mx-auto">
-              Earn points on every kilometre, climb membership tiers for exclusive multipliers, and redeem discounts on your next rental.
+              Earn points on every kilometre, climb membership tiers for exclusive multipliers, and
+              redeem discounts on your next rental.
             </p>
           </div>
         </div>

@@ -70,7 +70,18 @@ export const STAFF_NAV_SECTIONS: NavSection[] = [
     title: 'Bookings & Operations',
     items: [
       { href: '/admin/bookings', label: 'Bookings Management', icon: Calendar },
-      { href: '/admin/pos/bookings/new', label: 'POS Walk-in Booking', icon: PlusCircle, roles: ['GLOBAL_SUPER_ADMIN', 'BRANCH_ADMIN', 'BRANCH_MANAGER', 'STAFF', 'CUSTOMER_SUPPORT'] },
+      {
+        href: '/admin/pos/bookings/new',
+        label: 'POS Walk-in Booking',
+        icon: PlusCircle,
+        roles: [
+          'GLOBAL_SUPER_ADMIN',
+          'BRANCH_ADMIN',
+          'BRANCH_MANAGER',
+          'STAFF',
+          'CUSTOMER_SUPPORT',
+        ],
+      },
       { href: '/admin/handover', label: 'Vehicle Handover', icon: KeyRound },
       { href: '/admin/no-shows', label: 'No-shows', icon: UserX },
     ],
@@ -78,9 +89,19 @@ export const STAFF_NAV_SECTIONS: NavSection[] = [
   {
     title: 'Fleet & Telematics',
     items: [
-      { href: '/admin/fleet', label: 'Fleet Management', icon: Car, roles: ['GLOBAL_SUPER_ADMIN', 'FLEET_MANAGER', 'BRANCH_MANAGER', 'STAFF'] },
+      {
+        href: '/admin/fleet',
+        label: 'Fleet Management',
+        icon: Car,
+        roles: ['GLOBAL_SUPER_ADMIN', 'FLEET_MANAGER', 'BRANCH_MANAGER', 'STAFF'],
+      },
       { href: '/admin/fleet-map', label: 'Fleet Map', icon: MapPin },
-      { href: '/admin/geofences', label: 'Geofences', icon: Map, roles: ['GLOBAL_SUPER_ADMIN', 'FLEET_MANAGER'] },
+      {
+        href: '/admin/geofences',
+        label: 'Geofences',
+        icon: Map,
+        roles: ['GLOBAL_SUPER_ADMIN', 'FLEET_MANAGER'],
+      },
       { href: '/admin/gps/trips', label: 'Trip History & Telemetry', icon: Compass },
       { href: '/admin/incidents', label: 'Incidents', icon: AlertTriangle },
     ],
@@ -88,11 +109,36 @@ export const STAFF_NAV_SECTIONS: NavSection[] = [
   {
     title: 'Finance & Billing',
     items: [
-      { href: '/admin/pricing', label: 'Pricing Configuration', icon: DollarSign, roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'] },
-      { href: '/admin/pricing-audit', label: 'Audit Trail', icon: History, roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'] },
-      { href: '/admin/invoices', label: 'Invoices', icon: FileText, roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'] },
-      { href: '/admin/corporate-accounts', label: 'Corporate Accounts', icon: Briefcase, roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'] },
-      { href: '/admin/tax', label: 'Tax Configuration', icon: Receipt, roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'] },
+      {
+        href: '/admin/pricing',
+        label: 'Pricing Configuration',
+        icon: DollarSign,
+        roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'],
+      },
+      {
+        href: '/admin/pricing-audit',
+        label: 'Audit Trail',
+        icon: History,
+        roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'],
+      },
+      {
+        href: '/admin/invoices',
+        label: 'Invoices',
+        icon: FileText,
+        roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'],
+      },
+      {
+        href: '/admin/corporate-accounts',
+        label: 'Corporate Accounts',
+        icon: Briefcase,
+        roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'],
+      },
+      {
+        href: '/admin/tax',
+        label: 'Tax Configuration',
+        icon: Receipt,
+        roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'],
+      },
     ],
   },
   {
@@ -100,10 +146,25 @@ export const STAFF_NAV_SECTIONS: NavSection[] = [
     items: [
       { href: '/admin/customers', label: 'Customers Management', icon: Users },
       { href: '/admin/verifications', label: 'Verifications', icon: Shield },
-      { href: '/admin/support', label: 'Support', icon: MessageSquare, roles: ['GLOBAL_SUPER_ADMIN', 'CUSTOMER_SUPPORT'] },
+      {
+        href: '/admin/support',
+        label: 'Support',
+        icon: MessageSquare,
+        roles: ['GLOBAL_SUPER_ADMIN', 'CUSTOMER_SUPPORT'],
+      },
       { href: '/admin/staff-chat', label: 'Staff Chat & Support', icon: MessageSquare },
-      { href: '/admin/testimonials', label: 'Testimonials', icon: Star, roles: ['GLOBAL_SUPER_ADMIN', 'CUSTOMER_SUPPORT'] },
-      { href: '/admin/newsletter', label: 'Newsletter', icon: Mail, roles: ['GLOBAL_SUPER_ADMIN', 'CUSTOMER_SUPPORT'] },
+      {
+        href: '/admin/testimonials',
+        label: 'Testimonials',
+        icon: Star,
+        roles: ['GLOBAL_SUPER_ADMIN', 'CUSTOMER_SUPPORT'],
+      },
+      {
+        href: '/admin/newsletter',
+        label: 'Newsletter',
+        icon: Mail,
+        roles: ['GLOBAL_SUPER_ADMIN', 'CUSTOMER_SUPPORT'],
+      },
     ],
   },
   {
@@ -119,8 +180,18 @@ export const STAFF_NAV_SECTIONS: NavSection[] = [
           { href: '/admin/departments', label: 'Department Management' },
         ],
       },
-      { href: '/admin/branches', label: 'Branch Management', icon: Building2, roles: ['GLOBAL_SUPER_ADMIN', 'BRANCH_ADMIN'] },
-      { href: '/admin/reports', label: 'Reports', icon: BarChart3, roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN', 'EXECUTIVE'] },
+      {
+        href: '/admin/branches',
+        label: 'Branch Management',
+        icon: Building2,
+        roles: ['GLOBAL_SUPER_ADMIN', 'BRANCH_ADMIN'],
+      },
+      {
+        href: '/admin/reports',
+        label: 'Reports',
+        icon: BarChart3,
+        roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN', 'EXECUTIVE'],
+      },
       {
         href: '/admin/settings',
         label: 'Site Settings',
@@ -128,10 +199,26 @@ export const STAFF_NAV_SECTIONS: NavSection[] = [
         roles: ['GLOBAL_SUPER_ADMIN'],
         subItems: [
           { href: '/admin/settings', label: 'General & Branding' },
-          { href: '/admin/settings/payment-gateway', label: 'Payment Gateway', roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'] },
-          { href: '/admin/settings/email-config', label: 'Email Configuration', roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'] },
-          { href: '/admin/settings/security-mfa', label: 'Security & MFA Policies', roles: ['GLOBAL_SUPER_ADMIN'] },
-          { href: '/admin/settings/ai-support', label: 'AI Support & LLM', roles: ['GLOBAL_SUPER_ADMIN', 'CUSTOMER_SUPPORT'] },
+          {
+            href: '/admin/settings/payment-gateway',
+            label: 'Payment Gateway',
+            roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'],
+          },
+          {
+            href: '/admin/settings/email-config',
+            label: 'Email Configuration',
+            roles: ['GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN'],
+          },
+          {
+            href: '/admin/settings/security-mfa',
+            label: 'Security & MFA Policies',
+            roles: ['GLOBAL_SUPER_ADMIN'],
+          },
+          {
+            href: '/admin/settings/ai-support',
+            label: 'AI Support & LLM',
+            roles: ['GLOBAL_SUPER_ADMIN', 'CUSTOMER_SUPPORT'],
+          },
           { href: '/admin/backup', label: 'Backup & Restore', roles: ['GLOBAL_SUPER_ADMIN'] },
         ],
       },
@@ -259,7 +346,12 @@ export const DashboardSidebar = ({ portal, user }: DashboardSidebarProps) => {
                 <Link href={homeHref} onClick={() => setMobileOpen(false)}>
                   <LogoFull width={100} />
                 </Link>
-                <Button variant="ghost" size="icon" onClick={() => setMobileOpen(false)} className="text-muted-foreground hover:bg-accent hover:text-accent-foreground">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setMobileOpen(false)}
+                  className="text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                >
                   <X className="h-5 w-5" />
                 </Button>
               </div>
@@ -295,7 +387,9 @@ export const DashboardSidebar = ({ portal, user }: DashboardSidebarProps) => {
                                   <div
                                     onClick={() => setOpenMenu(!isOpenMenu)}
                                     className={`flex items-center justify-between rounded px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
-                                      active || pathname?.startsWith(item.href) || pathname?.startsWith('/admin/departments')
+                                      active ||
+                                      pathname?.startsWith(item.href) ||
+                                      pathname?.startsWith('/admin/departments')
                                         ? 'bg-[#2271b1] text-white font-semibold'
                                         : 'text-[#f0f0f1] hover:bg-[#2c3338] hover:text-[#72aee6]'
                                     }`}
@@ -304,7 +398,11 @@ export const DashboardSidebar = ({ portal, user }: DashboardSidebarProps) => {
                                       <Icon className="h-4 w-4 shrink-0" />
                                       <span>{item.label}</span>
                                     </div>
-                                    {isOpenMenu ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                                    {isOpenMenu ? (
+                                      <ChevronUp className="h-4 w-4" />
+                                    ) : (
+                                      <ChevronDown className="h-4 w-4" />
+                                    )}
                                   </div>
                                   {isOpenMenu && (
                                     <div className="pl-6 pt-1 pb-1 space-y-0.5 bg-[#101517] rounded-b my-1 border-l-2 border-[#2271b1] ml-2">
@@ -432,7 +530,9 @@ export const DashboardSidebar = ({ portal, user }: DashboardSidebarProps) => {
                               className={`flex items-center justify-between rounded px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
                                 collapsed ? 'justify-center px-2 py-2.5' : ''
                               } ${
-                                active || pathname?.startsWith(item.href) || pathname?.startsWith('/admin/departments')
+                                active ||
+                                pathname?.startsWith(item.href) ||
+                                pathname?.startsWith('/admin/departments')
                                   ? 'bg-primary text-primary-foreground font-semibold'
                                   : 'text-card-foreground hover:bg-accent hover:text-accent-foreground'
                               }`}
@@ -442,9 +542,12 @@ export const DashboardSidebar = ({ portal, user }: DashboardSidebarProps) => {
                                 <Icon className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-foreground" />
                                 {!collapsed && <span className="truncate">{item.label}</span>}
                               </div>
-                              {!collapsed && (
-                                isOpenMenu ? <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" /> : <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-                              )}
+                              {!collapsed &&
+                                (isOpenMenu ? (
+                                  <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" />
+                                ) : (
+                                  <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+                                ))}
                             </div>
 
                             {/* Expanded Submenu (WordPress style dropdown, closed by default unless toggled or active path) */}
@@ -496,7 +599,9 @@ export const DashboardSidebar = ({ portal, user }: DashboardSidebarProps) => {
         </div>
 
         {/* Sticky Footer / WordPress Collapse & Actions Area */}
-        <div className={`sticky bottom-0 bg-card z-20 p-3 border-t border-border space-y-1.5 ${collapsed ? 'px-2' : ''}`}>
+        <div
+          className={`sticky bottom-0 bg-card z-20 p-3 border-t border-border space-y-1.5 ${collapsed ? 'px-2' : ''}`}
+        >
           <button
             onClick={handleSignOut}
             disabled={signingOut}
@@ -506,7 +611,9 @@ export const DashboardSidebar = ({ portal, user }: DashboardSidebarProps) => {
             }`}
           >
             <LogOut className="h-4 w-4 shrink-0" />
-            {!collapsed && <span className="truncate">{signingOut ? 'Signing out...' : 'Sign out'}</span>}
+            {!collapsed && (
+              <span className="truncate">{signingOut ? 'Signing out...' : 'Sign out'}</span>
+            )}
           </button>
         </div>
       </aside>

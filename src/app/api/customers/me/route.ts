@@ -72,7 +72,8 @@ export const PATCH = async (request: NextRequest) => {
     }
 
     const { firstName, lastName, phone, imageBase64, imageMimeType, image } = parsed.data;
-    const fullName = firstName !== undefined && lastName !== undefined ? `${firstName} ${lastName}` : undefined;
+    const fullName =
+      firstName !== undefined && lastName !== undefined ? `${firstName} ${lastName}` : undefined;
 
     let newImageUrl = image;
     if (imageBase64 && imageMimeType) {
@@ -122,7 +123,7 @@ export const PATCH = async (request: NextRequest) => {
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'Failed to update profile' },
-      { status: 500 }
+      { status: 500 },
     );
   }
 };

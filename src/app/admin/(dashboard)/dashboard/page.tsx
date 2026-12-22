@@ -15,8 +15,22 @@ import {
   BarChart2,
   PieChart as PieIcon,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 
-const StatCard = ({ label, value, detail, icon: Icon }: { label: string; value: string; detail?: string; icon?: any }) => (
+type RoleStat = { role: string; count: number };
+type DeptStat = { department: string; count: number };
+
+const StatCard = ({
+  label,
+  value,
+  detail,
+  icon: Icon,
+}: {
+  label: string;
+  value: string;
+  detail?: string;
+  icon?: LucideIcon;
+}) => (
   <div className="rounded-lg border border-border bg-card p-5 shadow-xs flex flex-col justify-between">
     <div>
       <div className="flex items-center justify-between">
@@ -36,9 +50,9 @@ const fetchRbacAnalytics = async () => {
 };
 
 /**
-  * Admin Dashboard & Operations Analytics — enhanced with visual performance graphs,
-  * progress bars, and operational breakdown indicators.
-  */
+ * Admin Dashboard & Operations Analytics — enhanced with visual performance graphs,
+ * progress bars, and operational breakdown indicators.
+ */
 const AdminDashboardAnalyticsPage = () => {
   const { data, isLoading, error } = useReports();
   const { data: rbacData, isLoading: rbacLoading } = useQuery({
@@ -58,8 +72,10 @@ const AdminDashboardAnalyticsPage = () => {
     return <p className="text-muted-foreground">Loading operations dashboard...</p>;
   }
 
-  const maxRoleCount = rbacData?.roles?.reduce((max: number, r: any) => Math.max(max, r.count), 1) || 1;
-  const maxDeptCount = rbacData?.departments?.reduce((max: number, d: any) => Math.max(max, d.count), 1) || 1;
+  const maxRoleCount =
+    rbacData?.roles?.reduce((max: number, r: RoleStat) => Math.max(max, r.count), 1) || 1;
+  const maxDeptCount =
+    rbacData?.departments?.reduce((max: number, d: DeptStat) => Math.max(max, d.count), 1) || 1;
 
   const totalRevenue = data.revenue.totalGhs || 1;
   const directPct = Math.round((data.revenue.directGhs / totalRevenue) * 100);
@@ -74,7 +90,8 @@ const AdminDashboardAnalyticsPage = () => {
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Operations & Performance Analytics</h1>
         <p className="mt-2 text-muted-foreground">
-          Visual operational analytics, financial performance metrics, fleet utilization breakdown, and RBAC security compliance.
+          Visual operational analytics, financial performance metrics, fleet utilization breakdown,
+          and RBAC security compliance.
         </p>
       </div>
 
@@ -101,7 +118,9 @@ const AdminDashboardAnalyticsPage = () => {
         <StatCard
           label="MFA Security Adoption"
           value={rbacLoading ? '...' : `${rbacData?.summary.mfaAdoptionPct ?? 0}%`}
-          detail={rbacLoading ? 'Loading...' : `${rbacData?.summary.mfaEnabledCount ?? 0} staff secured`}
+          detail={
+            rbacLoading ? 'Loading...' : `${rbacData?.summary.mfaEnabledCount ?? 0} staff secured`
+          }
           icon={Lock}
         />
       </div>
@@ -123,30 +142,50 @@ const AdminDashboardAnalyticsPage = () => {
             <div>
               <div className="flex justify-between text-sm mb-1.5 font-medium">
                 <span className="text-muted-foreground flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Direct Payments
+                  <span className="w-3 h-3 rounded-full bg-emerald-500 inline-block" /> Direct
+                  Payments
                 </span>
-                <span>{ghs(data.revenue.directGhs)} ({directPct}%)</span>
+                <span>
+                  {ghs(data.revenue.directGhs)} ({directPct}%)
+                </span>
               </div>
               <div className="h-3 w-full bg-muted rounded-full overflow-hidden">
-                <div className="h-full bg-emerald-500 transition-all duration-500 rounded-full" style={{ width: `${directPct}%` }}></div>
+                <div
+                  className="h-full bg-emerald-500 transition-all duration-500 rounded-full"
+                  style={{ width: `${directPct}%` }}
+                />
               </div>
             </div>
 
             <div>
               <div className="flex justify-between text-sm mb-1.5 font-medium">
                 <span className="text-muted-foreground flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-full bg-blue-500 inline-block"></span> Corporate Invoiced
+                  <span className="w-3 h-3 rounded-full bg-blue-500 inline-block" /> Corporate
+                  Invoiced
                 </span>
-                <span>{ghs(data.revenue.invoicedGhs)} ({invoicedPct}%)</span>
+                <span>
+                  {ghs(data.revenue.invoicedGhs)} ({invoicedPct}%)
+                </span>
               </div>
               <div className="h-3 w-full bg-muted rounded-full overflow-hidden">
-                <div className="h-full bg-blue-500 transition-all duration-500 rounded-full" style={{ width: `${invoicedPct}%` }}></div>
+                <div
+                  className="h-full bg-blue-500 transition-all duration-500 rounded-full"
+                  style={{ width: `${invoicedPct}%` }}
+                />
               </div>
             </div>
 
             <div className="pt-2 border-t border-border/40 grid grid-cols-2 gap-4 text-xs text-muted-foreground">
-              <div>Tax Collected: <strong className="text-foreground">{ghs(data.taxCollected.totalGhs)}</strong></div>
-              <div>Outstanding: <strong className="text-destructive">{ghs(data.outstandingInvoices.totalGhs)}</strong></div>
+              <div>
+                Tax Collected:{' '}
+                <strong className="text-foreground">{ghs(data.taxCollected.totalGhs)}</strong>
+              </div>
+              <div>
+                Outstanding:{' '}
+                <strong className="text-destructive">
+                  {ghs(data.outstandingInvoices.totalGhs)}
+                </strong>
+              </div>
             </div>
           </div>
         </div>
@@ -166,30 +205,47 @@ const AdminDashboardAnalyticsPage = () => {
             <div>
               <div className="flex justify-between text-sm mb-1.5 font-medium">
                 <span className="text-muted-foreground flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-full bg-indigo-600 inline-block"></span> Booked / Active Rentals
+                  <span className="w-3 h-3 rounded-full bg-indigo-600 inline-block" /> Booked /
+                  Active Rentals
                 </span>
-                <span>{data.utilization.bookedCount} vehicles ({bookedPct}%)</span>
+                <span>
+                  {data.utilization.bookedCount} vehicles ({bookedPct}%)
+                </span>
               </div>
               <div className="h-3 w-full bg-muted rounded-full overflow-hidden">
-                <div className="h-full bg-indigo-600 transition-all duration-500 rounded-full" style={{ width: `${bookedPct}%` }}></div>
+                <div
+                  className="h-full bg-indigo-600 transition-all duration-500 rounded-full"
+                  style={{ width: `${bookedPct}%` }}
+                />
               </div>
             </div>
 
             <div>
               <div className="flex justify-between text-sm mb-1.5 font-medium">
                 <span className="text-muted-foreground flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span> Available for Booking
+                  <span className="w-3 h-3 rounded-full bg-emerald-600 inline-block" /> Available
+                  for Booking
                 </span>
-                <span>{data.utilization.availableCount} vehicles ({availablePct}%)</span>
+                <span>
+                  {data.utilization.availableCount} vehicles ({availablePct}%)
+                </span>
               </div>
               <div className="h-3 w-full bg-muted rounded-full overflow-hidden">
-                <div className="h-full bg-emerald-600 transition-all duration-500 rounded-full" style={{ width: `${availablePct}%` }}></div>
+                <div
+                  className="h-full bg-emerald-600 transition-all duration-500 rounded-full"
+                  style={{ width: `${availablePct}%` }}
+                />
               </div>
             </div>
 
             <div className="pt-2 border-t border-border/40 grid grid-cols-2 gap-4 text-xs text-muted-foreground">
-              <div>Utilization Rate: <strong className="text-foreground">{data.utilization.utilizationPct}%</strong></div>
-              <div>Overdue Returns: <strong className="text-destructive">{data.overdueReturns}</strong></div>
+              <div>
+                Utilization Rate:{' '}
+                <strong className="text-foreground">{data.utilization.utilizationPct}%</strong>
+              </div>
+              <div>
+                Overdue Returns: <strong className="text-destructive">{data.overdueReturns}</strong>
+              </div>
             </div>
           </div>
         </div>
@@ -216,7 +272,9 @@ const AdminDashboardAnalyticsPage = () => {
             </div>
             <div className="flex justify-between py-2">
               <span className="text-muted-foreground">Outstanding Invoices</span>
-              <span className="font-bold text-destructive">{ghs(data.outstandingInvoices.totalGhs)}</span>
+              <span className="font-bold text-destructive">
+                {ghs(data.outstandingInvoices.totalGhs)}
+              </span>
             </div>
           </div>
         </div>
@@ -281,7 +339,8 @@ const AdminDashboardAnalyticsPage = () => {
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Role & Department Performance</h2>
           <p className="mt-1 text-muted-foreground">
-            Visual distribution of staff permissions and operational workload across roles and departments.
+            Visual distribution of staff permissions and operational workload across roles and
+            departments.
           </p>
         </div>
 
@@ -293,7 +352,7 @@ const AdminDashboardAnalyticsPage = () => {
             <div className="rounded-lg border border-border bg-card p-6 space-y-4 shadow-xs">
               <h3 className="text-lg font-semibold">Staff Count by Role</h3>
               <div className="space-y-3">
-                {rbacData.roles.map((r: any) => {
+                {rbacData.roles.map((r: RoleStat) => {
                   const pct = Math.round((r.count / maxRoleCount) * 100);
                   return (
                     <div key={r.role} className="space-y-1">
@@ -304,7 +363,10 @@ const AdminDashboardAnalyticsPage = () => {
                         <span className="font-bold">{r.count} staff</span>
                       </div>
                       <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
-                        <div className="h-full bg-primary rounded-full transition-all duration-500" style={{ width: `${Math.max(pct, 5)}%` }}></div>
+                        <div
+                          className="h-full bg-primary rounded-full transition-all duration-500"
+                          style={{ width: `${Math.max(pct, 5)}%` }}
+                        />
                       </div>
                     </div>
                   );
@@ -316,7 +378,7 @@ const AdminDashboardAnalyticsPage = () => {
             <div className="rounded-lg border border-border bg-card p-6 space-y-4 shadow-xs">
               <h3 className="text-lg font-semibold">Staff Count by Department</h3>
               <div className="space-y-3">
-                {rbacData.departments.map((d: any) => {
+                {rbacData.departments.map((d: DeptStat) => {
                   const pct = Math.round((d.count / maxDeptCount) * 100);
                   return (
                     <div key={d.department} className="space-y-1">
@@ -327,7 +389,10 @@ const AdminDashboardAnalyticsPage = () => {
                         <span className="font-bold">{d.count} staff</span>
                       </div>
                       <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
-                        <div className="h-full bg-indigo-500 rounded-full transition-all duration-500" style={{ width: `${Math.max(pct, 5)}%` }}></div>
+                        <div
+                          className="h-full bg-indigo-500 rounded-full transition-all duration-500"
+                          style={{ width: `${Math.max(pct, 5)}%` }}
+                        />
                       </div>
                     </div>
                   );

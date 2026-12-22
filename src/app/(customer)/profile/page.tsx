@@ -13,8 +13,28 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Loader2, User, Mail, Phone, Shield, Calendar, Eye, EyeOff, MapPin, Lock, FileCheck, Upload } from 'lucide-react';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import {
+  Loader2,
+  User,
+  Mail,
+  Phone,
+  Shield,
+  Calendar,
+  Eye,
+  EyeOff,
+  MapPin,
+  Lock,
+  FileCheck,
+  Upload,
+} from 'lucide-react';
 import { useMe, useSendPhoneOtp, useVerifyPhoneOtp } from '@/hooks/useMe';
 import { CompleteProfileForm } from '@/components/forms/CompleteProfileForm';
 import { AddressFields } from '@/components/forms/AddressFields';
@@ -34,7 +54,9 @@ const profileSchema = z.object({
 });
 
 const ProfilePage = () => {
-  const [activeTab, setActiveTab] = useState<'info' | 'address' | 'verification' | 'security'>('info');
+  const [activeTab, setActiveTab] = useState<'info' | 'address' | 'verification' | 'security'>(
+    'info',
+  );
   const [showPassword, setShowPassword] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -203,7 +225,9 @@ const ProfilePage = () => {
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-10">
       <header className="text-center">
         <h1 className="font-display text-3xl font-semibold">Account & Profile</h1>
-        <p className="mt-2 text-muted-foreground">Manage your personal information, avatar, address, KYC verification, and security</p>
+        <p className="mt-2 text-muted-foreground">
+          Manage your personal information, avatar, address, KYC verification, and security
+        </p>
       </header>
 
       {/* Recommended Tab Navigation */}
@@ -279,8 +303,13 @@ const ProfilePage = () => {
                     )}
                   </div>
                   <div className="space-y-1.5 flex-1">
-                    <label className="text-sm font-semibold block text-foreground">Profile Picture / Avatar</label>
-                    <p className="text-xs text-muted-foreground">JPEG, PNG or WebP under 2MB. Automatically resized and optimized to 256x256px WebP.</p>
+                    <label className="text-sm font-semibold block text-foreground">
+                      Profile Picture / Avatar
+                    </label>
+                    <p className="text-xs text-muted-foreground">
+                      JPEG, PNG or WebP under 2MB. Automatically resized and optimized to 256x256px
+                      WebP.
+                    </p>
                     <label className="inline-flex items-center gap-2 mt-2 px-3.5 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-medium cursor-pointer hover:bg-primary/90 transition-colors shadow-sm">
                       <Upload className="h-3.5 w-3.5" /> Choose image
                       <input
@@ -321,7 +350,9 @@ const ProfilePage = () => {
                     )}
                   />
                   <div className="p-4 rounded-lg bg-muted/40 border border-border/40">
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wider">Email Address</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wider">
+                      Email Address
+                    </Label>
                     <p className="mt-1 font-semibold text-base">{customer.email}</p>
                   </div>
                   <FormField
@@ -338,7 +369,9 @@ const ProfilePage = () => {
                     )}
                   />
                   <div className="p-4 rounded-lg bg-muted/40 border border-border/40">
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wider">Date of Birth</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wider">
+                      Date of Birth
+                    </Label>
                     <p className="mt-1 font-semibold text-base">
                       {customer.dateOfBirth
                         ? new Date(customer.dateOfBirth).toLocaleDateString('en-GB')
@@ -346,7 +379,9 @@ const ProfilePage = () => {
                     </p>
                   </div>
                   <div className="p-4 rounded-lg bg-muted/40 border border-border/40">
-                    <Label className="text-xs text-muted-foreground uppercase tracking-wider">License Expiry</Label>
+                    <Label className="text-xs text-muted-foreground uppercase tracking-wider">
+                      License Expiry
+                    </Label>
                     <p className="mt-1 font-semibold text-base">
                       {customer.licenseExpiry
                         ? new Date(customer.licenseExpiry).toLocaleDateString('en-GB')
@@ -359,7 +394,12 @@ const ProfilePage = () => {
                   <Button type="submit" disabled={isUpdatingProfile}>
                     {isUpdatingProfile ? 'Saving...' : 'Save Profile & Avatar'}
                   </Button>
-                  <Button onClick={() => setActiveTab('address')} type="button" variant="outline" className="gap-2">
+                  <Button
+                    onClick={() => setActiveTab('address')}
+                    type="button"
+                    variant="outline"
+                    className="gap-2"
+                  >
                     Edit Address & Details →
                   </Button>
                 </div>
@@ -380,7 +420,8 @@ const ProfilePage = () => {
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground mb-6">
-              Update your residential address, Ghana Post GPS code, ID information, and emergency contact details below.
+              Update your residential address, Ghana Post GPS code, ID information, and emergency
+              contact details below.
             </p>
             <CompleteProfileForm
               defaultValues={{
@@ -395,7 +436,9 @@ const ProfilePage = () => {
                 idType: (customer.idType as any) || undefined,
                 idNumber: customer.idNumber || '',
                 licenseNumber: customer.licenseNumber || '',
-                licenseExpiry: customer.licenseExpiry ? new Date(customer.licenseExpiry) : undefined,
+                licenseExpiry: customer.licenseExpiry
+                  ? new Date(customer.licenseExpiry)
+                  : undefined,
                 emergencyContactName: customer.emergencyContactName || '',
                 emergencyContactPhone: customer.emergencyContactPhone || '',
                 emergencyContactRelation: customer.emergencyContactRelation || '',
@@ -423,7 +466,10 @@ const ProfilePage = () => {
                   Determines your ability to book and rent vehicles
                 </p>
               </div>
-              <Badge variant={STATUS_VARIANT[customer.verificationStatus] ?? 'default'} className="px-3 py-1 text-sm font-semibold">
+              <Badge
+                variant={STATUS_VARIANT[customer.verificationStatus] ?? 'default'}
+                className="px-3 py-1 text-sm font-semibold"
+              >
                 {customer.verificationStatus}
               </Badge>
             </div>
@@ -543,7 +589,8 @@ const ProfilePage = () => {
               <div className="rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm">
                 <p className="font-medium text-warning-foreground">Verification incomplete</p>
                 <p className="mt-1 text-muted-foreground">
-                  Complete all items above and ensure documents are uploaded. Our team reviews submissions within 1 business day.
+                  Complete all items above and ensure documents are uploaded. Our team reviews
+                  submissions within 1 business day.
                 </p>
               </div>
             )}
@@ -562,7 +609,8 @@ const ProfilePage = () => {
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Your password must be at least 6 characters. Use a robust mix of letters, numbers, and symbols.
+              Your password must be at least 6 characters. Use a robust mix of letters, numbers, and
+              symbols.
             </p>
             <div className="space-y-4 max-w-md">
               <div>

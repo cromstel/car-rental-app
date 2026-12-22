@@ -63,7 +63,13 @@ const CreateUserDialog = () => {
 
   const form = useForm<CreateStaffUserInput>({
     resolver: zodResolver(createStaffUserSchema),
-    defaultValues: { firstName: '', lastName: '', email: '', role: 'STAFF', department: 'OPERATIONS' },
+    defaultValues: {
+      firstName: '',
+      lastName: '',
+      email: '',
+      role: 'STAFF',
+      department: 'OPERATIONS',
+    },
   });
   const role = useWatch({ control: form.control, name: 'role' });
 
@@ -101,10 +107,16 @@ const CreateUserDialog = () => {
               </DialogDescription>
             </DialogHeader>
             <div className="rounded-none border border-border bg-muted/50 p-4 font-mono text-sm">
-              <p><strong>Email:</strong> {createdCredential.email}</p>
-              <p className="mt-2"><strong>Temp Password:</strong> {createdCredential.temporaryPassword}</p>
+              <p>
+                <strong>Email:</strong> {createdCredential.email}
+              </p>
+              <p className="mt-2">
+                <strong>Temp Password:</strong> {createdCredential.temporaryPassword}
+              </p>
             </div>
-            <Button onClick={handleClose} className="w-full rounded-none">Done</Button>
+            <Button onClick={handleClose} className="w-full rounded-none">
+              Done
+            </Button>
           </>
         ) : (
           <>
@@ -151,7 +163,12 @@ const CreateUserDialog = () => {
                     <FormItem>
                       <FormLabel>Email Address</FormLabel>
                       <FormControl>
-                        <Input type="email" placeholder="kwame.mensah@citcarrentals.com" {...field} className="rounded-none" />
+                        <Input
+                          type="email"
+                          placeholder="kwame.mensah@citcarrentals.com"
+                          {...field}
+                          className="rounded-none"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -231,7 +248,11 @@ const CreateUserDialog = () => {
                     )}
                   />
                 )}
-                <Button type="submit" disabled={createUser.isPending} className="w-full rounded-none">
+                <Button
+                  type="submit"
+                  disabled={createUser.isPending}
+                  className="w-full rounded-none"
+                >
                   {createUser.isPending ? 'Creating…' : 'Create account'}
                 </Button>
               </form>
@@ -271,7 +292,9 @@ const UsersPage = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-display text-xl font-semibold">Staff Management</h1>
-          <p className="text-sm text-muted-foreground">Manage and configure staff members across departments and branches with strict RBAC</p>
+          <p className="text-sm text-muted-foreground">
+            Manage and configure staff members across departments and branches with strict RBAC
+          </p>
         </div>
         <CreateUserDialog />
       </div>
@@ -283,14 +306,30 @@ const UsersPage = () => {
           <table className="w-full">
             <thead className="bg-muted/50 border-b border-border">
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Name</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Email</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Role</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Department</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Branch</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">MFA</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">Status</th>
-                <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider">Actions</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">
+                  Name
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">
+                  Email
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">
+                  Role
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">
+                  Department
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">
+                  Branch
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">
+                  MFA
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">
+                  Status
+                </th>
+                <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider">
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -328,7 +367,9 @@ const UsersPage = () => {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="rounded-none">
-                        <DropdownMenuItem onClick={() => toast.info(`Viewing profile for ${user.fullName}`)}>
+                        <DropdownMenuItem
+                          onClick={() => toast.info(`Viewing profile for ${user.fullName}`)}
+                        >
                           View Details
                         </DropdownMenuItem>
                         <DropdownMenuItem

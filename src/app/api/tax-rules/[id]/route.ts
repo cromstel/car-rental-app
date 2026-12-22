@@ -80,7 +80,9 @@ export const DELETE = async (
       entityId: id,
       entityLabel: existing.name,
       changedById: user.id,
-      changes: [{ field: 'status', oldValue: existing.active ? 'active' : 'inactive', newValue: 'deleted' }],
+      changes: [
+        { field: 'status', oldValue: existing.active ? 'active' : 'inactive', newValue: 'deleted' },
+      ],
     });
   });
 

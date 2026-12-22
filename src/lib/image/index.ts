@@ -119,7 +119,9 @@ export const storeOptimizedImage = async (
   const thumbFilename = `${prefix}img_${timestamp}_${randomSuffix}_thumb.webp`;
 
   if (bucketUrl.startsWith('file://') || !bucketUrl.includes('://')) {
-    const targetDir = bucketUrl.startsWith('file://') ? bucketUrl.replace('file://', '') : bucketUrl;
+    const targetDir = bucketUrl.startsWith('file://')
+      ? bucketUrl.replace('file://', '')
+      : bucketUrl;
     await fs.mkdir(targetDir, { recursive: true });
     await fs.writeFile(path.join(targetDir, fullFilename), full);
     await fs.writeFile(path.join(targetDir, thumbFilename), thumbnail);

@@ -145,14 +145,18 @@ export const AdminHeader = ({
                   <span className="font-semibold text-foreground">New Geofence Alert</span>
                   <span className="text-[10px] text-muted-foreground">10m ago</span>
                 </div>
-                <p className="text-muted-foreground">Vehicle GH-4277 crossed boundary at Accra North.</p>
+                <p className="text-muted-foreground">
+                  Vehicle GH-4277 crossed boundary at Accra North.
+                </p>
               </div>
               <div className="p-2.5 rounded-md text-xs space-y-1 hover:bg-muted/40">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-foreground">KYC Pending Review</span>
                   <span className="text-[10px] text-muted-foreground">1h ago</span>
                 </div>
-                <p className="text-muted-foreground">New customer verification submitted for review.</p>
+                <p className="text-muted-foreground">
+                  New customer verification submitted for review.
+                </p>
               </div>
             </div>
           </DropdownMenuContent>
@@ -167,7 +171,11 @@ export const AdminHeader = ({
               aria-label="Staff profile menu"
             >
               <div className="h-8 w-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-semibold text-sm">
-                {staff?.fullName ? staff.fullName.charAt(0).toUpperCase() : <User className="h-4 w-4" />}
+                {staff?.fullName ? (
+                  staff.fullName.charAt(0).toUpperCase()
+                ) : (
+                  <User className="h-4 w-4" />
+                )}
               </div>
               <div className="flex flex-col text-left">
                 <span className="text-sm font-medium leading-none truncate max-w-[130px]">
@@ -183,7 +191,9 @@ export const AdminHeader = ({
             <DropdownMenuLabel className="font-normal">
               <div className="flex flex-col space-y-1">
                 <p className="text-sm font-medium leading-none">{staff?.fullName}</p>
-                <p className="text-xs leading-none text-muted-foreground truncate">{staff?.email}</p>
+                <p className="text-xs leading-none text-muted-foreground truncate">
+                  {staff?.email}
+                </p>
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />

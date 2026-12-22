@@ -2,7 +2,19 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Bot, Send, Loader2, Sparkles, X, Minimize2, Maximize2, ChevronUp, ChevronDown, MessageSquareCode, MessageCircle } from 'lucide-react';
+import {
+  Bot,
+  Send,
+  Loader2,
+  Sparkles,
+  X,
+  Minimize2,
+  Maximize2,
+  ChevronUp,
+  ChevronDown,
+  MessageSquareCode,
+  MessageCircle,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -15,7 +27,7 @@ type StaffAiMessage = {
   createdAt: string;
 };
 
-export function StaffAiAssistantWidget() {
+export const StaffAiAssistantWidget = () => {
   const [isMounted, setIsMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
@@ -25,7 +37,8 @@ export function StaffAiAssistantWidget() {
     {
       id: 'welcome',
       sender: 'AI_AGENT',
-      content: 'Hello! I am SAM, your CIT Fleet AI Operations Assistant. I can help staff with system operations, vehicle bookings, maintenance workflows, GPS tracking status, and corporate invoicing guidelines. How can I assist you today?',
+      content:
+        'Hello! I am SAM, your CIT Fleet AI Operations Assistant. I can help staff with system operations, vehicle bookings, maintenance workflows, GPS tracking status, and corporate invoicing guidelines. How can I assist you today?',
       createdAt: new Date().toISOString(),
     },
   ]);
@@ -71,7 +84,8 @@ export function StaffAiAssistantWidget() {
         {
           id: String(Date.now()),
           sender: 'AI_AGENT',
-          content: 'I apologize, but I encountered an error answering your request. Please check your network connection or try again.',
+          content:
+            'I apologize, but I encountered an error answering your request. Please check your network connection or try again.',
           createdAt: new Date().toISOString(),
         },
       ]);
@@ -117,7 +131,9 @@ export function StaffAiAssistantWidget() {
           </div>
           <div className="text-left hidden sm:block">
             <div className="flex items-center gap-1.5">
-              <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-primary-foreground/80">SAM AI</p>
+              <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-primary-foreground/80">
+                SAM AI
+              </p>
               <span className="inline-block w-1.5 h-1.5 rounded-none bg-accent animate-pulse" />
             </div>
             <p className="text-xs font-bold leading-tight">Operations Assistant</p>
@@ -128,10 +144,15 @@ export function StaffAiAssistantWidget() {
   }
 
   return (
-    <div className={`fixed bottom-12 right-6 z-50 w-96 sm:w-[420px] bg-card border border-border shadow-2xl rounded-none flex flex-col transition-all duration-300 ${isCollapsed ? 'h-16' : isMinimized ? 'h-16' : 'h-[580px]'}`}>
+    <div
+      className={`fixed bottom-12 right-6 z-50 w-96 sm:w-[420px] bg-card border border-border shadow-2xl rounded-none flex flex-col transition-all duration-300 ${isCollapsed ? 'h-16' : isMinimized ? 'h-16' : 'h-[580px]'}`}
+    >
       {/* Header */}
       <div className="p-4 bg-primary text-primary-foreground flex items-center justify-between border-b border-border/20">
-        <div className="flex items-center gap-3 cursor-pointer" onClick={() => setIsCollapsed(!isCollapsed)}>
+        <div
+          className="flex items-center gap-3 cursor-pointer"
+          onClick={() => setIsCollapsed(!isCollapsed)}
+        >
           <div className="w-8 h-8 bg-white/15 rounded-none flex items-center justify-center relative border border-white/20 shadow-xs">
             <Bot className="w-4 h-4 text-white" />
             <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-green-500 rounded-full border border-primary" />
@@ -139,7 +160,12 @@ export function StaffAiAssistantWidget() {
           <div>
             <div className="flex items-center gap-2">
               <h3 className="font-display font-bold text-sm">Staff AI Assistant (SAM)</h3>
-              <Badge variant="success" className="text-[10px] py-0 px-1.5 uppercase font-mono bg-green-600 text-white">Online</Badge>
+              <Badge
+                variant="success"
+                className="text-[10px] py-0 px-1.5 uppercase font-mono bg-green-600 text-white"
+              >
+                Online
+              </Badge>
             </div>
             <p className="text-[11px] text-primary-foreground/85">
               {isCollapsed ? 'Click to expand chat' : 'Assisting staff & operations'}
@@ -201,10 +227,15 @@ export function StaffAiAssistantWidget() {
                   <p className="whitespace-pre-wrap leading-relaxed">{msg.content}</p>
                   <p
                     className={`text-[10px] text-right mt-1 ${
-                      msg.sender === 'STAFF' ? 'text-primary-foreground/70' : 'text-muted-foreground'
+                      msg.sender === 'STAFF'
+                        ? 'text-primary-foreground/70'
+                        : 'text-muted-foreground'
                     }`}
                   >
-                    {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    {new Date(msg.createdAt).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
                   </p>
                 </div>
               </div>
@@ -269,11 +300,15 @@ export function StaffAiAssistantWidget() {
               disabled={!input.trim() || mutation.isPending}
               className="rounded-none h-10 px-4"
             >
-              {mutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+              {mutation.isPending ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Send className="w-4 h-4" />
+              )}
             </Button>
           </div>
         </>
       )}
     </div>
   );
-}
+};

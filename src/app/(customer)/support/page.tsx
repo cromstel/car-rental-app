@@ -23,7 +23,8 @@ const SupportPage = async () => {
           <div>
             <h1 className="font-display text-2xl font-bold tracking-tight">Customer Support</h1>
             <p className="mt-1 text-xs sm:text-sm text-muted-foreground max-w-md mx-auto">
-              Get instant answers 24/7 from our AI support agent or escalate to a human specialist when needed.
+              Get instant answers 24/7 from our AI support agent or escalate to a human specialist
+              when needed.
             </p>
           </div>
         </div>

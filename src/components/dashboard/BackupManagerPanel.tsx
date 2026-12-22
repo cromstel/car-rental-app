@@ -2,15 +2,46 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Database, Download, RotateCcw, Trash2, Plus, AlertTriangle, ShieldCheck, Calendar, Clock, HardDrive } from 'lucide-react';
+import {
+  Database,
+  Download,
+  RotateCcw,
+  Trash2,
+  Plus,
+  AlertTriangle,
+  ShieldCheck,
+  Calendar,
+  Clock,
+  HardDrive,
+} from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import { useBackups, useCreateBackup, useRestoreBackup, useDeleteBackup, type BackupMetadata } from '@/hooks/useBackups';
+import {
+  useBackups,
+  useCreateBackup,
+  useRestoreBackup,
+  useDeleteBackup,
+  type BackupMetadata,
+} from '@/hooks/useBackups';
 
 const DAYS_OF_WEEK = [
   { id: 'monday', label: 'Mon' },
@@ -28,8 +59,12 @@ export const BackupManagerPanel = () => {
   const restoreBackup = useRestoreBackup();
   const deleteBackup = useDeleteBackup();
 
-  const [selectedBackupForRestore, setSelectedBackupForRestore] = useState<BackupMetadata | null>(null);
-  const [selectedBackupForDelete, setSelectedBackupForDelete] = useState<BackupMetadata | null>(null);
+  const [selectedBackupForRestore, setSelectedBackupForRestore] = useState<BackupMetadata | null>(
+    null,
+  );
+  const [selectedBackupForDelete, setSelectedBackupForDelete] = useState<BackupMetadata | null>(
+    null,
+  );
 
   // Backup schedule configuration state
   const [backupFrequency, setBackupFrequency] = useState<'daily' | 'weekly' | 'monthly'>('weekly');
@@ -40,30 +75,40 @@ export const BackupManagerPanel = () => {
 
   const handleDayToggle = (dayId: string) => {
     setSelectedDays((prev) =>
-      prev.includes(dayId) ? prev.filter((d) => d !== dayId) : [...prev, dayId]
+      prev.includes(dayId) ? prev.filter((d) => d !== dayId) : [...prev, dayId],
     );
   };
 
   const handleCreate = () => {
     createBackup.mutate(undefined, {
-      onSuccess: () => toast.success(includeFullFilesystem ? 'System full backup created successfully' : 'Database backup created successfully'),
+      onSuccess: () =>
+        toast.success(
+          includeFullFilesystem
+            ? 'System full backup created successfully'
+            : 'Database backup created successfully',
+        ),
       onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to create backup'),
     });
   };
 
   const handleSaveSchedule = (e: React.FormEvent) => {
     e.preventDefault();
-    toast.success(`Automated ${backupFrequency} system backup schedule saved successfully (${selectedDays.length} days selected)`);
+    toast.success(
+      `Automated ${backupFrequency} system backup schedule saved successfully (${selectedDays.length} days selected)`,
+    );
   };
 
   const handleRestoreConfirm = () => {
     if (!selectedBackupForRestore) return;
     restoreBackup.mutate(selectedBackupForRestore.filename, {
       onSuccess: () => {
-        toast.success(`Successfully restored system state from ${selectedBackupForRestore.filename}`);
+        toast.success(
+          `Successfully restored system state from ${selectedBackupForRestore.filename}`,
+        );
         setSelectedBackupForRestore(null);
       },
-      onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to restore system state'),
+      onError: (err) =>
+        toast.error(err instanceof Error ? err.message : 'Failed to restore system state'),
     });
   };
 
@@ -74,7 +119,8 @@ export const BackupManagerPanel = () => {
         toast.success('Backup snapshot deleted successfully');
         setSelectedBackupForDelete(null);
       },
-      onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to delete backup snapshot'),
+      onError: (err) =>
+        toast.error(err instanceof Error ? err.message : 'Failed to delete backup snapshot'),
     });
   };
 
@@ -93,7 +139,8 @@ export const BackupManagerPanel = () => {
             <Calendar className="w-5 h-5 text-primary" /> Automated Backup Schedule & Scope
           </CardTitle>
           <CardDescription>
-            Configure automated frequency, specific days of the week, and system scope for database snapshots and full filesystem archives (PRD §6).
+            Configure automated frequency, specific days of the week, and system scope for database
+            snapshots and full filesystem archives (PRD §6).
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -104,7 +151,10 @@ export const BackupManagerPanel = () => {
                 checked={scheduleEnabled}
                 onCheckedChange={(checked) => setScheduleEnabled(Boolean(checked))}
               />
-              <label htmlFor="schedule-enabled" className="text-sm font-semibold text-foreground cursor-pointer">
+              <label
+                htmlFor="schedule-enabled"
+                className="text-sm font-semibold text-foreground cursor-pointer"
+              >
                 Enable Automated Recurring Backups
               </label>
             </div>
@@ -118,7 +168,9 @@ export const BackupManagerPanel = () => {
                   <select
                     id="frequency"
                     value={backupFrequency}
-                    onChange={(e) => setBackupFrequency(e.target.value as 'daily' | 'weekly' | 'monthly')}
+                    onChange={(e) =>
+                      setBackupFrequency(e.target.value as 'daily' | 'weekly' | 'monthly')
+                    }
                     className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <option value="daily">Daily (Every 24 hours)</option>
@@ -169,7 +221,10 @@ export const BackupManagerPanel = () => {
                       checked={includeDatabase}
                       onCheckedChange={(checked) => setIncludeDatabase(Boolean(checked))}
                     />
-                    <label htmlFor="scope-db" className="text-xs font-medium text-foreground cursor-pointer">
+                    <label
+                      htmlFor="scope-db"
+                      className="text-xs font-medium text-foreground cursor-pointer"
+                    >
                       Database Records (Customers, Bookings, Fleet, Invoices)
                     </label>
                   </div>
@@ -179,7 +234,10 @@ export const BackupManagerPanel = () => {
                       checked={includeFullFilesystem}
                       onCheckedChange={(checked) => setIncludeFullFilesystem(Boolean(checked))}
                     />
-                    <label htmlFor="scope-fs" className="text-xs font-medium text-foreground cursor-pointer">
+                    <label
+                      htmlFor="scope-fs"
+                      className="text-xs font-medium text-foreground cursor-pointer"
+                    >
                       Entire System Filesystem (Uploads, Configs, Logs, Assets)
                     </label>
                   </div>
@@ -188,7 +246,11 @@ export const BackupManagerPanel = () => {
             </div>
 
             <div className="flex justify-end pt-2">
-              <Button type="submit" variant="outline" className="border-primary/40 text-primary hover:bg-primary/10">
+              <Button
+                type="submit"
+                variant="outline"
+                className="border-primary/40 text-primary hover:bg-primary/10"
+              >
                 <Clock className="w-4 h-4 mr-2" /> Save Backup Schedule
               </Button>
             </div>
@@ -201,10 +263,15 @@ export const BackupManagerPanel = () => {
         <div>
           <h2 className="text-lg font-semibold">System Snapshots & Recovery Archives</h2>
           <p className="text-sm text-muted-foreground">
-            Generate immediate point-in-time database and full system snapshots, download archive copies, or restore production state.
+            Generate immediate point-in-time database and full system snapshots, download archive
+            copies, or restore production state.
           </p>
         </div>
-        <Button onClick={handleCreate} disabled={createBackup.isPending} className="bg-primary text-primary-foreground hover:bg-primary/90">
+        <Button
+          onClick={handleCreate}
+          disabled={createBackup.isPending}
+          className="bg-primary text-primary-foreground hover:bg-primary/90"
+        >
           <Plus className="mr-2 h-4 w-4" />
           {createBackup.isPending ? 'Creating Snapshot...' : 'Create Snapshot Now'}
         </Button>
@@ -217,19 +284,26 @@ export const BackupManagerPanel = () => {
             Available Snapshots & Archives
           </CardTitle>
           <CardDescription>
-            Archives contain complete records and system files required for point-in-time disaster recovery.
+            Archives contain complete records and system files required for point-in-time disaster
+            recovery.
           </CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading ? (
             <p className="py-8 text-center text-sm text-muted-foreground">Loading snapshots...</p>
           ) : error ? (
-            <p className="py-8 text-center text-sm text-destructive">Failed to load backup records.</p>
+            <p className="py-8 text-center text-sm text-destructive">
+              Failed to load backup records.
+            </p>
           ) : data?.backups.length === 0 ? (
             <div className="py-12 text-center">
               <Database className="mx-auto h-12 w-12 text-muted-foreground/50" />
-              <p className="mt-2 text-sm font-medium text-muted-foreground">No backup snapshots found</p>
-              <p className="text-xs text-muted-foreground">Click &quot;Create Snapshot Now&quot; to generate your first backup.</p>
+              <p className="mt-2 text-sm font-medium text-muted-foreground">
+                No backup snapshots found
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Click &quot;Create Snapshot Now&quot; to generate your first backup.
+              </p>
             </div>
           ) : (
             <Table>
@@ -262,12 +336,7 @@ export const BackupManagerPanel = () => {
                         .join(', ')}
                     </TableCell>
                     <TableCell className="text-right space-x-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        asChild
-                        title="Download backup"
-                      >
+                      <Button variant="ghost" size="sm" asChild title="Download backup">
                         <a href={`/api/backup/${backup.filename}`} download>
                           <Download className="h-4 w-4" />
                         </a>
@@ -300,15 +369,19 @@ export const BackupManagerPanel = () => {
       </Card>
 
       {/* Restore Confirmation Dialog */}
-      <Dialog open={Boolean(selectedBackupForRestore)} onOpenChange={() => setSelectedBackupForRestore(null)}>
+      <Dialog
+        open={Boolean(selectedBackupForRestore)}
+        onOpenChange={() => setSelectedBackupForRestore(null)}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-destructive">
               <AlertTriangle className="h-5 w-5" /> Confirm System State Restoration
             </DialogTitle>
             <DialogDescription>
-              Are you sure you want to restore the system state from <strong>{selectedBackupForRestore?.filename}</strong>?
-              This operation will overwrite current production records and database state.
+              Are you sure you want to restore the system state from{' '}
+              <strong>{selectedBackupForRestore?.filename}</strong>? This operation will overwrite
+              current production records and database state.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -327,15 +400,18 @@ export const BackupManagerPanel = () => {
       </Dialog>
 
       {/* Delete Confirmation Dialog */}
-      <Dialog open={Boolean(selectedBackupForDelete)} onOpenChange={() => setSelectedBackupForDelete(null)}>
+      <Dialog
+        open={Boolean(selectedBackupForDelete)}
+        onOpenChange={() => setSelectedBackupForDelete(null)}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-destructive">
               <Trash2 className="h-5 w-5" /> Confirm Snapshot Deletion
             </DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete backup snapshot <strong>{selectedBackupForDelete?.filename}</strong>?
-              This action cannot be undone.
+              Are you sure you want to delete backup snapshot{' '}
+              <strong>{selectedBackupForDelete?.filename}</strong>? This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

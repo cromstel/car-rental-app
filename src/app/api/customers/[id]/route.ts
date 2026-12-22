@@ -15,7 +15,13 @@ export const GET = async (
   { params }: { params: Promise<{ id: string }> },
 ) => {
   try {
-    await requireApiRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
+    await requireApiRole(
+      'STAFF',
+      'BRANCH_MANAGER',
+      'FLEET_MANAGER',
+      'FINANCE_ADMIN',
+      'GLOBAL_SUPER_ADMIN',
+    );
     const { id } = await params;
 
     const customer = await prisma.customer.findUnique({
@@ -47,7 +53,13 @@ export const PATCH = async (
   { params }: { params: Promise<{ id: string }> },
 ) => {
   try {
-    await requireApiRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
+    await requireApiRole(
+      'STAFF',
+      'BRANCH_MANAGER',
+      'FLEET_MANAGER',
+      'FINANCE_ADMIN',
+      'GLOBAL_SUPER_ADMIN',
+    );
     const { id } = await params;
 
     const existing = await prisma.customer.findUnique({ where: { id } });
@@ -76,8 +88,12 @@ export const PATCH = async (
         ...(input.email !== undefined ? { email: input.email } : {}),
         ...(input.phone !== undefined ? { phone: input.phone } : {}),
         ...(input.accountType !== undefined ? { accountType: input.accountType } : {}),
-        ...(input.verificationStatus !== undefined ? { verificationStatus: input.verificationStatus } : {}),
-        ...(input.residentialAddress !== undefined ? { residentialAddress: input.residentialAddress } : {}),
+        ...(input.verificationStatus !== undefined
+          ? { verificationStatus: input.verificationStatus }
+          : {}),
+        ...(input.residentialAddress !== undefined
+          ? { residentialAddress: input.residentialAddress }
+          : {}),
         ...(input.idType !== undefined ? { idType: input.idType } : {}),
         ...(input.idNumber !== undefined ? { idNumber: input.idNumber } : {}),
         ...(input.licenseNumber !== undefined ? { licenseNumber: input.licenseNumber } : {}),
@@ -124,4 +140,3 @@ export const DELETE = async (
     return handleApiError(error);
   }
 };
-

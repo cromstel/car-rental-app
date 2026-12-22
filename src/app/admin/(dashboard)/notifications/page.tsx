@@ -2,7 +2,17 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Bell, CheckCheck, Trash2, Mail, ShieldAlert, Calendar, CreditCard, Sparkles, MoreHorizontal } from 'lucide-react';
+import {
+  Bell,
+  CheckCheck,
+  Trash2,
+  Mail,
+  ShieldAlert,
+  Calendar,
+  CreditCard,
+  Sparkles,
+  MoreHorizontal,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -25,7 +35,8 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
   {
     id: '1',
     title: 'New Booking Confirmed',
-    message: 'Booking #CIT-2026-8841 has been successfully paid and confirmed for Accra Airport branch.',
+    message:
+      'Booking #CIT-2026-8841 has been successfully paid and confirmed for Accra Airport branch.',
     type: 'BOOKING',
     read: false,
     createdAt: '10 minutes ago',
@@ -41,7 +52,8 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
   {
     id: '3',
     title: 'Geofence Breach Alert',
-    message: 'Vehicle Toyota Land Cruiser (GH-2201-24) crossed operational boundary near Tamale zone.',
+    message:
+      'Vehicle Toyota Land Cruiser (GH-2201-24) crossed operational boundary near Tamale zone.',
     type: 'SECURITY',
     read: true,
     createdAt: '3 hours ago',
@@ -65,9 +77,7 @@ export default function NotificationsPage() {
   };
 
   const handleToggleRead = (id: string, currentRead: boolean) => {
-    setNotifications(
-      notifications.map((n) => (n.id === id ? { ...n, read: !currentRead } : n))
-    );
+    setNotifications(notifications.map((n) => (n.id === id ? { ...n, read: !currentRead } : n)));
     toast.success(currentRead ? 'Marked as unread' : 'Marked as read');
   };
 
@@ -99,7 +109,12 @@ export default function NotificationsPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={handleMarkAllRead} className="rounded-none text-xs">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleMarkAllRead}
+            className="rounded-none text-xs"
+          >
             <CheckCheck className="w-3.5 h-3.5 mr-1.5" /> Mark All as Read
           </Button>
         </div>
@@ -110,7 +125,9 @@ export default function NotificationsPage() {
           <div className="p-12 text-center border border-dashed border-border bg-muted/20">
             <Bell className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
             <p className="text-sm font-medium">No notifications</p>
-            <p className="text-xs text-muted-foreground mt-1">You are all caught up with your alerts.</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              You are all caught up with your alerts.
+            </p>
           </div>
         ) : (
           notifications.map((item) => (
@@ -128,7 +145,10 @@ export default function NotificationsPage() {
                   <div className="flex items-center gap-2">
                     <h3 className="text-sm font-semibold">{item.title}</h3>
                     {!item.read && (
-                      <Badge variant="default" className="text-[10px] py-0 px-1.5 rounded-none uppercase font-mono">
+                      <Badge
+                        variant="default"
+                        className="text-[10px] py-0 px-1.5 rounded-none uppercase font-mono"
+                      >
                         New
                       </Badge>
                     )}

@@ -5,7 +5,16 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Calculator, CreditCard, User, Car, Building2, Calendar, CheckCircle2, AlertCircle } from 'lucide-react';
+import {
+  Calculator,
+  CreditCard,
+  User,
+  Car,
+  Building2,
+  Calendar,
+  CheckCircle2,
+  AlertCircle,
+} from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -29,6 +38,28 @@ import {
 import { useBranches } from '@/hooks/useBranches';
 import { useVehicles } from '@/hooks/useVehicles';
 import { useCustomers } from '@/hooks/useCustomers';
+
+// Types from API responses
+type Branch = { id: string; name: string; city: string; ghanaPostGpsCode: string };
+type VehicleFromHook = {
+  id: string;
+  make: string;
+  model: string;
+  color?: string | null;
+  plateNumber?: string | null;
+  branchId: string;
+  status: string;
+  photos: string[];
+  vehicleType: { id: string; name: string };
+};
+type Customer = {
+  id: string;
+  fullName: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  email: string;
+  phone: string;
+};
 
 const staffBookingSchema = z
   .object({
@@ -54,12 +85,17 @@ type StaffBookingValues = z.infer<typeof staffBookingSchema>;
 export const StaffPosBookingForm = () => {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [createdBooking, setCreatedBooking] = useState<{ id: string; totalGhs: number } | null>(null);
+  const [createdBooking, setCreatedBooking] = useState<{ id: string; totalGhs: number } | null>(
+    null,
+  );
 
   const { data: branchData, isLoading: branchesLoading } = useBranches();
   const { data: vehicleData, isLoading: vehiclesLoading } = useVehicles({ status: 'AVAILABLE' });
   const [customerSearchQuery, setCustomerSearchQuery] = useState('');
-  const { data: customerData } = useCustomers({ q: customerSearchQuery || undefined, pageSize: 50 });
+  const { data: customerData } = useCustomers({
+    q: customerSearchQuery || undefined,
+    pageSize: 50,
+  });
   const customers = customerData?.customers ?? [];
 
   const form = useForm<StaffBookingValues>({
@@ -104,7 +140,8 @@ export const StaffPosBookingForm = () => {
         id: json.booking.id,
         totalGhs: json.booking.totalGhs,
       });
-    } catch (err: any) {
+    } catch (error: unknown) {
+      const err = error as Error & { message: string };
       toast.error(err.message || 'Failed to process POS booking');
     } finally {
       setIsSubmitting(false);
@@ -120,12 +157,16 @@ export const StaffPosBookingForm = () => {
         <div className="space-y-2">
           <h2 className="text-2xl font-bold font-display">Counter Booking Successful</h2>
           <p className="text-sm text-muted-foreground">
-            Booking reference <span className="font-mono font-semibold text-foreground">#{createdBooking.id}</span> has been confirmed and payment recorded via POS desk.
+            Booking reference{' '}
+            <span className="font-mono font-semibold text-foreground">#{createdBooking.id}</span>{' '}
+            has been confirmed and payment recorded via POS desk.
           </p>
         </div>
         <div className="p-4 bg-muted/50 border border-border flex justify-between items-center text-sm rounded-none">
           <span className="text-muted-foreground">Total Settled:</span>
-          <span className="text-lg font-bold font-display text-foreground">GH₵ {Number(createdBooking.totalGhs).toFixed(2)}</span>
+          <span className="text-lg font-bold font-display text-foreground">
+            GH₵ {Number(createdBooking.totalGhs).toFixed(2)}
+          </span>
         </div>
         <div className="flex gap-4 justify-center pt-2">
           <Button
@@ -146,10 +187,10 @@ export const StaffPosBookingForm = () => {
     );
   }
 
-  const branches = branchData?.branches ?? [];
-  const allVehicles = vehicleData?.vehicles ?? [];
+  const branches = branchData?.branches ?? ([] as Branch[]);
+  const allVehicles = vehicleData?.vehicles ?? ([] as VehicleFromHook[]);
   const branchVehicles = pickupBranchId
-    ? allVehicles.filter((v: any) => v.branchId === pickupBranchId)
+    ? allVehicles.filter((v) => v.branchId === pickupBranchId)
     : allVehicles;
 
   return (
@@ -160,7 +201,8 @@ export const StaffPosBookingForm = () => {
             <Calculator className="w-6 h-6 text-primary" /> Front Desk POS & Walk-in Booking
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Create rental contracts and collect walk-in payments on behalf of customers visiting the branch.
+            Create rental contracts and collect walk-in payments on behalf of customers visiting the
+            branch.
           </p>
         </div>
       </div>
@@ -182,20 +224,34 @@ export const StaffPosBookingForm = () => {
                 />
                 <Select
                   onValueChange={(custId) => {
-                    const selectedCust = customers.find((c: any) => c.id === custId);
+                    const selectedCust = customers.find((c) => c.id === custId);
                     if (selectedCust) {
                       form.setValue('customerEmail', selectedCust.email || '');
-                      form.setValue('customerFirstName', selectedCust.firstName || selectedCust.fullName.split(' ')[0] || '');
-                      form.setValue('customerLastName', selectedCust.lastName || selectedCust.fullName.split(' ').slice(1).join(' ') || '');
+                      form.setValue(
+                        'customerFirstName',
+                        selectedCust.firstName || selectedCust.fullName.split(' ')[0] || '',
+                      );
+                      form.setValue(
+                        'customerLastName',
+                        selectedCust.lastName ||
+                          selectedCust.fullName.split(' ').slice(1).join(' ') ||
+                          '',
+                      );
                       form.setValue('customerPhone', selectedCust.phone || '');
                     }
                   }}
                 >
                   <SelectTrigger className="w-full h-9 py-1 px-3 text-xs rounded-none bg-muted/50">
-                    <SelectValue placeholder={customers.length === 0 ? "No customers found" : "Select from matching customers..."} />
+                    <SelectValue
+                      placeholder={
+                        customers.length === 0
+                          ? 'No customers found'
+                          : 'Select from matching customers...'
+                      }
+                    />
                   </SelectTrigger>
                   <SelectContent className="rounded-none">
-                    {customers.map((c: any) => (
+                    {customers.map((c) => (
                       <SelectItem key={c.id} value={c.id} className="text-xs">
                         {c.fullName} ({c.email})
                       </SelectItem>
@@ -212,7 +268,11 @@ export const StaffPosBookingForm = () => {
                   <FormItem>
                     <FormLabel>First Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="Kwame" className="w-full h-10 py-2 px-3 rounded-none" {...field} />
+                      <Input
+                        placeholder="Kwame"
+                        className="w-full h-10 py-2 px-3 rounded-none"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -225,7 +285,11 @@ export const StaffPosBookingForm = () => {
                   <FormItem>
                     <FormLabel>Last Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="Mensah" className="w-full h-10 py-2 px-3 rounded-none" {...field} />
+                      <Input
+                        placeholder="Mensah"
+                        className="w-full h-10 py-2 px-3 rounded-none"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -238,7 +302,11 @@ export const StaffPosBookingForm = () => {
                   <FormItem>
                     <FormLabel>Email Address</FormLabel>
                     <FormControl>
-                      <Input placeholder="customer@example.com" className="w-full h-10 py-2 px-3 rounded-none" {...field} />
+                      <Input
+                        placeholder="customer@example.com"
+                        className="w-full h-10 py-2 px-3 rounded-none"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -251,7 +319,11 @@ export const StaffPosBookingForm = () => {
                   <FormItem>
                     <FormLabel>Phone Number</FormLabel>
                     <FormControl>
-                      <Input placeholder="+233 24 123 4567" className="w-full h-10 py-2 px-3 rounded-none" {...field} />
+                      <Input
+                        placeholder="+233 24 123 4567"
+                        className="w-full h-10 py-2 px-3 rounded-none"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -282,7 +354,9 @@ export const StaffPosBookingForm = () => {
                     >
                       <FormControl>
                         <SelectTrigger className="w-full h-10 py-2 px-3 rounded-none">
-                          <SelectValue placeholder={branchesLoading ? "Loading branches..." : "Select branch"} />
+                          <SelectValue
+                            placeholder={branchesLoading ? 'Loading branches...' : 'Select branch'}
+                          />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent className="rounded-none">
@@ -303,10 +377,16 @@ export const StaffPosBookingForm = () => {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Dropoff Branch</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value} disabled={branchesLoading}>
+                    <Select
+                      onValueChange={field.onChange}
+                      value={field.value}
+                      disabled={branchesLoading}
+                    >
                       <FormControl>
                         <SelectTrigger className="w-full h-10 py-2 px-3 rounded-none">
-                          <SelectValue placeholder={branchesLoading ? "Loading branches..." : "Select branch"} />
+                          <SelectValue
+                            placeholder={branchesLoading ? 'Loading branches...' : 'Select branch'}
+                          />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent className="rounded-none">
@@ -339,14 +419,14 @@ export const StaffPosBookingForm = () => {
                               !pickupBranchId
                                 ? 'Select pickup branch first'
                                 : branchVehicles.length === 0
-                                ? 'No available vehicles at branch'
-                                : 'Select license plate'
+                                  ? 'No available vehicles at branch'
+                                  : 'Select license plate'
                             }
                           />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent className="rounded-none">
-                        {branchVehicles.map((v: any) => {
+                        {branchVehicles.map((v: VehicleFromHook) => {
                           const plate = v.plateNumber || 'GH-0000-00';
                           return (
                             <SelectItem key={v.id} value={v.id}>
@@ -376,7 +456,11 @@ export const StaffPosBookingForm = () => {
                   <FormItem>
                     <FormLabel>Start Date & Time</FormLabel>
                     <FormControl>
-                      <Input type="datetime-local" className="w-full h-10 py-2 px-3 rounded-none" {...field} />
+                      <Input
+                        type="datetime-local"
+                        className="w-full h-10 py-2 px-3 rounded-none"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -389,7 +473,11 @@ export const StaffPosBookingForm = () => {
                   <FormItem>
                     <FormLabel>End Date & Time</FormLabel>
                     <FormControl>
-                      <Input type="datetime-local" className="w-full h-10 py-2 px-3 rounded-none" {...field} />
+                      <Input
+                        type="datetime-local"
+                        className="w-full h-10 py-2 px-3 rounded-none"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -423,7 +511,9 @@ export const StaffPosBookingForm = () => {
                         <SelectItem value="INVOICE">Corporate Invoice</SelectItem>
                       </SelectContent>
                     </Select>
-                    <div className="h-5"><FormMessage /></div>
+                    <div className="h-5">
+                      <FormMessage />
+                    </div>
                   </FormItem>
                 )}
               />
@@ -434,9 +524,17 @@ export const StaffPosBookingForm = () => {
                   <FormItem className="flex flex-col">
                     <FormLabel>Amount Tendered (GH₵)</FormLabel>
                     <FormControl>
-                      <Input type="text" inputMode="decimal" placeholder="0.00" className="w-full h-10 py-2 px-3 rounded-none" {...field} />
+                      <Input
+                        type="text"
+                        inputMode="decimal"
+                        placeholder="0.00"
+                        className="w-full h-10 py-2 px-3 rounded-none"
+                        {...field}
+                      />
                     </FormControl>
-                    <FormDescription className="text-xs text-muted-foreground h-5 flex items-center">Total cash/card collected at desk</FormDescription>
+                    <FormDescription className="text-xs text-muted-foreground h-5 flex items-center">
+                      Total cash/card collected at desk
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -453,7 +551,11 @@ export const StaffPosBookingForm = () => {
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={isSubmitting} className="min-w-[160px] rounded-none py-2 px-4">
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="min-w-[160px] rounded-none py-2 px-4"
+            >
               {isSubmitting ? 'Processing POS...' : 'Complete & Confirm Booking'}
             </Button>
           </div>

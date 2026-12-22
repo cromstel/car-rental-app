@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  validateUpload,
-  ImageValidationError,
-} from '@/lib/image';
+import { validateUpload, ImageValidationError } from '@/lib/image';
 
 describe('Image Optimization Pipeline (IMPLEMENT.md §9)', () => {
   it('validateUpload accepts valid image types and sizes, and rejects invalid ones', () => {
@@ -22,9 +19,7 @@ describe('Image Optimization Pipeline (IMPLEMENT.md §9)', () => {
     expect(() => validateUpload({ type: 'application/pdf', size: 1024 })).not.toThrow();
 
     // Reject non-image / unsupported MIME type
-    expect(() => validateUpload({ type: 'text/plain', size: 100 })).toThrow(
-      ImageValidationError,
-    );
+    expect(() => validateUpload({ type: 'text/plain', size: 100 })).toThrow(ImageValidationError);
 
     expect(() => validateUpload({ type: 'text/plain', size: 100 })).toThrow(
       /Unsupported file type/,

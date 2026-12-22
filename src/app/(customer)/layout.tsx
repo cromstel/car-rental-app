@@ -12,9 +12,16 @@ import { CustomerHeader } from '@/components/layout/CustomerHeader';
  * (sidebar, header, page padding). Next.js composes layouts outward-in, so
  * without this check the parent shell leaks onto every auth page.
  */
-const AUTH_PATHS = ['/auth/login', '/auth/register', '/auth/forgot-password', '/reset-password', '/verify'];
+const AUTH_PATHS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/forgot-password',
+  '/reset-password',
+  '/verify',
+];
 
-const isAuthRoute = (pathname: string) => AUTH_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+const isAuthRoute = (pathname: string) =>
+  AUTH_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
 export const CustomerLayout = ({ children }: { children: ReactNode }) => {
   const pathname = usePathname();

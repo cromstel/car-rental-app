@@ -12,8 +12,8 @@ const AuthRegisterPage = () => (
         Create your account
       </h1>
       <p className="max-w-lg text-xs sm:text-sm text-muted-foreground">
-        We verify every driver&apos;s identity before a booking is confirmed — it only takes a moment
-        and keeps everyone on the road safer.
+        We verify every driver&apos;s identity before a booking is confirmed — it only takes a
+        moment and keeps everyone on the road safer.
       </p>
     </div>
     <RegistrationForm />

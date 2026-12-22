@@ -3,7 +3,22 @@
 import { useState, useEffect, startTransition } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Sun, Moon, ChevronDown, Globe, Check, User, Calendar, Shield, Award, FileText, CreditCard, MessageSquare, LogOut, LayoutDashboard } from 'lucide-react';
+import {
+  Sun,
+  Moon,
+  ChevronDown,
+  Globe,
+  Check,
+  User,
+  Calendar,
+  Shield,
+  Award,
+  FileText,
+  CreditCard,
+  MessageSquare,
+  LogOut,
+  LayoutDashboard,
+} from 'lucide-react';
 import { customerAuthClient } from '@/lib/auth/client';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation } from '@/context/LanguageContext';
@@ -277,31 +292,46 @@ export const Header = () => {
                     <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56 z-[100] bg-background border border-border shadow-xl">
+                <DropdownMenuContent
+                  align="end"
+                  className="w-56 z-[100] bg-background border border-border shadow-xl"
+                >
                   <div className="px-3 py-2 border-b border-border">
                     <p className="text-xs font-medium text-muted-foreground">Signed in as</p>
                     <p className="text-sm font-semibold truncate">{user.email}</p>
                   </div>
                   <DropdownMenuItem asChild>
-                    <Link href="/bookings" className="flex items-center gap-2 cursor-pointer font-medium">
+                    <Link
+                      href="/bookings"
+                      className="flex items-center gap-2 cursor-pointer font-medium"
+                    >
                       <LayoutDashboard className="h-4 w-4" />
                       Dashboard & Bookings
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href="/profile" className="flex items-center gap-2 cursor-pointer font-medium">
+                    <Link
+                      href="/profile"
+                      className="flex items-center gap-2 cursor-pointer font-medium"
+                    >
                       <User className="h-4 w-4" />
                       Profile & Settings
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href="/verify" className="flex items-center gap-2 cursor-pointer font-medium">
+                    <Link
+                      href="/verify"
+                      className="flex items-center gap-2 cursor-pointer font-medium"
+                    >
                       <Shield className="h-4 w-4" />
                       KYC Verification
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href="/loyalty" className="flex items-center gap-2 cursor-pointer font-medium">
+                    <Link
+                      href="/loyalty"
+                      className="flex items-center gap-2 cursor-pointer font-medium"
+                    >
                       <Award className="h-4 w-4" />
                       Loyalty Rewards
                     </Link>

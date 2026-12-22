@@ -11,7 +11,11 @@ export const dynamic = 'force-dynamic';
 
 const ghs = (amount: number) => `GH₵ ${amount.toLocaleString()}`;
 
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
   const { id } = await params;
   const vehicleType = await prisma.vehicleType.findUnique({
     where: { id },
@@ -70,7 +74,10 @@ const CategoryDetailPage = async ({ params }: { params: Promise<{ id: string }> 
               </h2>
             </div>
             <p className="text-muted-foreground leading-relaxed text-base">
-              Our {vehicleType.name} category is meticulously maintained for executive travel, family getaways, and long-distance cross-country trips across Ghana. Every vehicle comes equipped with dual-vendor GPS tracking, 24/7 roadside assistance, and comprehensive insurance.
+              Our {vehicleType.name} category is meticulously maintained for executive travel,
+              family getaways, and long-distance cross-country trips across Ghana. Every vehicle
+              comes equipped with dual-vendor GPS tracking, 24/7 roadside assistance, and
+              comprehensive insurance.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
@@ -80,7 +87,8 @@ const CategoryDetailPage = async ({ params }: { params: Promise<{ id: string }> 
                   <h3 className="font-semibold text-foreground">Safety & Protection</h3>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Real-time geofencing breach alerts, panic button integration, and verified maintenance logs.
+                  Real-time geofencing breach alerts, panic button integration, and verified
+                  maintenance logs.
                 </p>
               </div>
 
@@ -90,7 +98,8 @@ const CategoryDetailPage = async ({ params }: { params: Promise<{ id: string }> 
                   <h3 className="font-semibold text-foreground">Dual GPS Tracking</h3>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Simultaneously monitored via Cartrack and Tramigo transponders for 99.99% network uptime.
+                  Simultaneously monitored via Cartrack and Tramigo transponders for 99.99% network
+                  uptime.
                 </p>
               </div>
             </div>
@@ -115,12 +124,19 @@ const CategoryDetailPage = async ({ params }: { params: Promise<{ id: string }> 
 
               {vehicleType.discountTiers.length > 0 && (
                 <div className="space-y-2 pt-4 border-t border-border/60">
-                  <p className="text-xs font-semibold text-foreground uppercase tracking-wider">Long-Term Discounts</p>
+                  <p className="text-xs font-semibold text-foreground uppercase tracking-wider">
+                    Long-Term Discounts
+                  </p>
                   <div className="space-y-1.5">
                     {vehicleType.discountTiers.map((tier) => (
-                      <div key={tier.id} className="flex justify-between text-xs text-muted-foreground">
+                      <div
+                        key={tier.id}
+                        className="flex justify-between text-xs text-muted-foreground"
+                      >
                         <span>{tier.minDays}+ rental days</span>
-                        <span className="font-semibold text-primary">{Number(tier.discountPct)}% OFF</span>
+                        <span className="font-semibold text-primary">
+                          {Number(tier.discountPct)}% OFF
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -156,7 +172,8 @@ const CategoryDetailPage = async ({ params }: { params: Promise<{ id: string }> 
                 All vehicles in this category are currently booked out.
               </p>
               <p className="text-sm text-muted-foreground max-w-md mx-auto">
-                You can still place a booking for this category and our dispatch team will assign an available vehicle from our primary hubs.
+                You can still place a booking for this category and our dispatch team will assign an
+                available vehicle from our primary hubs.
               </p>
               <div className="pt-2">
                 <Link
@@ -215,10 +232,25 @@ const CategoryDetailPage = async ({ params }: { params: Promise<{ id: string }> 
                       </h3>
 
                       <div className="grid grid-cols-2 gap-2 pt-1 text-xs text-muted-foreground border-t border-border/60">
-                        <div>Transmission: <strong className="text-foreground">{car.transmission ?? 'Automatic'}</strong></div>
-                        <div>Fuel: <strong className="text-foreground">{car.fuelType ?? 'Petrol'}</strong></div>
-                        <div>Seating: <strong className="text-foreground">{car.seatingCapacity ?? 5} Seater</strong></div>
-                        <div>GPS: <strong className="text-foreground">{car.gpsProvider}</strong></div>
+                        <div>
+                          Transmission:{' '}
+                          <strong className="text-foreground">
+                            {car.transmission ?? 'Automatic'}
+                          </strong>
+                        </div>
+                        <div>
+                          Fuel:{' '}
+                          <strong className="text-foreground">{car.fuelType ?? 'Petrol'}</strong>
+                        </div>
+                        <div>
+                          Seating:{' '}
+                          <strong className="text-foreground">
+                            {car.seatingCapacity ?? 5} Seater
+                          </strong>
+                        </div>
+                        <div>
+                          GPS: <strong className="text-foreground">{car.gpsProvider}</strong>
+                        </div>
                       </div>
                     </div>
 

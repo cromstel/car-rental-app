@@ -83,10 +83,12 @@ export const PaymentGatewaySettingsPanel = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <CreditCard className="w-5 h-5 text-primary" /> Paystack & Mobile Money Gateway Configuration
+            <CreditCard className="w-5 h-5 text-primary" /> Paystack & Mobile Money Gateway
+            Configuration
           </CardTitle>
           <CardDescription>
-            Configure secure webhook HMAC signing secrets, primary billing currency, and payment gateway routing for CIT Car Rentals (PRD §6.6).
+            Configure secure webhook HMAC signing secrets, primary billing currency, and payment
+            gateway routing for CIT Car Rentals (PRD §6.6).
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -102,7 +104,8 @@ export const PaymentGatewaySettingsPanel = () => {
               placeholder="sk_live_..."
             />
             <p className="text-xs text-muted-foreground">
-              Required for verifying incoming webhook signatures from Paystack. Unset webhook secrets cause automated payments to remain pending by design.
+              Required for verifying incoming webhook signatures from Paystack. Unset webhook
+              secrets cause automated payments to remain pending by design.
             </p>
           </div>
 
@@ -132,7 +135,9 @@ export const PaymentGatewaySettingsPanel = () => {
               <span>Security & Compliance Note</span>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              CIT Car Rentals never stores raw card numbers, CVVs, or expiration dates on server disks. All payment card transactions are securely tokenized and processed via Paystack&rsquo;s hosted checkout.
+              CIT Car Rentals never stores raw card numbers, CVVs, or expiration dates on server
+              disks. All payment card transactions are securely tokenized and processed via
+              Paystack&rsquo;s hosted checkout.
             </p>
           </div>
 

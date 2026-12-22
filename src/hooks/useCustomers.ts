@@ -145,7 +145,13 @@ export function useCreateCustomer() {
 export function useUpdateCustomer() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ customerId, data }: { customerId: string; data: Record<string, unknown> }) => {
+    mutationFn: async ({
+      customerId,
+      data,
+    }: {
+      customerId: string;
+      data: Record<string, unknown>;
+    }) => {
       const response = await fetch(`/api/customers/${customerId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -182,4 +188,3 @@ export function useDeleteCustomer() {
     },
   });
 }
-

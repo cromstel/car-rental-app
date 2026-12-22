@@ -24,8 +24,12 @@ const PricingPage = async () => {
       <div>
         <h1 className="font-display text-xl font-semibold">Pricing Configuration & Billing</h1>
         <p className="text-sm text-muted-foreground">
-          Manage extra return fees, mileage/grace thresholds, multi-day discount tiers, and audit history (PRD §6.4). Daily rates, deposits and weekend/holiday multipliers are set per{' '}
-          <Link href="/admin/fleet/types" className="underline underline-offset-4 font-medium text-foreground">
+          Manage extra return fees, mileage/grace thresholds, multi-day discount tiers, and audit
+          history (PRD §6.4). Daily rates, deposits and weekend/holiday multipliers are set per{' '}
+          <Link
+            href="/admin/fleet/types"
+            className="underline underline-offset-4 font-medium text-foreground"
+          >
             vehicle type
           </Link>
           .
@@ -43,7 +47,8 @@ const PricingPage = async () => {
           <div className="flex flex-col gap-1">
             <h2 className="font-display text-base font-semibold">Extra Fees & Return Thresholds</h2>
             <p className="text-sm text-muted-foreground">
-              Configure return penalties, cleaning charges, fuel shortfalls, mileage allowances, and grace periods.
+              Configure return penalties, cleaning charges, fuel shortfalls, mileage allowances, and
+              grace periods.
             </p>
           </div>
           <PricingFeesPanel />

@@ -8,13 +8,14 @@ async function updateBranchIds() {
   const branchMap: Record<string, string> = {
     'Accra – Kotoka International Airport': 'branch-accra-kia',
     'Accra – City Centre': 'branch-accra-city',
-    'Kumasi': 'branch-kumasi',
+    Kumasi: 'branch-kumasi',
     'Tema Harbour Branch': 'branch-tema',
     'Tamale Central': 'branch-tamale',
   };
 
   for (const branch of branches) {
-    const newId = branchMap[branch.name] || `branch-${branch.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}`;
+    const newId =
+      branchMap[branch.name] || `branch-${branch.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}`;
     if (branch.id === newId) {
       console.log(`Branch "${branch.name}" already has ID "${newId}". Skipping.`);
       continue;
@@ -28,12 +29,15 @@ async function updateBranchIds() {
     if (targetBranch) {
       if (targetBranch.id === branch.id) continue;
       // If target exists with different ID, delete or merge
-      await prisma.vehicle.updateMany({ where: { branchId: targetBranch.id }, data: { branchId: branch.id } });
+      await prisma.vehicle.updateMany({
+        where: { branchId: targetBranch.id },
+        data: { branchId: branch.id },
+      });
       await prisma.branch.delete({ where: { id: newId } });
     }
 
     // Create the new branch with a temporary unique name first to avoid unique constraint collision on `name`
-    const tempName = branch.name + ' [TEMP-' + Date.now() + ']' ;
+    const tempName = branch.name + ' [TEMP-' + Date.now() + ']';
     const newBranch = await prisma.branch.create({
       data: {
         id: newId,

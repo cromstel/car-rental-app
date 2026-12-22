@@ -29,7 +29,7 @@ type RecommendedCar = {
 
 const ghs = (amount: number) => `GH₵ ${amount.toLocaleString()}`;
 
-export function FleetClientView({
+export const FleetClientView = ({
   recommended,
   vehicleTypes,
   categoryImages,
@@ -45,7 +45,7 @@ export function FleetClientView({
   }>;
   categoryImages: Record<string, { src: string; alt: string }>;
   defaultCategoryImage: { src: string; alt: string };
-}) {
+}) => {
   const [previewCar, setPreviewCar] = useState<RecommendedCar | null>(null);
 
   return (
@@ -76,8 +76,18 @@ export function FleetClientView({
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
               {recommended.map((car) => {
-                const baseRate = typeof car.type.baseDailyRateGhs === 'object' && car.type.baseDailyRateGhs !== null && 'toNumber' in car.type.baseDailyRateGhs ? (car.type.baseDailyRateGhs as { toNumber: () => number }).toNumber() : Number(car.type.baseDailyRateGhs);
-                const deposit = typeof car.type.depositGhs === 'object' && car.type.depositGhs !== null && 'toNumber' in car.type.depositGhs ? (car.type.depositGhs as { toNumber: () => number }).toNumber() : Number(car.type.depositGhs);
+                const baseRate =
+                  typeof car.type.baseDailyRateGhs === 'object' &&
+                  car.type.baseDailyRateGhs !== null &&
+                  'toNumber' in car.type.baseDailyRateGhs
+                    ? (car.type.baseDailyRateGhs as { toNumber: () => number }).toNumber()
+                    : Number(car.type.baseDailyRateGhs);
+                const deposit =
+                  typeof car.type.depositGhs === 'object' &&
+                  car.type.depositGhs !== null &&
+                  'toNumber' in car.type.depositGhs
+                    ? (car.type.depositGhs as { toNumber: () => number }).toNumber()
+                    : Number(car.type.depositGhs);
 
                 return (
                   <Card
@@ -117,7 +127,9 @@ export function FleetClientView({
                         <h3 className="font-display text-2xl font-semibold text-foreground group-hover:text-primary transition-colors">
                           {car.name}
                         </h3>
-                        <p className="text-sm text-muted-foreground leading-relaxed">{car.tagline}</p>
+                        <p className="text-sm text-muted-foreground leading-relaxed">
+                          {car.tagline}
+                        </p>
 
                         <div className="flex items-baseline gap-2 py-2">
                           <span className="font-display text-3xl font-bold text-foreground">
@@ -131,7 +143,10 @@ export function FleetClientView({
 
                         <div className="grid grid-cols-2 gap-2 pt-2 text-xs font-medium text-foreground">
                           {car.features.map((feat) => (
-                            <div key={feat} className="flex items-center gap-1.5 p-1 text-foreground">
+                            <div
+                              key={feat}
+                              className="flex items-center gap-1.5 p-1 text-foreground"
+                            >
                               <CheckCircle2
                                 className="w-3.5 h-3.5 text-primary shrink-0"
                                 aria-hidden="true"
@@ -143,11 +158,17 @@ export function FleetClientView({
 
                         <div className="space-y-1.5 pt-2 text-xs text-muted-foreground border-t border-border/60">
                           <div className="flex items-center gap-2">
-                            <ShieldCheck className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                            <ShieldCheck
+                              className="w-4 h-4 text-primary shrink-0"
+                              aria-hidden="true"
+                            />
                             <span>Fully insured with 24/7 roadside assistance</span>
                           </div>
                           <div className="flex items-center gap-2">
-                            <Navigation className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                            <Navigation
+                              className="w-4 h-4 text-primary shrink-0"
+                              aria-hidden="true"
+                            />
                             <span>Live GPS Tracking & Geofence Protected</span>
                           </div>
                         </div>
@@ -196,11 +217,7 @@ export function FleetClientView({
                 const image = categoryImages[type.name] ?? defaultCategoryImage;
                 const available = type._count.vehicles;
                 const statusBg =
-                  available > 5
-                    ? 'bg-[#10B981]'
-                    : available > 0
-                      ? 'bg-[#F59E0B]'
-                      : 'bg-[#EF4444]';
+                  available > 5 ? 'bg-[#10B981]' : available > 0 ? 'bg-[#F59E0B]' : 'bg-[#EF4444]';
                 const statusLabel =
                   available > 5
                     ? `${available} Available`
@@ -208,8 +225,18 @@ export function FleetClientView({
                       ? `${available} Left`
                       : 'Fully Booked';
 
-                const typeBaseRate = typeof type.baseDailyRateGhs === 'object' && type.baseDailyRateGhs !== null && 'toNumber' in type.baseDailyRateGhs ? (type.baseDailyRateGhs as { toNumber: () => number }).toNumber() : Number(type.baseDailyRateGhs);
-                const typeDeposit = typeof type.depositGhs === 'object' && type.depositGhs !== null && 'toNumber' in type.depositGhs ? (type.depositGhs as { toNumber: () => number }).toNumber() : Number(type.depositGhs);
+                const typeBaseRate =
+                  typeof type.baseDailyRateGhs === 'object' &&
+                  type.baseDailyRateGhs !== null &&
+                  'toNumber' in type.baseDailyRateGhs
+                    ? (type.baseDailyRateGhs as { toNumber: () => number }).toNumber()
+                    : Number(type.baseDailyRateGhs);
+                const typeDeposit =
+                  typeof type.depositGhs === 'object' &&
+                  type.depositGhs !== null &&
+                  'toNumber' in type.depositGhs
+                    ? (type.depositGhs as { toNumber: () => number }).toNumber()
+                    : Number(type.depositGhs);
 
                 return (
                   <Card
@@ -318,7 +345,10 @@ export function FleetClientView({
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
                   {previewCar.features.map((feat) => (
-                    <div key={feat} className="flex items-center gap-2 p-2.5 rounded-xl bg-muted/50 border border-border/60 text-xs font-medium text-foreground">
+                    <div
+                      key={feat}
+                      className="flex items-center gap-2 p-2.5 rounded-xl bg-muted/50 border border-border/60 text-xs font-medium text-foreground"
+                    >
                       <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
                       <span>{feat}</span>
                     </div>
@@ -328,23 +358,26 @@ export function FleetClientView({
                 <div className="space-y-2 pt-2 border-t border-border/60 text-xs text-muted-foreground">
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
-                    <span>Comprehensive insurance and 24/7 dedicated roadside support across Ghana</span>
+                    <span>
+                      Comprehensive insurance and 24/7 dedicated roadside support across Ghana
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Navigation className="w-4 h-4 text-primary shrink-0" />
-                    <span>Real-time dual Cartrack & Tramigo GPS tracking and geofence monitoring</span>
+                    <span>
+                      Real-time dual Cartrack & Tramigo GPS tracking and geofence monitoring
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-primary shrink-0" />
-                    <span>Refundable security deposit: {ghs(Number(previewCar.type.depositGhs))}</span>
+                    <span>
+                      Refundable security deposit: {ghs(Number(previewCar.type.depositGhs))}
+                    </span>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-end gap-3 pt-4 border-t border-border/60">
-                  <Button
-                    variant="outline"
-                    onClick={() => setPreviewCar(null)}
-                  >
+                  <Button variant="outline" onClick={() => setPreviewCar(null)}>
                     Close Preview
                   </Button>
                   <Link
@@ -362,4 +395,4 @@ export function FleetClientView({
       </Dialog>
     </>
   );
-}
+};

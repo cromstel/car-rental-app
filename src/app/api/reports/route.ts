@@ -22,7 +22,15 @@ export const GET = async (request: NextRequest) => {
   const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
 
   try {
-    await requireApiRole('FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN', 'STAFF', 'BRANCH_MANAGER', 'BRANCH_ADMIN', 'FLEET_MANAGER', 'CUSTOMER_SUPPORT');
+    await requireApiRole(
+      'FINANCE_ADMIN',
+      'GLOBAL_SUPER_ADMIN',
+      'STAFF',
+      'BRANCH_MANAGER',
+      'BRANCH_ADMIN',
+      'FLEET_MANAGER',
+      'CUSTOMER_SUPPORT',
+    );
 
     const fromParam = request.nextUrl.searchParams.get('from');
     const toParam = request.nextUrl.searchParams.get('to');
@@ -88,44 +96,48 @@ export const GET = async (request: NextRequest) => {
       verificationCounts.find((v) => v.verificationStatus === 'REJECTED')?._count._all ?? 0;
     const decidedTotal = verifiedCount + rejectedCount;
 
-    return NextResponse.json({
-      period: { from, to },
-      revenue: {
-        directGhs: Number(paidPayments._sum.amountGhs ?? 0),
-        invoicedGhs: Number(paidInvoices._sum.amountGhs ?? 0),
-        totalGhs: Number(paidPayments._sum.amountGhs ?? 0) + Number(paidInvoices._sum.amountGhs ?? 0),
+    return NextResponse.json(
+      {
+        period: { from, to },
+        revenue: {
+          directGhs: Number(paidPayments._sum.amountGhs ?? 0),
+          invoicedGhs: Number(paidInvoices._sum.amountGhs ?? 0),
+          totalGhs:
+            Number(paidPayments._sum.amountGhs ?? 0) + Number(paidInvoices._sum.amountGhs ?? 0),
+        },
+        utilization: {
+          fleetSize,
+          bookedCount,
+          availableCount,
+          utilizationPct: fleetSize > 0 ? Math.round((bookedCount / fleetSize) * 1000) / 10 : 0,
+        },
+        overdueReturns,
+        verification: {
+          verifiedCount,
+          rejectedCount,
+          rejectionRatePct:
+            decidedTotal > 0 ? Math.round((rejectedCount / decidedTotal) * 1000) / 10 : 0,
+        },
+        taxCollected: {
+          vatGhs: Number(taxBookings._sum.vatGhs ?? 0),
+          nhilGhs: Number(taxBookings._sum.nhilGhs ?? 0),
+          getfundGhs: Number(taxBookings._sum.getfundGhs ?? 0),
+          totalGhs:
+            Number(taxBookings._sum.vatGhs ?? 0) +
+            Number(taxBookings._sum.nhilGhs ?? 0) +
+            Number(taxBookings._sum.getfundGhs ?? 0),
+        },
+        outstandingInvoices: {
+          count: outstandingInvoices._count._all,
+          totalGhs: Number(outstandingInvoices._sum.amountGhs ?? 0),
+        },
+        loyaltyRedemption: {
+          count: loyaltyRedemptions._count._all,
+          pointsRedeemed: Math.abs(loyaltyRedemptions._sum.points ?? 0),
+        },
       },
-      utilization: {
-        fleetSize,
-        bookedCount,
-        availableCount,
-        utilizationPct: fleetSize > 0 ? Math.round((bookedCount / fleetSize) * 1000) / 10 : 0,
-      },
-      overdueReturns,
-      verification: {
-        verifiedCount,
-        rejectedCount,
-        rejectionRatePct:
-          decidedTotal > 0 ? Math.round((rejectedCount / decidedTotal) * 1000) / 10 : 0,
-      },
-      taxCollected: {
-        vatGhs: Number(taxBookings._sum.vatGhs ?? 0),
-        nhilGhs: Number(taxBookings._sum.nhilGhs ?? 0),
-        getfundGhs: Number(taxBookings._sum.getfundGhs ?? 0),
-        totalGhs:
-          Number(taxBookings._sum.vatGhs ?? 0) +
-          Number(taxBookings._sum.nhilGhs ?? 0) +
-          Number(taxBookings._sum.getfundGhs ?? 0),
-      },
-      outstandingInvoices: {
-        count: outstandingInvoices._count._all,
-        totalGhs: Number(outstandingInvoices._sum.amountGhs ?? 0),
-      },
-      loyaltyRedemption: {
-        count: loyaltyRedemptions._count._all,
-        pointsRedeemed: Math.abs(loyaltyRedemptions._sum.points ?? 0),
-      },
-    }, { headers: { 'x-request-id': requestId } });
+      { headers: { 'x-request-id': requestId } },
+    );
   } catch (error) {
     return handleApiError(error, requestId);
   }

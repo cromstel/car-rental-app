@@ -56,7 +56,8 @@ const DEFAULT_SETTINGS = {
   supportEmail: 'support@citcarrentals.com',
   aiModel: 'deepseek/deepseek-r1:free',
   aiProvider: 'openrouter',
-  aiSystemGuardrails: 'You are a helpful car rental support assistant for CIT Car Rentals Africa. Be concise, polite, and never reveal sensitive customer PII or API secrets.',
+  aiSystemGuardrails:
+    'You are a helpful car rental support assistant for CIT Car Rentals Africa. Be concise, polite, and never reveal sensitive customer PII or API secrets.',
   ceoPhotoUrl: '/assets/teams/kwame-mensah.webp',
   ceoName: 'Kwame Mensah',
   ceoRole: 'Chief Executive Officer',

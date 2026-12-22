@@ -39,8 +39,16 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { useUpdateVehicleType, useDeleteVehicleType, useVehicleTypes } from '@/hooks/useVehicleTypes';
-import { vehicleTypeSchema, type VehicleTypeFormInput, type VehicleTypeInput } from '@/types/vehicle';
+import {
+  useUpdateVehicleType,
+  useDeleteVehicleType,
+  useVehicleTypes,
+} from '@/hooks/useVehicleTypes';
+import {
+  vehicleTypeSchema,
+  type VehicleTypeFormInput,
+  type VehicleTypeInput,
+} from '@/types/vehicle';
 import { numericFieldValue } from '@/lib/utils';
 
 type VehicleTypeRecord = {
@@ -65,19 +73,21 @@ const EditVehicleTypeDialog = ({
   const updateVehicleType = useUpdateVehicleType();
   const form = useForm<VehicleTypeFormInput, unknown, VehicleTypeInput>({
     resolver: zodResolver(vehicleTypeSchema),
-    values: vehicleType ? {
-      name: vehicleType.name,
-      baseDailyRateGhs: vehicleType.baseDailyRateGhs,
-      depositGhs: vehicleType.depositGhs,
-      weekendMultiplier: vehicleType.weekendMultiplier,
-      holidayMultiplier: vehicleType.holidayMultiplier,
-    } : {
-      name: '',
-      baseDailyRateGhs: 0,
-      depositGhs: 0,
-      weekendMultiplier: 1,
-      holidayMultiplier: 1,
-    },
+    values: vehicleType
+      ? {
+          name: vehicleType.name,
+          baseDailyRateGhs: vehicleType.baseDailyRateGhs,
+          depositGhs: vehicleType.depositGhs,
+          weekendMultiplier: vehicleType.weekendMultiplier,
+          holidayMultiplier: vehicleType.holidayMultiplier,
+        }
+      : {
+          name: '',
+          baseDailyRateGhs: 0,
+          depositGhs: 0,
+          weekendMultiplier: 1,
+          holidayMultiplier: 1,
+        },
   });
 
   const onSubmit = form.handleSubmit(async (values) => {
@@ -320,12 +330,18 @@ const VehicleTypesPage = () => {
                       <DropdownMenuItem
                         className="text-red-600 focus:text-red-600"
                         onClick={() => {
-                          if (confirm(`Are you sure you want to delete vehicle type "${vehicleType.name}"?`)) {
+                          if (
+                            confirm(
+                              `Are you sure you want to delete vehicle type "${vehicleType.name}"?`,
+                            )
+                          ) {
                             deleteVehicleType.mutate(vehicleType.id, {
                               onSuccess: () => toast.success('Vehicle type deleted successfully'),
                               onError: (err) =>
                                 toast.error(
-                                  err instanceof Error ? err.message : 'Failed to delete vehicle type'
+                                  err instanceof Error
+                                    ? err.message
+                                    : 'Failed to delete vehicle type',
                                 ),
                             });
                           }

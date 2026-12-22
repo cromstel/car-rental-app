@@ -47,24 +47,31 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'services.title': 'Our Services',
     'services.subtitle': 'Professional mobility solutions across Ghana.',
     'services.corporate.title': 'Corporate Invoicing & Credit',
-    'services.corporate.desc': 'Flexible credit limits, approval workflows, and corporate invoicing for enterprise clients.',
+    'services.corporate.desc':
+      'Flexible credit limits, approval workflows, and corporate invoicing for enterprise clients.',
     'services.chauffeur.title': 'Chauffeur & Airport Transfer',
-    'services.chauffeur.desc': '24/7 airport pickup and professional chauffeur services across Accra, Kumasi, and Takoradi.',
+    'services.chauffeur.desc':
+      '24/7 airport pickup and professional chauffeur services across Accra, Kumasi, and Takoradi.',
     'services.gps.title': 'Real-Time GPS & Geofencing',
-    'services.gps.desc': 'Cartrack and Tramigo dual-vendor telemetry with automated geofence breach detection.',
+    'services.gps.desc':
+      'Cartrack and Tramigo dual-vendor telemetry with automated geofence breach detection.',
     'services.longterm.title': 'Long-Term Fleet Leasing',
-    'services.longterm.desc': 'Cost-effective long-term lease options with full maintenance and insurance coverage.',
+    'services.longterm.desc':
+      'Cost-effective long-term lease options with full maintenance and insurance coverage.',
 
     // About Page
     'about.badge': "Ghana's Premier Mobility Platform",
     'about.title': 'Driving Excellence & Trust Across West Africa',
-    'about.description': 'CIT Car Rentals combines state-of-the-art vehicle fleet management, dual-vendor GPS tracking, rigorous Smile ID KYC verification, and transparent GHS pricing to serve individuals, branches, and corporate clients nationwide.',
+    'about.description':
+      'CIT Car Rentals combines state-of-the-art vehicle fleet management, dual-vendor GPS tracking, rigorous Smile ID KYC verification, and transparent GHS pricing to serve individuals, branches, and corporate clients nationwide.',
     'about.visionTitle': 'Modernizing Mobility & Fleet Management in Africa',
-    'about.visionDesc': 'Founded to eliminate the friction and uncertainty of traditional car rentals, CIT Car Rentals integrates instant verification, transparent GHS rate calculations, and live GPS telemetry into a seamless web and mobile experience.',
+    'about.visionDesc':
+      'Founded to eliminate the friction and uncertainty of traditional car rentals, CIT Car Rentals integrates instant verification, transparent GHS rate calculations, and live GPS telemetry into a seamless web and mobile experience.',
 
     // FAQ Page
     'faq.title': 'Frequently Asked Questions',
-    'faq.subtitle': 'Find answers to common questions about booking, payments, insurance, and GPS tracking.',
+    'faq.subtitle':
+      'Find answers to common questions about booking, payments, insurance, and GPS tracking.',
 
     // Contact Page
     'contact.title': 'Contact Us',
@@ -104,9 +111,11 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'services.title': 'Nos Services',
     'services.subtitle': 'Solutions de mobilité professionnelles à travers le Ghana.',
     'services.corporate.title': 'Facturation d’Entreprise & Crédit',
-    'services.corporate.desc': 'Limites de crédit flexibles, flux d’approbation et facturation d’entreprise.',
+    'services.corporate.desc':
+      'Limites de crédit flexibles, flux d’approbation et facturation d’entreprise.',
     'services.chauffeur.title': 'Chauffeur & Transfert Aéroport',
-    'services.chauffeur.desc': 'Prise en charge aéroport 24/7 et services de chauffeur professionnel.',
+    'services.chauffeur.desc':
+      'Prise en charge aéroport 24/7 et services de chauffeur professionnel.',
     'services.gps.title': 'GPS en Temps Réel & Géorepérage',
     'services.gps.desc': 'Télémétrie double fournisseur Cartrack et Tramigo.',
     'services.longterm.title': 'Location de Flotte à Long Terme',
@@ -115,9 +124,11 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     // About Page
     'about.badge': 'Première Plateforme de Mobilité au Ghana',
     'about.title': 'Excellence & Confiance en Afrique de l’Ouest',
-    'about.description': 'CIT Car Rentals associe la gestion de flotte moderne, le suivi GPS et la vérification KYC.',
+    'about.description':
+      'CIT Car Rentals associe la gestion de flotte moderne, le suivi GPS et la vérification KYC.',
     'about.visionTitle': 'Moderniser la Mobilité et la Gestion de Flotte en Afrique',
-    'about.visionDesc': 'Fondé pour éliminer les incertitudes de la location de voitures traditionnelle.',
+    'about.visionDesc':
+      'Fondé pour éliminer les incertitudes de la location de voitures traditionnelle.',
 
     // FAQ Page
     'faq.title': 'Questions Fréquemment Posées',
@@ -174,7 +185,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'about.title': 'Excelencia y Confianza en África Occidental',
     'about.description': 'CIT Car Rentals combina gestión moderna de flotas y seguimiento GPS.',
     'about.visionTitle': 'Modernizando la Movilidad y Gestión de Flotas en África',
-    'about.visionDesc': 'Fundado para eliminar la fricción y la incertidumbre del alquiler tradicional.',
+    'about.visionDesc':
+      'Fundado para eliminar la fricción y la incertidumbre del alquiler tradicional.',
 
     // FAQ Page
     'faq.title': 'Preguntas Frecuentes',
@@ -229,7 +241,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     // About Page
     'about.badge': 'Ghanas Ledande Mobilitetsplattform',
     'about.title': 'Drivande Expertis & Tillit i Västafrika',
-    'about.description': 'CIT Car Rentals kombinerar modern fordonsförvaltning, dubbel GPS-spårning och Smile ID KYC.',
+    'about.description':
+      'CIT Car Rentals kombinerar modern fordonsförvaltning, dubbel GPS-spårning och Smile ID KYC.',
     'about.visionTitle': 'Modernisera Mobilitet & Fleet Management i Afrika',
     'about.visionDesc': 'Grundat för att eliminera osäkerheten vid traditionell biluthyrning.',
 
@@ -286,7 +299,8 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     // About Page
     'about.badge': 'Ghanas Førende Mobilitetsplatform',
     'about.title': 'Drivende Ekspertise & Tillid i Vestafrika',
-    'about.description': 'CIT Car Rentals kombinerer moderne flådestyring, dobbelt GPS-sporing og Smile ID KYC.',
+    'about.description':
+      'CIT Car Rentals kombinerer moderne flådestyring, dobbelt GPS-sporing og Smile ID KYC.',
     'about.visionTitle': 'Modernisering af Mobilitet & Flådestyring i Afrika',
     'about.visionDesc': 'Grundlagt for at fjerne usikkerheden ved traditionel biludlejning.',
 
@@ -315,7 +329,10 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     setMounted(true);
     const saved = localStorage.getItem('cit-language');
-    if (saved && (saved === 'en' || saved === 'fr' || saved === 'es' || saved === 'sv' || saved === 'da')) {
+    if (
+      saved &&
+      (saved === 'en' || saved === 'fr' || saved === 'es' || saved === 'sv' || saved === 'da')
+    ) {
       setLanguageState(saved as Language);
       document.documentElement.lang = saved;
       document.documentElement.dir = 'ltr';
@@ -330,9 +347,7 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const t = useCallback(
-    (key: string): string => {
-      return TRANSLATIONS[language]?.[key] ?? TRANSLATIONS.en[key] ?? key;
-    },
+    (key: string): string => TRANSLATIONS[language]?.[key] ?? TRANSLATIONS.en[key] ?? key,
     [language],
   );
 

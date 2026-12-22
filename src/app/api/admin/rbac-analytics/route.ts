@@ -11,7 +11,14 @@ export const GET = async (request: NextRequest) => {
   const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
 
   try {
-    await requireApiRole('GLOBAL_SUPER_ADMIN', 'BRANCH_ADMIN', 'FINANCE_ADMIN', 'STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER');
+    await requireApiRole(
+      'GLOBAL_SUPER_ADMIN',
+      'BRANCH_ADMIN',
+      'FINANCE_ADMIN',
+      'STAFF',
+      'BRANCH_MANAGER',
+      'FLEET_MANAGER',
+    );
 
     const [
       totalStaffCount,
@@ -53,23 +60,29 @@ export const GET = async (request: NextRequest) => {
 
     const branchDistribution = branchGroups.map((g) => ({
       branchId: g.branchId,
-      branchName: g.branchId ? branchMap.get(g.branchId) ?? 'Unknown Branch' : 'Fleet-wide / Unassigned',
+      branchName: g.branchId
+        ? (branchMap.get(g.branchId) ?? 'Unknown Branch')
+        : 'Fleet-wide / Unassigned',
       count: g._count._all,
     }));
 
-    return NextResponse.json({
-      summary: {
-        totalStaff: totalStaffCount,
-        activeStaff: activeStaffCount,
-        inactiveStaff: totalStaffCount - activeStaffCount,
-        mfaEnabledCount,
-        mfaDisabledCount: totalStaffCount - mfaEnabledCount,
-        mfaAdoptionPct: totalStaffCount > 0 ? Math.round((mfaEnabledCount / totalStaffCount) * 100) : 0,
+    return NextResponse.json(
+      {
+        summary: {
+          totalStaff: totalStaffCount,
+          activeStaff: activeStaffCount,
+          inactiveStaff: totalStaffCount - activeStaffCount,
+          mfaEnabledCount,
+          mfaDisabledCount: totalStaffCount - mfaEnabledCount,
+          mfaAdoptionPct:
+            totalStaffCount > 0 ? Math.round((mfaEnabledCount / totalStaffCount) * 100) : 0,
+        },
+        roles,
+        departments,
+        branchDistribution,
       },
-      roles,
-      departments,
-      branchDistribution,
-    }, { headers: { 'x-request-id': requestId } });
+      { headers: { 'x-request-id': requestId } },
+    );
   } catch (error) {
     return handleApiError(error, requestId);
   }

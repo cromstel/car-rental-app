@@ -21,7 +21,7 @@ export const updateStaffUserSchema = z
     {
       message: 'Branch-scoped roles (Staff, Branch Manager, Branch Admin) require a branch',
       path: ['branchId'],
-    }
+    },
   );
 
 export type UpdateStaffUserInput = z.infer<typeof updateStaffUserSchema>;

@@ -15,7 +15,9 @@ export const validateStaffProfileImage = (file: { type: string; size: number }):
     throw new ImageValidationError(`Only JPEG and PNG images are accepted (received ${file.type})`);
   }
   if (file.size > maxBytes) {
-    throw new ImageValidationError(`File is too large (${(file.size / 1024 / 1024).toFixed(2)}MB) — max allowed size is 1MB`);
+    throw new ImageValidationError(
+      `File is too large (${(file.size / 1024 / 1024).toFixed(2)}MB) — max allowed size is 1MB`,
+    );
   }
 };
 
@@ -44,10 +46,7 @@ export const storeStaffProfileImage = async (
   const thumbFilename = `staff_${timestamp}_${randomSuffix}_thumb.webp`;
 
   const [full, thumbnail] = await Promise.all([
-    base
-      .clone()
-      .webp({ quality: WEBP_QUALITY, effort: 6 })
-      .toBuffer(),
+    base.clone().webp({ quality: WEBP_QUALITY, effort: 6 }).toBuffer(),
     base
       .clone()
       .resize(64, 64, { fit: 'cover' })

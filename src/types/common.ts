@@ -118,13 +118,7 @@ export const formatAddress = (address: {
   postalCode?: string | null;
   country?: string | null;
 }): string =>
-  [
-    address.streetAddress,
-    address.city,
-    address.region,
-    address.postalCode,
-    address.country,
-  ]
+  [address.streetAddress, address.city, address.region, address.postalCode, address.country]
     .map((part) => part?.trim())
     .filter((part): part is string => Boolean(part))
     .join(', ');

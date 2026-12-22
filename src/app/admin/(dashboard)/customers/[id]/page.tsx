@@ -60,21 +60,24 @@ const CustomerDetailPage = () => {
 
   const editForm = useForm({
     resolver: zodResolver(adminCustomerUpdateSchema),
-    values: customer ? {
-      firstName: customer.firstName ?? '',
-      lastName: customer.lastName ?? '',
-      email: customer.email ?? '',
-      phone: customer.phone ?? '',
-      accountType: (customer.accountType ?? 'PRIVATE') as 'PRIVATE' | 'CORPORATE',
-      verificationStatus: (customer.verificationStatus ?? 'PENDING') as 'PENDING' | 'VERIFIED' | 'REJECTED',
-    } : {
-      firstName: '',
-      lastName: '',
-      email: '',
-      phone: '',
-      accountType: 'PRIVATE' as const,
-      verificationStatus: 'PENDING' as const,
-    },
+    values: customer
+      ? {
+          firstName: customer.firstName ?? '',
+          lastName: customer.lastName ?? '',
+          email: customer.email ?? '',
+          phone: customer.phone ?? '',
+          accountType: (customer.accountType ?? 'PRIVATE') as 'PRIVATE' | 'CORPORATE',
+          verificationStatus: (customer.verificationStatus ?? 'PENDING') as
+            'PENDING' | 'VERIFIED' | 'REJECTED',
+        }
+      : {
+          firstName: '',
+          lastName: '',
+          email: '',
+          phone: '',
+          accountType: 'PRIVATE' as const,
+          verificationStatus: 'PENDING' as const,
+        },
   });
 
   const handleToggleBlacklist = async (blacklisted: boolean) => {
@@ -272,7 +275,11 @@ const CustomerDetailPage = () => {
                     )}
                   />
                   <div className="flex justify-end gap-3 pt-2">
-                    <Button type="button" variant="outline" onClick={() => setEditDialogOpen(false)}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setEditDialogOpen(false)}
+                    >
                       Cancel
                     </Button>
                     <Button type="submit">Save changes</Button>
@@ -322,7 +329,6 @@ const CustomerDetailPage = () => {
           )}
         </div>
       </div>
-
 
       {customer.blacklisted && customer.blacklistReason && (
         <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">

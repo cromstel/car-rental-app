@@ -9,7 +9,19 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Loader2, Save, Globe, MessageSquare, Phone, Mail, Shield, Bell, Users, Cpu, Settings2 } from 'lucide-react';
+import {
+  Loader2,
+  Save,
+  Globe,
+  MessageSquare,
+  Phone,
+  Mail,
+  Shield,
+  Bell,
+  Users,
+  Cpu,
+  Settings2,
+} from 'lucide-react';
 
 type SiteSettings = {
   facebookUrl: string;
@@ -163,7 +175,8 @@ export const AdminSettingsHub = () => {
                 <Settings2 className="w-5 h-5 text-primary" /> General & Branding Settings
               </CardTitle>
               <CardDescription>
-                Configure platform title, brand logo URLs, default currency, tagline, and regional time zone.
+                Configure platform title, brand logo URLs, default currency, tagline, and regional
+                time zone.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -293,10 +306,12 @@ export const AdminSettingsHub = () => {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <MessageSquare className="w-5 h-5 text-emerald-600" /> Social Links & Support Channels
+                <MessageSquare className="w-5 h-5 text-emerald-600" /> Social Links & Support
+                Channels
               </CardTitle>
               <CardDescription>
-                Configure Facebook, Instagram, WhatsApp click-to-chat channels, and official support contacts.
+                Configure Facebook, Instagram, WhatsApp click-to-chat channels, and official support
+                contacts.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -356,7 +371,10 @@ export const AdminSettingsHub = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-border">
                 <div className="space-y-2">
-                  <label htmlFor="support-phone" className="text-sm font-medium text-foreground flex items-center gap-1.5">
+                  <label
+                    htmlFor="support-phone"
+                    className="text-sm font-medium text-foreground flex items-center gap-1.5"
+                  >
                     <Phone className="w-4 h-4 text-blue-600" /> Support Phone Number
                   </label>
                   <Input
@@ -368,7 +386,10 @@ export const AdminSettingsHub = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label htmlFor="support-email" className="text-sm font-medium text-foreground flex items-center gap-1.5">
+                  <label
+                    htmlFor="support-email"
+                    className="text-sm font-medium text-foreground flex items-center gap-1.5"
+                  >
                     <Mail className="w-4 h-4 text-purple-600" /> Support Email
                   </label>
                   <Input
@@ -403,7 +424,6 @@ export const AdminSettingsHub = () => {
           </Card>
         </TabsContent>
 
-
         {/* 4. LEADERSHIP TEAM PHOTOS */}
         <TabsContent value="leadership" className="space-y-6 mt-6">
           <Card>
@@ -412,16 +432,21 @@ export const AdminSettingsHub = () => {
                 <Users className="w-5 h-5 text-gold" /> Our Team & Management
               </CardTitle>
               <CardDescription>
-                Manage the profile picture assets and information for executive team and management members shown on the About Us page and public portal.
+                Manage the profile picture assets and information for executive team and management
+                members shown on the About Us page and public portal.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {/* CEO */}
                 <div className="space-y-4 p-5 rounded-2xl border border-border bg-card">
-                  <h3 className="font-semibold text-sm text-primary flex items-center gap-2">Member 1 (CEO)</h3>
+                  <h3 className="font-semibold text-sm text-primary flex items-center gap-2">
+                    Member 1 (CEO)
+                  </h3>
                   <div className="space-y-2">
-                    <label htmlFor="ceo-name" className="text-xs font-medium text-foreground">Name</label>
+                    <label htmlFor="ceo-name" className="text-xs font-medium text-foreground">
+                      Name
+                    </label>
                     <Input
                       id="ceo-name"
                       value={formData.ceoName}
@@ -431,7 +456,9 @@ export const AdminSettingsHub = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <label htmlFor="ceo-role" className="text-xs font-medium text-foreground">Role</label>
+                    <label htmlFor="ceo-role" className="text-xs font-medium text-foreground">
+                      Role
+                    </label>
                     <Input
                       id="ceo-role"
                       value={formData.ceoRole}
@@ -441,7 +468,9 @@ export const AdminSettingsHub = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <label htmlFor="ceo-photo" className="text-xs font-medium text-foreground">Photo URL</label>
+                    <label htmlFor="ceo-photo" className="text-xs font-medium text-foreground">
+                      Photo URL
+                    </label>
                     <Input
                       id="ceo-photo"
                       value={formData.ceoPhotoUrl}
@@ -451,7 +480,11 @@ export const AdminSettingsHub = () => {
                     />
                     {formData.ceoPhotoUrl && (
                       <div className="mt-2 relative w-16 h-16 rounded-full overflow-hidden border border-border">
-                        <img src={formData.ceoPhotoUrl} alt="CEO" className="w-full h-full object-cover" />
+                        <img
+                          src={formData.ceoPhotoUrl}
+                          alt="CEO"
+                          className="w-full h-full object-cover"
+                        />
                       </div>
                     )}
                   </div>
@@ -459,9 +492,13 @@ export const AdminSettingsHub = () => {
 
                 {/* CTO */}
                 <div className="space-y-4 p-5 rounded-2xl border border-border bg-card">
-                  <h3 className="font-semibold text-sm text-primary flex items-center gap-2">Member 2 (CTO)</h3>
+                  <h3 className="font-semibold text-sm text-primary flex items-center gap-2">
+                    Member 2 (CTO)
+                  </h3>
                   <div className="space-y-2">
-                    <label htmlFor="cto-name" className="text-xs font-medium text-foreground">Name</label>
+                    <label htmlFor="cto-name" className="text-xs font-medium text-foreground">
+                      Name
+                    </label>
                     <Input
                       id="cto-name"
                       value={formData.ctoName}
@@ -471,7 +508,9 @@ export const AdminSettingsHub = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <label htmlFor="cto-role" className="text-xs font-medium text-foreground">Role</label>
+                    <label htmlFor="cto-role" className="text-xs font-medium text-foreground">
+                      Role
+                    </label>
                     <Input
                       id="cto-role"
                       value={formData.ctoRole}
@@ -481,7 +520,9 @@ export const AdminSettingsHub = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <label htmlFor="cto-photo" className="text-xs font-medium text-foreground">Photo URL</label>
+                    <label htmlFor="cto-photo" className="text-xs font-medium text-foreground">
+                      Photo URL
+                    </label>
                     <Input
                       id="cto-photo"
                       value={formData.ctoPhotoUrl}
@@ -491,7 +532,11 @@ export const AdminSettingsHub = () => {
                     />
                     {formData.ctoPhotoUrl && (
                       <div className="mt-2 relative w-16 h-16 rounded-full overflow-hidden border border-border">
-                        <img src={formData.ctoPhotoUrl} alt="CTO" className="w-full h-full object-cover" />
+                        <img
+                          src={formData.ctoPhotoUrl}
+                          alt="CTO"
+                          className="w-full h-full object-cover"
+                        />
                       </div>
                     )}
                   </div>
@@ -499,9 +544,13 @@ export const AdminSettingsHub = () => {
 
                 {/* Fleet Head */}
                 <div className="space-y-4 p-5 rounded-2xl border border-border bg-card">
-                  <h3 className="font-semibold text-sm text-primary flex items-center gap-2">Member 3 (Fleet Head)</h3>
+                  <h3 className="font-semibold text-sm text-primary flex items-center gap-2">
+                    Member 3 (Fleet Head)
+                  </h3>
                   <div className="space-y-2">
-                    <label htmlFor="fleet-name" className="text-xs font-medium text-foreground">Name</label>
+                    <label htmlFor="fleet-name" className="text-xs font-medium text-foreground">
+                      Name
+                    </label>
                     <Input
                       id="fleet-name"
                       value={formData.fleetHeadName}
@@ -511,7 +560,9 @@ export const AdminSettingsHub = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <label htmlFor="fleet-role" className="text-xs font-medium text-foreground">Role</label>
+                    <label htmlFor="fleet-role" className="text-xs font-medium text-foreground">
+                      Role
+                    </label>
                     <Input
                       id="fleet-role"
                       value={formData.fleetHeadRole}
@@ -521,17 +572,25 @@ export const AdminSettingsHub = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <label htmlFor="fleet-photo" className="text-xs font-medium text-foreground">Photo URL</label>
+                    <label htmlFor="fleet-photo" className="text-xs font-medium text-foreground">
+                      Photo URL
+                    </label>
                     <Input
                       id="fleet-photo"
                       value={formData.fleetHeadPhotoUrl}
-                      onChange={(e) => setFormData({ ...formData, fleetHeadPhotoUrl: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, fleetHeadPhotoUrl: e.target.value })
+                      }
                       placeholder="/assets/teams/kofi-boateng.webp"
                       required
                     />
                     {formData.fleetHeadPhotoUrl && (
                       <div className="mt-2 relative w-16 h-16 rounded-full overflow-hidden border border-border">
-                        <img src={formData.fleetHeadPhotoUrl} alt="Fleet Head" className="w-full h-full object-cover" />
+                        <img
+                          src={formData.fleetHeadPhotoUrl}
+                          alt="Fleet Head"
+                          className="w-full h-full object-cover"
+                        />
                       </div>
                     )}
                   </div>
@@ -539,36 +598,57 @@ export const AdminSettingsHub = () => {
 
                 {/* Customer Success */}
                 <div className="space-y-4 p-5 rounded-2xl border border-border bg-card">
-                  <h3 className="font-semibold text-sm text-primary flex items-center gap-2">Member 4 (Customer Success)</h3>
+                  <h3 className="font-semibold text-sm text-primary flex items-center gap-2">
+                    Member 4 (Customer Success)
+                  </h3>
                   <div className="space-y-2">
-                    <label htmlFor="cs-name" className="text-xs font-medium text-foreground">Name</label>
+                    <label htmlFor="cs-name" className="text-xs font-medium text-foreground">
+                      Name
+                    </label>
                     <Input
                       id="cs-name"
                       value={formData.customerSuccessName || ''}
-                      onChange={(e) => setFormData({ ...formData, customerSuccessName: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, customerSuccessName: e.target.value })
+                      }
                       placeholder="Ama Afriyie"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label htmlFor="cs-role" className="text-xs font-medium text-foreground">Role</label>
+                    <label htmlFor="cs-role" className="text-xs font-medium text-foreground">
+                      Role
+                    </label>
                     <Input
                       id="cs-role"
                       value={formData.customerSuccessRole || ''}
-                      onChange={(e) => setFormData({ ...formData, customerSuccessRole: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, customerSuccessRole: e.target.value })
+                      }
                       placeholder="Head of Customer Success"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label htmlFor="customer-success-photo" className="text-xs font-medium text-foreground">Photo URL</label>
+                    <label
+                      htmlFor="customer-success-photo"
+                      className="text-xs font-medium text-foreground"
+                    >
+                      Photo URL
+                    </label>
                     <Input
                       id="customer-success-photo"
                       value={formData.customerSuccessPhotoUrl || ''}
-                      onChange={(e) => setFormData({ ...formData, customerSuccessPhotoUrl: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, customerSuccessPhotoUrl: e.target.value })
+                      }
                       placeholder="/assets/teams/ama-afriyie.webp"
                     />
                     {formData.customerSuccessPhotoUrl && (
                       <div className="mt-2 relative w-16 h-16 rounded-full overflow-hidden border border-border">
-                        <img src={formData.customerSuccessPhotoUrl} alt="Customer Success" className="w-full h-full object-cover" />
+                        <img
+                          src={formData.customerSuccessPhotoUrl}
+                          alt="Customer Success"
+                          className="w-full h-full object-cover"
+                        />
                       </div>
                     )}
                   </div>
@@ -604,7 +684,8 @@ export const AdminSettingsHub = () => {
                 <Bell className="w-5 h-5 text-blue-600" /> Notifications & Webhooks Configuration
               </CardTitle>
               <CardDescription>
-                Configure payment webhook secrets, SMS notification gateway status, and transactional email dispatch.
+                Configure payment webhook secrets, SMS notification gateway status, and
+                transactional email dispatch.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -616,11 +697,14 @@ export const AdminSettingsHub = () => {
                   id="paystack-secret"
                   type="password"
                   value={formData.paystackWebhookSecret}
-                  onChange={(e) => setFormData({ ...formData, paystackWebhookSecret: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, paystackWebhookSecret: e.target.value })
+                  }
                   placeholder="sk_live_..."
                 />
                 <p className="text-xs text-muted-foreground">
-                  Used to verify incoming webhook signatures from Paystack for automated payment confirmation.
+                  Used to verify incoming webhook signatures from Paystack for automated payment
+                  confirmation.
                 </p>
               </div>
 
@@ -629,9 +713,14 @@ export const AdminSettingsHub = () => {
                   <Checkbox
                     id="sms-enabled"
                     checked={formData.smsProviderEnabled}
-                    onCheckedChange={(checked) => setFormData({ ...formData, smsProviderEnabled: Boolean(checked) })}
+                    onCheckedChange={(checked) =>
+                      setFormData({ ...formData, smsProviderEnabled: Boolean(checked) })
+                    }
                   />
-                  <label htmlFor="sms-enabled" className="text-sm font-medium text-foreground cursor-pointer">
+                  <label
+                    htmlFor="sms-enabled"
+                    className="text-sm font-medium text-foreground cursor-pointer"
+                  >
                     Enable SMS Notification Provider (OTP, Booking Alerts)
                   </label>
                 </div>
@@ -640,9 +729,14 @@ export const AdminSettingsHub = () => {
                   <Checkbox
                     id="email-enabled"
                     checked={formData.emailProviderEnabled}
-                    onCheckedChange={(checked) => setFormData({ ...formData, emailProviderEnabled: Boolean(checked) })}
+                    onCheckedChange={(checked) =>
+                      setFormData({ ...formData, emailProviderEnabled: Boolean(checked) })
+                    }
                   />
-                  <label htmlFor="email-enabled" className="text-sm font-medium text-foreground cursor-pointer">
+                  <label
+                    htmlFor="email-enabled"
+                    className="text-sm font-medium text-foreground cursor-pointer"
+                  >
                     Enable Transactional Email Provider (Receipts, Confirmations)
                   </label>
                 </div>
@@ -677,7 +771,8 @@ export const AdminSettingsHub = () => {
                 <Shield className="w-5 h-5 text-destructive" /> Security & MFA Policies
               </CardTitle>
               <CardDescription>
-                Configure staff mandatory Multi-Factor Authentication, session inactivity timeouts, and Cloudflare Turnstile protection.
+                Configure staff mandatory Multi-Factor Authentication, session inactivity timeouts,
+                and Cloudflare Turnstile protection.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -686,9 +781,14 @@ export const AdminSettingsHub = () => {
                   <Checkbox
                     id="staff-mfa"
                     checked={formData.staffMfaEnforced}
-                    onCheckedChange={(checked) => setFormData({ ...formData, staffMfaEnforced: Boolean(checked) })}
+                    onCheckedChange={(checked) =>
+                      setFormData({ ...formData, staffMfaEnforced: Boolean(checked) })
+                    }
                   />
-                  <label htmlFor="staff-mfa" className="text-sm font-medium text-foreground cursor-pointer">
+                  <label
+                    htmlFor="staff-mfa"
+                    className="text-sm font-medium text-foreground cursor-pointer"
+                  >
                     Enforce Mandatory MFA for All Staff and Administrators
                   </label>
                 </div>
@@ -697,9 +797,14 @@ export const AdminSettingsHub = () => {
                   <Checkbox
                     id="turnstile-enabled"
                     checked={formData.turnstileEnabled}
-                    onCheckedChange={(checked) => setFormData({ ...formData, turnstileEnabled: Boolean(checked) })}
+                    onCheckedChange={(checked) =>
+                      setFormData({ ...formData, turnstileEnabled: Boolean(checked) })
+                    }
                   />
-                  <label htmlFor="turnstile-enabled" className="text-sm font-medium text-foreground cursor-pointer">
+                  <label
+                    htmlFor="turnstile-enabled"
+                    className="text-sm font-medium text-foreground cursor-pointer"
+                  >
                     Enable Cloudflare Turnstile CAPTCHA on Registration and Login
                   </label>
                 </div>
@@ -715,7 +820,12 @@ export const AdminSettingsHub = () => {
                   min={5}
                   max={1440}
                   value={formData.sessionTimeoutMinutes}
-                  onChange={(e) => setFormData({ ...formData, sessionTimeoutMinutes: parseInt(e.target.value) || 60 })}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      sessionTimeoutMinutes: parseInt(e.target.value) || 60,
+                    })
+                  }
                   required
                 />
                 <p className="text-xs text-muted-foreground">

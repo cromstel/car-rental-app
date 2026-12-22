@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { getCustomerSessionOrNull } from '@/lib/auth/require-customer-session';
 import { z } from 'zod';
+import { getLogger } from '@/lib/logger';
 
 // In-memory or simulated store for demo customer MoMo accounts if not in DB yet
 // In a full production deployment this would be persisted in a SavedMomo Prisma model.
@@ -12,7 +13,15 @@ const addMomoSchema = z.object({
 });
 
 // Mock persistent map per session for demo functionality
-const demoMomoStore = new Map<string, Array<{ id: string; provider: 'MTN' | 'AIRTELTIGO' | 'TELECEL'; number: string; isDefault: boolean }>>();
+const demoMomoStore = new Map<
+  string,
+  Array<{
+    id: string;
+    provider: 'MTN' | 'AIRTELTIGO' | 'TELECEL';
+    number: string;
+    isDefault: boolean;
+  }>
+>();
 
 export const GET = async () => {
   const customer = await getCustomerSessionOrNull();
@@ -51,10 +60,13 @@ export const POST = async (request: NextRequest) => {
     demoMomoStore.set(customer.id, existing);
 
     return NextResponse.json({ success: true, momo: newMethod }, { status: 201 });
-  } catch (error) {
+  } catch (error: unknown) {
+    const err = error as Error & { message: string };
+    const logger = getLogger();
+    logger.error({ error: err.message, context: 'Add payment method error' });
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to add payment method' },
-      { status: 500 }
+      { error: err.message || 'Failed to add payment method' },
+      { status: 500 },
     );
   }
 };

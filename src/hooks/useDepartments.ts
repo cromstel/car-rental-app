@@ -13,8 +13,8 @@ export type Department = {
   _count?: { staff: number };
 };
 
-export const useDepartments = (branchId?: string) => {
-  return useQuery({
+export const useDepartments = (branchId?: string) =>
+  useQuery({
     queryKey: ['departments', branchId],
     queryFn: async () => {
       const url = branchId ? `/api/departments?branchId=${branchId}` : '/api/departments';
@@ -24,12 +24,17 @@ export const useDepartments = (branchId?: string) => {
       return data.departments as Department[];
     },
   });
-};
 
 export const useCreateDepartment = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { name: string; code: string; description?: string; branchId: string; managerId?: string | null }) => {
+    mutationFn: async (input: {
+      name: string;
+      code: string;
+      description?: string;
+      branchId: string;
+      managerId?: string | null;
+    }) => {
       const res = await fetch('/api/departments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -48,7 +53,18 @@ export const useCreateDepartment = () => {
 export const useUpdateDepartment = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, ...input }: { id: string; name?: string; code?: string; description?: string; branchId?: string; managerId?: string | null; active?: boolean }) => {
+    mutationFn: async ({
+      id,
+      ...input
+    }: {
+      id: string;
+      name?: string;
+      code?: string;
+      description?: string;
+      branchId?: string;
+      managerId?: string | null;
+      active?: boolean;
+    }) => {
       const res = await fetch(`/api/departments/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },

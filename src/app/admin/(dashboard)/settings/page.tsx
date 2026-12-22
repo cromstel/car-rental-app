@@ -18,7 +18,8 @@ const SiteSettingsPage = async () => {
       <div>
         <h1 className="font-display text-xl font-semibold">Administrative Settings Hub</h1>
         <p className="text-sm text-muted-foreground">
-          Configure platform branding, social channels, AI support models, leadership team photos, notification webhooks, and security policies.
+          Configure platform branding, social channels, AI support models, leadership team photos,
+          notification webhooks, and security policies.
         </p>
       </div>
 

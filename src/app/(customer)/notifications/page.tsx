@@ -2,7 +2,17 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Bell, CheckCheck, Trash2, Mail, ShieldAlert, Calendar, CreditCard, Sparkles, MoreHorizontal } from 'lucide-react';
+import {
+  Bell,
+  CheckCheck,
+  Trash2,
+  Mail,
+  ShieldAlert,
+  Calendar,
+  CreditCard,
+  Sparkles,
+  MoreHorizontal,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -25,7 +35,8 @@ const INITIAL_CUSTOMER_NOTIFICATIONS: NotificationItem[] = [
   {
     id: 'c1',
     title: 'Booking Approved & Reserved',
-    message: 'Your rental reservation #CIT-2026-8841 has been approved. Pickup is ready at Accra Airport branch.',
+    message:
+      'Your rental reservation #CIT-2026-8841 has been approved. Pickup is ready at Accra Airport branch.',
     type: 'BOOKING',
     read: false,
     createdAt: '15 minutes ago',
@@ -49,7 +60,9 @@ const INITIAL_CUSTOMER_NOTIFICATIONS: NotificationItem[] = [
 ];
 
 export default function CustomerNotificationsPage() {
-  const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_CUSTOMER_NOTIFICATIONS);
+  const [notifications, setNotifications] = useState<NotificationItem[]>(
+    INITIAL_CUSTOMER_NOTIFICATIONS,
+  );
 
   const handleMarkAllRead = () => {
     setNotifications(notifications.map((n) => ({ ...n, read: true })));
@@ -57,9 +70,7 @@ export default function CustomerNotificationsPage() {
   };
 
   const handleToggleRead = (id: string, currentRead: boolean) => {
-    setNotifications(
-      notifications.map((n) => (n.id === id ? { ...n, read: !currentRead } : n))
-    );
+    setNotifications(notifications.map((n) => (n.id === id ? { ...n, read: !currentRead } : n)));
     toast.success(currentRead ? 'Marked as unread' : 'Marked as read');
   };
 
@@ -90,7 +101,12 @@ export default function CustomerNotificationsPage() {
             Stay updated with your bookings, payment receipts, and account verification alerts.
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={handleMarkAllRead} className="rounded-none text-xs">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleMarkAllRead}
+          className="rounded-none text-xs"
+        >
           <CheckCheck className="w-3.5 h-3.5 mr-1.5" /> Mark All as Read
         </Button>
       </div>
@@ -100,7 +116,9 @@ export default function CustomerNotificationsPage() {
           <div className="p-12 text-center border border-dashed border-border bg-muted/20">
             <Bell className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
             <p className="text-sm font-medium">No notifications</p>
-            <p className="text-xs text-muted-foreground mt-1">You are all caught up with your updates.</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              You are all caught up with your updates.
+            </p>
           </div>
         ) : (
           notifications.map((item) => (
@@ -118,7 +136,10 @@ export default function CustomerNotificationsPage() {
                   <div className="flex items-center gap-2">
                     <h3 className="text-sm font-semibold">{item.title}</h3>
                     {!item.read && (
-                      <Badge variant="default" className="text-[10px] py-0 px-1.5 rounded-none uppercase font-mono">
+                      <Badge
+                        variant="default"
+                        className="text-[10px] py-0 px-1.5 rounded-none uppercase font-mono"
+                      >
                         New
                       </Badge>
                     )}

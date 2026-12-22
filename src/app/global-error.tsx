@@ -10,9 +10,21 @@ export default function ErrorBoundary({
   return (
     <html>
       <body>
-        <div style={{ fontFamily: 'system-ui, sans-serif', padding: '40px', maxWidth: '600px', margin: '0 auto', textAlign: 'center' }}>
-          <h2 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '16px' }}>Something went wrong!</h2>
-          <p style={{ color: '#666', marginBottom: '24px' }}>{error.message || 'An unexpected error occurred.'}</p>
+        <div
+          style={{
+            fontFamily: 'system-ui, sans-serif',
+            padding: '40px',
+            maxWidth: '600px',
+            margin: '0 auto',
+            textAlign: 'center',
+          }}
+        >
+          <h2 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '16px' }}>
+            Something went wrong!
+          </h2>
+          <p style={{ color: '#666', marginBottom: '24px' }}>
+            {error.message || 'An unexpected error occurred.'}
+          </p>
           <button
             onClick={() => reset()}
             style={{

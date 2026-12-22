@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [1.0.0] - 2026-12-08
 
 ### Added
+
 - **Dual Authentication Realms**: Fully isolated Better Auth 1.7 customer and staff instances with separate database models, cookie prefixes, and mandatory MFA enforcement for internal staff.
 - **Vehicle & Fleet Management**: Complete vehicle CRUD, multi-branch support, photo optimization pipeline (Sharp WebP conversion + EXIF stripping), and real-time status tracking.
 - **Comprehensive Fuel Tracking**: Digital fuel level recording at pickup and return, tank capacity mapping, automated consumption and shortfall calculation, and branch refuelling audit logs.

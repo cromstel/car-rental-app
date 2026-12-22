@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { VehicleInput, VehicleStatus } from '@/types/vehicle';
 
-type Vehicle = VehicleInput & {
+export type Vehicle = VehicleInput & {
   id: string;
   status: VehicleStatus;
   photos: string[];

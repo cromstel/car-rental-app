@@ -19,7 +19,9 @@ export const LogoIcon = ({
   let logoSrc = '/assets/logo/citg-light-theme-app-logo.webp';
   if (mounted) {
     logoSrc =
-      theme === 'dark' ? '/assets/logo/citg-dark-theme-app-logo.webp' : '/assets/logo/citg-light-theme-app-logo.webp';
+      theme === 'dark'
+        ? '/assets/logo/citg-dark-theme-app-logo.webp'
+        : '/assets/logo/citg-light-theme-app-logo.webp';
   }
   if (variant === 'dark') logoSrc = '/assets/logo/citg-dark-theme-app-logo.webp';
   if (variant === 'light') logoSrc = '/assets/logo/citg-light-theme-app-logo.webp';

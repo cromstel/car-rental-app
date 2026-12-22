@@ -82,7 +82,8 @@ const PaymentMethodsPage = () => {
           <div>
             <h1 className="font-display text-3xl font-bold tracking-tight">Payment Methods</h1>
             <p className="mt-1.5 text-sm text-muted-foreground max-w-md mx-auto">
-              Mobile Money accounts saved for checkout. Card details are entered securely on Paystack when you pay.
+              Mobile Money accounts saved for checkout. Card details are entered securely on
+              Paystack when you pay.
             </p>
           </div>
         </div>

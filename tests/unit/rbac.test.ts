@@ -33,7 +33,9 @@ describe('RBAC & Authorization Module', () => {
     });
 
     it('requirePermission throws AuthorizationError when denied', () => {
-      expect(() => requirePermission('STAFF', Permissions.BOOKINGS_CANCEL)).toThrow(AuthorizationError);
+      expect(() => requirePermission('STAFF', Permissions.BOOKINGS_CANCEL)).toThrow(
+        AuthorizationError,
+      );
       try {
         requirePermission('STAFF', Permissions.BOOKINGS_CANCEL);
       } catch (err: unknown) {
@@ -45,7 +47,11 @@ describe('RBAC & Authorization Module', () => {
 
   describe('resolveScope and requireBranchScope', () => {
     it('resolves GLOBAL scope for admin roles', () => {
-      const scope2 = resolveScope({ userId: 'u1-super', role: 'GLOBAL_SUPER_ADMIN', branchId: 'branch-accra-kia' });
+      const scope2 = resolveScope({
+        userId: 'u1-super',
+        role: 'GLOBAL_SUPER_ADMIN',
+        branchId: 'branch-accra-kia',
+      });
       expect(scope2).toEqual({ type: 'GLOBAL' });
     });
 
@@ -56,23 +62,35 @@ describe('RBAC & Authorization Module', () => {
 
     it('allows global roles to access any branch', () => {
       expect(() =>
-        requireBranchScope({ userId: 'u1-super', role: 'GLOBAL_SUPER_ADMIN', branchId: 'branch-accra-kia' }, 'branch-kumasi'),
+        requireBranchScope(
+          { userId: 'u1-super', role: 'GLOBAL_SUPER_ADMIN', branchId: 'branch-accra-kia' },
+          'branch-kumasi',
+        ),
       ).not.toThrow();
     });
 
     it('allows staff to access their own branch', () => {
       expect(() =>
-        requireBranchScope({ userId: 'u2', role: 'STAFF', branchId: 'branch-kumasi' }, 'branch-kumasi'),
+        requireBranchScope(
+          { userId: 'u2', role: 'STAFF', branchId: 'branch-kumasi' },
+          'branch-kumasi',
+        ),
       ).not.toThrow();
     });
 
     it('throws BRANCH_SCOPE_VIOLATION when staff accesses another branch', () => {
       expect(() =>
-        requireBranchScope({ userId: 'u2', role: 'STAFF', branchId: 'branch-kumasi' }, 'branch-accra-kia'),
+        requireBranchScope(
+          { userId: 'u2', role: 'STAFF', branchId: 'branch-kumasi' },
+          'branch-accra-kia',
+        ),
       ).toThrow(AuthorizationError);
 
       try {
-        requireBranchScope({ userId: 'u2', role: 'STAFF', branchId: 'branch-kumasi' }, 'branch-accra-kia');
+        requireBranchScope(
+          { userId: 'u2', role: 'STAFF', branchId: 'branch-kumasi' },
+          'branch-accra-kia',
+        );
       } catch (err: unknown) {
         expect(err).toBeInstanceOf(AuthorizationError);
         expect((err as AuthorizationError).code).toBe(ErrorCode.BRANCH_SCOPE_VIOLATION);

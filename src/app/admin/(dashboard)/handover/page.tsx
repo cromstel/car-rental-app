@@ -63,9 +63,9 @@ const FuelMeasurementHint = ({
   if (!capacity) {
     return (
       <p className="text-xs text-muted-foreground">
-        This vehicle has no tank capacity on file, so fuel can only be recorded as a level —
-        litres consumed and shortfall cannot be measured. Add the tank capacity in Fleet to
-        enable measurement.
+        This vehicle has no tank capacity on file, so fuel can only be recorded as a level — litres
+        consumed and shortfall cannot be measured. Add the tank capacity in Fleet to enable
+        measurement.
       </p>
     );
   }
@@ -153,7 +153,10 @@ const PickupDialog = ({ booking }: { booking: HandoverBooking }) => {
             </div>
             <div className="space-y-2">
               <Label htmlFor="pickup-fuel">Fuel level (Dropdown)</Label>
-              <Select value={fuelLevel} onValueChange={(value) => setFuelLevel(value as FuelLevelTier)}>
+              <Select
+                value={fuelLevel}
+                onValueChange={(value) => setFuelLevel(value as FuelLevelTier)}
+              >
                 <SelectTrigger id="pickup-fuel" className="w-full h-10">
                   <SelectValue placeholder="Select the fuel level" />
                 </SelectTrigger>
@@ -273,8 +276,7 @@ const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
   const pickupReport = booking.inspectionReports?.[0];
   const capacity = tankCapacity(booking);
   const pickupTier = pickupReport?.fuelLevel ?? null;
-  const pickupBaseline =
-    pickupReport?.fuelLitres ?? litresForTier(pickupTier, capacity);
+  const pickupBaseline = pickupReport?.fuelLitres ?? litresForTier(pickupTier, capacity);
   const measurable = pickupBaseline != null && capacity != null;
 
   const handleSubmit = async () => {
@@ -340,7 +342,10 @@ const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
             </div>
             <div className="space-y-2">
               <Label htmlFor="return-fuel">Fuel level (Dropdown)</Label>
-              <Select value={fuelLevel} onValueChange={(value) => setFuelLevel(value as FuelLevelTier)}>
+              <Select
+                value={fuelLevel}
+                onValueChange={(value) => setFuelLevel(value as FuelLevelTier)}
+              >
                 <SelectTrigger id="return-fuel" className="w-full h-10">
                   <SelectValue placeholder="Select the fuel level" />
                 </SelectTrigger>
@@ -472,14 +477,17 @@ const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
 
 export default function HandoverPage() {
   const { data: handoverData, isLoading } = useHandoverList();
-  const bookings = handoverData ? [...(handoverData.readyForPickup ?? []), ...(handoverData.readyForReturn ?? [])] : [];
+  const bookings = handoverData
+    ? [...(handoverData.readyForPickup ?? []), ...(handoverData.readyForReturn ?? [])]
+    : [];
 
   return (
     <div className="flex flex-col gap-8">
       <div>
         <h1 className="font-display text-xl font-semibold">Vehicle Handover</h1>
         <p className="text-sm text-muted-foreground">
-          Record pickup and return vehicle inspection checklists, odometer readings, and fuel levels.
+          Record pickup and return vehicle inspection checklists, odometer readings, and fuel
+          levels.
         </p>
       </div>
 
@@ -539,8 +547,8 @@ export default function HandoverPage() {
                           booking.status === 'ACTIVE'
                             ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                             : booking.status === 'CONFIRMED'
-                            ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
-                            : 'bg-muted text-muted-foreground'
+                              ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                              : 'bg-muted text-muted-foreground'
                         }`}
                       >
                         {booking.status}

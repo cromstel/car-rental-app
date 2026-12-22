@@ -28,11 +28,11 @@ export const feeRuleUnitSchema = z.enum([
 export type FeeRuleUnit = z.infer<typeof feeRuleUnitSchema>;
 
 export const feeRuleUpdateSchema = z.object({
-  amountGhs: z.coerce.number().nonnegative('A fee cannot be negative'),
+  amountGhs: z.number().nonnegative('A fee cannot be negative'),
   active: z.boolean().optional(),
 });
 export type FeeRuleUpdateInput = z.infer<typeof feeRuleUpdateSchema>;
-export type FeeRuleUpdateFormInput = z.input<typeof feeRuleUpdateSchema>;
+export type FeeRuleUpdateFormInput = z.infer<typeof feeRuleUpdateSchema>;
 
 /** Human-readable unit suffixes for the Pricing screen. */
 export const FEE_UNIT_LABELS: Record<FeeRuleUnit, string> = {

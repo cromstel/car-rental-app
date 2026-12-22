@@ -110,7 +110,9 @@ export const sendEmail = async <T extends EmailTemplate>({
   const emailProvider = resolveProviderName();
   const providerKey =
     emailProvider === 'smtp'
-      ? process.env.SMTP_HOST || process.env.NOTIFICATION_SMTP_HOST || process.env.NOTIFICATION_EMAIL_PROVIDER_KEY
+      ? process.env.SMTP_HOST ||
+        process.env.NOTIFICATION_SMTP_HOST ||
+        process.env.NOTIFICATION_EMAIL_PROVIDER_KEY
       : process.env.NOTIFICATION_EMAIL_PROVIDER_KEY;
 
   // Built-in template first, so the returned html is always well-formed

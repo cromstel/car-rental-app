@@ -1,7 +1,17 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { MessageSquare, Users, Building, HelpCircle, Send, CheckCircle, Search, Shield, User } from 'lucide-react';
+import {
+  MessageSquare,
+  Users,
+  Building,
+  HelpCircle,
+  Send,
+  CheckCircle,
+  Search,
+  Shield,
+  User,
+} from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -32,7 +42,9 @@ interface MessageItem {
 }
 
 export default function StaffChatPage() {
-  const [activeTab, setActiveTab] = useState<'DIRECT' | 'DEPARTMENT' | 'INTERNAL_SUPPORT'>('DIRECT');
+  const [activeTab, setActiveTab] = useState<'DIRECT' | 'DEPARTMENT' | 'INTERNAL_SUPPORT'>(
+    'DIRECT',
+  );
   const [staffList, setStaffList] = useState<StaffUser[]>([]);
   const [selectedRecipient, setSelectedRecipient] = useState<StaffUser | null>(null);
   const [selectedDept, setSelectedDept] = useState<string>('OPERATIONS');
@@ -42,7 +54,14 @@ export default function StaffChatPage() {
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
-  const departments = ['OPERATIONS', 'FLEET_MAINTENANCE', 'FINANCE_BILLING', 'CUSTOMER_SUPPORT', 'IT_ENGINEERING', 'EXECUTIVE'];
+  const departments = [
+    'OPERATIONS',
+    'FLEET_MAINTENANCE',
+    'FINANCE_BILLING',
+    'CUSTOMER_SUPPORT',
+    'IT_ENGINEERING',
+    'EXECUTIVE',
+  ];
 
   useEffect(() => {
     fetch('/api/admin/staff-members')
@@ -130,10 +149,11 @@ export default function StaffChatPage() {
     }
   };
 
-  const filteredStaff = staffList.filter((s) =>
-    s.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    s.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    s.department.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredStaff = staffList.filter(
+    (s) =>
+      s.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      s.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      s.department.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   return (
@@ -141,10 +161,12 @@ export default function StaffChatPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-4">
         <div>
           <h1 className="text-2xl font-bold font-display flex items-center gap-2">
-            <MessageSquare className="w-6 h-6 text-primary" /> Staff Communication & Internal Support
+            <MessageSquare className="w-6 h-6 text-primary" /> Staff Communication & Internal
+            Support
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Real-time direct messaging, department broadcast channels, and internal IT/support tickets.
+            Real-time direct messaging, department broadcast channels, and internal IT/support
+            tickets.
           </p>
         </div>
       </div>
@@ -208,17 +230,25 @@ export default function StaffChatPage() {
                   }`}
                 >
                   {staff.image ? (
-                    <img src={staff.image} alt={staff.fullName} className="w-8 h-8 rounded-full object-cover border border-border" />
+                    <img
+                      src={staff.image}
+                      alt={staff.fullName}
+                      className="w-8 h-8 rounded-full object-cover border border-border"
+                    />
                   ) : (
                     <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">
                       {staff.fullName.charAt(0)}
                     </div>
                   )}
                   <div className="flex-1 overflow-hidden">
-                    <div className="text-sm font-medium text-foreground truncate">{staff.fullName}</div>
+                    <div className="text-sm font-medium text-foreground truncate">
+                      {staff.fullName}
+                    </div>
                     <div className="text-xs text-muted-foreground flex items-center justify-between mt-0.5">
                       <span className="truncate">{staff.department}</span>
-                      <span className="bg-muted px-1 py-0.5 text-[10px] font-mono">{staff.role}</span>
+                      <span className="bg-muted px-1 py-0.5 text-[10px] font-mono">
+                        {staff.role}
+                      </span>
                     </div>
                   </div>
                 </button>
@@ -229,7 +259,9 @@ export default function StaffChatPage() {
 
         {activeTab === 'DEPARTMENT' && (
           <div className="bg-card border border-border p-4 space-y-3 rounded-none lg:col-span-5 shadow-sm h-[600px] flex flex-col">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Select Department</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+              Select Department
+            </h3>
             <div className="space-y-1 overflow-y-auto flex-1">
               {departments.map((dept) => (
                 <button
@@ -250,27 +282,38 @@ export default function StaffChatPage() {
 
         {activeTab === 'INTERNAL_SUPPORT' && (
           <div className="bg-card border border-border p-4 space-y-3 rounded-none lg:col-span-5 shadow-sm h-[600px] flex flex-col">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Internal Helpdesk</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+              Internal Helpdesk
+            </h3>
             <p className="text-xs text-muted-foreground">
-              Submit requests or report issues to IT Engineering, Finance, or Executive Administration. All staff can view their own tickets; admins and IT can resolve them.
+              Submit requests or report issues to IT Engineering, Finance, or Executive
+              Administration. All staff can view their own tickets; admins and IT can resolve them.
             </p>
           </div>
         )}
 
         {/* Chat / Message Area */}
-        <div className={`bg-card border border-border rounded-none flex flex-col h-[600px] shadow-sm ${activeTab === 'DIRECT' || activeTab === 'DEPARTMENT' ? 'lg:col-span-7' : 'lg:col-span-7'}`}>
+        <div
+          className={`bg-card border border-border rounded-none flex flex-col h-[600px] shadow-sm ${activeTab === 'DIRECT' || activeTab === 'DEPARTMENT' ? 'lg:col-span-7' : 'lg:col-span-7'}`}
+        >
           {/* Header */}
           <div className="p-4 border-b border-border bg-muted/20 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-bold font-display">
-                {activeTab === 'DIRECT' && selectedRecipient ? `Chat with ${selectedRecipient.fullName} (${selectedRecipient.role})` : ''}
-                {activeTab === 'DEPARTMENT' ? `${selectedDept.replace('_', ' ')} Department Channel` : ''}
+                {activeTab === 'DIRECT' && selectedRecipient
+                  ? `Chat with ${selectedRecipient.fullName} (${selectedRecipient.role})`
+                  : ''}
+                {activeTab === 'DEPARTMENT'
+                  ? `${selectedDept.replace('_', ' ')} Department Channel`
+                  : ''}
                 {activeTab === 'INTERNAL_SUPPORT' ? 'Internal IT & Support Ticketing' : ''}
               </h2>
               <p className="text-xs text-muted-foreground">
                 {activeTab === 'DIRECT' && selectedRecipient ? selectedRecipient.email : ''}
                 {activeTab === 'DEPARTMENT' ? 'Broadcast message to all department members' : ''}
-                {activeTab === 'INTERNAL_SUPPORT' ? 'Get assistance from internal technical and admin teams' : ''}
+                {activeTab === 'INTERNAL_SUPPORT'
+                  ? 'Get assistance from internal technical and admin teams'
+                  : ''}
               </p>
             </div>
           </div>
@@ -284,11 +327,18 @@ export default function StaffChatPage() {
               </div>
             ) : (
               messages.map((msg) => (
-                <div key={msg.id} className="p-4 bg-card border border-border rounded-none space-y-2 shadow-xs">
+                <div
+                  key={msg.id}
+                  className="p-4 bg-card border border-border rounded-none space-y-2 shadow-xs"
+                >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
                       {msg.sender.image ? (
-                        <img src={msg.sender.image} alt={msg.sender.fullName} className="w-7 h-7 rounded-full object-cover border border-border" />
+                        <img
+                          src={msg.sender.image}
+                          alt={msg.sender.fullName}
+                          className="w-7 h-7 rounded-full object-cover border border-border"
+                        />
                       ) : (
                         <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-[10px]">
                           {msg.sender.fullName.charAt(0)}
@@ -296,13 +346,21 @@ export default function StaffChatPage() {
                       )}
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold text-foreground">{msg.sender.fullName}</span>
-                          <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 font-mono">{msg.sender.role}</span>
-                          <span className="text-xs text-muted-foreground">({msg.sender.department})</span>
+                          <span className="text-sm font-bold text-foreground">
+                            {msg.sender.fullName}
+                          </span>
+                          <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 font-mono">
+                            {msg.sender.role}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            ({msg.sender.department})
+                          </span>
                         </div>
                       </div>
                     </div>
-                    <span className="text-xs text-muted-foreground">{new Date(msg.createdAt).toLocaleString()}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {new Date(msg.createdAt).toLocaleString()}
+                    </span>
                   </div>
 
                   {msg.ticketNumber && (
@@ -315,14 +373,17 @@ export default function StaffChatPage() {
 
                   {activeTab === 'INTERNAL_SUPPORT' && (
                     <div className="flex items-center justify-between pt-2 border-t border-border/50 text-xs">
-                      <span className={`font-semibold px-2 py-0.5 ${msg.isResolved ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
+                      <span
+                        className={`font-semibold px-2 py-0.5 ${msg.isResolved ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}
+                      >
                         {msg.isResolved ? 'Resolved' : 'Open Ticket'}
                       </span>
                       <button
                         onClick={() => handleToggleResolve(msg.id, msg.isResolved)}
                         className="text-primary hover:underline font-medium flex items-center gap-1"
                       >
-                        <CheckCircle className="w-3.5 h-3.5" /> {msg.isResolved ? 'Reopen Ticket' : 'Mark Resolved'}
+                        <CheckCircle className="w-3.5 h-3.5" />{' '}
+                        {msg.isResolved ? 'Reopen Ticket' : 'Mark Resolved'}
                       </button>
                     </div>
                   )}
@@ -347,8 +408,8 @@ export default function StaffChatPage() {
                   activeTab === 'DIRECT'
                     ? `Type a message to ${selectedRecipient?.fullName || 'colleague'}...`
                     : activeTab === 'DEPARTMENT'
-                    ? `Broadcast to ${selectedDept.replace('_', ' ')}...`
-                    : 'Describe your issue or request for internal support...'
+                      ? `Broadcast to ${selectedDept.replace('_', ' ')}...`
+                      : 'Describe your issue or request for internal support...'
                 }
                 value={newMessage}
                 onChange={(e) => setNewMessage(e.target.value)}

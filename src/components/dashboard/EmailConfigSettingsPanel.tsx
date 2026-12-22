@@ -129,7 +129,8 @@ export const EmailConfigSettingsPanel = () => {
               <Server className="w-5 h-5 text-primary" /> SMTP Transport & Sender Configuration
             </CardTitle>
             <CardDescription>
-              Configure outbound SMTP server host, authentication credentials, sender address, and TLS encryption for transactional emails (PRD §6).
+              Configure outbound SMTP server host, authentication credentials, sender address, and
+              TLS encryption for transactional emails (PRD §6).
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -137,9 +138,14 @@ export const EmailConfigSettingsPanel = () => {
               <Checkbox
                 id="email-provider-enabled"
                 checked={formData.emailProviderEnabled}
-                onCheckedChange={(checked) => setFormData({ ...formData, emailProviderEnabled: Boolean(checked) })}
+                onCheckedChange={(checked) =>
+                  setFormData({ ...formData, emailProviderEnabled: Boolean(checked) })
+                }
               />
-              <label htmlFor="email-provider-enabled" className="text-sm font-semibold text-foreground cursor-pointer">
+              <label
+                htmlFor="email-provider-enabled"
+                className="text-sm font-semibold text-foreground cursor-pointer"
+              >
                 Enable Transactional Email Dispatcher Service
               </label>
             </div>
@@ -165,7 +171,9 @@ export const EmailConfigSettingsPanel = () => {
                   id="smtp-port"
                   type="number"
                   value={formData.smtpPort}
-                  onChange={(e) => setFormData({ ...formData, smtpPort: parseInt(e.target.value) || 587 })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, smtpPort: parseInt(e.target.value) || 587 })
+                  }
                   placeholder="587"
                   required={formData.emailProviderEnabled}
                 />
@@ -212,7 +220,8 @@ export const EmailConfigSettingsPanel = () => {
                   required={formData.emailProviderEnabled}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Appears as the &quot;From&quot; address on booking confirmations, receipts, and OTP verification emails.
+                  Appears as the &quot;From&quot; address on booking confirmations, receipts, and
+                  OTP verification emails.
                 </p>
               </div>
 
@@ -220,9 +229,14 @@ export const EmailConfigSettingsPanel = () => {
                 <Checkbox
                   id="smtp-tls"
                   checked={formData.smtpTlsEnabled}
-                  onCheckedChange={(checked) => setFormData({ ...formData, smtpTlsEnabled: Boolean(checked) })}
+                  onCheckedChange={(checked) =>
+                    setFormData({ ...formData, smtpTlsEnabled: Boolean(checked) })
+                  }
                 />
-                <label htmlFor="smtp-tls" className="text-sm font-medium text-foreground cursor-pointer">
+                <label
+                  htmlFor="smtp-tls"
+                  className="text-sm font-medium text-foreground cursor-pointer"
+                >
                   Require STARTTLS / SSL Secure Connection
                 </label>
               </div>
@@ -234,7 +248,8 @@ export const EmailConfigSettingsPanel = () => {
                 <span>Transactional Email Templates</span>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                CIT Car Rentals automatically renders and dispatches branded templates for Booking Confirmations, Payment Receipts, Account Verification (OTP), and Corporate Invoices.
+                CIT Car Rentals automatically renders and dispatches branded templates for Booking
+                Confirmations, Payment Receipts, Account Verification (OTP), and Corporate Invoices.
               </p>
             </div>
 
@@ -266,7 +281,8 @@ export const EmailConfigSettingsPanel = () => {
             <Mail className="w-5 h-5 text-purple-600" /> Test Template Dispatch
           </CardTitle>
           <CardDescription>
-            Verify your SMTP connection and template rendering engine by sending a live test dispatch to any email address.
+            Verify your SMTP connection and template rendering engine by sending a live test
+            dispatch to any email address.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">

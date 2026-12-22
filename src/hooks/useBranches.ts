@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { BranchInput } from '@/types/branch';
 
-type Branch = BranchInput & { id: string; createdAt: string; updatedAt: string };
+export type Branch = BranchInput & { id: string; createdAt: string; updatedAt: string };
 
 const fetchBranches = async (): Promise<{ branches: Branch[]; total: number }> => {
   const response = await fetch('/api/branches?page=1&pageSize=100');

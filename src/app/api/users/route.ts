@@ -14,8 +14,15 @@ export const GET = async () => {
   if (!sessionUser) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  if (sessionUser.role !== 'GLOBAL_SUPER_ADMIN' && sessionUser.role !== 'BRANCH_ADMIN' && sessionUser.role !== 'BRANCH_MANAGER') {
-    return NextResponse.json({ error: 'Forbidden: Administrator or Manager access required' }, { status: 403 });
+  if (
+    sessionUser.role !== 'GLOBAL_SUPER_ADMIN' &&
+    sessionUser.role !== 'BRANCH_ADMIN' &&
+    sessionUser.role !== 'BRANCH_MANAGER'
+  ) {
+    return NextResponse.json(
+      { error: 'Forbidden: Administrator or Manager access required' },
+      { status: 403 },
+    );
   }
 
   const users = await prisma.user.findMany({
@@ -45,7 +52,10 @@ export const POST = async (request: NextRequest) => {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   if (sessionUser.role !== 'GLOBAL_SUPER_ADMIN') {
-    return NextResponse.json({ error: 'Forbidden: Administrator access required' }, { status: 403 });
+    return NextResponse.json(
+      { error: 'Forbidden: Administrator access required' },
+      { status: 403 },
+    );
   }
 
   const body = await request.json();

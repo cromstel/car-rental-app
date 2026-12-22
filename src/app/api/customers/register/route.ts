@@ -135,32 +135,32 @@ export const POST = async (request: NextRequest) => {
   });
 
   const signUpBody = {
-      email: input.email,
-      password: input.password,
-      name: `${input.firstName} ${input.lastName}`.trim(),
-      // NOT NULL, no schema default — must be present on the initial
-      // create() or Better Auth's Prisma adapter throws (see the header
-      // comment and lib/auth/customer.ts's additionalFields comment).
-      firstName: input.firstName,
-      lastName: input.lastName,
-      dateOfBirth: input.dateOfBirth,
-      phone: input.phone,
-      // The deferred fields below are nullable on the Customer row and
-      // declared `required: false` in lib/auth/customer.ts, so they may be
-      // omitted entirely. They are only sent when the customer supplied
-      // them — a customer who registered before the checkout-time profile
-      // step existed must not be blocked by an undefined value.
-      ...(residentialAddress || input.residentialAddress
-        ? { residentialAddress: residentialAddress || input.residentialAddress }
-        : {}),
-      ...(input.ghanaPostGpsCode ? { ghanaPostGpsCode: input.ghanaPostGpsCode } : {}),
-      ...(input.idType ? { idType: input.idType } : {}),
-      ...(input.idNumber ? { idNumber: input.idNumber } : {}),
-      ...(input.licenseNumber ? { licenseNumber: input.licenseNumber } : {}),
-      ...(input.licenseExpiry ? { licenseExpiry: input.licenseExpiry } : {}),
-    } as unknown as SignUpBody;
+    email: input.email,
+    password: input.password,
+    name: `${input.firstName} ${input.lastName}`.trim(),
+    // NOT NULL, no schema default — must be present on the initial
+    // create() or Better Auth's Prisma adapter throws (see the header
+    // comment and lib/auth/customer.ts's additionalFields comment).
+    firstName: input.firstName,
+    lastName: input.lastName,
+    dateOfBirth: input.dateOfBirth,
+    phone: input.phone,
+    // The deferred fields below are nullable on the Customer row and
+    // declared `required: false` in lib/auth/customer.ts, so they may be
+    // omitted entirely. They are only sent when the customer supplied
+    // them — a customer who registered before the checkout-time profile
+    // step existed must not be blocked by an undefined value.
+    ...(residentialAddress || input.residentialAddress
+      ? { residentialAddress: residentialAddress || input.residentialAddress }
+      : {}),
+    ...(input.ghanaPostGpsCode ? { ghanaPostGpsCode: input.ghanaPostGpsCode } : {}),
+    ...(input.idType ? { idType: input.idType } : {}),
+    ...(input.idNumber ? { idNumber: input.idNumber } : {}),
+    ...(input.licenseNumber ? { licenseNumber: input.licenseNumber } : {}),
+    ...(input.licenseExpiry ? { licenseExpiry: input.licenseExpiry } : {}),
+  } as unknown as SignUpBody;
 
-      const signUpResponse = await customerAuth.api.signUpEmail({
+  const signUpResponse = await customerAuth.api.signUpEmail({
     body: signUpBody,
     asResponse: true,
   });
@@ -203,13 +203,14 @@ export const POST = async (request: NextRequest) => {
                 // Structured billing address, flattened server-side from
                 // the validated parts for the same reason as the
                 // residential address above.
-                billingAddress: formatAddress({
-                  streetAddress: input.billingStreet,
-                  city: input.billingCity,
-                  region: input.billingRegion,
-                  postalCode: input.billingPostalCode,
-                  country: input.billingCountry,
-                }) || null,
+                billingAddress:
+                  formatAddress({
+                    streetAddress: input.billingStreet,
+                    city: input.billingCity,
+                    region: input.billingRegion,
+                    postalCode: input.billingPostalCode,
+                    country: input.billingCountry,
+                  }) || null,
                 billingStreet: input.billingStreet || null,
                 billingPostalCode: input.billingPostalCode || null,
                 billingCity: input.billingCity || null,

@@ -22,7 +22,8 @@ export const POST = async (request: NextRequest) => {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
 
-    const { recipient, smtpHost, smtpPort, smtpUser, smtpSenderEmail, smtpTlsEnabled } = parsed.data;
+    const { recipient, smtpHost, smtpPort, smtpUser, smtpSenderEmail, smtpTlsEnabled } =
+      parsed.data;
 
     // Simulate connection and test dispatch handshake
     // In production environment with live SMTP credentials, this connects via SMTP / TLS.
