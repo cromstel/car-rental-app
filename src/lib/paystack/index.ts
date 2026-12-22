@@ -7,9 +7,9 @@ import crypto from 'node:crypto';
  * only — PAYSTACK_SECRET_KEY never reaches the client.
  */
 
-const PAYSTACK_BASE_URL = 'https://api.paystack.co';
+export const PAYSTACK_BASE_URL = 'https://api.paystack.co';
 
-const getSecretKey = (): string => {
+export const getSecretKey = (): string => {
   const key = process.env.PAYSTACK_SECRET_KEY;
   if (!key) throw new Error('PAYSTACK_SECRET_KEY is not set (.env.example, IMPLEMENT.md §4)');
   return key;
@@ -133,6 +133,54 @@ export type RefundResult = {
  * PENDING rather than telling the customer money is on its way when it is
  * not.
  */
+export type ListTransactionsInput = {
+  from?: string;
+  to?: string;
+  perPage?: number;
+  page?: number;
+};
+
+export type ListTransactionsResult = {
+  data: Array<{
+    id: number | string;
+    reference: string;
+    status: string;
+    amount: number; // in pesewas
+    channel: string;
+    paidAt: string;
+    createdAt: string;
+  }>;
+  meta: {
+    total: number;
+    skipped: number;
+    perPage: number;
+    page: number;
+    pageCount: number;
+  };
+};
+
+/** List recent Paystack transactions for reconciliation (IMPLEMENT.md §6). */
+export const listTransactions = async (
+  input: ListTransactionsInput = {},
+): Promise<ListTransactionsResult> => {
+  const params = new URLSearchParams();
+  if (input.from) params.set('from', input.from);
+  if (input.to) params.set('to', input.to);
+  if (input.perPage) params.set('perPage', String(input.perPage));
+  if (input.page) params.set('page', String(input.page));
+
+  const response = await fetch(`${PAYSTACK_BASE_URL}/transaction?${params.toString()}`, {
+    headers: { Authorization: `Bearer ${getSecretKey()}` },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Paystack list failed: ${response.status} ${await response.text()}`);
+  }
+
+  const body = (await response.json()) as ListTransactionsResult;
+  return body;
+};
+
 export const refundTransaction = async (input: {
   /** The original transaction reference from the Payment row. */
   transactionReference: string;
