@@ -31,7 +31,13 @@ export const GET = async (
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) => {
-  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
+  await requireRole(
+    'STAFF',
+    'BRANCH_MANAGER',
+    'FLEET_MANAGER',
+    'FINANCE_ADMIN',
+    'GLOBAL_SUPER_ADMIN',
+  );
   const { id } = await params;
   const vehicle = await prisma.vehicle.findUniqueOrThrow({
     where: { id },

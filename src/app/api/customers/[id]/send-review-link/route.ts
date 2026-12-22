@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/db/prisma';
 import { requireRole } from '@/lib/auth/require-staff-session';
+import { getLogger } from '@/lib/logger';
 
 /**
  * Admin action to send a review link email to a customer who has not yet reviewed.
@@ -40,19 +41,23 @@ export const POST = async (
 
     // In a production environment, send email via notification provider.
     // For local simulation, log and return success.
-    // eslint-disable-next-line no-console
-    console.log(
-      `[REVIEW EMAIL] Sending review link ${reviewLink} to ${customer.email} (${customer.fullName})`,
-    );
+    const logger = getLogger();
+    logger.info({
+      context: 'Review email',
+      message: `[REVIEW EMAIL] Sending review link ${reviewLink} to ${customer.email} (${customer.fullName})`,
+    });
 
     return NextResponse.json({
       success: true,
       message: `Review link successfully sent to ${customer.email}`,
       reviewLink,
     });
-  } catch (error) {
+  } catch (error: unknown) {
+    const err = error as Error & { message: string };
+    const logger = getLogger();
+    logger.error({ error: err.message, context: 'Send review link error' });
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to send review link email' },
+      { error: err.message || 'Failed to send review link email' },
       { status: 500 },
     );
   }

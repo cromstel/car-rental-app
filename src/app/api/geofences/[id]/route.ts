@@ -14,7 +14,13 @@ export const GET = async (
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) => {
-  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
+  await requireRole(
+    'STAFF',
+    'BRANCH_MANAGER',
+    'FLEET_MANAGER',
+    'FINANCE_ADMIN',
+    'GLOBAL_SUPER_ADMIN',
+  );
   const { id } = await params;
   const geofence = await prisma.geofence.findUniqueOrThrow({ where: { id } });
   return NextResponse.json({ geofence });

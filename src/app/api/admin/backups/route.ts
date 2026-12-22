@@ -1,19 +1,34 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { requireSweepAccess } from '@/lib/auth/sweep-auth';
-import { getAvailableBackups, createBackup, deleteBackup, restoreBackup, saveUploadedBackup } from '@/lib/backup/manager';
+import {
+  getAvailableBackups,
+  createBackup,
+  deleteBackup,
+  restoreBackup,
+  saveUploadedBackup,
+} from '@/lib/backup/manager';
+import { getLogger } from '@/lib/logger';
 
 /**
  * GET /api/admin/backups — list available backups
  */
 export async function GET(request: NextRequest) {
   try {
-    const { denied } = await requireSweepAccess(request, '/api/admin/backups', 'GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN');
+    const { denied } = await requireSweepAccess(
+      request,
+      '/api/admin/backups',
+      'GLOBAL_SUPER_ADMIN',
+      'FINANCE_ADMIN',
+    );
     if (denied) return denied;
 
     const backups = getAvailableBackups();
     return NextResponse.json({ backups });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Unauthorized' }, { status: 401 });
+  } catch (error: unknown) {
+    const err = error as Error & { message: string };
+    const logger = getLogger();
+    logger.error({ error: err.message, context: 'Backups GET error' });
+    return NextResponse.json({ error: err.message || 'Unauthorized' }, { status: 401 });
   }
 }
 
@@ -22,7 +37,12 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   try {
-    const { denied } = await requireSweepAccess(request, '/api/admin/backups', 'GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN');
+    const { denied } = await requireSweepAccess(
+      request,
+      '/api/admin/backups',
+      'GLOBAL_SUPER_ADMIN',
+      'FINANCE_ADMIN',
+    );
     if (denied) return denied;
 
     const contentType = request.headers.get('content-type') || '';
@@ -32,7 +52,10 @@ export async function POST(request: NextRequest) {
       const formData = await request.formData();
       const file = formData.get('file');
       if (!(file instanceof File)) {
-        return NextResponse.json({ error: 'Attach a backup file under the "file" field' }, { status: 400 });
+        return NextResponse.json(
+          { error: 'Attach a backup file under the "file" field' },
+          { status: 400 },
+        );
       }
 
       const backup = await saveUploadedBackup(file);
@@ -48,14 +71,23 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Filename is required for restore' }, { status: 400 });
       }
       await restoreBackup(filename);
-      return NextResponse.json({ success: true, message: `Successfully restored database from ${filename}` });
+      return NextResponse.json({
+        success: true,
+        message: `Successfully restored database from ${filename}`,
+      });
     }
 
     // Default action: create backup snapshot
     const backup = await createBackup();
     return NextResponse.json({ success: true, backup });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Failed to process backup request' }, { status: 500 });
+  } catch (error: unknown) {
+    const err = error as Error & { message: string };
+    const logger = getLogger();
+    logger.error({ error: err.message, context: 'Backups POST error' });
+    return NextResponse.json(
+      { error: err.message || 'Failed to process backup request' },
+      { status: 500 },
+    );
   }
 }
 
@@ -64,7 +96,12 @@ export async function POST(request: NextRequest) {
  */
 export async function DELETE(request: NextRequest) {
   try {
-    const { denied } = await requireSweepAccess(request, '/api/admin/backups', 'GLOBAL_SUPER_ADMIN', 'FINANCE_ADMIN');
+    const { denied } = await requireSweepAccess(
+      request,
+      '/api/admin/backups',
+      'GLOBAL_SUPER_ADMIN',
+      'FINANCE_ADMIN',
+    );
     if (denied) return denied;
 
     const { searchParams } = new URL(request.url);
@@ -79,7 +116,10 @@ export async function DELETE(request: NextRequest) {
     }
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Failed to delete backup' }, { status: 500 });
+  } catch (error: unknown) {
+    const err = error as Error & { message: string };
+    const logger = getLogger();
+    logger.error({ error: err.message, context: 'Backups DELETE error' });
+    return NextResponse.json({ error: err.message || 'Failed to delete backup' }, { status: 500 });
   }
 }

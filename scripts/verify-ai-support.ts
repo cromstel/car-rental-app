@@ -29,7 +29,7 @@ const check = (label: string, actual: unknown, expected: unknown) => {
   const ok = JSON.stringify(actual) === JSON.stringify(expected);
   if (!ok) failures += 1;
   console.log(
-    `${ok ? '  ok  ' : '  FAIL'} ${label}${ok ? '' : ` — expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`}`
+    `${ok ? '  ok  ' : '  FAIL'} ${label}${ok ? '' : ` — expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`}`,
   );
 };
 
@@ -86,7 +86,11 @@ const main = async () => {
       check('chat message returns 200', res.status, 200);
 
       if (res.status === 200) {
-        const data = (await res.json()) as { conversationId: string; reply: string; escalated: boolean };
+        const data = (await res.json()) as {
+          conversationId: string;
+          reply: string;
+          escalated: boolean;
+        };
         conversationId = data.conversationId;
         check('response has conversationId', typeof conversationId, 'string');
         check('response has reply text', typeof data.reply, 'string');
@@ -185,7 +189,7 @@ const main = async () => {
     check(
       'conversation has at least 2 messages (customer, escalation response)',
       (conversation?.messages?.length ?? 0) >= 2,
-      true
+      true,
     );
     check('conversation status updated to ESCALATED', conversation?.status, 'ESCALATED');
 
@@ -208,7 +212,7 @@ const main = async () => {
     check(
       'conversation customerId matches authenticated customer',
       convo?.customerId,
-      testCustomer?.id
+      testCustomer?.id,
     );
     check('conversation has correct status', typeof convo?.status, 'string');
     check('conversation createdAt is a date', convo?.createdAt instanceof Date, true);
@@ -225,7 +229,7 @@ const main = async () => {
   }
 
   console.log(
-    `\n${failures === 0 ? 'PASS — all checks green' : `FAIL — ${failures} check(s) failed`}\n`
+    `\n${failures === 0 ? 'PASS — all checks green' : `FAIL — ${failures} check(s) failed`}\n`,
   );
   process.exit(failures === 0 ? 0 : 1);
 };

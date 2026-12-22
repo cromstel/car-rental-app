@@ -25,23 +25,38 @@ export default function NotFound() {
         </h1>
 
         <p className="mt-2 text-xs sm:text-sm text-muted-foreground max-w-md mx-auto font-medium">
-          Oops! It looks like you've taken a detour off the map. The page you are looking for might have been moved, deleted, or never existed.
+          Oops! It looks like you've taken a detour off the map. The page you are looking for might
+          have been moved, deleted, or never existed.
         </p>
 
         <div className="mt-4 sm:mt-6 flex flex-wrap justify-center gap-2.5 sm:gap-3">
-          <Button asChild size="default" className="gap-2 shadow-md hover:shadow-lg transition-all text-xs sm:text-sm font-semibold bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 rounded-none">
+          <Button
+            asChild
+            size="default"
+            className="gap-2 shadow-md hover:shadow-lg transition-all text-xs sm:text-sm font-semibold bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 rounded-none"
+          >
             <Link href="/">
               <Home className="h-4 w-4 text-amber-500" />
               Back to Home
             </Link>
           </Button>
-          <Button asChild variant="outline" size="default" className="gap-2 text-xs sm:text-sm font-semibold border-zinc-300 dark:border-zinc-700 hover:border-amber-500 rounded-none">
+          <Button
+            asChild
+            variant="outline"
+            size="default"
+            className="gap-2 text-xs sm:text-sm font-semibold border-zinc-300 dark:border-zinc-700 hover:border-amber-500 rounded-none"
+          >
             <Link href="/fleet">
               <Car className="h-4 w-4 text-amber-500" />
               Browse Fleet
             </Link>
           </Button>
-          <Button asChild variant="ghost" size="default" className="gap-2 text-xs sm:text-sm font-semibold hover:text-amber-600 rounded-none">
+          <Button
+            asChild
+            variant="ghost"
+            size="default"
+            className="gap-2 text-xs sm:text-sm font-semibold hover:text-amber-600 rounded-none"
+          >
             <Link href="/contact">
               <PhoneCall className="h-4 w-4 text-amber-500" />
               Contact Support
@@ -54,19 +69,31 @@ export default function NotFound() {
             Quick Links to Get Back on Track
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 text-xs">
-            <Link href="/services" className="p-2 sm:p-2.5 rounded-none bg-muted/40 hover:bg-amber-500/10 hover:border-amber-500/55 transition-all text-foreground font-semibold flex flex-col items-center gap-1 border border-border/60">
+            <Link
+              href="/services"
+              className="p-2 sm:p-2.5 rounded-none bg-muted/40 hover:bg-amber-500/10 hover:border-amber-500/55 transition-all text-foreground font-semibold flex flex-col items-center gap-1 border border-border/60"
+            >
               <Car className="h-4 w-4 text-amber-500" />
               <span>Services</span>
             </Link>
-            <Link href="/faq" className="p-2 sm:p-2.5 rounded-none bg-muted/40 hover:bg-amber-500/10 hover:border-amber-500/55 transition-all text-foreground font-semibold flex flex-col items-center gap-1 border border-border/60">
+            <Link
+              href="/faq"
+              className="p-2 sm:p-2.5 rounded-none bg-muted/40 hover:bg-amber-500/10 hover:border-amber-500/55 transition-all text-foreground font-semibold flex flex-col items-center gap-1 border border-border/60"
+            >
               <HelpCircle className="h-4 w-4 text-amber-500" />
               <span>FAQ</span>
             </Link>
-            <Link href="/about" className="p-2 sm:p-2.5 rounded-none bg-muted/40 hover:bg-amber-500/10 hover:border-amber-500/55 transition-all text-foreground font-semibold flex flex-col items-center gap-1 border border-border/60">
+            <Link
+              href="/about"
+              className="p-2 sm:p-2.5 rounded-none bg-muted/40 hover:bg-amber-500/10 hover:border-amber-500/55 transition-all text-foreground font-semibold flex flex-col items-center gap-1 border border-border/60"
+            >
               <Search className="h-4 w-4 text-amber-500" />
               <span>About Us</span>
             </Link>
-            <Link href="/safety" className="p-2 sm:p-2.5 rounded-none bg-muted/40 hover:bg-amber-500/10 hover:border-amber-500/55 transition-all text-foreground font-semibold flex flex-col items-center gap-1 border border-border/60">
+            <Link
+              href="/safety"
+              className="p-2 sm:p-2.5 rounded-none bg-muted/40 hover:bg-amber-500/10 hover:border-amber-500/55 transition-all text-foreground font-semibold flex flex-col items-center gap-1 border border-border/60"
+            >
               <ShieldAlert className="h-4 w-4 text-amber-500" />
               <span>Safety</span>
             </Link>

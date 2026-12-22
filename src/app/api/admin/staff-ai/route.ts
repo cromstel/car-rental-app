@@ -3,6 +3,7 @@ import { getStaffSession } from '@/lib/auth/require-staff-session';
 import { callClaude } from '@/lib/support/agent';
 import { prisma } from '@/lib/db/prisma';
 import { searchStaffKnowledgeBase } from '@/lib/ai-support/staff-knowledge-base';
+import { getLogger } from '@/lib/logger';
 
 export async function POST(request: NextRequest) {
   const staff = await getStaffSession();
@@ -47,16 +48,16 @@ ${knowledgeEntries.map((e) => `### ${e.title}\n${e.content}`).join('\n\n')}
 
 Provide accurate, professional, and helpful answers regarding system workflows (vehicle CRUD, maintenance logs, GPS Cartrack/Tramigo tracking and failover, corporate invoicing limits, Paystack payment webhooks, Smile ID KYC verifications, and RBAC policies) while strictly upholding the above security mandate.`;
 
-    const reply = await callClaude([
-      { role: 'user', content: question },
-    ], systemPrompt);
+    const reply = await callClaude([{ role: 'user', content: question }], systemPrompt);
 
     return NextResponse.json({ reply });
-  } catch (err: any) {
-    console.error('Staff AI Assistant error:', err);
+  } catch (error: unknown) {
+    const err = error as Error & { message: string };
+    const logger = getLogger();
+    logger.error({ error: err.message, context: 'Staff AI Assistant error' });
     return NextResponse.json(
       { error: err.message || 'Failed to process AI assistant request' },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

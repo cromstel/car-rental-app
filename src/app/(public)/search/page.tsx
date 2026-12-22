@@ -180,7 +180,9 @@ const SearchPageContent = () => {
                 Complete Your Profile to Continue Booking
               </h3>
               <p className="text-sm text-muted-foreground mt-1">
-                To rent a vehicle in Ghana, we need your residential address, ID details, driver&apos;s licence, and an emergency contact. This information is required once and saved securely for future rentals.
+                To rent a vehicle in Ghana, we need your residential address, ID details,
+                driver&apos;s licence, and an emergency contact. This information is required once
+                and saved securely for future rentals.
               </p>
             </div>
             <CompleteProfileForm

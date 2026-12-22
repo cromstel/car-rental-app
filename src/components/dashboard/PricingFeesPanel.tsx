@@ -8,12 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -53,16 +48,18 @@ const EditFeeRuleDialog = ({
   const updateFeeRule = useUpdateFeeRule();
   const form = useForm<FeeRuleUpdateInput>({
     resolver: zodResolver(feeRuleUpdateSchema),
-    values: rule ? {
-      amountGhs: Number(rule.amountGhs),
-      active: rule.active,
-    } : {
-      amountGhs: 0,
-      active: true,
-    },
+    defaultValues: rule
+      ? {
+          amountGhs: Number(rule.amountGhs),
+          active: rule.active,
+        }
+      : {
+          amountGhs: 0,
+          active: true,
+        },
   });
 
-  const onSubmit = form.handleSubmit(async (values) => {
+  const onSubmit = form.handleSubmit(async (values: FeeRuleUpdateInput) => {
     if (!rule) return;
     try {
       await updateFeeRule.mutateAsync({
@@ -94,7 +91,9 @@ const EditFeeRuleDialog = ({
               name="amountGhs"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Amount ({rule ? (FEE_UNIT_LABELS[rule.unit] ?? rule.unit) : ''})</FormLabel>
+                  <FormLabel>
+                    Amount ({rule ? (FEE_UNIT_LABELS[rule.unit] ?? rule.unit) : ''})
+                  </FormLabel>
                   <FormControl>
                     <Input
                       type="number"
@@ -227,9 +226,7 @@ export const PricingFeesPanel = () => {
                     <DropdownMenuItem onClick={() => setEditRule(rule)}>
                       Edit amount
                     </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => mutate({ id: rule.id, active: !rule.active })}
-                    >
+                    <DropdownMenuItem onClick={() => mutate({ id: rule.id, active: !rule.active })}>
                       {rule.active ? 'Deactivate fee' : 'Activate fee'}
                     </DropdownMenuItem>
                   </DropdownMenuContent>

@@ -165,7 +165,12 @@ const EditBranchDialog = ({
                 </FormItem>
               )}
             />
-            <Button type="submit" size="lg" disabled={updateBranch.isPending} className="sm:col-span-2">
+            <Button
+              type="submit"
+              size="lg"
+              disabled={updateBranch.isPending}
+              className="sm:col-span-2"
+            >
               {updateBranch.isPending ? 'Saving…' : 'Save changes'}
             </Button>
           </form>
@@ -183,51 +188,49 @@ const BranchDetailDialog = ({
   branch: Branch;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-}) => {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle>Branch Preview: {branch.name}</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-4 text-sm">
-          <div className="grid grid-cols-2 gap-2 border-b border-border pb-3">
-            <span className="text-muted-foreground font-medium">City:</span>
-            <span>{branch.city}</span>
-          </div>
-          <div className="grid grid-cols-2 gap-2 border-b border-border pb-3">
-            <span className="text-muted-foreground font-medium">Ghana Post GPS:</span>
-            <span className="font-mono">{branch.ghanaPostGpsCode}</span>
-          </div>
-          <div className="grid grid-cols-2 gap-2 border-b border-border pb-3">
-            <span className="text-muted-foreground font-medium">Full Address:</span>
-            <span>{branch.address}</span>
-          </div>
-          <div className="grid grid-cols-2 gap-2 border-b border-border pb-3">
-            <span className="text-muted-foreground font-medium">Contact Phone:</span>
-            <span>{branch.contactPhone || '—'}</span>
-          </div>
-          <div className="grid grid-cols-2 gap-2 border-b border-border pb-3">
-            <span className="text-muted-foreground font-medium">Operating Hours:</span>
-            <span>{branch.operatingHours}</span>
-          </div>
-          <div className="grid grid-cols-2 gap-2 border-b border-border pb-3">
-            <span className="text-muted-foreground font-medium">Status:</span>
-            <span>
-              <Badge variant={branch.active ? 'success' : 'outline'}>
-                {branch.active ? 'Active' : 'Inactive'}
-              </Badge>
-            </span>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <span className="text-muted-foreground font-medium">Branch ID:</span>
-            <span className="font-mono text-xs">{branch.id}</span>
-          </div>
+}) => (
+  <Dialog open={open} onOpenChange={onOpenChange}>
+    <DialogContent className="max-w-md">
+      <DialogHeader>
+        <DialogTitle>Branch Preview: {branch.name}</DialogTitle>
+      </DialogHeader>
+      <div className="space-y-4 text-sm">
+        <div className="grid grid-cols-2 gap-2 border-b border-border pb-3">
+          <span className="text-muted-foreground font-medium">City:</span>
+          <span>{branch.city}</span>
         </div>
-      </DialogContent>
-    </Dialog>
-  );
-};
+        <div className="grid grid-cols-2 gap-2 border-b border-border pb-3">
+          <span className="text-muted-foreground font-medium">Ghana Post GPS:</span>
+          <span className="font-mono">{branch.ghanaPostGpsCode}</span>
+        </div>
+        <div className="grid grid-cols-2 gap-2 border-b border-border pb-3">
+          <span className="text-muted-foreground font-medium">Full Address:</span>
+          <span>{branch.address}</span>
+        </div>
+        <div className="grid grid-cols-2 gap-2 border-b border-border pb-3">
+          <span className="text-muted-foreground font-medium">Contact Phone:</span>
+          <span>{branch.contactPhone || '—'}</span>
+        </div>
+        <div className="grid grid-cols-2 gap-2 border-b border-border pb-3">
+          <span className="text-muted-foreground font-medium">Operating Hours:</span>
+          <span>{branch.operatingHours}</span>
+        </div>
+        <div className="grid grid-cols-2 gap-2 border-b border-border pb-3">
+          <span className="text-muted-foreground font-medium">Status:</span>
+          <span>
+            <Badge variant={branch.active ? 'success' : 'outline'}>
+              {branch.active ? 'Active' : 'Inactive'}
+            </Badge>
+          </span>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <span className="text-muted-foreground font-medium">Branch ID:</span>
+          <span className="font-mono text-xs">{branch.id}</span>
+        </div>
+      </div>
+    </DialogContent>
+  </Dialog>
+);
 
 const BranchesPage = () => {
   const router = useRouter();

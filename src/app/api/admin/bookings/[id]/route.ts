@@ -29,9 +29,8 @@ export const GET = async (
 
     // Apply branch scoping for STAFF and BRANCH_MANAGER
     const branchScopedRoles = new Set(['STAFF', 'BRANCH_MANAGER']);
-    const branchScope = branchScopedRoles.has(staff.role) && staff.branchId
-      ? { pickupBranchId: staff.branchId }
-      : {};
+    const branchScope =
+      branchScopedRoles.has(staff.role) && staff.branchId ? { pickupBranchId: staff.branchId } : {};
 
     const booking = await prisma.booking.findFirst({
       where: {

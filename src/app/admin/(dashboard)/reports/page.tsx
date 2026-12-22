@@ -5,7 +5,17 @@ import { ghs } from '@/lib/format';
 import { useQuery } from '@tanstack/react-query';
 import { Shield, Users, Building2, Briefcase, Lock } from 'lucide-react';
 
-const StatCard = ({ label, value, detail, icon: Icon }: { label: string; value: string; detail?: string; icon?: any }) => (
+const StatCard = ({
+  label,
+  value,
+  detail,
+  icon: Icon,
+}: {
+  label: string;
+  value: string;
+  detail?: string;
+  icon?: any;
+}) => (
   <div className="rounded-lg border border-border bg-card p-5 shadow-xs flex flex-col justify-between">
     <div>
       <div className="flex items-center justify-between">
@@ -56,7 +66,8 @@ const ReportsPage = () => {
           <h1 className="text-3xl font-bold tracking-tight">Operations & Financial Reports</h1>
           <p className="mt-2 text-muted-foreground">
             Revenue and tax figures cover {new Date(data.period.from).toLocaleDateString()} –{' '}
-            {new Date(data.period.to).toLocaleDateString()}; current-state snapshots for fleet and verifications
+            {new Date(data.period.to).toLocaleDateString()}; current-state snapshots for fleet and
+            verifications
           </p>
         </div>
 
@@ -99,7 +110,8 @@ const ReportsPage = () => {
         <div>
           <h2 className="text-2xl font-bold tracking-tight">RBAC & Staff Security Analytics</h2>
           <p className="mt-1 text-muted-foreground">
-            Real-time breakdown of role distribution, department workloads, branch staff, and 2FA/MFA security compliance
+            Real-time breakdown of role distribution, department workloads, branch staff, and
+            2FA/MFA security compliance
           </p>
         </div>
 
@@ -140,7 +152,10 @@ const ReportsPage = () => {
                 <h3 className="text-lg font-semibold">Staff by RBAC Role</h3>
                 <div className="space-y-3">
                   {rbacData.roles.map((r: any) => (
-                    <div key={r.role} className="flex items-center justify-between py-2 border-b border-border/50 text-sm">
+                    <div
+                      key={r.role}
+                      className="flex items-center justify-between py-2 border-b border-border/50 text-sm"
+                    >
                       <span className="font-medium uppercase tracking-wide text-xs bg-muted px-2 py-1 rounded">
                         {r.role.replaceAll('_', ' ')}
                       </span>
@@ -155,7 +170,10 @@ const ReportsPage = () => {
                 <h3 className="text-lg font-semibold">Staff by Department</h3>
                 <div className="space-y-3">
                   {rbacData.departments.map((d: any) => (
-                    <div key={d.department} className="flex items-center justify-between py-2 border-b border-border/50 text-sm">
+                    <div
+                      key={d.department}
+                      className="flex items-center justify-between py-2 border-b border-border/50 text-sm"
+                    >
                       <span className="font-medium uppercase tracking-wide text-xs bg-muted px-2 py-1 rounded">
                         {d.department.replaceAll('_', ' ')}
                       </span>
@@ -171,7 +189,10 @@ const ReportsPage = () => {
               <h3 className="text-lg font-semibold">Staff Assignment by Branch</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {rbacData.branchDistribution.map((b: any) => (
-                  <div key={b.branchId ?? 'fleet'} className="rounded-md border border-border p-4 bg-muted/20 flex items-center justify-between">
+                  <div
+                    key={b.branchId ?? 'fleet'}
+                    className="rounded-md border border-border p-4 bg-muted/20 flex items-center justify-between"
+                  >
                     <div>
                       <p className="text-sm font-semibold">{b.branchName}</p>
                       <p className="text-xs text-muted-foreground mt-0.5">Branch Staff</p>

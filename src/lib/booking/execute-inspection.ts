@@ -301,10 +301,7 @@ export const executeReturnInspection = async (args: ExecuteReturnArgs): Promise<
   const pickupReading: FuelReading = {
     tier: parseFuelTier(pickupReport.fuelLevel),
     litres: pickupReport.fuelLitres,
-    tierLitres: litresForTier(
-      pickupReport.fuelLevel,
-      vehicle?.fuelTankCapacityLitres ?? null,
-    ),
+    tierLitres: litresForTier(pickupReport.fuelLevel, vehicle?.fuelTankCapacityLitres ?? null),
   };
   const returnReading: FuelReading = {
     tier: returnTier,
@@ -315,8 +312,7 @@ export const executeReturnInspection = async (args: ExecuteReturnArgs): Promise<
   const kmDriven = args.mileage - pickupReport.mileage;
 
   const measuredShortfallLitres = usage.shortfallLitres;
-  const billableShortfallLitres =
-    measuredShortfallLitres ?? Math.max(0, args.fuelShortfallLitres);
+  const billableShortfallLitres = measuredShortfallLitres ?? Math.max(0, args.fuelShortfallLitres);
 
   const feeRules = await prisma.feeRule.findMany({ where: { active: true } });
   const rates = feeRatesFromRules(feeRules);

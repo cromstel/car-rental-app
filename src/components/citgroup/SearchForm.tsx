@@ -120,7 +120,7 @@ export const CITGroupSearchForm = ({
         () => {
           form.setValue('region', 'Greater Accra');
         },
-        { timeout: 10000 }
+        { timeout: 10000 },
       );
     }
   }, [form]);
@@ -516,7 +516,7 @@ export const CITGroupSearchForm = ({
           )}
 
           <div className="pt-4 space-y-4 border-t border-border/50">
-              <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
+            <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
               <FormField
                 control={form.control}
                 name="age"
@@ -524,8 +524,14 @@ export const CITGroupSearchForm = ({
                   <FormItem className="space-y-0 w-full sm:w-auto">
                     <FormControl>
                       <div className="age-select flex items-center gap-2.5 px-3 py-3.5 w-full sm:w-auto">
-                        <span className="os-text age-select__text text-sm font-bold text-foreground">I am</span>
-                        <div data-v-7654ac2c="" className="os-select age-select__select relative flex items-center flex-1 sm:flex-initial" data-test-id="age-select">
+                        <span className="os-text age-select__text text-sm font-bold text-foreground">
+                          I am
+                        </span>
+                        <div
+                          data-v-7654ac2c=""
+                          className="os-select age-select__select relative flex items-center flex-1 sm:flex-initial"
+                          data-test-id="age-select"
+                        >
                           <select
                             data-v-7654ac2c=""
                             id="age-select-id"
@@ -534,16 +540,83 @@ export const CITGroupSearchForm = ({
                             className="os-select__select appearance-none bg-transparent border-0 px-2 py-1.5 pr-8 text-sm font-bold text-foreground focus:outline-none focus:ring-0 cursor-pointer w-full"
                             {...field}
                           >
-                            <option data-v-7654ac2c="" data-test-id="age-select-id-20" value="20" className="bg-background text-foreground">20</option>
-                            <option data-v-7654ac2c="" data-test-id="age-select-id-21" value="21" className="bg-background text-foreground">21</option>
-                            <option data-v-7654ac2c="" data-test-id="age-select-id-22" value="22" className="bg-background text-foreground">22</option>
-                            <option data-v-7654ac2c="" data-test-id="age-select-id-23" value="23" className="bg-background text-foreground">23</option>
-                            <option data-v-7654ac2c="" data-test-id="age-select-id-24" value="24" className="bg-background text-foreground">24</option>
-                            <option data-v-7654ac2c="" data-test-id="age-select-id-25" value="25" className="bg-background text-foreground">25</option>
-                            <option data-v-7654ac2c="" data-test-id="age-select-id-26" value="26+" className="bg-background text-foreground">26+</option>
+                            <option
+                              data-v-7654ac2c=""
+                              data-test-id="age-select-id-20"
+                              value="20"
+                              className="bg-background text-foreground"
+                            >
+                              20
+                            </option>
+                            <option
+                              data-v-7654ac2c=""
+                              data-test-id="age-select-id-21"
+                              value="21"
+                              className="bg-background text-foreground"
+                            >
+                              21
+                            </option>
+                            <option
+                              data-v-7654ac2c=""
+                              data-test-id="age-select-id-22"
+                              value="22"
+                              className="bg-background text-foreground"
+                            >
+                              22
+                            </option>
+                            <option
+                              data-v-7654ac2c=""
+                              data-test-id="age-select-id-23"
+                              value="23"
+                              className="bg-background text-foreground"
+                            >
+                              23
+                            </option>
+                            <option
+                              data-v-7654ac2c=""
+                              data-test-id="age-select-id-24"
+                              value="24"
+                              className="bg-background text-foreground"
+                            >
+                              24
+                            </option>
+                            <option
+                              data-v-7654ac2c=""
+                              data-test-id="age-select-id-25"
+                              value="25"
+                              className="bg-background text-foreground"
+                            >
+                              25
+                            </option>
+                            <option
+                              data-v-7654ac2c=""
+                              data-test-id="age-select-id-26"
+                              value="26+"
+                              className="bg-background text-foreground"
+                            >
+                              26+
+                            </option>
                           </select>
-                          <div data-v-7654ac2c="" data-test-id="os-icon" className="os-icon pointer-events-none absolute right-1 flex items-center justify-center text-[#e8a33d]" style={{ width: '20px', height: '20px' }}>
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg" data-test-id="os-icon-svg" aria-hidden="true" className="os-icon__svg text-[#e8a33d]">
+                          <div
+                            data-v-7654ac2c=""
+                            data-test-id="os-icon"
+                            className="os-icon pointer-events-none absolute right-1 flex items-center justify-center text-[#e8a33d]"
+                            style={{ width: '20px', height: '20px' }}
+                          >
+                            <svg
+                              width="22"
+                              height="22"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2.5"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              xmlns="http://www.w3.org/2000/svg"
+                              data-test-id="os-icon-svg"
+                              aria-hidden="true"
+                              className="os-icon__svg text-[#e8a33d]"
+                            >
                               <path d="M6 9l6 6 6-6" />
                             </svg>
                           </div>
@@ -562,8 +635,14 @@ export const CITGroupSearchForm = ({
                   <FormItem className="space-y-0 w-full sm:w-auto">
                     <FormControl>
                       <div className="region-select flex items-center gap-2.5 px-3 py-2 w-full sm:w-auto">
-                        <span className="os-text region-select__text text-sm font-bold text-foreground">I live in</span>
-                        <div data-v-7654ac2c="" className="os-select region-select__select relative flex items-center flex-1 sm:flex-initial" data-test-id="region-select">
+                        <span className="os-text region-select__text text-sm font-bold text-foreground">
+                          I live in
+                        </span>
+                        <div
+                          data-v-7654ac2c=""
+                          className="os-select region-select__select relative flex items-center flex-1 sm:flex-initial"
+                          data-test-id="region-select"
+                        >
                           <select
                             data-v-7654ac2c=""
                             id="region-select-id"
@@ -572,25 +651,75 @@ export const CITGroupSearchForm = ({
                             className="os-select__select appearance-none bg-transparent border-0 px-2 py-1.5 pr-8 text-sm font-bold text-foreground focus:outline-none focus:ring-0 cursor-pointer w-full"
                             {...field}
                           >
-                            <option value="Ahafo" className="bg-background text-foreground">Ahafo</option>
-                            <option value="Ashanti" className="bg-background text-foreground">Ashanti</option>
-                            <option value="Bono" className="bg-background text-foreground">Bono</option>
-                            <option value="Bono East" className="bg-background text-foreground">Bono East</option>
-                            <option value="Central" className="bg-background text-foreground">Central</option>
-                            <option value="Eastern" className="bg-background text-foreground">Eastern</option>
-                            <option value="Greater Accra" className="bg-background text-foreground">Greater Accra</option>
-                            <option value="North East" className="bg-background text-foreground">North East</option>
-                            <option value="Northern" className="bg-background text-foreground">Northern</option>
-                            <option value="Oti" className="bg-background text-foreground">Oti</option>
-                            <option value="Savannah" className="bg-background text-foreground">Savannah</option>
-                            <option value="Upper East" className="bg-background text-foreground">Upper East</option>
-                            <option value="Upper West" className="bg-background text-foreground">Upper West</option>
-                            <option value="Volta" className="bg-background text-foreground">Volta</option>
-                            <option value="Western" className="bg-background text-foreground">Western</option>
-                            <option value="Western North" className="bg-background text-foreground">Western North</option>
+                            <option value="Ahafo" className="bg-background text-foreground">
+                              Ahafo
+                            </option>
+                            <option value="Ashanti" className="bg-background text-foreground">
+                              Ashanti
+                            </option>
+                            <option value="Bono" className="bg-background text-foreground">
+                              Bono
+                            </option>
+                            <option value="Bono East" className="bg-background text-foreground">
+                              Bono East
+                            </option>
+                            <option value="Central" className="bg-background text-foreground">
+                              Central
+                            </option>
+                            <option value="Eastern" className="bg-background text-foreground">
+                              Eastern
+                            </option>
+                            <option value="Greater Accra" className="bg-background text-foreground">
+                              Greater Accra
+                            </option>
+                            <option value="North East" className="bg-background text-foreground">
+                              North East
+                            </option>
+                            <option value="Northern" className="bg-background text-foreground">
+                              Northern
+                            </option>
+                            <option value="Oti" className="bg-background text-foreground">
+                              Oti
+                            </option>
+                            <option value="Savannah" className="bg-background text-foreground">
+                              Savannah
+                            </option>
+                            <option value="Upper East" className="bg-background text-foreground">
+                              Upper East
+                            </option>
+                            <option value="Upper West" className="bg-background text-foreground">
+                              Upper West
+                            </option>
+                            <option value="Volta" className="bg-background text-foreground">
+                              Volta
+                            </option>
+                            <option value="Western" className="bg-background text-foreground">
+                              Western
+                            </option>
+                            <option value="Western North" className="bg-background text-foreground">
+                              Western North
+                            </option>
                           </select>
-                          <div data-v-7654ac2c="" data-test-id="os-icon-region" className="os-icon pointer-events-none absolute right-1 flex items-center justify-center text-[#e8a33d]" style={{ width: '20px', height: '20px' }}>
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg" data-test-id="os-icon-svg" aria-hidden="true" className="os-icon__svg text-[#e8a33d]">
+                          <div
+                            data-v-7654ac2c=""
+                            data-test-id="os-icon-region"
+                            className="os-icon pointer-events-none absolute right-1 flex items-center justify-center text-[#e8a33d]"
+                            style={{ width: '20px', height: '20px' }}
+                          >
+                            <svg
+                              width="22"
+                              height="22"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2.5"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              xmlns="http://www.w3.org/2000/svg"
+                              data-test-id="os-icon-svg"
+                              aria-hidden="true"
+                              className="os-icon__svg text-[#e8a33d]"
+                            >
                               <path d="M6 9l6 6 6-6" />
                             </svg>
                           </div>
@@ -611,7 +740,6 @@ export const CITGroupSearchForm = ({
                 {activeTab === 'corporate' && 'Request Corporate Account'}
               </Button>
             </div>
-
           </div>
         </form>
       </Form>

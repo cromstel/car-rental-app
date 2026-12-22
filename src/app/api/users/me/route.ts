@@ -53,7 +53,7 @@ export const GET = async () => {
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'Unauthorized' },
-      { status: 401 }
+      { status: 401 },
     );
   }
 };
@@ -68,9 +68,24 @@ export const PATCH = async (request: NextRequest) => {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
 
-    const { firstName, lastName, phone, streetAddress, city, region, postalCode, country, imageBase64, imageMimeType, image } = parsed.data;
-    const fullName = firstName !== undefined && lastName !== undefined ? `${firstName} ${lastName}` : undefined;
-    const residentialAddress = [streetAddress, postalCode, region, city, country].filter(Boolean).join(', ');
+    const {
+      firstName,
+      lastName,
+      phone,
+      streetAddress,
+      city,
+      region,
+      postalCode,
+      country,
+      imageBase64,
+      imageMimeType,
+      image,
+    } = parsed.data;
+    const fullName =
+      firstName !== undefined && lastName !== undefined ? `${firstName} ${lastName}` : undefined;
+    const residentialAddress = [streetAddress, postalCode, region, city, country]
+      .filter(Boolean)
+      .join(', ');
 
     let newImageUrl = image;
     if (imageBase64 && imageMimeType) {
@@ -98,7 +113,11 @@ export const PATCH = async (request: NextRequest) => {
         ...(region !== undefined ? { region } : {}),
         ...(postalCode !== undefined ? { postalCode } : {}),
         ...(country !== undefined ? { country } : {}),
-        ...(streetAddress !== undefined || city !== undefined || region !== undefined || postalCode !== undefined || country !== undefined
+        ...(streetAddress !== undefined ||
+        city !== undefined ||
+        region !== undefined ||
+        postalCode !== undefined ||
+        country !== undefined
           ? { residentialAddress }
           : {}),
         ...(newImageUrl !== undefined ? { image: newImageUrl } : {}),
@@ -126,7 +145,7 @@ export const PATCH = async (request: NextRequest) => {
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'Failed to update profile' },
-      { status: 500 }
+      { status: 500 },
     );
   }
 };

@@ -19,18 +19,12 @@ import {
   Users,
   DollarSign,
   Navigation,
-  Cpu
+  Cpu,
 } from 'lucide-react';
 import Image from 'next/image';
 
 import { Button } from '@/components/ui/button';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormMessage,
-} from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -42,10 +36,19 @@ import {
 import { useBranches } from '@/hooks/useBranches';
 import { useCreateVehicle, useUpdateVehicle } from '@/hooks/useVehicles';
 import { useVehicleTypes } from '@/hooks/useVehicleTypes';
-import { vehicleSchema, type VehicleFormInput, type VehicleInput, type VehicleStatus } from '@/types/vehicle';
+import {
+  vehicleSchema,
+  type VehicleFormInput,
+  type VehicleInput,
+  type VehicleStatus,
+} from '@/types/vehicle';
 import { numericFieldValue } from '@/lib/utils';
 
-export type VehicleEditData = VehicleInput & { id: string; status?: VehicleStatus; photos?: string[] };
+export type VehicleEditData = VehicleInput & {
+  id: string;
+  status?: VehicleStatus;
+  photos?: string[];
+};
 
 const PREFILLED_COLORS = [
   { label: 'Pearl White', value: 'White', hex: '#FFFFFF', border: '#E5E7EB' },
@@ -75,9 +78,15 @@ export const VehicleForm = ({
   const [photoPreview, setPhotoPreview] = useState<string | null>(initialData?.photos?.[0] ?? null);
 
   const initialColor = initialData?.color ?? '';
-  const isPresetColor = PREFILLED_COLORS.some((c) => c.value.toLowerCase() === initialColor.toLowerCase());
-  const [colorMode, setColorMode] = useState<string>(isPresetColor || !initialColor ? (initialColor || 'White') : 'CUSTOM');
-  const [customColor, setCustomColor] = useState<string>(!isPresetColor && initialColor ? initialColor : '');
+  const isPresetColor = PREFILLED_COLORS.some(
+    (c) => c.value.toLowerCase() === initialColor.toLowerCase(),
+  );
+  const [colorMode, setColorMode] = useState<string>(
+    isPresetColor || !initialColor ? initialColor || 'White' : 'CUSTOM',
+  );
+  const [customColor, setCustomColor] = useState<string>(
+    !isPresetColor && initialColor ? initialColor : '',
+  );
 
   const form = useForm<VehicleFormInput, unknown, VehicleInput>({
     resolver: zodResolver(vehicleSchema),
@@ -130,7 +139,11 @@ export const VehicleForm = ({
         });
         if (!photoRes.ok) {
           const errBody = await photoRes.json().catch(() => ({}));
-          toast.error(typeof errBody.error === 'string' ? errBody.error : 'Vehicle added, but photo upload failed or storage is unconfigured');
+          toast.error(
+            typeof errBody.error === 'string'
+              ? errBody.error
+              : 'Vehicle added, but photo upload failed or storage is unconfigured',
+          );
         } else {
           toast.success('Vehicle photo uploaded and optimized successfully');
         }
@@ -139,7 +152,13 @@ export const VehicleForm = ({
       form.reset();
       onSuccess?.();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : (isEditing ? 'Failed to update vehicle' : 'Failed to add vehicle'));
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : isEditing
+            ? 'Failed to update vehicle'
+            : 'Failed to add vehicle',
+      );
     }
   });
 
@@ -181,7 +200,11 @@ export const VehicleForm = ({
                 <Tag className="absolute left-3 w-4 h-4 text-muted-foreground pointer-events-none" />
                 <Select onValueChange={field.onChange} value={field.value}>
                   <FormControl>
-                    <SelectTrigger id="vehicle-type-id" name="vehicleTypeId" className="w-full pl-9">
+                    <SelectTrigger
+                      id="vehicle-type-id"
+                      name="vehicleTypeId"
+                      className="w-full pl-9"
+                    >
                       <SelectValue placeholder="Select vehicle type..." />
                     </SelectTrigger>
                   </FormControl>
@@ -206,7 +229,12 @@ export const VehicleForm = ({
               <div className="relative flex items-center">
                 <Car className="absolute left-3 w-4 h-4 text-muted-foreground pointer-events-none" />
                 <FormControl>
-                  <Input id="vehicle-make" placeholder="Vehicle make (e.g. Toyota)" className="pl-9" {...field} />
+                  <Input
+                    id="vehicle-make"
+                    placeholder="Vehicle make (e.g. Toyota)"
+                    className="pl-9"
+                    {...field}
+                  />
                 </FormControl>
               </div>
               <FormMessage />
@@ -221,7 +249,12 @@ export const VehicleForm = ({
               <div className="relative flex items-center">
                 <Car className="absolute left-3 w-4 h-4 text-muted-foreground pointer-events-none" />
                 <FormControl>
-                  <Input id="vehicle-model" placeholder="Vehicle model (e.g. Camry)" className="pl-9" {...field} />
+                  <Input
+                    id="vehicle-model"
+                    placeholder="Vehicle model (e.g. Camry)"
+                    className="pl-9"
+                    {...field}
+                  />
                 </FormControl>
               </div>
               <FormMessage />
@@ -272,7 +305,11 @@ export const VehicleForm = ({
                     }}
                   >
                     <FormControl>
-                      <SelectTrigger id="vehicle-color-select" name="colorSelect" className="w-full pl-9">
+                      <SelectTrigger
+                        id="vehicle-color-select"
+                        name="colorSelect"
+                        className="w-full pl-9"
+                      >
                         <SelectValue placeholder="Select vehicle color..." />
                       </SelectTrigger>
                     </FormControl>
@@ -322,7 +359,12 @@ export const VehicleForm = ({
               <div className="relative flex items-center">
                 <Hash className="absolute left-3 w-4 h-4 text-muted-foreground pointer-events-none" />
                 <FormControl>
-                  <Input id="vehicle-plate-number" placeholder="License plate (e.g. GT 1234-24)" className="pl-9" {...field} />
+                  <Input
+                    id="vehicle-plate-number"
+                    placeholder="License plate (e.g. GT 1234-24)"
+                    className="pl-9"
+                    {...field}
+                  />
                 </FormControl>
               </div>
               <FormMessage />
@@ -337,7 +379,12 @@ export const VehicleForm = ({
               <div className="relative flex items-center">
                 <FileText className="absolute left-3 w-4 h-4 text-muted-foreground pointer-events-none" />
                 <FormControl>
-                  <Input id="vehicle-vin" placeholder="Vehicle VIN (17 characters)" className="pl-9 font-mono" {...field} />
+                  <Input
+                    id="vehicle-vin"
+                    placeholder="Vehicle VIN (17 characters)"
+                    className="pl-9 font-mono"
+                    {...field}
+                  />
                 </FormControl>
               </div>
               <FormMessage />
@@ -353,7 +400,11 @@ export const VehicleForm = ({
                 <Settings className="absolute left-3 w-4 h-4 text-muted-foreground pointer-events-none" />
                 <Select onValueChange={field.onChange} value={field.value ?? undefined}>
                   <FormControl>
-                    <SelectTrigger id="vehicle-transmission" name="transmission" className="w-full pl-9">
+                    <SelectTrigger
+                      id="vehicle-transmission"
+                      name="transmission"
+                      className="w-full pl-9"
+                    >
                       <SelectValue placeholder="Select transmission..." />
                     </SelectTrigger>
                   </FormControl>
@@ -472,7 +523,11 @@ export const VehicleForm = ({
                 <Navigation className="absolute left-3 w-4 h-4 text-muted-foreground pointer-events-none" />
                 <Select onValueChange={field.onChange} value={field.value}>
                   <FormControl>
-                    <SelectTrigger id="vehicle-gps-provider" name="gpsProvider" className="w-full pl-9">
+                    <SelectTrigger
+                      id="vehicle-gps-provider"
+                      name="gpsProvider"
+                      className="w-full pl-9"
+                    >
                       <SelectValue placeholder="Select GPS provider..." />
                     </SelectTrigger>
                   </FormControl>
@@ -494,7 +549,12 @@ export const VehicleForm = ({
               <div className="relative flex items-center">
                 <Cpu className="absolute left-3 w-4 h-4 text-muted-foreground pointer-events-none" />
                 <FormControl>
-                  <Input id="vehicle-gps-device-id" placeholder="GPS device hardware ID..." className="pl-9" {...field} />
+                  <Input
+                    id="vehicle-gps-device-id"
+                    placeholder="GPS device hardware ID..."
+                    className="pl-9"
+                    {...field}
+                  />
                 </FormControl>
               </div>
               <FormMessage />
@@ -505,14 +565,25 @@ export const VehicleForm = ({
         {/* Vehicle Photo Upload Field */}
         <div className="sm:col-span-2 space-y-2">
           <div className="flex items-center gap-4">
-            <label htmlFor="vehicle-photo-upload" className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-none cursor-pointer bg-muted/30 hover:bg-muted/50 transition-colors">
+            <label
+              htmlFor="vehicle-photo-upload"
+              className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-border rounded-none cursor-pointer bg-muted/30 hover:bg-muted/50 transition-colors"
+            >
               <div className="flex flex-col items-center justify-center pt-5 pb-6">
                 <Upload className="w-8 h-8 mb-2 text-muted-foreground" />
                 <p className="text-xs text-muted-foreground font-medium">
-                  {selectedPhoto ? selectedPhoto.name : 'Click to upload vehicle photo (WebP optimized)'}
+                  {selectedPhoto
+                    ? selectedPhoto.name
+                    : 'Click to upload vehicle photo (WebP optimized)'}
                 </p>
               </div>
-              <input id="vehicle-photo-upload" type="file" accept="image/jpeg,image/png,image/webp,image/heic" className="hidden" onChange={handlePhotoChange} />
+              <input
+                id="vehicle-photo-upload"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/heic"
+                className="hidden"
+                onChange={handlePhotoChange}
+              />
             </label>
             {photoPreview && (
               <div className="relative w-32 h-32 rounded-none overflow-hidden border border-border shrink-0 bg-muted">
@@ -539,8 +610,12 @@ export const VehicleForm = ({
           className="sm:col-span-2 rounded-none"
         >
           {createVehicle.isPending || updateVehicle.isPending
-            ? (isEditing ? 'Updating…' : 'Adding…')
-            : (isEditing ? 'Save changes' : 'Add vehicle')}
+            ? isEditing
+              ? 'Updating…'
+              : 'Adding…'
+            : isEditing
+              ? 'Save changes'
+              : 'Add vehicle'}
         </Button>
       </form>
     </Form>

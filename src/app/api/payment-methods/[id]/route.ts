@@ -2,11 +2,19 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { getCustomerSessionOrNull } from '@/lib/auth/require-customer-session';
 
 // Matches demo store in route.ts
-const demoMomoStore = new Map<string, Array<{ id: string; provider: 'MTN' | 'AIRTELTIGO' | 'TELECEL'; number: string; isDefault: boolean }>>();
+const demoMomoStore = new Map<
+  string,
+  Array<{
+    id: string;
+    provider: 'MTN' | 'AIRTELTIGO' | 'TELECEL';
+    number: string;
+    isDefault: boolean;
+  }>
+>();
 
 export const DELETE = async (
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) => {
   const customer = await getCustomerSessionOrNull();
   if (!customer) {

@@ -89,7 +89,8 @@ export const AiSupportSettingsPanel = () => {
             <Cpu className="w-5 h-5 text-primary" /> AI Support Agent & LLM Configuration
           </CardTitle>
           <CardDescription>
-            Configure the AI provider, model identifier, and prompt guardrails for customer support conversations (PRD §6.16).
+            Configure the AI provider, model identifier, and prompt guardrails for customer support
+            conversations (PRD §6.16).
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -108,7 +109,8 @@ export const AiSupportSettingsPanel = () => {
                   else if (provider === 'nvidia') defaultModel = 'meta/llama-3.1-405b-instruct';
                   else if (provider === 'groq') defaultModel = 'llama-3.3-70b-versatile';
                   else if (provider === 'google') defaultModel = 'gemini-1.5-flash';
-                  else if (provider === 'huggingface') defaultModel = 'meta-llama/Llama-3.3-70B-Instruct';
+                  else if (provider === 'huggingface')
+                    defaultModel = 'meta-llama/Llama-3.3-70B-Instruct';
                   setFormData({ ...formData, aiProvider: provider, aiModel: defaultModel });
                 }}
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -147,7 +149,8 @@ export const AiSupportSettingsPanel = () => {
               required
             />
             <p className="text-xs text-muted-foreground">
-              These instructions govern safety, tone, and strict customer PII privacy guardrails for the AI assistant.
+              These instructions govern safety, tone, and strict customer PII privacy guardrails for
+              the AI assistant.
             </p>
           </div>
 

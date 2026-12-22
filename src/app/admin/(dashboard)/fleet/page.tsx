@@ -1,7 +1,7 @@
 import { requireRole } from '@/lib/auth/require-staff-session';
 import { FleetVehiclesPanel } from '@/components/dashboard/FleetVehiclesPanel';
-import VehicleTypesPage from './types/page';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import VehicleTypesPage from './types/page';
 
 /**
  * Fleet Management & Vehicle Types — PRD §6.3, GUIDE.md §4.

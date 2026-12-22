@@ -38,7 +38,13 @@ const isVerificationStatus = (value: string | undefined): value is VerificationS
  */
 export const GET = async (request: NextRequest) => {
   try {
-    await requireApiRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
+    await requireApiRole(
+      'STAFF',
+      'BRANCH_MANAGER',
+      'FLEET_MANAGER',
+      'FINANCE_ADMIN',
+      'GLOBAL_SUPER_ADMIN',
+    );
 
     const searchParams = Object.fromEntries(request.nextUrl.searchParams);
     const parsedPagination = paginationQuerySchema.safeParse(searchParams);
@@ -102,7 +108,13 @@ export const GET = async (request: NextRequest) => {
 
 export const POST = async (request: NextRequest) => {
   try {
-    await requireApiRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'GLOBAL_SUPER_ADMIN');
+    await requireApiRole(
+      'STAFF',
+      'BRANCH_MANAGER',
+      'FLEET_MANAGER',
+      'FINANCE_ADMIN',
+      'GLOBAL_SUPER_ADMIN',
+    );
 
     const body = await request.json();
     const parsed = adminCustomerCreateSchema.safeParse(body);
@@ -114,10 +126,7 @@ export const POST = async (request: NextRequest) => {
 
     const existing = await prisma.customer.findFirst({
       where: {
-        OR: [
-          { email: input.email },
-          { phone: input.phone },
-        ],
+        OR: [{ email: input.email }, { phone: input.phone }],
       },
       select: { id: true },
     });
@@ -155,7 +164,10 @@ export const POST = async (request: NextRequest) => {
 
     if (!signUpResponse.ok) {
       const errData = await signUpResponse.json().catch(() => ({}));
-      return NextResponse.json({ error: errData.message || 'Failed to create customer auth record' }, { status: 400 });
+      return NextResponse.json(
+        { error: errData.message || 'Failed to create customer auth record' },
+        { status: 400 },
+      );
     }
 
     const { user } = (await signUpResponse.json()) as { user: { id: string } };

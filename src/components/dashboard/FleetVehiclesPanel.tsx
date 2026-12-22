@@ -111,18 +111,18 @@ const EditVehicleDialog = ({
   vehicle: VehicleEditData;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-}) => {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[46rem]">
-        <DialogHeader>
-          <DialogTitle>Edit Vehicle — {vehicle.make} {vehicle.model} ({vehicle.plateNumber})</DialogTitle>
-        </DialogHeader>
-        <VehicleForm initialData={vehicle} onSuccess={() => onOpenChange(false)} />
-      </DialogContent>
-    </Dialog>
-  );
-};
+}) => (
+  <Dialog open={open} onOpenChange={onOpenChange}>
+    <DialogContent className="sm:max-w-[46rem]">
+      <DialogHeader>
+        <DialogTitle>
+          Edit Vehicle — {vehicle.make} {vehicle.model} ({vehicle.plateNumber})
+        </DialogTitle>
+      </DialogHeader>
+      <VehicleForm initialData={vehicle} onSuccess={() => onOpenChange(false)} />
+    </DialogContent>
+  </Dialog>
+);
 
 const PreviewVehicleDialog = ({
   vehicle,
@@ -176,23 +176,35 @@ const PreviewVehicleDialog = ({
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">VIN</span>
-              <span className="font-semibold text-foreground font-mono">{vehicle.vin || 'N/A'}</span>
+              <span className="font-semibold text-foreground font-mono">
+                {vehicle.vin || 'N/A'}
+              </span>
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">Transmission / Fuel</span>
-              <span className="font-semibold text-foreground">{vehicle.transmission || 'N/A'} · {vehicle.fuelType || 'N/A'}</span>
+              <span className="font-semibold text-foreground">
+                {vehicle.transmission || 'N/A'} · {vehicle.fuelType || 'N/A'}
+              </span>
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">Seating Capacity</span>
-              <span className="font-semibold text-foreground">{vehicle.seatingCapacity} Seater</span>
+              <span className="font-semibold text-foreground">
+                {vehicle.seatingCapacity} Seater
+              </span>
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">GPS Telematics</span>
-              <span className="font-semibold text-foreground">{vehicle.gpsProvider} ({vehicle.gpsDeviceId || 'Unassigned'})</span>
+              <span className="font-semibold text-foreground">
+                {vehicle.gpsProvider} ({vehicle.gpsDeviceId || 'Unassigned'})
+              </span>
             </div>
             <div>
               <span className="text-muted-foreground block text-xs">Daily Rate Override</span>
-              <span className="font-semibold text-foreground">{vehicle.dailyRateOverrideGhs ? `GH₵ ${vehicle.dailyRateOverrideGhs}` : 'Standard Type Rate'}</span>
+              <span className="font-semibold text-foreground">
+                {vehicle.dailyRateOverrideGhs
+                  ? `GH₵ ${vehicle.dailyRateOverrideGhs}`
+                  : 'Standard Type Rate'}
+              </span>
             </div>
           </div>
 
@@ -254,7 +266,11 @@ export const FleetVehiclesPanel = () => {
             </TableRow>
           )}
           {data?.vehicles.map((vehicle) => (
-            <TableRow key={vehicle.id} className="hover:bg-muted/50 cursor-pointer" onClick={() => setPreviewingVehicle(vehicle)}>
+            <TableRow
+              key={vehicle.id}
+              className="hover:bg-muted/50 cursor-pointer"
+              onClick={() => setPreviewingVehicle(vehicle)}
+            >
               <TableCell className="font-medium">
                 {vehicle.year} {vehicle.make} {vehicle.model}
               </TableCell>
@@ -309,10 +325,17 @@ export const FleetVehiclesPanel = () => {
                     <DropdownMenuItem
                       variant="destructive"
                       onClick={() => {
-                        if (confirm(`Are you sure you want to delete ${vehicle.make} ${vehicle.model} (${vehicle.plateNumber})?`)) {
+                        if (
+                          window.confirm(
+                            `Are you sure you want to delete ${vehicle.make} ${vehicle.model} (${vehicle.plateNumber})?`,
+                          )
+                        ) {
                           deleteVehicle.mutate(vehicle.id, {
                             onSuccess: () => toast.success('Vehicle deleted successfully'),
-                            onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to delete vehicle'),
+                            onError: (err) =>
+                              toast.error(
+                                err instanceof Error ? err.message : 'Failed to delete vehicle',
+                              ),
                           });
                         }
                       }}

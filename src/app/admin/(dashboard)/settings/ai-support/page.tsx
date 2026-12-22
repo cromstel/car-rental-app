@@ -12,7 +12,8 @@ const AiSupportSettingsPage = async () => {
       <div>
         <h1 className="font-display text-xl font-semibold">AI Support Agent & LLM Configuration</h1>
         <p className="text-sm text-muted-foreground">
-          Configure the AI provider, model identifier, and prompt guardrails for customer support conversations.
+          Configure the AI provider, model identifier, and prompt guardrails for customer support
+          conversations.
         </p>
       </div>
 

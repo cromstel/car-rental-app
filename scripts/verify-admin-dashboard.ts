@@ -393,7 +393,7 @@ const main = async () => {
       true,
     );
     check(
-      'branch filter EXCLUDES the other branch\'s booking',
+      "branch filter EXCLUDES the other branch's booking",
       branchFiltered.some((b) => b.id === otherBranchBooking.id),
       false,
     );

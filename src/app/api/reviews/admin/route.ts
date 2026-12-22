@@ -12,7 +12,7 @@ export const GET = async () => {
   } catch (error: any) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'Unauthorized' },
-      { status: 401 }
+      { status: 401 },
     );
   }
 };

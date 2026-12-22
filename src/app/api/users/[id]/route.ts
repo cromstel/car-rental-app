@@ -12,7 +12,10 @@ export const GET = async (
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   if (sessionUser.role !== 'GLOBAL_SUPER_ADMIN') {
-    return NextResponse.json({ error: 'Forbidden: Administrator access required' }, { status: 403 });
+    return NextResponse.json(
+      { error: 'Forbidden: Administrator access required' },
+      { status: 403 },
+    );
   }
 
   const { id } = await params;
@@ -51,7 +54,10 @@ export const PATCH = async (
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   if (sessionUser.role !== 'GLOBAL_SUPER_ADMIN') {
-    return NextResponse.json({ error: 'Forbidden: Administrator access required' }, { status: 403 });
+    return NextResponse.json(
+      { error: 'Forbidden: Administrator access required' },
+      { status: 403 },
+    );
   }
 
   const { id } = await params;
@@ -80,7 +86,10 @@ export const PATCH = async (
 
   const firstName = input.firstName ?? userRecord.firstName;
   const lastName = input.lastName ?? userRecord.lastName;
-  const fullName = input.firstName !== undefined || input.lastName !== undefined ? `${firstName} ${lastName}` : undefined;
+  const fullName =
+    input.firstName !== undefined || input.lastName !== undefined
+      ? `${firstName} ${lastName}`
+      : undefined;
 
   const updatedUser = await prisma.user.update({
     where: { id },
@@ -122,7 +131,10 @@ export const DELETE = async (
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   if (sessionUser.role !== 'GLOBAL_SUPER_ADMIN') {
-    return NextResponse.json({ error: 'Forbidden: Administrator access required' }, { status: 403 });
+    return NextResponse.json(
+      { error: 'Forbidden: Administrator access required' },
+      { status: 403 },
+    );
   }
 
   const { id } = await params;
@@ -142,5 +154,9 @@ export const DELETE = async (
     data: { active: false },
   });
 
-  return NextResponse.json({ success: true, message: 'Staff account has been suspended/blocked instead of deletion to preserve records.', user: updatedUser });
+  return NextResponse.json({
+    success: true,
+    message: 'Staff account has been suspended/blocked instead of deletion to preserve records.',
+    user: updatedUser,
+  });
 };

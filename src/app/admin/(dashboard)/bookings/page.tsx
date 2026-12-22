@@ -163,7 +163,10 @@ const BookingsCalendarPage = () => {
                 return (
                   <tr key={booking.id} className="border-t border-border hover:bg-muted/30">
                     <td className="px-4 py-3 text-sm">
-                      <Link href={`/admin/customers/${booking.customer.id}`} className="font-medium hover:underline">
+                      <Link
+                        href={`/admin/customers/${booking.customer.id}`}
+                        className="font-medium hover:underline"
+                      >
                         {booking.customer.fullName}
                       </Link>
                       <div className="text-xs text-muted-foreground">{booking.customer.phone}</div>
@@ -222,12 +225,16 @@ const BookingsCalendarPage = () => {
       )}
 
       {/* Cancel Reason Dialog */}
-      <Dialog open={Boolean(cancellingBookingId)} onOpenChange={(open) => !open && setCancellingBookingId(null)}>
+      <Dialog
+        open={Boolean(cancellingBookingId)}
+        onOpenChange={(open) => !open && setCancellingBookingId(null)}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Cancel Booking</DialogTitle>
             <DialogDescription>
-              Please provide a reason for cancelling this booking. This will be recorded for audit and compliance.
+              Please provide a reason for cancelling this booking. This will be recorded for audit
+              and compliance.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
@@ -238,10 +245,18 @@ const BookingsCalendarPage = () => {
               rows={4}
             />
             <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setCancellingBookingId(null)} disabled={isSubmittingCancel}>
+              <Button
+                variant="outline"
+                onClick={() => setCancellingBookingId(null)}
+                disabled={isSubmittingCancel}
+              >
                 Close
               </Button>
-              <Button variant="destructive" onClick={handleCancelBooking} disabled={isSubmittingCancel || !cancelReason.trim()}>
+              <Button
+                variant="destructive"
+                onClick={handleCancelBooking}
+                disabled={isSubmittingCancel || !cancelReason.trim()}
+              >
                 {isSubmittingCancel ? 'Cancelling...' : 'Confirm Cancellation'}
               </Button>
             </div>

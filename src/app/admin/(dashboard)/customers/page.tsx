@@ -48,7 +48,11 @@ import {
   useDeleteCustomer,
   type CustomerListItem,
 } from '@/hooks/useCustomers';
-import { adminCustomerCreateSchema, adminCustomerUpdateSchema, type AdminCustomerCreateInput } from '@/types/customer';
+import {
+  adminCustomerCreateSchema,
+  adminCustomerUpdateSchema,
+  type AdminCustomerCreateInput,
+} from '@/types/customer';
 
 const ALL_STATUSES = '__all__';
 
@@ -111,7 +115,10 @@ const CustomerPreviewDialog = ({
                     <dt className="text-muted-foreground">Licence</dt>
                     <dd>
                       {customer.licenseNumber} (exp.{' '}
-                      {customer.licenseExpiry ? new Date(customer.licenseExpiry).toLocaleDateString() : 'N/A'})
+                      {customer.licenseExpiry
+                        ? new Date(customer.licenseExpiry).toLocaleDateString()
+                        : 'N/A'}
+                      )
                     </dd>
                   </div>
                   <div className="flex justify-between">
@@ -194,12 +201,17 @@ const CustomerPreviewDialog = ({
                       {customer.bookings.map((booking) => (
                         <tr key={booking.id} className="border-t border-border text-sm">
                           <td className="py-2">
-                            {booking.vehicle.make} {booking.vehicle.model} ({booking.vehicle.plateNumber})
+                            {booking.vehicle.make} {booking.vehicle.model} (
+                            {booking.vehicle.plateNumber})
                           </td>
-                          <td className="py-2">{new Date(booking.startDate).toLocaleDateString()}</td>
+                          <td className="py-2">
+                            {new Date(booking.startDate).toLocaleDateString()}
+                          </td>
                           <td className="py-2">{new Date(booking.endDate).toLocaleDateString()}</td>
                           <td className="py-2">{booking.status}</td>
-                          <td className="py-2 text-right">GHS {booking.totalGhs.toLocaleString()}</td>
+                          <td className="py-2 text-right">
+                            GHS {booking.totalGhs.toLocaleString()}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -233,21 +245,24 @@ const EditCustomerModal = ({
   const updateCustomer = useUpdateCustomer();
   const editForm = useForm({
     resolver: zodResolver(adminCustomerUpdateSchema),
-    values: customer ? {
-      firstName: customer.firstName ?? customer.fullName.split(' ')[0] ?? '',
-      lastName: customer.lastName ?? customer.fullName.split(' ').slice(1).join(' ') ?? '',
-      email: customer.email ?? '',
-      phone: customer.phone ?? '',
-      accountType: (customer.accountType ?? 'PRIVATE') as 'PRIVATE' | 'CORPORATE',
-      verificationStatus: (customer.verificationStatus ?? 'PENDING') as 'PENDING' | 'VERIFIED' | 'REJECTED',
-    } : {
-      firstName: '',
-      lastName: '',
-      email: '',
-      phone: '',
-      accountType: 'PRIVATE' as const,
-      verificationStatus: 'PENDING' as const,
-    },
+    values: customer
+      ? {
+          firstName: customer.firstName ?? customer.fullName.split(' ')[0] ?? '',
+          lastName: customer.lastName ?? customer.fullName.split(' ').slice(1).join(' ') ?? '',
+          email: customer.email ?? '',
+          phone: customer.phone ?? '',
+          accountType: (customer.accountType ?? 'PRIVATE') as 'PRIVATE' | 'CORPORATE',
+          verificationStatus: (customer.verificationStatus ?? 'PENDING') as
+            'PENDING' | 'VERIFIED' | 'REJECTED',
+        }
+      : {
+          firstName: '',
+          lastName: '',
+          email: '',
+          phone: '',
+          accountType: 'PRIVATE' as const,
+          verificationStatus: 'PENDING' as const,
+        },
   });
 
   const onUpdateSubmit = editForm.handleSubmit(async (values) => {
@@ -410,7 +425,9 @@ const SuspendCustomerModal = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{customer.blacklisted ? 'Unsuspend' : 'Suspend'} {customer.fullName}</DialogTitle>
+          <DialogTitle>
+            {customer.blacklisted ? 'Unsuspend' : 'Suspend'} {customer.fullName}
+          </DialogTitle>
           <DialogDescription>
             {customer.blacklisted
               ? 'Remove suspension restriction and allow customer bookings.'
@@ -490,9 +507,7 @@ const CreateCustomerDialog = () => {
           <>
             <DialogHeader>
               <DialogTitle>Customer created</DialogTitle>
-              <DialogDescription>
-                Temporary password for sign-in:
-              </DialogDescription>
+              <DialogDescription>Temporary password for sign-in:</DialogDescription>
             </DialogHeader>
             <div className="rounded-md border border-border bg-muted/50 p-4 font-mono text-sm">
               {createdTempPass}

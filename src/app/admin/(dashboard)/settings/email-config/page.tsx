@@ -12,7 +12,8 @@ const EmailConfigPage = async () => {
       <div>
         <h1 className="font-display text-xl font-semibold">Email Configuration Management</h1>
         <p className="text-sm text-muted-foreground">
-          Configure SMTP transport servers, sender addresses, TLS security, and test transactional template dispatch (PRD §6).
+          Configure SMTP transport servers, sender addresses, TLS security, and test transactional
+          template dispatch (PRD §6).
         </p>
       </div>
 

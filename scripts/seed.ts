@@ -15,44 +15,179 @@ import type { UserRole } from '../src/types/user';
 
 const seedRolesAndPermissions = async () => {
   // 1. Seed all canonical permissions
-  const permissionDefinitions: { slug: Permission; module: string; name: string; description: string }[] = [
+  const permissionDefinitions: {
+    slug: Permission;
+    module: string;
+    name: string;
+    description: string;
+  }[] = [
     // Bookings
-    { slug: Permissions.BOOKINGS_VIEW, module: 'bookings', name: 'View Bookings', description: 'View rental bookings and details' },
-    { slug: Permissions.BOOKINGS_CREATE, module: 'bookings', name: 'Create Bookings', description: 'Create new rental bookings' },
-    { slug: Permissions.BOOKINGS_UPDATE, module: 'bookings', name: 'Update Bookings', description: 'Update and modify bookings' },
-    { slug: Permissions.BOOKINGS_CANCEL, module: 'bookings', name: 'Cancel Bookings', description: 'Cancel existing bookings and issue refunds' },
-    { slug: Permissions.BOOKINGS_APPROVE_OVERRIDE, module: 'bookings', name: 'Approve Booking Override', description: 'Override booking pricing or availability restrictions' },
+    {
+      slug: Permissions.BOOKINGS_VIEW,
+      module: 'bookings',
+      name: 'View Bookings',
+      description: 'View rental bookings and details',
+    },
+    {
+      slug: Permissions.BOOKINGS_CREATE,
+      module: 'bookings',
+      name: 'Create Bookings',
+      description: 'Create new rental bookings',
+    },
+    {
+      slug: Permissions.BOOKINGS_UPDATE,
+      module: 'bookings',
+      name: 'Update Bookings',
+      description: 'Update and modify bookings',
+    },
+    {
+      slug: Permissions.BOOKINGS_CANCEL,
+      module: 'bookings',
+      name: 'Cancel Bookings',
+      description: 'Cancel existing bookings and issue refunds',
+    },
+    {
+      slug: Permissions.BOOKINGS_APPROVE_OVERRIDE,
+      module: 'bookings',
+      name: 'Approve Booking Override',
+      description: 'Override booking pricing or availability restrictions',
+    },
 
     // Fleet & Vehicles
-    { slug: Permissions.FLEET_VIEW, module: 'fleet', name: 'View Fleet', description: 'View vehicle inventory and statuses' },
-    { slug: Permissions.FLEET_CREATE, module: 'fleet', name: 'Create Fleet Vehicle', description: 'Add new vehicles to inventory' },
-    { slug: Permissions.FLEET_UPDATE, module: 'fleet', name: 'Update Fleet Vehicle', description: 'Update vehicle details and specifications' },
-    { slug: Permissions.FLEET_MAINTENANCE, module: 'fleet', name: 'Manage Fleet Maintenance', description: 'Record maintenance logs and inspections' },
+    {
+      slug: Permissions.FLEET_VIEW,
+      module: 'fleet',
+      name: 'View Fleet',
+      description: 'View vehicle inventory and statuses',
+    },
+    {
+      slug: Permissions.FLEET_CREATE,
+      module: 'fleet',
+      name: 'Create Fleet Vehicle',
+      description: 'Add new vehicles to inventory',
+    },
+    {
+      slug: Permissions.FLEET_UPDATE,
+      module: 'fleet',
+      name: 'Update Fleet Vehicle',
+      description: 'Update vehicle details and specifications',
+    },
+    {
+      slug: Permissions.FLEET_MAINTENANCE,
+      module: 'fleet',
+      name: 'Manage Fleet Maintenance',
+      description: 'Record maintenance logs and inspections',
+    },
 
     // Financial & Corporate
-    { slug: Permissions.FINANCE_VIEW, module: 'finance', name: 'View Financials', description: 'View financial statements and payment logs' },
-    { slug: Permissions.FINANCE_INVOICE_MANAGE, module: 'finance', name: 'Manage Invoices', description: 'Create and manage corporate invoices' },
-    { slug: Permissions.FINANCE_REFUND_PROCESS, module: 'finance', name: 'Process Refunds', description: 'Process payment refunds and reversals' },
-    { slug: Permissions.FINANCE_APPROVE_HIGH_VALUE, module: 'finance', name: 'Approve High Value Transactions', description: 'Approve high-value refunds and credit limits exceeding threshold' },
-    { slug: Permissions.CORPORATE_REVIEW, module: 'finance', name: 'Review Corporate Profiles', description: 'Review corporate account applications' },
-    { slug: Permissions.CORPORATE_APPROVE, module: 'finance', name: 'Approve Corporate Profiles', description: 'Approve or reject corporate accounts and credit terms' },
+    {
+      slug: Permissions.FINANCE_VIEW,
+      module: 'finance',
+      name: 'View Financials',
+      description: 'View financial statements and payment logs',
+    },
+    {
+      slug: Permissions.FINANCE_INVOICE_MANAGE,
+      module: 'finance',
+      name: 'Manage Invoices',
+      description: 'Create and manage corporate invoices',
+    },
+    {
+      slug: Permissions.FINANCE_REFUND_PROCESS,
+      module: 'finance',
+      name: 'Process Refunds',
+      description: 'Process payment refunds and reversals',
+    },
+    {
+      slug: Permissions.FINANCE_APPROVE_HIGH_VALUE,
+      module: 'finance',
+      name: 'Approve High Value Transactions',
+      description: 'Approve high-value refunds and credit limits exceeding threshold',
+    },
+    {
+      slug: Permissions.CORPORATE_REVIEW,
+      module: 'finance',
+      name: 'Review Corporate Profiles',
+      description: 'Review corporate account applications',
+    },
+    {
+      slug: Permissions.CORPORATE_APPROVE,
+      module: 'finance',
+      name: 'Approve Corporate Profiles',
+      description: 'Approve or reject corporate accounts and credit terms',
+    },
 
     // Verification & KYC
-    { slug: Permissions.KYC_VIEW, module: 'kyc', name: 'View KYC Records', description: 'View customer identity verification records' },
-    { slug: Permissions.KYC_REVIEW, module: 'kyc', name: 'Review KYC', description: 'Review manual customer KYC verification submissions' },
-    { slug: Permissions.KYC_OVERRIDE, module: 'kyc', name: 'Override KYC', description: 'Override customer KYC verification status' },
+    {
+      slug: Permissions.KYC_VIEW,
+      module: 'kyc',
+      name: 'View KYC Records',
+      description: 'View customer identity verification records',
+    },
+    {
+      slug: Permissions.KYC_REVIEW,
+      module: 'kyc',
+      name: 'Review KYC',
+      description: 'Review manual customer KYC verification submissions',
+    },
+    {
+      slug: Permissions.KYC_OVERRIDE,
+      module: 'kyc',
+      name: 'Override KYC',
+      description: 'Override customer KYC verification status',
+    },
 
     // Support
-    { slug: Permissions.SUPPORT_VIEW, module: 'support', name: 'View Support Threads', description: 'View customer support conversations' },
-    { slug: Permissions.SUPPORT_MANAGE, module: 'support', name: 'Manage Support Threads', description: 'Reply to and manage support conversations' },
-    { slug: Permissions.SUPPORT_ESCALATE, module: 'support', name: 'Escalate Support Threads', description: 'Escalate support tickets to senior staff' },
+    {
+      slug: Permissions.SUPPORT_VIEW,
+      module: 'support',
+      name: 'View Support Threads',
+      description: 'View customer support conversations',
+    },
+    {
+      slug: Permissions.SUPPORT_MANAGE,
+      module: 'support',
+      name: 'Manage Support Threads',
+      description: 'Reply to and manage support conversations',
+    },
+    {
+      slug: Permissions.SUPPORT_ESCALATE,
+      module: 'support',
+      name: 'Escalate Support Threads',
+      description: 'Escalate support tickets to senior staff',
+    },
 
     // System & Administration
-    { slug: Permissions.ADMIN_USERS_MANAGE, module: 'admin', name: 'Manage Users', description: 'Provision and manage staff accounts and roles' },
-    { slug: Permissions.ADMIN_PRICING_MANAGE, module: 'admin', name: 'Manage Pricing Rules', description: 'Configure tax rules, fee rules, and daily rates' },
-    { slug: Permissions.ADMIN_GEOFENCE_MANAGE, module: 'admin', name: 'Manage Geofences', description: 'Configure operational geofences and boundaries' },
-    { slug: Permissions.ADMIN_SETTINGS_MANAGE, module: 'admin', name: 'Manage Site Settings', description: 'Configure global platform settings' },
-    { slug: Permissions.ADMIN_AUDIT_VIEW, module: 'admin', name: 'View Audit Logs', description: 'View system audit logs and pricing change history' },
+    {
+      slug: Permissions.ADMIN_USERS_MANAGE,
+      module: 'admin',
+      name: 'Manage Users',
+      description: 'Provision and manage staff accounts and roles',
+    },
+    {
+      slug: Permissions.ADMIN_PRICING_MANAGE,
+      module: 'admin',
+      name: 'Manage Pricing Rules',
+      description: 'Configure tax rules, fee rules, and daily rates',
+    },
+    {
+      slug: Permissions.ADMIN_GEOFENCE_MANAGE,
+      module: 'admin',
+      name: 'Manage Geofences',
+      description: 'Configure operational geofences and boundaries',
+    },
+    {
+      slug: Permissions.ADMIN_SETTINGS_MANAGE,
+      module: 'admin',
+      name: 'Manage Site Settings',
+      description: 'Configure global platform settings',
+    },
+    {
+      slug: Permissions.ADMIN_AUDIT_VIEW,
+      module: 'admin',
+      name: 'View Audit Logs',
+      description: 'View system audit logs and pricing change history',
+    },
   ];
 
   const permissionMap = new Map<string, string>(); // slug -> id
@@ -139,13 +274,29 @@ const seedRolesAndPermissions = async () => {
 
   const roleDefinitions: { slug: UserRole; name: string; description: string }[] = [
     { slug: 'STAFF', name: 'Staff Member', description: 'General operations staff member' },
-    { slug: 'BRANCH_MANAGER', name: 'Branch Manager', description: 'Branch manager with approval and branch oversight' },
+    {
+      slug: 'BRANCH_MANAGER',
+      name: 'Branch Manager',
+      description: 'Branch manager with approval and branch oversight',
+    },
     { slug: 'BRANCH_ADMIN', name: 'Branch Administrator', description: 'Branch administrator' },
     { slug: 'FLEET_MANAGER', name: 'Fleet Manager', description: 'Fleet and geofence manager' },
-    { slug: 'FINANCE_ADMIN', name: 'Finance Administrator', description: 'Finance, refunds, and corporate billing administrator' },
+    {
+      slug: 'FINANCE_ADMIN',
+      name: 'Finance Administrator',
+      description: 'Finance, refunds, and corporate billing administrator',
+    },
     { slug: 'CUSTOMER_SUPPORT', name: 'Customer Support', description: 'Customer support agent' },
-    { slug: 'ADMIN', name: 'System Administrator', description: 'Global system administrator with full access' },
-    { slug: 'GLOBAL_SUPER_ADMIN', name: 'Global Super Administrator', description: 'Global super administrator with full system privileges' },
+    {
+      slug: 'ADMIN',
+      name: 'System Administrator',
+      description: 'Global system administrator with full access',
+    },
+    {
+      slug: 'GLOBAL_SUPER_ADMIN',
+      name: 'Global Super Administrator',
+      description: 'Global super administrator with full system privileges',
+    },
   ];
 
   for (const rDef of roleDefinitions) {
@@ -298,11 +449,26 @@ const seedBranches = async () => {
     const existingByName = await prisma.branch.findUnique({ where: { name: branch.name } });
     if (existingByName && existingByName.id !== branch.id) {
       // Delete or update existing branch with same name first
-      await prisma.vehicle.updateMany({ where: { branchId: existingByName.id }, data: { branchId: branch.id } });
-      await prisma.user.updateMany({ where: { branchId: existingByName.id }, data: { branchId: branch.id } });
-      await prisma.geofence.updateMany({ where: { branchId: existingByName.id }, data: { branchId: branch.id } });
-      await prisma.booking.updateMany({ where: { pickupBranchId: existingByName.id }, data: { pickupBranchId: branch.id } });
-      await prisma.booking.updateMany({ where: { dropoffBranchId: existingByName.id }, data: { dropoffBranchId: branch.id } });
+      await prisma.vehicle.updateMany({
+        where: { branchId: existingByName.id },
+        data: { branchId: branch.id },
+      });
+      await prisma.user.updateMany({
+        where: { branchId: existingByName.id },
+        data: { branchId: branch.id },
+      });
+      await prisma.geofence.updateMany({
+        where: { branchId: existingByName.id },
+        data: { branchId: branch.id },
+      });
+      await prisma.booking.updateMany({
+        where: { pickupBranchId: existingByName.id },
+        data: { pickupBranchId: branch.id },
+      });
+      await prisma.booking.updateMany({
+        where: { dropoffBranchId: existingByName.id },
+        data: { dropoffBranchId: branch.id },
+      });
       await prisma.branch.delete({ where: { id: existingByName.id } });
     }
 
@@ -366,15 +532,33 @@ const seedVehicleTypesAndFleet = async () => {
     if (existingCount === 0) {
       const colors = ['White', 'Black', 'Silver', 'Graphite Grey', 'Pearl White'];
       const samplePhotos = [
-        ['/assets/fleet/toyota-land-cruiser-prado.webp', '/assets/fleet/toyota-land-cruiser-prado_thumb.webp'],
-        ['/assets/fleet/mercedes-benz-e-class.webp', '/assets/fleet/mercedes-benz-e-class_thumb.webp'],
-        ['/assets/fleet/toyota-land-cruiser-vx.webp', '/assets/fleet/toyota-land-cruiser-vx_thumb.webp'],
-        ['/assets/fleet/toyota-hiace-commuter.webp', '/assets/fleet/toyota-hiace-commuter_thumb.webp'],
+        [
+          '/assets/fleet/toyota-land-cruiser-prado.webp',
+          '/assets/fleet/toyota-land-cruiser-prado_thumb.webp',
+        ],
+        [
+          '/assets/fleet/mercedes-benz-e-class.webp',
+          '/assets/fleet/mercedes-benz-e-class_thumb.webp',
+        ],
+        [
+          '/assets/fleet/toyota-land-cruiser-vx.webp',
+          '/assets/fleet/toyota-land-cruiser-vx_thumb.webp',
+        ],
+        [
+          '/assets/fleet/toyota-hiace-commuter.webp',
+          '/assets/fleet/toyota-hiace-commuter_thumb.webp',
+        ],
         ['/assets/fleet/toyota-camry-luxury.webp', '/assets/fleet/toyota-camry-luxury_thumb.webp'],
         ['/assets/fleet/toyota-hilux-pickup.webp', '/assets/fleet/toyota-hilux-pickup_thumb.webp'],
         ['/assets/fleet/hyundai-tucson-suv.webp', '/assets/fleet/hyundai-tucson-suv_thumb.webp'],
-        ['/assets/fleet/kia-sportage-crossover.webp', '/assets/fleet/kia-sportage-crossover_thumb.webp'],
-        ['/assets/fleet/mitsubishi-l200-pickup.webp', '/assets/fleet/mitsubishi-l200-pickup_thumb.webp'],
+        [
+          '/assets/fleet/kia-sportage-crossover.webp',
+          '/assets/fleet/kia-sportage-crossover_thumb.webp',
+        ],
+        [
+          '/assets/fleet/mitsubishi-l200-pickup.webp',
+          '/assets/fleet/mitsubishi-l200-pickup_thumb.webp',
+        ],
         ['/assets/fleet/nissan-patrol-v8.webp', '/assets/fleet/nissan-patrol-v8_thumb.webp'],
       ];
       for (let i = 1; i <= 10; i++) {
@@ -474,7 +658,7 @@ const seedSuperAdmin = async (): Promise<boolean> => {
   }
 
   const password = process.env.SEED_ADMIN_PASSWORD ?? 'CHANGEME';
-  const ctx = await import('../src/lib/auth/staff').then(m => m.staffAuth.$context);
+  const ctx = await import('../src/lib/auth/staff').then((m) => m.staffAuth.$context);
   const passwordHash = await ctx.password.hash(password);
 
   const user = await prisma.user.create({
@@ -511,7 +695,7 @@ const seedBranchAdmin = async (): Promise<boolean> => {
   }
 
   const password = process.env.SEED_ADMIN_PASSWORD ?? 'CHANGEME';
-  const ctx = await import('../src/lib/auth/staff').then(m => m.staffAuth.$context);
+  const ctx = await import('../src/lib/auth/staff').then((m) => m.staffAuth.$context);
   const passwordHash = await ctx.password.hash(password);
 
   const user = await prisma.user.create({
@@ -541,15 +725,40 @@ const seedBranchAdmin = async (): Promise<boolean> => {
 
 const seedAdditionalDemoUsers = async (): Promise<boolean> => {
   const demoUsers = [
-    { name: 'Demo Branch Manager', email: 'branch-manager@cit-car-rentals.com', role: 'BRANCH_MANAGER' as const, dept: 'OPERATIONS' as const },
-    { name: 'Demo Fleet Manager', email: 'fleet-manager@cit-car-rentals.com', role: 'FLEET_MANAGER' as const, dept: 'FLEET_MAINTENANCE' as const },
-    { name: 'Demo Finance Administrator', email: 'finance-admin@cit-car-rentals.com', role: 'FINANCE_ADMIN' as const, dept: 'FINANCE_BILLING' as const },
-    { name: 'Demo Customer Support', email: 'support@cit-car-rentals.com', role: 'CUSTOMER_SUPPORT' as const, dept: 'CUSTOMER_SUPPORT' as const },
-    { name: 'Demo Staff Member', email: 'staff@cit-car-rentals.com', role: 'STAFF' as const, dept: 'OPERATIONS' as const },
+    {
+      name: 'Demo Branch Manager',
+      email: 'branch-manager@cit-car-rentals.com',
+      role: 'BRANCH_MANAGER' as const,
+      dept: 'OPERATIONS' as const,
+    },
+    {
+      name: 'Demo Fleet Manager',
+      email: 'fleet-manager@cit-car-rentals.com',
+      role: 'FLEET_MANAGER' as const,
+      dept: 'FLEET_MAINTENANCE' as const,
+    },
+    {
+      name: 'Demo Finance Administrator',
+      email: 'finance-admin@cit-car-rentals.com',
+      role: 'FINANCE_ADMIN' as const,
+      dept: 'FINANCE_BILLING' as const,
+    },
+    {
+      name: 'Demo Customer Support',
+      email: 'support@cit-car-rentals.com',
+      role: 'CUSTOMER_SUPPORT' as const,
+      dept: 'CUSTOMER_SUPPORT' as const,
+    },
+    {
+      name: 'Demo Staff Member',
+      email: 'staff@cit-car-rentals.com',
+      role: 'STAFF' as const,
+      dept: 'OPERATIONS' as const,
+    },
   ];
 
   const password = process.env.SEED_ADMIN_PASSWORD ?? 'CHANGEME';
-  const ctx = await import('../src/lib/auth/staff').then(m => m.staffAuth.$context);
+  const ctx = await import('../src/lib/auth/staff').then((m) => m.staffAuth.$context);
   const passwordHash = await ctx.password.hash(password);
 
   for (const demo of demoUsers) {
@@ -587,11 +796,46 @@ const seedAdditionalDemoUsers = async (): Promise<boolean> => {
 
 const seedSampleBookings = async () => {
   const customers = [
-    { firstName: 'Kwame', lastName: 'Mensah', email: 'kwame.mensah@example.com', phone: '0241112233', gps: 'GA-111-2222', license: 'GHA-123456789-1' },
-    { firstName: 'Abena', lastName: 'Osei', email: 'abena.osei@example.com', phone: '0204445566', gps: 'AK-222-3333', license: 'GHA-987654321-2' },
-    { firstName: 'Kofi', lastName: 'Annan', email: 'kofi.annan@example.com', phone: '0277778899', gps: 'GT-333-4444', license: 'GHA-456123789-3' },
-    { firstName: 'Akosua', lastName: 'Mensah', email: 'akosua.mensah@example.com', phone: '0540001122', gps: 'CC-444-5555', license: 'GHA-789321654-4' },
-    { firstName: 'Yaw', lastName: 'Boateng', email: 'yaw.boateng@example.com', phone: '0261234567', gps: 'KS-555-6666', license: 'GHA-321654987-5' },
+    {
+      firstName: 'Kwame',
+      lastName: 'Mensah',
+      email: 'kwame.mensah@example.com',
+      phone: '0241112233',
+      gps: 'GA-111-2222',
+      license: 'GHA-123456789-1',
+    },
+    {
+      firstName: 'Abena',
+      lastName: 'Osei',
+      email: 'abena.osei@example.com',
+      phone: '0204445566',
+      gps: 'AK-222-3333',
+      license: 'GHA-987654321-2',
+    },
+    {
+      firstName: 'Kofi',
+      lastName: 'Annan',
+      email: 'kofi.annan@example.com',
+      phone: '0277778899',
+      gps: 'GT-333-4444',
+      license: 'GHA-456123789-3',
+    },
+    {
+      firstName: 'Akosua',
+      lastName: 'Mensah',
+      email: 'akosua.mensah@example.com',
+      phone: '0540001122',
+      gps: 'CC-444-5555',
+      license: 'GHA-789321654-4',
+    },
+    {
+      firstName: 'Yaw',
+      lastName: 'Boateng',
+      email: 'yaw.boateng@example.com',
+      phone: '0261234567',
+      gps: 'KS-555-6666',
+      license: 'GHA-321654987-5',
+    },
   ];
 
   const branches = await prisma.branch.findMany();
@@ -631,7 +875,9 @@ const seedSampleBookings = async () => {
       });
     }
 
-    const existingBookingCount = await prisma.booking.count({ where: { customerId: customer.id, vehicleId: vehicle.id } });
+    const existingBookingCount = await prisma.booking.count({
+      where: { customerId: customer.id, vehicleId: vehicle.id },
+    });
     if (existingBookingCount === 0) {
       const startDate = new Date();
       startDate.setDate(startDate.getDate() + (i * 2 - 2)); // Some past, some future

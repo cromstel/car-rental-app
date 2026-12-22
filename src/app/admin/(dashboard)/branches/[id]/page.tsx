@@ -4,12 +4,28 @@ import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ArrowLeft, Building2, Users, Briefcase, ShieldCheck, MapPin, Phone, Clock } from 'lucide-react';
+import {
+  ArrowLeft,
+  Building2,
+  Users,
+  Briefcase,
+  ShieldCheck,
+  MapPin,
+  Phone,
+  Clock,
+} from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { useDepartments } from '@/hooks/useDepartments';
 
 export default function BranchDetailPage() {
@@ -40,7 +56,9 @@ export default function BranchDetailPage() {
   });
 
   if (branchLoading || deptLoading || staffLoading) {
-    return <div className="p-8 text-center text-muted-foreground">Loading branch organization...</div>;
+    return (
+      <div className="p-8 text-center text-muted-foreground">Loading branch organization...</div>
+    );
   }
 
   if (!branchData) {
@@ -51,7 +69,12 @@ export default function BranchDetailPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Button variant="outline" size="sm" onClick={() => router.push('/admin/branches')} className="rounded-none">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => router.push('/admin/branches')}
+            className="rounded-none"
+          >
             <ArrowLeft className="w-4 h-4 mr-2" /> Back to Branches
           </Button>
           <div>
@@ -75,11 +98,22 @@ export default function BranchDetailPage() {
             <MapPin className="w-4 h-4 text-muted-foreground" />
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
-            <div><span className="text-muted-foreground">City:</span> {branchData.city}</div>
-            <div><span className="text-muted-foreground">Address:</span> {branchData.address}</div>
-            <div><span className="text-muted-foreground">GPS Code:</span> <span className="font-mono">{branchData.ghanaPostGpsCode}</span></div>
-            <div><span className="text-muted-foreground">Phone:</span> {branchData.contactPhone || '—'}</div>
-            <div><span className="text-muted-foreground">Hours:</span> {branchData.operatingHours}</div>
+            <div>
+              <span className="text-muted-foreground">City:</span> {branchData.city}
+            </div>
+            <div>
+              <span className="text-muted-foreground">Address:</span> {branchData.address}
+            </div>
+            <div>
+              <span className="text-muted-foreground">GPS Code:</span>{' '}
+              <span className="font-mono">{branchData.ghanaPostGpsCode}</span>
+            </div>
+            <div>
+              <span className="text-muted-foreground">Phone:</span> {branchData.contactPhone || '—'}
+            </div>
+            <div>
+              <span className="text-muted-foreground">Hours:</span> {branchData.operatingHours}
+            </div>
           </CardContent>
         </Card>
 
@@ -92,13 +126,20 @@ export default function BranchDetailPage() {
             <div>
               <span className="text-muted-foreground">Branch Manager:</span>{' '}
               {branchData.manager ? (
-                <span className="font-medium text-primary">{branchData.manager.fullName || branchData.manager.email}</span>
+                <span className="font-medium text-primary">
+                  {branchData.manager.fullName || branchData.manager.email}
+                </span>
               ) : (
                 <span className="text-amber-600 font-medium">Unassigned (Required)</span>
               )}
             </div>
-            <div><span className="text-muted-foreground">Departments:</span> {departments?.length || 0}</div>
-            <div><span className="text-muted-foreground">Total Staff:</span> {staffData?.length || 0} assigned</div>
+            <div>
+              <span className="text-muted-foreground">Departments:</span> {departments?.length || 0}
+            </div>
+            <div>
+              <span className="text-muted-foreground">Total Staff:</span> {staffData?.length || 0}{' '}
+              assigned
+            </div>
           </CardContent>
         </Card>
 
@@ -108,7 +149,10 @@ export default function BranchDetailPage() {
             <Users className="w-4 h-4 text-muted-foreground" />
           </CardHeader>
           <CardContent className="space-y-2 text-sm text-muted-foreground">
-            <p>Every branch requires at least one department and a designated manager. Employees belong strictly to this branch and its departments.</p>
+            <p>
+              Every branch requires at least one department and a designated manager. Employees
+              belong strictly to this branch and its departments.
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -116,7 +160,12 @@ export default function BranchDetailPage() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold font-display">Departments in {branchData.name}</h2>
-          <Button onClick={() => router.push('/admin/departments')} variant="outline" size="sm" className="rounded-none">
+          <Button
+            onClick={() => router.push('/admin/departments')}
+            variant="outline"
+            size="sm"
+            className="rounded-none"
+          >
             Manage Departments
           </Button>
         </div>
@@ -136,8 +185,14 @@ export default function BranchDetailPage() {
               departments.map((dept) => (
                 <TableRow key={dept.id}>
                   <TableCell className="font-medium">{dept.name}</TableCell>
-                  <TableCell><Badge variant="outline" className="font-mono text-xs rounded-none">{dept.code}</Badge></TableCell>
-                  <TableCell>{dept.manager?.fullName || <span className="text-amber-600">Unassigned</span>}</TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className="font-mono text-xs rounded-none">
+                      {dept.code}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    {dept.manager?.fullName || <span className="text-amber-600">Unassigned</span>}
+                  </TableCell>
                   <TableCell>{dept._count?.staff || 0} staff</TableCell>
                   <TableCell>
                     <Badge variant={dept.active ? 'success' : 'outline'} className="rounded-none">
@@ -149,7 +204,8 @@ export default function BranchDetailPage() {
             ) : (
               <TableRow>
                 <TableCell colSpan={5} className="text-center text-muted-foreground py-6">
-                  No departments found for this branch. Every branch must have at least one department.
+                  No departments found for this branch. Every branch must have at least one
+                  department.
                 </TableCell>
               </TableRow>
             )}
@@ -173,9 +229,15 @@ export default function BranchDetailPage() {
             {staffData && staffData.length > 0 ? (
               staffData.map((staff: any) => (
                 <TableRow key={staff.id}>
-                  <TableCell className="font-medium">{staff.fullName || `${staff.firstName} ${staff.lastName}`}</TableCell>
+                  <TableCell className="font-medium">
+                    {staff.fullName || `${staff.firstName} ${staff.lastName}`}
+                  </TableCell>
                   <TableCell>{staff.email}</TableCell>
-                  <TableCell><Badge variant="outline" className="rounded-none">{staff.role}</Badge></TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className="rounded-none">
+                      {staff.role}
+                    </Badge>
+                  </TableCell>
                   <TableCell>{staff.department}</TableCell>
                   <TableCell>
                     <Badge variant={staff.active ? 'success' : 'outline'} className="rounded-none">

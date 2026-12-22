@@ -63,10 +63,10 @@ export const FuelGaugeReader: React.FC<FuelGaugeReaderProps> = ({
               percentage > 50
                 ? 'bg-emerald-500'
                 : percentage > 25
-                ? 'bg-amber-500'
-                : percentage > 0
-                ? 'bg-orange-500'
-                : 'bg-rose-500'
+                  ? 'bg-amber-500'
+                  : percentage > 0
+                    ? 'bg-orange-500'
+                    : 'bg-rose-500'
             }`}
             style={{ width: `${percentage}%` }}
           />

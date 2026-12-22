@@ -10,7 +10,8 @@ const sampleFleet = [
     alt: 'Toyota Corolla Sedan',
     category: 'Economy Sedan',
     price: 'GH₵ 350',
-    description: 'Extremely fuel-efficient and reliable sedan for city cruising and daily business trips.',
+    description:
+      'Extremely fuel-efficient and reliable sedan for city cruising and daily business trips.',
     features: ['5 Seater', 'Bluetooth Audio', 'Cartrack GPS'],
     href: '/fleet',
   },
@@ -20,7 +21,8 @@ const sampleFleet = [
     alt: 'Toyota Land Cruiser Prado',
     category: 'Premium SUV',
     price: 'GH₵ 1,200',
-    description: 'Luxury 4x4 offering commanding road presence and supreme comfort across all terrains.',
+    description:
+      'Luxury 4x4 offering commanding road presence and supreme comfort across all terrains.',
     features: ['7 Seater', '4x4 All-Terrain', 'Leather Interior'],
     href: '/fleet',
   },
@@ -40,7 +42,8 @@ const sampleFleet = [
     alt: 'Toyota HiAce Commuter',
     category: 'Passenger Van',
     price: 'GH₵ 1,500',
-    description: 'High-capacity passenger van ideal for corporate team transport and airport shuttles.',
+    description:
+      'High-capacity passenger van ideal for corporate team transport and airport shuttles.',
     features: ['15 Seater', 'Dual AC Zones', 'Ample Luggage Bay'],
     href: '/fleet',
   },
@@ -50,7 +53,8 @@ const sampleFleet = [
     alt: 'Toyota Land Cruiser V8',
     category: 'Executive 4x4',
     price: 'GH₵ 2,200',
-    description: 'The pinnacle of rugged durability and luxury for executive convoys and expeditions.',
+    description:
+      'The pinnacle of rugged durability and luxury for executive convoys and expeditions.',
     features: ['V8 Engine', 'Dual GPS Tracking', 'Custom Leather'],
     href: '/fleet',
   },
@@ -70,7 +74,8 @@ const sampleFleet = [
     alt: 'Kia Sportage',
     category: 'Compact SUV',
     price: 'GH₵ 700',
-    description: 'Stylish crossover equipped with smart safety features and comfortable suspension.',
+    description:
+      'Stylish crossover equipped with smart safety features and comfortable suspension.',
     features: ['5 Seater', 'Apple CarPlay', 'Reverse Camera'],
     href: '/fleet',
   },

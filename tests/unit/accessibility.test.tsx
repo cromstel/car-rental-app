@@ -123,7 +123,10 @@ const expectNoSeriousViolations = async (container: HTMLElement, label: string) 
       (v) =>
         `[${v.impact}] ${v.id} (${v.help}) — ${v.nodes.length} node(s):\n` +
         v.nodes
-          .map((n) => `    - ${n.target.join(' ')} | ${n.failureSummary ? n.failureSummary.split('\n').join(' ') : ''}`)
+          .map(
+            (n) =>
+              `    - ${n.target.join(' ')} | ${n.failureSummary ? n.failureSummary.split('\n').join(' ') : ''}`,
+          )
           .join('\n'),
     )
     .join('\n');

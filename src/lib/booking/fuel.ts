@@ -79,7 +79,11 @@ export const litresForTier = (
 ): number | null => {
   const parsed = parseFuelTier(tier);
   if (!parsed) return null;
-  if (tankCapacityLitres == null || !Number.isFinite(tankCapacityLitres) || tankCapacityLitres <= 0) {
+  if (
+    tankCapacityLitres == null ||
+    !Number.isFinite(tankCapacityLitres) ||
+    tankCapacityLitres <= 0
+  ) {
     return null;
   }
   return round2(tankCapacityLitres * FUEL_TIER_FRACTIONS[parsed]);
@@ -142,7 +146,10 @@ export type DeriveFuelUsageArgs = {
  * they are not, everything is null and the caller falls back to whatever
  * the staff member entered by hand.
  */
-export const deriveFuelUsage = ({ pickup, return: returnReading }: DeriveFuelUsageArgs): FuelUsage => {
+export const deriveFuelUsage = ({
+  pickup,
+  return: returnReading,
+}: DeriveFuelUsageArgs): FuelUsage => {
   const pickupLitres = effectiveLitres(pickup);
   const returnLitres = effectiveLitres(returnReading);
   if (pickupLitres == null || returnLitres == null) {

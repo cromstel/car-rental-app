@@ -112,7 +112,8 @@ export const ChatWidget = ({
                 <p className="text-xs font-semibold uppercase tracking-wider">CIT AI Assistant</p>
               </div>
               <p className="text-sm">
-                Hello! 👋 I am your 24/7 AI support assistant for CIT Car Rentals across Ghana. How can I help you with your booking, vehicle rental, pricing, or verification today?
+                Hello! 👋 I am your 24/7 AI support assistant for CIT Car Rentals across Ghana. How
+                can I help you with your booking, vehicle rental, pricing, or verification today?
               </p>
             </Card>
           </div>

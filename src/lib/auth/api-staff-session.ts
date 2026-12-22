@@ -1,7 +1,7 @@
 import { AuthenticationError, AuthorizationError, ErrorCode } from '@/lib/errors';
 
-import { getStaffSession, type StaffSessionUser } from './require-staff-session';
 import type { UserRole } from '@/types/user';
+import { getStaffSession, type StaffSessionUser } from './require-staff-session';
 
 /**
  * API-route variants of the staff session gates — PRD §12.

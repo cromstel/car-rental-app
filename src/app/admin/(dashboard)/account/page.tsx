@@ -44,9 +44,9 @@ const profileSchema = z.object({
 });
 
 /**
-  * Staff account page — allows managing profile details, phone, address,
-  * profile image upload, changing password, and managing 2FA (MFA) via clean tabs.
-  */
+ * Staff account page — allows managing profile details, phone, address,
+ * profile image upload, changing password, and managing 2FA (MFA) via clean tabs.
+ */
 const AccountPage = () => {
   const router = useRouter();
   const changePassword = useChangeStaffPassword();
@@ -68,7 +68,16 @@ const AccountPage = () => {
 
   const profileForm = useForm({
     resolver: zodResolver(profileSchema),
-    defaultValues: { firstName: '', lastName: '', phone: '', streetAddress: '', city: '', region: '', postalCode: '', country: 'Ghana' },
+    defaultValues: {
+      firstName: '',
+      lastName: '',
+      phone: '',
+      streetAddress: '',
+      city: '',
+      region: '',
+      postalCode: '',
+      country: 'Ghana',
+    },
   });
   const [addressCountry, setAddressCountry] = useState('Ghana');
 
@@ -186,7 +195,9 @@ const AccountPage = () => {
     <div className="max-w-2xl space-y-8 pb-12">
       <div>
         <h1 className="text-3xl font-bold">Your Account & Profile</h1>
-        <p className="mt-2 text-muted-foreground">Manage your personal profile, secure password, and 2FA authentication settings</p>
+        <p className="mt-2 text-muted-foreground">
+          Manage your personal profile, secure password, and 2FA authentication settings
+        </p>
       </div>
 
       {/* Navigation Tabs */}
@@ -233,7 +244,10 @@ const AccountPage = () => {
             <h2 className="text-lg font-semibold flex items-center gap-2">
               <User className="h-5 w-5 text-primary" /> Profile & Contact Information
             </h2>
-            <p className="text-sm text-muted-foreground">Update your profile picture (max 1MB, auto-resized to 256x256), personal contact details, and address</p>
+            <p className="text-sm text-muted-foreground">
+              Update your profile picture (max 1MB, auto-resized to 256x256), personal contact
+              details, and address
+            </p>
           </div>
 
           <Form {...profileForm}>
@@ -255,8 +269,13 @@ const AccountPage = () => {
                   )}
                 </div>
                 <div className="space-y-1.5 flex-1">
-                  <label className="text-sm font-semibold block text-foreground">Profile Picture</label>
-                  <p className="text-xs text-muted-foreground">Accepted: JPEG or PNG under 1MB. Automatically optimized and resized to 256x256px WebP.</p>
+                  <label className="text-sm font-semibold block text-foreground">
+                    Profile Picture
+                  </label>
+                  <p className="text-xs text-muted-foreground">
+                    Accepted: JPEG or PNG under 1MB. Automatically optimized and resized to
+                    256x256px WebP.
+                  </p>
                   <label className="inline-flex items-center gap-2 mt-2 px-3.5 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-medium cursor-pointer hover:bg-primary/90 transition-colors shadow-sm">
                     <Upload className="h-3.5 w-3.5" /> Choose image
                     <input
@@ -275,7 +294,9 @@ const AccountPage = () => {
                   name="firstName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="flex items-center gap-1.5"><User className="h-3.5 w-3.5 text-muted-foreground" /> First Name</FormLabel>
+                      <FormLabel className="flex items-center gap-1.5">
+                        <User className="h-3.5 w-3.5 text-muted-foreground" /> First Name
+                      </FormLabel>
                       <FormControl>
                         <Input placeholder="Enter first name" {...field} />
                       </FormControl>
@@ -288,7 +309,9 @@ const AccountPage = () => {
                   name="lastName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="flex items-center gap-1.5"><User className="h-3.5 w-3.5 text-muted-foreground" /> Last Name</FormLabel>
+                      <FormLabel className="flex items-center gap-1.5">
+                        <User className="h-3.5 w-3.5 text-muted-foreground" /> Last Name
+                      </FormLabel>
                       <FormControl>
                         <Input placeholder="Enter last name" {...field} />
                       </FormControl>
@@ -302,7 +325,9 @@ const AccountPage = () => {
                 name="phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="flex items-center gap-1.5"><Phone className="h-3.5 w-3.5 text-muted-foreground" /> Phone Number</FormLabel>
+                    <FormLabel className="flex items-center gap-1.5">
+                      <Phone className="h-3.5 w-3.5 text-muted-foreground" /> Phone Number
+                    </FormLabel>
                     <FormControl>
                       <Input placeholder="+233 24 000 0000" {...field} />
                     </FormControl>
@@ -322,8 +347,16 @@ const AccountPage = () => {
                 <label className="block text-sm font-medium mb-1 flex items-center gap-1.5">
                   <Mail className="h-3.5 w-3.5 text-muted-foreground" /> Email Address (Read-only)
                 </label>
-                <Input type="email" placeholder="staff@citcarrentals.com" value={user?.email ?? ''} disabled className="bg-muted cursor-not-allowed" />
-                <p className="text-xs text-muted-foreground mt-1">Email address cannot be changed directly for security reasons.</p>
+                <Input
+                  type="email"
+                  placeholder="staff@citcarrentals.com"
+                  value={user?.email ?? ''}
+                  disabled
+                  className="bg-muted cursor-not-allowed"
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  Email address cannot be changed directly for security reasons.
+                </p>
               </div>
               <Button type="submit" size="lg" disabled={updatingProfile}>
                 {updatingProfile ? 'Saving…' : 'Save profile & contact details'}
@@ -341,7 +374,8 @@ const AccountPage = () => {
               <Shield className="h-5 w-5 text-primary" /> Two-Factor Authentication (2FA)
             </h2>
             <p className="text-sm text-muted-foreground">
-              Add an extra layer of security to your account by requiring an authenticator app code when signing in.
+              Add an extra layer of security to your account by requiring an authenticator app code
+              when signing in.
             </p>
           </div>
 
@@ -349,7 +383,9 @@ const AccountPage = () => {
             <div>
               <p className="font-medium text-sm">Status</p>
               <p className="text-xs text-muted-foreground">
-                {isTwoFactorEnabled ? 'Enabled (Authenticator App configured)' : 'Disabled (Optional)'}
+                {isTwoFactorEnabled
+                  ? 'Enabled (Authenticator App configured)'
+                  : 'Disabled (Optional)'}
               </p>
             </div>
             <div>
@@ -372,7 +408,9 @@ const AccountPage = () => {
           {showDisableMfaForm && isTwoFactorEnabled && (
             <form onSubmit={handleDisableMfa} className="space-y-3 pt-2 border-t border-border">
               <div>
-                <label className="block text-xs font-medium mb-1">Confirm password to disable 2FA</label>
+                <label className="block text-xs font-medium mb-1">
+                  Confirm password to disable 2FA
+                </label>
                 <Input
                   type="password"
                   value={mfaPassword}
@@ -381,7 +419,12 @@ const AccountPage = () => {
                   required
                 />
               </div>
-              <Button type="submit" variant="destructive" size="sm" disabled={disablingMfa || !mfaPassword}>
+              <Button
+                type="submit"
+                variant="destructive"
+                size="sm"
+                disabled={disablingMfa || !mfaPassword}
+              >
                 {disablingMfa ? 'Disabling…' : 'Confirm and Disable 2FA'}
               </Button>
             </form>
@@ -396,7 +439,9 @@ const AccountPage = () => {
             <h2 className="text-lg font-semibold flex items-center gap-2">
               <Lock className="h-5 w-5 text-primary" /> Change Password
             </h2>
-            <p className="text-sm text-muted-foreground">Update your password regularly to keep your account secure</p>
+            <p className="text-sm text-muted-foreground">
+              Update your password regularly to keep your account secure
+            </p>
           </div>
 
           <Form {...passwordForm}>
@@ -408,7 +453,12 @@ const AccountPage = () => {
                   <FormItem>
                     <FormLabel>Current password</FormLabel>
                     <FormControl>
-                      <Input type="password" placeholder="••••••••••••" autoComplete="current-password" {...field} />
+                      <Input
+                        type="password"
+                        placeholder="••••••••••••"
+                        autoComplete="current-password"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -421,7 +471,12 @@ const AccountPage = () => {
                   <FormItem>
                     <FormLabel>New password</FormLabel>
                     <FormControl>
-                      <Input type="password" placeholder="••••••••••••" autoComplete="new-password" {...field} />
+                      <Input
+                        type="password"
+                        placeholder="••••••••••••"
+                        autoComplete="new-password"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -434,7 +489,12 @@ const AccountPage = () => {
                   <FormItem>
                     <FormLabel>Confirm new password</FormLabel>
                     <FormControl>
-                      <Input type="password" placeholder="••••••••••••" autoComplete="new-password" {...field} />
+                      <Input
+                        type="password"
+                        placeholder="••••••••••••"
+                        autoComplete="new-password"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

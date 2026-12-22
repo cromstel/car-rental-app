@@ -83,7 +83,8 @@ const TripsPage = () => {
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Trip History & Telemetry</h1>
         <p className="mt-2 text-muted-foreground">
-          Detailed route paths, travel distances, duration, and telemetry logs for active and completed rentals.
+          Detailed route paths, travel distances, duration, and telemetry logs for active and
+          completed rentals.
         </p>
       </div>
 
@@ -187,8 +188,10 @@ const TripsPage = () => {
               <h2 className="text-2xl font-bold tracking-tight">Trip Route & Telemetry Analysis</h2>
               {trip && (
                 <p className="text-sm text-muted-foreground mt-1">
-                  Rental for <strong className="text-foreground">{trip.booking.customer.fullName}</strong> in{' '}
-                  {trip.booking.vehicle.make} {trip.booking.vehicle.model} ({trip.booking.vehicle.plateNumber})
+                  Rental for{' '}
+                  <strong className="text-foreground">{trip.booking.customer.fullName}</strong> in{' '}
+                  {trip.booking.vehicle.make} {trip.booking.vehicle.model} (
+                  {trip.booking.vehicle.plateNumber})
                 </p>
               )}
             </div>
@@ -212,17 +215,28 @@ const TripsPage = () => {
                   <Compass className="h-8 w-8 mx-auto text-muted-foreground/60" />
                   <p className="font-medium text-foreground">No GPS Fixes Recorded Yet</p>
                   <p className="text-xs">
-                    This rental has not transmitted live telemetry fixes during its active window, or tracking consent was not granted.
+                    This rental has not transmitted live telemetry fixes during its active window,
+                    or tracking consent was not granted.
                   </p>
                 </div>
               ) : (
                 <>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                    <StatTile label="Total Distance" value={`${trip.summary.distanceKm} km`} icon={MapPin} />
-                    <StatTile label="Trip Duration" value={`${trip.summary.durationMinutes} min`} icon={Clock} />
+                    <StatTile
+                      label="Total Distance"
+                      value={`${trip.summary.distanceKm} km`}
+                      icon={MapPin}
+                    />
+                    <StatTile
+                      label="Trip Duration"
+                      value={`${trip.summary.durationMinutes} min`}
+                      icon={Clock}
+                    />
                     <StatTile
                       label="Average Speed"
-                      value={trip.summary.averageSpeedKph ? `${trip.summary.averageSpeedKph} km/h` : '—'}
+                      value={
+                        trip.summary.averageSpeedKph ? `${trip.summary.averageSpeedKph} km/h` : '—'
+                      }
                       icon={Gauge}
                     />
                     <StatTile
@@ -230,7 +244,11 @@ const TripsPage = () => {
                       value={trip.summary.maxSpeedKph ? `${trip.summary.maxSpeedKph} km/h` : '—'}
                       icon={Gauge}
                     />
-                    <StatTile label="GPS Fixes Logged" value={String(trip.summary.pointCount)} icon={Compass} />
+                    <StatTile
+                      label="GPS Fixes Logged"
+                      value={String(trip.summary.pointCount)}
+                      icon={Compass}
+                    />
                   </div>
 
                   <div className="rounded-xl border border-border bg-card p-6 space-y-4 shadow-xs">

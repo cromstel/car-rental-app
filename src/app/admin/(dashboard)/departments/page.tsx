@@ -9,12 +9,7 @@ import { MoreHorizontal, Plus } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -44,8 +39,14 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { departmentSchema, type DepartmentInput } from '@/types/branch';
-import { useDepartments, useCreateDepartment, useUpdateDepartment, useDeleteDepartment, type Department } from '@/hooks/useDepartments';
+import { departmentSchema, type DepartmentFormInput, type DepartmentInput } from '@/types/branch';
+import {
+  useDepartments,
+  useCreateDepartment,
+  useUpdateDepartment,
+  useDeleteDepartment,
+  type Department,
+} from '@/hooks/useDepartments';
 import { useBranches } from '@/hooks/useBranches';
 import { useQuery } from '@tanstack/react-query';
 
@@ -69,14 +70,28 @@ export default function DepartmentsPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingDept, setEditingDept] = useState<Department | null>(null);
 
-  const form = useForm<DepartmentInput>({
+  const form = useForm<DepartmentFormInput, unknown, DepartmentInput>({
     resolver: zodResolver(departmentSchema),
-    defaultValues: { name: '', code: '', description: '', branchId: '', managerId: null, active: true },
+    defaultValues: {
+      name: '',
+      code: '',
+      description: '',
+      branchId: branchesData?.branches?.[0]?.id || '',
+      managerId: null,
+      active: true,
+    },
   });
 
   const handleOpenAdd = () => {
     setEditingDept(null);
-    form.reset({ name: '', code: '', description: '', branchId: branchesData?.branches?.[0]?.id || '', managerId: null, active: true });
+    form.reset({
+      name: '',
+      code: '',
+      description: '',
+      branchId: branchesData?.branches?.[0]?.id || '',
+      managerId: null,
+      active: true,
+    });
     setDialogOpen(true);
   };
 
@@ -121,7 +136,9 @@ export default function DepartmentsPage() {
 
   const branches = branchesData?.branches || [];
   const selectedBranchId = form.watch('branchId');
-  const availableManagers = (staffList || []).filter((s: any) => !selectedBranchId || s.branchId === selectedBranchId);
+  const availableManagers = (staffList || []).filter(
+    (s: any) => !selectedBranchId || s.branchId === selectedBranchId,
+  );
 
   return (
     <div className="space-y-6">
@@ -129,7 +146,8 @@ export default function DepartmentsPage() {
         <div>
           <h1 className="font-display text-xl font-semibold">Department Management</h1>
           <p className="text-sm text-muted-foreground">
-            Fully active CRUD operations for organization departments and staff groupings with strict branch and manager validation.
+            Fully active CRUD operations for organization departments and staff groupings with
+            strict branch and manager validation.
           </p>
         </div>
         <Button onClick={handleOpenAdd} className="rounded-none">
@@ -176,7 +194,11 @@ export default function DepartmentsPage() {
                   <FormItem>
                     <FormLabel>Department Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g. Quality Assurance" {...field} className="rounded-none" />
+                      <Input
+                        placeholder="e.g. Quality Assurance"
+                        {...field}
+                        className="rounded-none"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -233,7 +255,11 @@ export default function DepartmentsPage() {
                   <FormItem>
                     <FormLabel>Description</FormLabel>
                     <FormControl>
-                      <Input placeholder="Brief description of department scope" {...field} className="rounded-none" />
+                      <Input
+                        placeholder="Brief description of department scope"
+                        {...field}
+                        className="rounded-none"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -268,43 +294,48 @@ export default function DepartmentsPage() {
               </TableCell>
             </TableRow>
           )}
-          {departments && departments.map((dept) => (
-            <TableRow key={dept.id}>
-              <TableCell className="font-medium">{dept.name}</TableCell>
-              <TableCell>
-                <Badge variant="outline" className="font-mono text-xs rounded-none">{dept.code}</Badge>
-              </TableCell>
-              <TableCell>{dept.branch?.name || '—'}</TableCell>
-              <TableCell>{dept.manager?.fullName || <span className="text-amber-600">Unassigned</span>}</TableCell>
-              <TableCell>{dept._count?.staff || 0} members</TableCell>
-              <TableCell>
-                <Badge variant={dept.active ? 'success' : 'outline'} className="rounded-none">
-                  {dept.active ? 'Active' : 'Inactive'}
-                </Badge>
-              </TableCell>
-              <TableCell className="text-right">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 p-0 rounded-none">
-                      <span className="sr-only">Open menu</span>
-                      <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="rounded-none">
-                    <DropdownMenuItem onClick={() => handleOpenEdit(dept)}>
-                      Edit Department
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      className="text-red-600"
-                      onClick={() => handleDelete(dept.id, dept.name)}
-                    >
-                      Delete Department
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </TableCell>
-            </TableRow>
-          ))}
+          {departments &&
+            departments.map((dept) => (
+              <TableRow key={dept.id}>
+                <TableCell className="font-medium">{dept.name}</TableCell>
+                <TableCell>
+                  <Badge variant="outline" className="font-mono text-xs rounded-none">
+                    {dept.code}
+                  </Badge>
+                </TableCell>
+                <TableCell>{dept.branch?.name || '—'}</TableCell>
+                <TableCell>
+                  {dept.manager?.fullName || <span className="text-amber-600">Unassigned</span>}
+                </TableCell>
+                <TableCell>{dept._count?.staff || 0} members</TableCell>
+                <TableCell>
+                  <Badge variant={dept.active ? 'success' : 'outline'} className="rounded-none">
+                    {dept.active ? 'Active' : 'Inactive'}
+                  </Badge>
+                </TableCell>
+                <TableCell className="text-right">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 p-0 rounded-none">
+                        <span className="sr-only">Open menu</span>
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="rounded-none">
+                      <DropdownMenuItem onClick={() => handleOpenEdit(dept)}>
+                        Edit Department
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        className="text-red-600"
+                        onClick={() => handleDelete(dept.id, dept.name)}
+                      >
+                        Delete Department
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))}
         </TableBody>
       </Table>
     </div>

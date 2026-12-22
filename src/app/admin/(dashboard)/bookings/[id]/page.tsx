@@ -3,7 +3,16 @@
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { Calendar, Car, User, DollarSign, ShieldCheck, FileText, ArrowLeft, Building2 } from 'lucide-react';
+import {
+  Calendar,
+  Car,
+  User,
+  DollarSign,
+  ShieldCheck,
+  FileText,
+  ArrowLeft,
+  Building2,
+} from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -91,7 +100,11 @@ const STATUS_BADGE: Record<string, 'default' | 'secondary' | 'outline' | 'destru
  */
 const AdminBookingDetailPage = () => {
   const params = useParams<{ id: string }>();
-  const { data: booking, isLoading, error } = useQuery({
+  const {
+    data: booking,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['adminBooking', params.id],
     queryFn: () => fetchAdminBooking(params.id),
     enabled: Boolean(params.id),
@@ -150,7 +163,10 @@ const AdminBookingDetailPage = () => {
           <div className="space-y-2 text-sm">
             <div className="flex justify-between py-1.5 border-b border-border/40">
               <span className="text-muted-foreground">Full Name</span>
-              <Link href={`/admin/customers/${booking.customer.id}`} className="font-medium text-primary hover:underline">
+              <Link
+                href={`/admin/customers/${booking.customer.id}`}
+                className="font-medium text-primary hover:underline"
+              >
                 {booking.customer.fullName} →
               </Link>
             </div>
@@ -168,7 +184,9 @@ const AdminBookingDetailPage = () => {
             </div>
             <div className="flex justify-between py-1.5">
               <span className="text-muted-foreground">Verification Status</span>
-              <span className="font-medium text-emerald-600">{booking.customer.verificationStatus}</span>
+              <span className="font-medium text-emerald-600">
+                {booking.customer.verificationStatus}
+              </span>
             </div>
           </div>
         </div>
@@ -224,7 +242,9 @@ const AdminBookingDetailPage = () => {
             </div>
             <div className="flex justify-between py-2">
               <span className="text-muted-foreground">Booking Created</span>
-              <span className="text-muted-foreground">{new Date(booking.createdAt).toLocaleString()}</span>
+              <span className="text-muted-foreground">
+                {new Date(booking.createdAt).toLocaleString()}
+              </span>
             </div>
           </div>
         </div>
@@ -273,7 +293,9 @@ const AdminBookingDetailPage = () => {
             <FileText className="h-5 w-5 text-primary" /> Payment History
           </h3>
           {booking.payments.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No payments recorded for this booking yet.</p>
+            <p className="text-sm text-muted-foreground">
+              No payments recorded for this booking yet.
+            </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -292,11 +314,16 @@ const AdminBookingDetailPage = () => {
                       <td className="py-2.5 font-mono text-xs">{p.id}</td>
                       <td className="py-2.5 font-medium uppercase">{p.method}</td>
                       <td className="py-2.5">
-                        <Badge variant={p.status === 'PAID' ? 'default' : 'secondary'} className="text-xs">
+                        <Badge
+                          variant={p.status === 'PAID' ? 'default' : 'secondary'}
+                          className="text-xs"
+                        >
                           {p.status}
                         </Badge>
                       </td>
-                      <td className="py-2.5 text-muted-foreground">{new Date(p.createdAt).toLocaleString()}</td>
+                      <td className="py-2.5 text-muted-foreground">
+                        {new Date(p.createdAt).toLocaleString()}
+                      </td>
                       <td className="py-2.5 text-right font-bold">{ghs(p.amountGhs)}</td>
                     </tr>
                   ))}
@@ -315,16 +342,25 @@ const AdminBookingDetailPage = () => {
           ) : (
             <div className="space-y-3">
               {booking.inspectionReports.map((report) => (
-                <div key={report.id} className="rounded-lg border border-border p-4 bg-muted/20 space-y-2 text-sm">
+                <div
+                  key={report.id}
+                  className="rounded-lg border border-border p-4 bg-muted/20 space-y-2 text-sm"
+                >
                   <div className="flex justify-between items-center">
                     <span className="font-semibold uppercase tracking-wider text-xs px-2.5 py-1 bg-primary/10 text-primary rounded">
                       {report.type} Inspection
                     </span>
-                    <span className="text-xs text-muted-foreground">{new Date(report.createdAt).toLocaleString()}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {new Date(report.createdAt).toLocaleString()}
+                    </span>
                   </div>
                   <div className="grid grid-cols-2 gap-4 text-xs">
-                    <div>Odometer: <strong className="text-foreground">{report.mileage} km</strong></div>
-                    <div>Fuel Level: <strong className="text-foreground">{report.fuelLevel}</strong></div>
+                    <div>
+                      Odometer: <strong className="text-foreground">{report.mileage} km</strong>
+                    </div>
+                    <div>
+                      Fuel Level: <strong className="text-foreground">{report.fuelLevel}</strong>
+                    </div>
                   </div>
                   {report.notes && (
                     <p className="text-xs text-muted-foreground bg-card p-2 rounded border border-border/50">

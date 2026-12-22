@@ -2,6 +2,22 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db/prisma';
 import { requireStaffSession } from '@/lib/auth/require-staff-session';
 import { createBooking } from '@/lib/booking/create-booking';
+import { paymentMethodSchema, type PaymentMethodName } from '@/types/payment';
+import { getLogger } from '@/lib/logger';
+
+interface PosBookingBody {
+  customerEmail?: string;
+  customerFirstName?: string;
+  customerLastName?: string;
+  customerPhone?: string;
+  vehicleId?: string;
+  pickupBranchId?: string;
+  dropoffBranchId?: string;
+  startDate?: string;
+  endDate?: string;
+  paymentMethod?: string;
+  amountReceived?: string;
+}
 
 export async function POST(req: Request) {
   try {
@@ -10,7 +26,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Unauthorized staff session' }, { status: 401 });
     }
 
-    const body = await req.json();
+    const body = (await req.json()) as PosBookingBody;
     const {
       customerEmail,
       customerFirstName,
@@ -25,12 +41,24 @@ export async function POST(req: Request) {
       amountReceived,
     } = body;
 
-    if (!customerEmail || !customerFirstName || !customerLastName || !vehicleId || !pickupBranchId || !dropoffBranchId || !startDate || !endDate) {
-      return NextResponse.json({ error: 'Missing required booking fields (including First and Last name)' }, { status: 400 });
+    if (
+      !customerEmail ||
+      !customerFirstName ||
+      !customerLastName ||
+      !vehicleId ||
+      !pickupBranchId ||
+      !dropoffBranchId ||
+      !startDate ||
+      !endDate
+    ) {
+      return NextResponse.json(
+        { error: 'Missing required booking fields (including First and Last name)' },
+        { status: 400 },
+      );
     }
 
     const parsedAmount = Number(amountReceived);
-    if (isNaN(parsedAmount) || parsedAmount < 0) {
+    if (Number.isNaN(parsedAmount) || parsedAmount < 0) {
       return NextResponse.json({ error: 'Invalid payment amount received' }, { status: 400 });
     }
 
@@ -69,6 +97,11 @@ export async function POST(req: Request) {
       });
     }
 
+    // Validate and default payment method
+    const resolvedPaymentMethod: PaymentMethodName = paymentMethodSchema.parse(
+      paymentMethod || 'CASH',
+    );
+
     // 2. Execute standard booking creation with validation rules
     const result = await createBooking({
       customerId: customer.id,
@@ -77,7 +110,7 @@ export async function POST(req: Request) {
       dropoffBranchId,
       startDate: new Date(startDate),
       endDate: new Date(endDate),
-      paymentMethod: paymentMethod || 'CASH',
+      paymentMethod: resolvedPaymentMethod,
       gpsConsentAcceptedAt: new Date(), // Staff secured consent at desk
       sourceChannel: 'DIRECT',
     });
@@ -87,7 +120,7 @@ export async function POST(req: Request) {
       data: {
         bookingId: result.booking.id,
         amountGhs: parsedAmount > 0 ? parsedAmount : result.quote.totalGhs,
-        method: paymentMethod || 'CASH',
+        method: resolvedPaymentMethod,
         status: 'COMPLETED',
         paystackReference: `POS-STAFF-${staff.id}-${Date.now()}`,
       },
@@ -110,11 +143,13 @@ export async function POST(req: Request) {
       booking: confirmedBooking,
       quote: result.quote,
     });
-  } catch (err: any) {
-    console.error('POS Booking error:', err);
+  } catch (error: unknown) {
+    const logger = getLogger();
+    const err = error as Error & { message: string };
+    logger.error({ error: err.message, context: 'POS Booking error' });
     return NextResponse.json(
       { error: err.message || 'Internal server error while creating POS booking' },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

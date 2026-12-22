@@ -45,7 +45,7 @@ import {
   useDeleteTaxRule,
   type TaxRule,
 } from '@/hooks/useTaxRules';
-import { taxRuleCreateSchema, type TaxRuleCreateInput } from '@/types/tax';
+import { taxRuleCreateSchema, type TaxRuleFormInput } from '@/types/tax';
 
 const AddTaxRuleDialog = ({
   open,
@@ -56,7 +56,7 @@ const AddTaxRuleDialog = ({
 }) => {
   const createTaxRule = useCreateTaxRule();
 
-  const form = useForm<TaxRuleCreateInput>({
+  const form = useForm<TaxRuleFormInput>({
     resolver: zodResolver(taxRuleCreateSchema),
     defaultValues: {
       name: '',
@@ -65,7 +65,7 @@ const AddTaxRuleDialog = ({
     },
   });
 
-  const onSubmit = form.handleSubmit(async (values: TaxRuleCreateInput) => {
+  const onSubmit = form.handleSubmit(async (values: TaxRuleFormInput) => {
     try {
       await createTaxRule.mutateAsync(values);
       toast.success(`Tax rule "${values.name}" created successfully`);
@@ -91,7 +91,10 @@ const AddTaxRuleDialog = ({
                 <FormItem>
                   <FormLabel>Tax Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g. Tourism Levy, COVID-19 Health Recovery Levy" {...field} />
+                    <Input
+                      placeholder="e.g. Tourism Levy, COVID-19 Health Recovery Levy"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -145,25 +148,26 @@ const EditTaxRuleDialog = ({
   onOpenChange: (open: boolean) => void;
 }) => {
   const updateTaxRule = useUpdateTaxRule();
-  const form = useForm<TaxRuleCreateInput>({
+  const form = useForm<TaxRuleFormInput>({
     resolver: zodResolver(taxRuleCreateSchema),
-    values: rule ? {
-      name: rule.name,
-      ratePct: rule.ratePct,
-      active: rule.active,
-    } : {
-      name: '',
-      ratePct: 0,
-      active: false,
-    },
+    defaultValues: rule
+      ? {
+          name: rule.name,
+          ratePct: Number(rule.ratePct),
+          active: rule.active,
+        }
+      : {
+          name: '',
+          ratePct: 12.5,
+          active: false,
+        },
   });
 
-  const onSubmit = async (values: TaxRuleCreateInput) => {
+  const onSubmit = async (values: TaxRuleFormInput) => {
     if (!rule) return;
     try {
       await updateTaxRule.mutateAsync({
         id: rule.id,
-        name: values.name,
         ratePct: values.ratePct,
         active: values.active,
       });
@@ -238,7 +242,7 @@ export const TaxRulesPanel = () => {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [editRule, setEditRule] = useState<TaxRule | null>(null);
 
-  const mutate = (input: { id: string; name?: string; ratePct?: number; active?: boolean }) =>
+  const mutate = (input: { id: string; ratePct?: number; active?: boolean }) =>
     updateTaxRule.mutate(input, {
       onError: (error) =>
         toast.error(error instanceof Error ? error.message : 'Could not update tax rule'),
@@ -322,9 +326,7 @@ export const TaxRulesPanel = () => {
                     <DropdownMenuItem onClick={() => setEditRule(rule)}>
                       Edit tax rule
                     </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => mutate({ id: rule.id, active: !rule.active })}
-                    >
+                    <DropdownMenuItem onClick={() => mutate({ id: rule.id, active: !rule.active })}>
                       {rule.active ? 'Deactivate tax rule' : 'Activate tax rule'}
                     </DropdownMenuItem>
                     <DropdownMenuItem
@@ -335,7 +337,7 @@ export const TaxRulesPanel = () => {
                             onSuccess: () => toast.success('Tax rule deleted successfully'),
                             onError: (err) =>
                               toast.error(
-                                err instanceof Error ? err.message : 'Failed to delete tax rule'
+                                err instanceof Error ? err.message : 'Failed to delete tax rule',
                               ),
                           });
                         }

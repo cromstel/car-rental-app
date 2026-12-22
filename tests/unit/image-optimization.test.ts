@@ -49,9 +49,7 @@ describe('Image Optimization Pipeline (IMPLEMENT.md §9)', () => {
     expect(() => validateUpload({ type: 'application/pdf', size: 1024 })).not.toThrow();
 
     // Reject non-image / unsupported MIME type
-    expect(() => validateUpload({ type: 'text/plain', size: 100 })).toThrow(
-      ImageValidationError,
-    );
+    expect(() => validateUpload({ type: 'text/plain', size: 100 })).toThrow(ImageValidationError);
 
     // Reject file over limit (default 15MB)
     const overLimitBytes = 16 * 1024 * 1024;
@@ -150,8 +148,16 @@ describe('Image Optimization Pipeline (IMPLEMENT.md §9)', () => {
       : path.basename(tempDir);
     const expectedPrefix = `/${relPath}/`.replace(/\/+/g, '/');
 
-    expect(fullUrl).toMatch(new RegExp(`^${expectedPrefix.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}img_\\d+_[a-z0-9]+\\.webp$`));
-    expect(thumbnailUrl).toMatch(new RegExp(`^${expectedPrefix.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}img_\\d+_[a-z0-9]+_thumb\\.webp$`));
+    expect(fullUrl).toMatch(
+      new RegExp(
+        `^${expectedPrefix.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}img_\\d+_[a-z0-9]+\\.webp$`,
+      ),
+    );
+    expect(thumbnailUrl).toMatch(
+      new RegExp(
+        `^${expectedPrefix.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}img_\\d+_[a-z0-9]+_thumb\\.webp$`,
+      ),
+    );
 
     // Verify files were actually written to tempDir
     const files = await fs.readdir(tempDir);

@@ -54,7 +54,12 @@ export const searchStaffKnowledgeBase = (query: string): StaffKnowledgeEntry[] =
   const scored = STAFF_KNOWLEDGE_BASE.map((entry) => {
     let score = 0;
     for (const word of q.split(/\s+/)) {
-      if (word.length > 2 && (entry.topic.includes(word) || entry.title.toLowerCase().includes(word) || entry.content.toLowerCase().includes(word))) {
+      if (
+        word.length > 2 &&
+        (entry.topic.includes(word) ||
+          entry.title.toLowerCase().includes(word) ||
+          entry.content.toLowerCase().includes(word))
+      ) {
         score += 1;
       }
     }

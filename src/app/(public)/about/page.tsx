@@ -86,9 +86,11 @@ const BRANCH_LOCATIONS = [
 ];
 
 const AboutPage = async () => {
-  const settings = await prisma.siteSettings.findUnique({
-    where: { id: 'default' },
-  }).catch(() => null);
+  const settings = await prisma.siteSettings
+    .findUnique({
+      where: { id: 'default' },
+    })
+    .catch(() => null);
 
   const leadership = [
     {
@@ -131,46 +133,68 @@ const AboutPage = async () => {
       <section className="bg-ink text-cloud border-y border-border/40 py-12">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div className="flex items-start gap-4 p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md group hover:bg-white/10 hover:border-gold/50 hover:-translate-y-1.5 transition-all duration-500 shadow-lg relative overflow-hidden" style={{ transitionDelay: '0ms' }}>
+            <div
+              className="flex items-start gap-4 p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md group hover:bg-white/10 hover:border-gold/50 hover:-translate-y-1.5 transition-all duration-500 shadow-lg relative overflow-hidden"
+              style={{ transitionDelay: '0ms' }}
+            >
               <div className="absolute top-0 right-0 w-24 h-24 bg-gold/5 rounded-bl-full group-hover:bg-gold/15 transition-colors pointer-events-none" />
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gold text-ink font-bold shadow-md group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
                 <Car className="h-6 w-6" />
               </div>
               <div className="relative z-10">
-                <p className="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight group-hover:text-gold transition-colors duration-300">150+</p>
+                <p className="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight group-hover:text-gold transition-colors duration-300">
+                  150+
+                </p>
                 <p className="text-sm font-semibold text-gold mt-0.5">Active Fleet Vehicles</p>
                 <p className="text-xs text-gray-300 mt-1">Sedans, 4x4 SUVs &amp; Executive Vans</p>
               </div>
             </div>
-            <div className="flex items-start gap-4 p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md group hover:bg-white/10 hover:border-gold/50 hover:-translate-y-1.5 transition-all duration-500 shadow-lg relative overflow-hidden" style={{ transitionDelay: '100ms' }}>
+            <div
+              className="flex items-start gap-4 p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md group hover:bg-white/10 hover:border-gold/50 hover:-translate-y-1.5 transition-all duration-500 shadow-lg relative overflow-hidden"
+              style={{ transitionDelay: '100ms' }}
+            >
               <div className="absolute top-0 right-0 w-24 h-24 bg-gold/5 rounded-bl-full group-hover:bg-gold/15 transition-colors pointer-events-none" />
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gold text-ink font-bold shadow-md group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
                 <MapPin className="h-6 w-6" />
               </div>
               <div className="relative z-10">
-                <p className="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight group-hover:text-gold transition-colors duration-300">3 Major Hubs</p>
+                <p className="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight group-hover:text-gold transition-colors duration-300">
+                  3 Major Hubs
+                </p>
                 <p className="text-sm font-semibold text-gold mt-0.5">Strategic Branches</p>
-                <p className="text-xs text-gray-300 mt-1">Kotoka Airport, Accra Ridge &amp; Kumasi</p>
+                <p className="text-xs text-gray-300 mt-1">
+                  Kotoka Airport, Accra Ridge &amp; Kumasi
+                </p>
               </div>
             </div>
-            <div className="flex items-start gap-4 p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md group hover:bg-white/10 hover:border-gold/50 hover:-translate-y-1.5 transition-all duration-500 shadow-lg relative overflow-hidden" style={{ transitionDelay: '200ms' }}>
+            <div
+              className="flex items-start gap-4 p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md group hover:bg-white/10 hover:border-gold/50 hover:-translate-y-1.5 transition-all duration-500 shadow-lg relative overflow-hidden"
+              style={{ transitionDelay: '200ms' }}
+            >
               <div className="absolute top-0 right-0 w-24 h-24 bg-gold/5 rounded-bl-full group-hover:bg-gold/15 transition-colors pointer-events-none" />
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gold text-ink font-bold shadow-md group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
                 <Shield className="h-6 w-6" />
               </div>
               <div className="relative z-10">
-                <p className="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight group-hover:text-gold transition-colors duration-300">10,000+</p>
+                <p className="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight group-hover:text-gold transition-colors duration-300">
+                  10,000+
+                </p>
                 <p className="text-sm font-semibold text-gold mt-0.5">Verified Customers</p>
                 <p className="text-xs text-gray-300 mt-1">Individual &amp; Corporate Travelers</p>
               </div>
             </div>
-            <div className="flex items-start gap-4 p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md group hover:bg-white/10 hover:border-gold/50 hover:-translate-y-1.5 transition-all duration-500 shadow-lg relative overflow-hidden" style={{ transitionDelay: '300ms' }}>
+            <div
+              className="flex items-start gap-4 p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md group hover:bg-white/10 hover:border-gold/50 hover:-translate-y-1.5 transition-all duration-500 shadow-lg relative overflow-hidden"
+              style={{ transitionDelay: '300ms' }}
+            >
               <div className="absolute top-0 right-0 w-24 h-24 bg-gold/5 rounded-bl-full group-hover:bg-gold/15 transition-colors pointer-events-none" />
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gold text-ink font-bold shadow-md group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
                 <Cpu className="h-6 w-6" />
               </div>
               <div className="relative z-10">
-                <p className="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight group-hover:text-gold transition-colors duration-300">99.9%</p>
+                <p className="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight group-hover:text-gold transition-colors duration-300">
+                  99.9%
+                </p>
                 <p className="text-sm font-semibold text-gold mt-0.5">GPS Uptime Guarantee</p>
                 <p className="text-xs text-gray-300 mt-1">Cartrack &amp; Tramigo Dual Failover</p>
               </div>
@@ -192,26 +216,29 @@ const AboutPage = async () => {
             </h2>
             <p className="text-muted-foreground leading-relaxed">
               Founded to eliminate the friction and uncertainty of traditional car rentals, CIT Car
-              Rentals integrates instant verification, transparent GHS rate calculations, and live GPS
-              telemetry into a seamless web and mobile experience.
+              Rentals integrates instant verification, transparent GHS rate calculations, and live
+              GPS telemetry into a seamless web and mobile experience.
             </p>
             <div className="space-y-3">
               <div className="flex items-start gap-3 p-3 rounded-xl bg-card/60 border border-border/40 hover:border-gold/30 transition-colors">
                 <CheckCircle2 className="w-5 h-5 text-gold shrink-0 mt-0.5" />
                 <p className="text-sm text-foreground">
-                  <strong>Zero Hidden Fees:</strong> Every levy (VAT, NHIL, GETFund) and deposit is transparently itemized upfront.
+                  <strong>Zero Hidden Fees:</strong> Every levy (VAT, NHIL, GETFund) and deposit is
+                  transparently itemized upfront.
                 </p>
               </div>
               <div className="flex items-start gap-3 p-3 rounded-xl bg-card/60 border border-border/40 hover:border-gold/30 transition-colors">
                 <CheckCircle2 className="w-5 h-5 text-gold shrink-0 mt-0.5" />
                 <p className="text-sm text-foreground">
-                  <strong>Enterprise Fleet Safety:</strong> Real-time Cartrack and Tramigo GPS failover with automated geofence breach alerts.
+                  <strong>Enterprise Fleet Safety:</strong> Real-time Cartrack and Tramigo GPS
+                  failover with automated geofence breach alerts.
                 </p>
               </div>
               <div className="flex items-start gap-3 p-3 rounded-xl bg-card/60 border border-border/40 hover:border-gold/30 transition-colors">
                 <CheckCircle2 className="w-5 h-5 text-gold shrink-0 mt-0.5" />
                 <p className="text-sm text-foreground">
-                  <strong>Seamless Corporate Accounts:</strong> Flexible credit limits, approval workflows, and corporate invoicing.
+                  <strong>Seamless Corporate Accounts:</strong> Flexible credit limits, approval
+                  workflows, and corporate invoicing.
                 </p>
               </div>
             </div>
@@ -226,7 +253,10 @@ const AboutPage = async () => {
             />
             {/* Pulsing Hazard Lights Effect Overlay */}
             <div className="absolute top-1/2 left-[28%] w-3 h-3 bg-amber-400 rounded-full shadow-[0_0_12px_4px_rgba(251,191,36,0.9)] animate-ping pointer-events-none" />
-            <div className="absolute top-1/2 right-[28%] w-3 h-3 bg-amber-400 rounded-full shadow-[0_0_12px_4px_rgba(251,191,36,0.9)] animate-ping pointer-events-none" style={{ animationDelay: '200ms' }} />
+            <div
+              className="absolute top-1/2 right-[28%] w-3 h-3 bg-amber-400 rounded-full shadow-[0_0_12px_4px_rgba(251,191,36,0.9)] animate-ping pointer-events-none"
+              style={{ animationDelay: '200ms' }}
+            />
           </div>
         </div>
 
@@ -257,7 +287,9 @@ const AboutPage = async () => {
                 <span className="px-3.5 py-1 rounded-full bg-gold/15 text-gold text-xs font-bold font-mono inline-block shadow-sm group-hover:bg-gold group-hover:text-ink transition-colors">
                   {m.year}
                 </span>
-                <h3 className="font-display font-bold text-lg text-foreground group-hover:text-gold transition-colors">{m.title}</h3>
+                <h3 className="font-display font-bold text-lg text-foreground group-hover:text-gold transition-colors">
+                  {m.title}
+                </h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">{m.description}</p>
               </div>
             ))}
@@ -348,8 +380,12 @@ const AboutPage = async () => {
                 </div>
                 <p className="text-sm font-medium text-foreground leading-snug">{branch.address}</p>
                 <div className="pt-4 border-t border-border/60 text-xs text-muted-foreground space-y-2">
-                  <p className="flex items-center gap-2"><span>🕒</span> {branch.hours}</p>
-                  <p className="flex items-center gap-2"><span>📞</span> {branch.contact}</p>
+                  <p className="flex items-center gap-2">
+                    <span>🕒</span> {branch.hours}
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <span>📞</span> {branch.contact}
+                  </p>
                 </div>
               </div>
             ))}

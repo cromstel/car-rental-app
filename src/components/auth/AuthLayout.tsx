@@ -101,7 +101,11 @@ export const AuthLayout = ({
       </div>
       <ThemeToggle />
       {!noBrandPanel && (
-        <aside className="hidden lg:flex w-[45%] px-12 py-16 text-cloud sticky top-0 h-screen flex-col justify-between overflow-hidden z-10" aria-hidden="true" suppressHydrationWarning>
+        <aside
+          className="hidden lg:flex w-[45%] px-12 py-16 text-cloud sticky top-0 h-screen flex-col justify-between overflow-hidden z-10"
+          aria-hidden="true"
+          suppressHydrationWarning
+        >
           <div className="w-full max-w-md space-y-12 my-auto">
             {brandPanel ?? (
               <div className="space-y-8">

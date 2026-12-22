@@ -119,7 +119,8 @@ const ForgotPasswordPage = () => {
               Check your email
             </h1>
             <p className="mb-6 text-sm text-muted-foreground">
-              If an account exists for {form.getValues('email')}, we have sent a password reset link.
+              If an account exists for {form.getValues('email')}, we have sent a password reset
+              link.
             </p>
             <Button asChild variant="outline" size="lg">
               <Link href="/auth/login">Return to sign in</Link>

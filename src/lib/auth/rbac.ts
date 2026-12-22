@@ -175,9 +175,7 @@ export type UserScopeContext = {
   branchId: string | null;
 };
 
-export type ResolvedScope =
-  | { type: 'GLOBAL' }
-  | { type: 'BRANCH'; branchId: string };
+export type ResolvedScope = { type: 'GLOBAL' } | { type: 'BRANCH'; branchId: string };
 
 /**
  * Resolve the operational scope for a user session.

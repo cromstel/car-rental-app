@@ -3,11 +3,11 @@ import { prisma } from '@/lib/db/prisma';
 
 export const callClaude = async (
   messages: Array<{ role: 'user' | 'assistant'; content: string }>,
-  systemPrompt?: string
+  systemPrompt?: string,
 ): Promise<string> => {
-  let apiKey = process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY;
-  let baseURL = process.env.OPENAI_BASE_URL || 'https://openrouter.ai/api/v1';
-  let isHeadersOpenRouter = !process.env.OPENAI_API_KEY;
+  const apiKey = process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY;
+  const baseURL = process.env.OPENAI_BASE_URL || 'https://openrouter.ai/api/v1';
+  const isHeadersOpenRouter = !process.env.OPENAI_API_KEY;
 
   if (!apiKey) {
     throw new Error('OPENROUTER_API_KEY or OPENAI_API_KEY is required for AI support agent');
@@ -26,7 +26,7 @@ export const callClaude = async (
       : {}),
   });
 
-  let activeModel = process.env.AI_SUPPORT_MODEL ?? 'particle-ai/particle-1:free';
+  const activeModel = process.env.AI_SUPPORT_MODEL ?? 'particle-ai/particle-1:free';
 
   const response = await client.messages.create({
     model: activeModel,
