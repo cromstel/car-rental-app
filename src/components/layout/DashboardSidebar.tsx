@@ -384,9 +384,10 @@ export const DashboardSidebar = ({ portal, user }: DashboardSidebarProps) => {
                             <div key={item.href} className="space-y-0.5">
                               {hasSub ? (
                                 <div>
-                                  <div
+                                  <button
+                                    type="button"
                                     onClick={() => setOpenMenu(!isOpenMenu)}
-                                    className={`flex items-center justify-between rounded px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
+                                    className={`flex items-center justify-between rounded px-3 py-2 text-sm font-medium transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary ${
                                       active ||
                                       pathname?.startsWith(item.href) ||
                                       pathname?.startsWith('/admin/departments')
@@ -403,7 +404,7 @@ export const DashboardSidebar = ({ portal, user }: DashboardSidebarProps) => {
                                     ) : (
                                       <ChevronDown className="h-4 w-4" />
                                     )}
-                                  </div>
+                                  </button>
                                   {isOpenMenu && (
                                     <div className="pl-6 pt-1 pb-1 space-y-0.5 bg-[#101517] rounded-b my-1 border-l-2 border-[#2271b1] ml-2">
                                       {item.subItems?.map((sub) => {
@@ -452,6 +453,7 @@ export const DashboardSidebar = ({ portal, user }: DashboardSidebarProps) => {
 
             <div className="border-t border-[#2c3338] pt-4 mt-4 space-y-2">
               <button
+                type="button"
                 onClick={handleSignOut}
                 disabled={signingOut}
                 className="flex items-center gap-2 text-sm font-medium text-red-400 hover:text-red-300 py-1.5 px-2 rounded hover:bg-[#2c3338] w-full text-left"
@@ -525,9 +527,10 @@ export const DashboardSidebar = ({ portal, user }: DashboardSidebarProps) => {
                       >
                         {hasSub ? (
                           <div>
-                            <div
+                            <button
+                              type="button"
                               onClick={() => !collapsed && setOpenMenu(!isOpenMenu)}
-                              className={`flex items-center justify-between rounded px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                              className={`flex items-center justify-between rounded px-3 py-2 text-xs font-medium transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary ${
                                 collapsed ? 'justify-center px-2 py-2.5' : ''
                               } ${
                                 active ||
@@ -548,7 +551,7 @@ export const DashboardSidebar = ({ portal, user }: DashboardSidebarProps) => {
                                 ) : (
                                   <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
                                 ))}
-                            </div>
+                            </button>
 
                             {/* Expanded Submenu (WordPress style dropdown, closed by default unless toggled or active path) */}
                             {isOpenMenu && !collapsed && (
@@ -603,6 +606,7 @@ export const DashboardSidebar = ({ portal, user }: DashboardSidebarProps) => {
           className={`sticky bottom-0 bg-card z-20 p-3 border-t border-border space-y-1.5 ${collapsed ? 'px-2' : ''}`}
         >
           <button
+            type="button"
             onClick={handleSignOut}
             disabled={signingOut}
             title={collapsed ? 'Sign out' : undefined}

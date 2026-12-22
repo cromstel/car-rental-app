@@ -4,6 +4,8 @@ import { prisma } from '@/lib/db/prisma';
 import { requireApiRole } from '@/lib/auth/api-staff-session';
 import { handleApiError } from '@/lib/api-error';
 
+/* eslint-disable no-underscore-dangle */
+
 /**
  * Reports — PRD §6.14: "revenue, utilization, overdue returns,
  * verification rejection rate, tax collected, outstanding invoices,

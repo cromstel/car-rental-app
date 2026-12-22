@@ -8,7 +8,7 @@ export default function ErrorBoundary({
   reset: () => void;
 }) {
   return (
-    <html>
+    <html lang="en">
       <body>
         <div
           style={{
@@ -26,6 +26,7 @@ export default function ErrorBoundary({
             {error.message || 'An unexpected error occurred.'}
           </p>
           <button
+            type="button"
             onClick={() => reset()}
             style={{
               backgroundColor: '#000',

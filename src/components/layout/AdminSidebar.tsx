@@ -316,6 +316,7 @@ export const AdminSidebar = ({
                 <User className="h-4 w-4" /> Account & 2FA Settings
               </Link>
               <button
+                type="button"
                 onClick={handleSignOut}
                 disabled={signingOut}
                 className="flex items-center gap-2 text-sm font-medium text-destructive hover:underline py-1.5 w-full text-left"
@@ -423,6 +424,7 @@ export const AdminSidebar = ({
             {!collapsed && <span>Account Settings</span>}
           </Link>
           <button
+            type="button"
             onClick={handleSignOut}
             disabled={signingOut}
             title={collapsed ? (signingOut ? 'Signing out...' : 'Sign out') : undefined}
