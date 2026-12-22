@@ -37,6 +37,14 @@ export async function translateText(text: string, targetLang: string): Promise<s
 }
 
 /**
+ * Helper to create a delay promise.
+ */
+const delay = (ms: number): Promise<void> =>
+  new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+
+/**
  * Batch translate a dictionary object of key-value pairs.
  */
 export async function translateDictionary(
@@ -44,10 +52,13 @@ export async function translateDictionary(
   targetLang: string,
 ): Promise<Record<string, string>> {
   const translated: Record<string, string> = {};
-  for (const [key, value] of Object.entries(dictionary)) {
+  const entries = Object.entries(dictionary);
+
+  for (let i = 0; i < entries.length; i++) {
+    const [key, value] = entries[i];
     translated[key] = await translateText(value, targetLang);
     // Brief polite pause between requests to respect free public API limits
-    await new Promise((resolve) => setTimeout(resolve, 150));
+    await delay(150);
   }
   return translated;
 }

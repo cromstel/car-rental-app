@@ -152,7 +152,7 @@ export const CustomerHeader = () => {
             {LANGUAGE_OPTIONS.map((lang) => (
               <DropdownMenuItem
                 key={lang.code}
-                onClick={() => setLanguage(lang.code as any)}
+                onClick={() => setLanguage(lang.code as 'en' | 'fr' | 'es' | 'sv' | 'da')}
                 className="flex items-center justify-between cursor-pointer text-xs py-2 px-2"
               >
                 <span>{lang.label}</span>
@@ -182,6 +182,7 @@ export const CustomerHeader = () => {
               <p className="font-semibold text-sm">Notifications</p>
               {unreadCount > 0 && (
                 <button
+                  type="button"
                   onClick={markAllAsRead}
                   className="text-xs text-primary hover:underline font-medium"
                 >

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars -- Re-exports are intentional for public API consumers */
 /**
  * Price calculation entry point for the booking flow.
  * Re-exports from the modular pricing system for convenient imports.
@@ -78,13 +77,10 @@ export type BookingPriceInput = {
  */
 export const calculatePrice = async (input: BookingPriceInput): Promise<PriceBreakdown> => {
   const { prisma } = await import('@/lib/db/prisma');
-  const { checkBookingEligibility, checkCorporateCredit } =
-    await import('@/lib/booking/eligibility');
+  const { checkBookingEligibility } = await import('@/lib/booking/eligibility');
   const { validatePointsRedemption } = await import('@/lib/loyalty');
-  const { toVehicleRates, resolveOneWayFeeGhs, feeRulesToExtraFeeRates } =
-    await import('@/lib/pricing/config');
+  const { toVehicleRates, resolveOneWayFeeGhs } = await import('@/lib/pricing/config');
   const { quoteRental, rentalDayCount } = await import('@/lib/pricing/index');
-  const { calculateTax } = await import('@/lib/tax');
 
   // Fetch vehicle and related data
   const [vehicle, feeRules, activeTaxRules, customer, loyaltyAccount] = await Promise.all([
