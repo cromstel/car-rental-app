@@ -4,7 +4,7 @@ import { ScrollToTop } from '@/components/layout/ScrollToTop';
 import { FloatingSocialWidget } from '@/components/layout/FloatingSocialWidget';
 import { Providers } from '@/providers';
 
-export function PublicLayout({ children }: { children: React.ReactNode }) {
+export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return <Providers>
     <a
       href="#main-content"
@@ -21,5 +21,3 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
     <FloatingSocialWidget />
   </Providers>
 }
-
-export default PublicLayout;
