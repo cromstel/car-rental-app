@@ -96,10 +96,8 @@ export const PaymentScreen = () => {
   const awaitConfirmation = async () => {
     setPhase('confirming');
     for (let attempt = 0; attempt < POLL_ATTEMPTS; attempt += 1) {
-      // eslint-disable-next-line no-await-in-loop -- a poll IS sequential
       await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
       try {
-        // eslint-disable-next-line no-await-in-loop -- same
         const fresh = await apiJson<{ booking: typeof b }>(`/api/bookings/${id}`);
         if (
           fresh.booking.status !== 'PENDING' ||

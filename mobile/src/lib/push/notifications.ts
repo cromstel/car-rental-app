@@ -1,5 +1,5 @@
 import * as Device from 'expo-device';
-import * as Notifications from 'expo-notifications';
+import { Notifications, AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { apiJson } from '@/lib/api/client';
@@ -56,7 +56,7 @@ export const ensureAndroidChannel = async (): Promise<void> => {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
     name: 'Bookings',
-    importance: Notifications.AndroidImportance.HIGH,
+    importance: AndroidImportance.HIGH,
     vibrationPattern: [0, 250, 250, 250],
     lightColor: '#208AEF',
   });
