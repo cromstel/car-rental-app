@@ -69,6 +69,7 @@ export function RegisterScreen() {
   });
 
   const theme = useTheme();
+  // eslint-disable-next-line react-hooks/incompatible-library
   const idType = watch('idType');
 
   const submitRegistration = async (input: IndividualRegistrationInput) => {
