@@ -13,6 +13,7 @@
     "@smileid/usesmileid_vision_document": "^12.0.2",
     "@smileid/usesmileid_vision_face": "^12.0.2",
     "@tanstack/react-query": "^5.102.8",
+    "axios": "^1.7.7",
     "better-auth": "1.7.29",
     "expo": "~57.0.34",
     "expo-constants": "~57.0.17",
