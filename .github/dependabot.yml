@@ -1,105 +1,105 @@
 ---
 version: 2
 updates:
-  - package-ecosystem: "npm"
-    directory: "/"
+  - package-ecosystem: 'npm'
+    directory: '/'
     schedule:
-      interval: "weekly"
-      day: "tuesday"
-      time: "10:00"
-      timezone: "UTC"
+      interval: 'weekly'
+      day: 'tuesday'
+      time: '10:00'
+      timezone: 'UTC'
     open-pull-requests-limit: 10
     reviewers:
-      - "CITGroup"
+      - 'CITGroup'
     labels:
-      - "dependencies"
-      - "npm"
-      - "backlog"
+      - 'dependencies'
+      - 'npm'
+      - 'backlog'
     commit-message:
-      prefix: "chore"
-      include: "scope"
+      prefix: 'chore'
+      include: 'scope'
     automerge:
       allow:
-        - "security"
-      merge-method: "squash"
+        - 'security'
+      merge-method: 'squash'
     # Group related updates together
     grouping:
       security-patches:
         patterns:
-          - "*"
+          - '*'
         update-types:
-          - "security"
+          - 'security'
 
-  - package-ecosystem: "npm"
-    directory: "/mobile"
+  - package-ecosystem: 'npm'
+    directory: '/mobile'
     schedule:
-      interval: "weekly"
-      day: "wednesday"
-      time: "11:00"
-      timezone: "UTC"
+      interval: 'weekly'
+      day: 'wednesday'
+      time: '11:00'
+      timezone: 'UTC'
     open-pull-requests-limit: 5
     reviewers:
-      - "CITGroup"
+      - 'CITGroup'
     labels:
-      - "dependencies"
-      - "mobile"
-      - "backlog"
+      - 'dependencies'
+      - 'mobile'
+      - 'backlog'
     ignore:
       # Mobile folder has known vulnerabilities requiring manual review
-      - dependency-name: "expo"
-        versions: ["40.x", "41.x", "42.x", "43.x", "44.x"]
-      - dependency-name: "react-native"
-        versions: ["<0.74"]
-      - dependency-name: "axios"
-        versions: ["<1.6.0"]
+      - dependency-name: 'expo'
+        versions: ['40.x', '41.x', '42.x', '43.x', '44.x']
+      - dependency-name: 'react-native'
+        versions: ['<0.74']
+      - dependency-name: 'axios'
+        versions: ['<1.6.0']
     commit-message:
-      prefix: "chore"
-      include: "scope"
+      prefix: 'chore'
+      include: 'scope'
     automerge:
       allow:
-        - "security"
-      merge-method: "squash"
+        - 'security'
+      merge-method: 'squash'
 
-  - package-ecosystem: "github-actions"
-    directory: "/"
+  - package-ecosystem: 'github-actions'
+    directory: '/'
     schedule:
-      interval: "monthly"
-      day: "monday"
-      time: "09:00"
-      timezone: "UTC"
+      interval: 'monthly'
+      day: 'monday'
+      time: '09:00'
+      timezone: 'UTC'
     open-pull-requests-limit: 5
     labels:
-      - "dependencies"
-      - "github-actions"
+      - 'dependencies'
+      - 'github-actions'
     automerge:
       allow:
-        - "security"
-      merge-method: "squash"
+        - 'security'
+      merge-method: 'squash'
 
-  - package-ecosystem: "pip"
-    directory: "/scripts"
+  - package-ecosystem: 'pip'
+    directory: '/scripts'
     schedule:
-      interval: "monthly"
-      day: "monday"
-      time: "08:00"
-      timezone: "UTC"
+      interval: 'monthly'
+      day: 'monday'
+      time: '08:00'
+      timezone: 'UTC'
     open-pull-requests-limit: 3
     labels:
-      - "dependencies"
-      - "scripts"
+      - 'dependencies'
+      - 'scripts'
     commit-message:
-      prefix: "chore"
-      include: "scope"
+      prefix: 'chore'
+      include: 'scope'
 
-  - package-ecosystem: "cargo"
-    directory: "/mobile"
+  - package-ecosystem: 'cargo'
+    directory: '/mobile'
     schedule:
-      interval: "monthly"
-      day: "thursday"
-      time: "10:00"
-      timezone: "UTC"
+      interval: 'monthly'
+      day: 'thursday'
+      time: '10:00'
+      timezone: 'UTC'
     open-pull-requests-limit: 3
     labels:
-      - "dependencies"
-      - "mobile"
-      - "native"
+      - 'dependencies'
+      - 'mobile'
+      - 'native'

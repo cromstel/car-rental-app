@@ -19,6 +19,7 @@ import {
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL;
 
 const ID_TYPES = ['GHANA_CARD', 'PASSPORT', 'VOTERS_ID'] as const;
+type IdType = (typeof ID_TYPES)[number];
 
 const defaultValues = {
   accountType: 'PRIVATE',
@@ -30,7 +31,7 @@ const defaultValues = {
   emailConfirm: '',
   residentialAddress: '',
   ghanaPostGpsCode: '',
-  idType: 'GHANA_CARD',
+  idType: 'GHANA_CARD' as IdType,
   idNumber: '',
   licenseNumber: '',
   emergencyContactName: '',
@@ -69,7 +70,7 @@ export const RegisterScreen = () => {
   });
 
   const theme = useTheme();
-  const idType = watch('idType');
+  const idType = watch('idType') ?? 'GHANA_CARD';
 
   const submitRegistration = async (input: IndividualRegistrationInput) => {
     setIsSubmitting(true);
@@ -245,7 +246,9 @@ export const RegisterScreen = () => {
 
         <Pressable
           style={[styles.button, { backgroundColor: theme.primary }]}
-          onPress={handleSubmit(onSubmit)}
+          onPress={() => {
+            handleSubmit(onSubmit)();
+          }}
           disabled={isSubmitting}
         >
           {isSubmitting ? (
@@ -265,7 +268,11 @@ export const RegisterScreen = () => {
       <Modal visible={showTurnstile} animationType="slide">
         <WebView
           source={{ uri: `${API_BASE_URL}/turnstile-embed` }}
-          onMessage={handleTurnstileMessage}
+          onMessage={(event) => {
+            handleTurnstileMessage({
+              nativeEvent: { data: event.nativeEvent.data },
+            });
+          }}
           style={styles.webview}
         />
         <Pressable style={styles.cancelButton} onPress={() => setShowTurnstile(false)}>

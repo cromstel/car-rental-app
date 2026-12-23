@@ -35,7 +35,12 @@ export const LoyaltyScreen = () => {
       data={history}
       keyExtractor={(entry) => entry.id}
       refreshControl={
-        <RefreshControl refreshing={loyalty.isRefetching} onRefresh={() => loyalty.refetch()} />
+        <RefreshControl
+          refreshing={loyalty.isRefetching}
+          onRefresh={async () => {
+            await loyalty.refetch();
+          }}
+        />
       }
       ListHeaderComponent={
         <View style={styles.header}>

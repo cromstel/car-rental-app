@@ -50,7 +50,12 @@ export const BookingsListScreen = () => {
       data={bookings.data ?? []}
       keyExtractor={(item) => item.id}
       refreshControl={
-        <RefreshControl refreshing={bookings.isRefetching} onRefresh={() => bookings.refetch()} />
+        <RefreshControl
+          refreshing={bookings.isRefetching}
+          onRefresh={async () => {
+            await bookings.refetch();
+          }}
+        />
       }
       ListHeaderComponent={<ThemedText type="title">My bookings</ThemedText>}
       renderItem={({ item }) => (

@@ -82,6 +82,12 @@ export const privateRegistrationSchema = privateRegistrationFields.refine(
 export type PrivateRegistrationInput = z.infer<typeof privateRegistrationSchema>;
 export type PrivateRegistrationFormInput = z.input<typeof privateRegistrationFields>;
 
+/** Legacy aliases for mobile app compatibility */
+export const individualRegistrationFields = privateRegistrationFields;
+export const individualRegistrationSchema = privateRegistrationSchema;
+export type IndividualRegistrationInput = PrivateRegistrationInput;
+export type IndividualRegistrationFormInput = PrivateRegistrationFormInput;
+
 /** Corporate customer registration fields */
 export const corporateRegistrationFields = baseRegistrationFields
   .extend({

@@ -48,7 +48,12 @@ export const BookingDetailScreen = () => {
     <ScrollView
       contentContainerStyle={styles.container}
       refreshControl={
-        <RefreshControl refreshing={booking.isRefetching} onRefresh={() => booking.refetch()} />
+        <RefreshControl
+          refreshing={booking.isRefetching}
+          onRefresh={async () => {
+            await booking.refetch();
+          }}
+        />
       }
     >
       <View>

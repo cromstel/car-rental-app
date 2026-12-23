@@ -182,12 +182,14 @@ export const SearchScreen = () => {
         </Pressable>
       )}
       ListEmptyComponent={
-        availability.isSuccess ? (
-          <EmptyState
-            title="No vehicles available"
-            hint="Try different dates, another branch, or remove the vehicle-type filter."
-          />
-        ) : null
+        availability.isSuccess
+          ? () => (
+              <EmptyState
+                title="No vehicles available"
+                hint="Try different dates, another branch, or remove the vehicle-type filter."
+              />
+            )
+          : undefined
       }
     />
   );
