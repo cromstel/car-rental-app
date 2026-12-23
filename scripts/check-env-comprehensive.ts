@@ -8,17 +8,26 @@ import { z } from 'zod';
 
 // Define environment variable schemas for validation
 const EnvSchemas = {
-  DATABASE_URL: z.string().url().refine((url) => url.startsWith('file:') || url.includes('mysql'), {
-    message: 'DATABASE_URL must be a valid MySQL or SQLite connection string',
-  }),
-  BETTER_AUTH_SECRET: z.string().min(32, { message: 'BETTER_AUTH_SECRET must be at least 32 characters' }),
+  DATABASE_URL: z
+    .string()
+    .url()
+    .refine((url) => url.startsWith('file:') || url.includes('mysql'), {
+      message: 'DATABASE_URL must be a valid MySQL or SQLite connection string',
+    }),
+  BETTER_AUTH_SECRET: z
+    .string()
+    .min(32, { message: 'BETTER_AUTH_SECRET must be at least 32 characters' }),
   BETTER_AUTH_URL: z
     .string()
     .url()
     .refine((url) => url.startsWith('http://') || url.startsWith('https://'), {
       message: 'BETTER_AUTH_URL must start with http:// or https://',
     }),
-  PAYSTACK_SECRET_KEY: z.string().startsWith('sk_live_').or(z.string().startsWith('sk_test_')).optional(),
+  PAYSTACK_SECRET_KEY: z
+    .string()
+    .startsWith('sk_live_')
+    .or(z.string().startsWith('sk_test_'))
+    .optional(),
   PAYSTACK_WEBHOOK_SECRET: z.string().min(1).optional(),
   SMILE_ID_PARTNER_ID: z.string().min(1).optional(),
   SMILE_ID_API_KEY: z.string().min(1).optional(),
@@ -64,7 +73,9 @@ function validateEnv(): { valid: boolean; errors: string[]; warnings: string[] }
       warnings.push('Using SQLite in production is not recommended');
     }
     if (!process.env.REDIS_URL) {
-      warnings.push('Redis is not configured - caching and rate limiting will use in-memory fallback');
+      warnings.push(
+        'Redis is not configured - caching and rate limiting will use in-memory fallback',
+      );
     }
   }
 

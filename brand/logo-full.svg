@@ -1,8 +1,0 @@
-<svg viewBox="0 0 460 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CIT Car Rentals logo — dark theme">
-  <g>
-    <path d="M 93.32 34.43 A 42 42 0 1 0 93.32 85.57" fill="none" stroke="#F4B54F" stroke-width="14" stroke-linecap="round"/>
-    <line x1="78" y1="82" x2="113" y2="37" stroke="#F7FAFC" stroke-width="10" stroke-linecap="round"/>
-  </g>
-  <text x="150" y="70" font-family="'Space Grotesk','Segoe UI',sans-serif" font-weight="700" font-size="52" fill="#F7FAFC" letter-spacing="0.5">CIT</text>
-  <text x="152" y="96" font-family="'Inter','Segoe UI',sans-serif" font-weight="700" font-size="17" fill="#F4B54F" letter-spacing="4">CAR RENTALS</text>
-</svg>

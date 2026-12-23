@@ -14,12 +14,12 @@ prerequisites:
 
 ## Prerequisites
 
-| Tool | Version | Required | Notes |
-|------|---------|----------|-------|
-| Node.js | 20.18+ | ✅ | Mobile tooling requires 20.18+; web app runs on 20+ |
-| npm | 10+ | ✅ | Bundled with Node.js |
-| Git | Latest | ✅ | For version control |
-| Redis | 7+ | ⚠️ Optional | For rate limiting, GPS health state — fails open if unavailable |
+| Tool    | Version | Required    | Notes                                                           |
+| ------- | ------- | ----------- | --------------------------------------------------------------- |
+| Node.js | 20.18+  | ✅          | Mobile tooling requires 20.18+; web app runs on 20+             |
+| npm     | 10+     | ✅          | Bundled with Node.js                                            |
+| Git     | Latest  | ✅          | For version control                                             |
+| Redis   | 7+      | ⚠️ Optional | For rate limiting, GPS health state — fails open if unavailable |
 
 ## Quick Start (5 minutes)
 
@@ -71,6 +71,7 @@ SEED_ADMIN_PASSWORD="<min 12 chars, e.g. SuperSecret123!>"
 Uncomment/add these in `.env` to enable specific features:
 
 ### Payments (Paystack)
+
 ```bash
 PAYSTACK_SECRET_KEY="sk_test_..."          # From Paystack dashboard (test)
 PAYSTACK_WEBHOOK_SECRET="whsec_..."        # From Paystack webhook settings
@@ -78,6 +79,7 @@ PAYSTACK_WEBHOOK_SECRET="whsec_..."        # From Paystack webhook settings
 ```
 
 ### KYC Verification (Smile ID / Didit)
+
 ```bash
 SMILE_ID_PARTNER_ID="your-partner-id"
 SMILE_ID_API_KEY="your-api-key"            # Also serves as webhook HMAC secret
@@ -90,6 +92,7 @@ SMILE_ID_ENV="sandbox"
 ```
 
 ### GPS Tracking (Cartrack / Tramigo)
+
 ```bash
 CARTRACK_API_KEY="your-cartrack-key"
 CARTRACK_ACCOUNT_ID="your-account-id"
@@ -102,6 +105,7 @@ TRAMIGO_ACCOUNT_ID="your-account-id"
 ```
 
 ### AI Support Agent
+
 ```bash
 # Using local FreeLLMAPI proxy (default)
 OPENAI_API_KEY="your-freellmapi-key"
@@ -114,6 +118,7 @@ AI_SUPPORT_MODEL="particle-ai/particle-1:free"
 ```
 
 ### Notifications (Email/SMS)
+
 ```bash
 # Email (Resend example)
 NOTIFICATION_EMAIL_PROVIDER="resend"
@@ -129,6 +134,7 @@ NOTIFICATION_SMS_SANDBOX="true"
 ```
 
 ### Media Storage
+
 ```bash
 # Unset = 501 response (intentional - validates/optimizes but doesn't persist)
 # IMAGE_STORAGE_BUCKET_URL="s3://bucket-name"  # or https://bucket.s3.region.amazonaws.com
@@ -136,11 +142,13 @@ IMAGE_MAX_UPLOAD_MB="15"
 ```
 
 ### Redis (Optional)
+
 ```bash
 REDIS_URL="redis://localhost:6379"
 ```
 
 ### Scheduler (Cron Jobs)
+
 ```bash
 # Required for automated sweeps (no-show, reminders, etc.)
 # CRON_SECRET="<generate with: openssl rand -hex 32>"
@@ -158,14 +166,14 @@ npm run check:env -- --write
 
 ## Database Commands
 
-| Command | Purpose |
-|---------|---------|
-| `npm run db:generate` | Sync schemas + generate Prisma Client (SQLite) |
-| `npm run db:generate:mysql` | Generate Prisma Client against MySQL schema |
-| `npm run db:migrate` | Create/apply migrations to dev.db |
-| `npm run db:migrate:deploy:mysql` | Apply pending migrations to MySQL |
-| `npm run db:seed` | Seed reference data + first admin |
-| `npm run db:studio` | Open Prisma Studio (GUI) |
+| Command                           | Purpose                                        |
+| --------------------------------- | ---------------------------------------------- |
+| `npm run db:generate`             | Sync schemas + generate Prisma Client (SQLite) |
+| `npm run db:generate:mysql`       | Generate Prisma Client against MySQL schema    |
+| `npm run db:migrate`              | Create/apply migrations to dev.db              |
+| `npm run db:migrate:deploy:mysql` | Apply pending migrations to MySQL              |
+| `npm run db:seed`                 | Seed reference data + first admin              |
+| `npm run db:studio`               | Open Prisma Studio (GUI)                       |
 
 ### Dual Schema Workflow
 
@@ -205,13 +213,13 @@ The application **must run on port 3030 exclusively** to avoid conflicts:
 
 ## Accessing the Application
 
-| Route | Purpose | Auth Realm |
-|-------|---------|------------|
-| `http://localhost:3030` | Landing page | Public |
-| `http://localhost:3030/auth/login` | Customer login/register | Customer |
-| `http://localhost:3030/admin/auth/login` | Staff/Admin login | Staff |
-| `http://localhost:3030/admin` | Admin dashboard (redirects to login) | Staff |
-| `http://localhost:3030/api/health` | Health check | Public |
+| Route                                    | Purpose                              | Auth Realm |
+| ---------------------------------------- | ------------------------------------ | ---------- |
+| `http://localhost:3030`                  | Landing page                         | Public     |
+| `http://localhost:3030/auth/login`       | Customer login/register              | Customer   |
+| `http://localhost:3030/admin/auth/login` | Staff/Admin login                    | Staff      |
+| `http://localhost:3030/admin`            | Admin dashboard (redirects to login) | Staff      |
+| `http://localhost:3030/api/health`       | Health check                         | Public     |
 
 ### First Login
 
@@ -460,6 +468,6 @@ npx vitest run tests/unit/pricing.test.ts
 
 ## Revision History
 
-| Date | Author | Changes |
-|------|--------|---------|
+| Date       | Author                   | Changes         |
+| ---------- | ------------------------ | --------------- |
 | 2026-12-22 | Documentation Specialist | Initial version |

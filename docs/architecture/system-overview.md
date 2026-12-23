@@ -62,33 +62,33 @@ flowchart TB
     Web --> NextAPI
     Mobile --> NextAPI
     Marketplace --> NextAPI
-    
+
     NextAPI --> CustomerAuth
     NextAPI --> StaffAuth
     NextAPI --> Booking
     NextAPI --> Pricing
     NextAPI --> Loyalty
     NextAPI --> KYC
-    
+
     ServerActions --> Booking
     ServerActions --> Pricing
-    
+
     Webhooks --> Paystack
     Webhooks --> SmileID
     Webhooks --> Didit
     Webhooks --> Cartrack
     Webhooks --> Tramigo
-    
+
     Booking --> Prisma
     Pricing --> Prisma
     Loyalty --> Prisma
     KYC --> Prisma
     GPSIngest --> Prisma
     Geofence --> Prisma
-    
+
     Prisma --> SQLite
     Prisma --> MySQL
-    
+
     Paystack --> Booking
     SmileID --> KYC
     Didit --> KYC
@@ -103,11 +103,11 @@ flowchart TB
 
 ### Client Layer
 
-| Component | Technology | Purpose |
-|-----------|------------|---------|
-| **Web App** | Next.js 16, React 19, Tailwind CSS 4 | Customer portal, admin dashboard, POS booking |
-| **Mobile App** | Expo SDK 57, React Native | Customer booking, tracking, SOS, loyalty, chat |
-| **Marketplace** | REST API | Partner availability/pricing feed, booking webhooks |
+| Component       | Technology                           | Purpose                                             |
+| --------------- | ------------------------------------ | --------------------------------------------------- |
+| **Web App**     | Next.js 16, React 19, Tailwind CSS 4 | Customer portal, admin dashboard, POS booking       |
+| **Mobile App**  | Expo SDK 57, React Native            | Customer booking, tracking, SOS, loyalty, chat      |
+| **Marketplace** | REST API                             | Partner availability/pricing feed, booking webhooks |
 
 ### API Layer
 
@@ -141,13 +141,13 @@ flowchart TB
 
 ### Core Business Logic
 
-| Domain | Key Files | Responsibilities |
-|--------|-----------|------------------|
-| **Booking** | `src/lib/booking/` | Availability, creation, lifecycle, cancellation, no-show detection |
-| **Pricing** | `src/lib/pricing/` | Base rates, discount tiers, tax/fee rules, audit trail |
-| **Loyalty** | `src/lib/loyalty/` | Points earning/redemption, tier progression (BRONZE/SILVER/GOLD) |
-| **KYC** | `src/lib/verification/` | Smile ID/Didit integration, document+selfie verification |
-| **GPS** | `src/lib/gps/` | Dual-vendor ingest, failover, geofence breach detection |
+| Domain      | Key Files               | Responsibilities                                                   |
+| ----------- | ----------------------- | ------------------------------------------------------------------ |
+| **Booking** | `src/lib/booking/`      | Availability, creation, lifecycle, cancellation, no-show detection |
+| **Pricing** | `src/lib/pricing/`      | Base rates, discount tiers, tax/fee rules, audit trail             |
+| **Loyalty** | `src/lib/loyalty/`      | Points earning/redemption, tier progression (BRONZE/SILVER/GOLD)   |
+| **KYC**     | `src/lib/verification/` | Smile ID/Didit integration, document+selfie verification           |
+| **GPS**     | `src/lib/gps/`          | Dual-vendor ingest, failover, geofence breach detection            |
 
 ### External Integrations
 
@@ -161,7 +161,7 @@ flowchart LR
         Paystack --> Refund["Refunds"]
         Paystack --> Webhook1["Webhook (HMAC-SHA512)"]
     end
-    
+
     subgraph KYC
         SmileID[Smile ID]
         Didit[Didit]
@@ -172,7 +172,7 @@ flowchart LR
         Didit --> Session["Verification Session"]
         Didit --> Webhook3["Webhook (HMAC)"]
     end
-    
+
     subgraph GPS
         Cartrack[Cartrack]
         Tramigo[Tramigo]
@@ -184,7 +184,7 @@ flowchart LR
         Cartrack --> Webhook4["Webhook (HMAC-SHA256)"]
         Tramigo --> Webhook5["Webhook (HMAC-SHA256)"]
     end
-    
+
     subgraph AI
         Anthropic[Anthropic SDK]
         direction TB
@@ -204,14 +204,14 @@ flowchart LR
 
 ### Background Services
 
-| Service | Trigger | Purpose |
-|---------|---------|---------|
-| **GPS Ingest** | Scheduled / Webhook | Poll Cartrack/Tramigo, upsert `GPSTrackingLog` |
-| **Geofence Detection** | Every GPS fix | Check `GeofenceVehicleState`, create `Incident` on breach |
-| **No-Show Sweep** | HTTP endpoint (`/api/bookings/no-shows`) | Mark bookings as NO_SHOW if customer didn't arrive/contact |
-| **Booking Reminders** | HTTP endpoint (`/api/bookings/reminders`) | Send pickup/return reminders |
-| **Invoice Reminders** | HTTP endpoint (`/api/invoices/reminders`) | Send due/overdue invoice notices |
-| **Verification Expiry** | HTTP endpoint (`/api/verifications/expiry-sweep`) | Expire pending KYC after timeout |
+| Service                 | Trigger                                           | Purpose                                                    |
+| ----------------------- | ------------------------------------------------- | ---------------------------------------------------------- |
+| **GPS Ingest**          | Scheduled / Webhook                               | Poll Cartrack/Tramigo, upsert `GPSTrackingLog`             |
+| **Geofence Detection**  | Every GPS fix                                     | Check `GeofenceVehicleState`, create `Incident` on breach  |
+| **No-Show Sweep**       | HTTP endpoint (`/api/bookings/no-shows`)          | Mark bookings as NO_SHOW if customer didn't arrive/contact |
+| **Booking Reminders**   | HTTP endpoint (`/api/bookings/reminders`)         | Send pickup/return reminders                               |
+| **Invoice Reminders**   | HTTP endpoint (`/api/invoices/reminders`)         | Send due/overdue invoice notices                           |
+| **Verification Expiry** | HTTP endpoint (`/api/verifications/expiry-sweep`) | Expire pending KYC after timeout                           |
 
 > **Note**: No scheduler runs in this stack. These are idempotent HTTP endpoints that must be called by external cron, queue worker, or staff manually.
 
@@ -227,7 +227,7 @@ sequenceDiagram
     participant P as Pricing Engine
     participant Pay as Paystack
     participant DB as Database
-    
+
     C->>W: Select vehicle, dates, branch
     W->>API: Check availability
     API->>DB: Query vehicle + bookings
@@ -256,7 +256,7 @@ sequenceDiagram
     participant G as Geofence Detection
     participant DB as Database
     participant N as Notifications
-    
+
     V->>C: Send location fix
     loop Polling (or Webhook)
         I->>C: Fetch latest fixes
@@ -284,7 +284,7 @@ sequenceDiagram
     participant API as API Routes
     participant DB as Database
     participant Staff as Staff Review
-    
+
     C->>W: Submit ID document + selfie
     W->>API: Create verification session
     API->>S: Submit for verification
@@ -349,6 +349,6 @@ sequenceDiagram
 
 ## Revision History
 
-| Date | Author | Changes |
-|------|--------|---------|
+| Date       | Author                   | Changes         |
+| ---------- | ------------------------ | --------------- |
 | 2026-12-22 | Documentation Specialist | Initial version |

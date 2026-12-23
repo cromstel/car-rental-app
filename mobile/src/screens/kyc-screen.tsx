@@ -112,7 +112,9 @@ export const KycScreen = () => {
     // Handle failure status - check for error property that may exist
     const failureData = result as { status: 'failure'; error?: unknown };
     if (failureData.status === 'failure' && failureData.error) {
-      setError(failureData.error instanceof Error ? failureData.error.message : 'Verification failed');
+      setError(
+        failureData.error instanceof Error ? failureData.error.message : 'Verification failed',
+      );
     } else {
       setError('Verification failed');
     }

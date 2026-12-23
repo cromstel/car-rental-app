@@ -23,6 +23,7 @@ Instead, send an email to **security@citcarrentals.com** with the following deta
 - Any suggested fixes (if available)
 
 You can also use GitHub's private vulnerability reporting feature:
+
 1. Go to the [Security tab](https://github.com/cromstelit/car-rental-app/security) of this repository
 2. Click "Report a vulnerability"
 3. Fill in the details and submit
