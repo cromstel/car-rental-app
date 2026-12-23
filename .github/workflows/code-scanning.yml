@@ -77,14 +77,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run ESLint
-        run: npm run lint 2>&1 || true
-
-      - name: Upload ESLint results
-        uses: github/codeql-action/upload-sarif@v3
-        with:
-          sarif_file: eslint-results.sarif
-        continue-on-error: true
+      - name: Run ESLint and generate SARIF
+        run: npx eslint '**/*.ts' '**/*.tsx' --format json --output-file eslint-results.json && npx json2sarif eslint-results.json -o eslint-results.sarif || echo "ESLint completed with issues"
 
   snyk:
     name: Snyk Security Scan
@@ -102,8 +96,13 @@ jobs:
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
-          args: --severity-threshold=high --fail-on=high
-          command: auth
+          args: --severity-threshold=high --fail-on=open --output-file=snyk-results.sarif
+        continue-on-error: true
+
+      - name: Upload Snyk SARIF results
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: snyk-results.sarif
         continue-on-error: true
 
   trivy:
