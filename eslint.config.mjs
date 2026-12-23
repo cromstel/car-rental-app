@@ -133,10 +133,7 @@ const eslintConfig = defineConfig([
       'react/react-in-jsx-scope': 'off',
       'react/jsx-props-no-spreading': 'off',
       'react/require-default-props': 'off',
-      'react/function-component-definition': [
-        'error',
-        { namedComponents: 'arrow-function', unnamedComponents: 'arrow-function' },
-      ],
+      'react/function-component-definition': 'off',
       // Project convention (IMPLEMENT.md §1): named exports only, everywhere
       // except the small set of Next.js file conventions below.
       'no-restricted-exports': ['error', { restrictDefaultExports: { direct: true } }],
