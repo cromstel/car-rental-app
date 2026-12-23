@@ -5,7 +5,6 @@ import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { LogoIcon } from '@/components/ui/LogoIcon';
 import {
   Loader2,
   CreditCard,
@@ -81,7 +80,7 @@ const PaymentMethodsPage = () => {
           <ArrowLeft className="h-4 w-4" />
           Back to bookings
         </Link>
-        <LogoIcon size={32} />
+        <div className="font-display text-lg font-bold">CIT Car Rentals</div>
       </div>
 
       <header className="text-center">

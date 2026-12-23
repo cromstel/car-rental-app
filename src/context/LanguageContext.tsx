@@ -64,20 +64,26 @@ interface LanguageContextType {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
-  const [language, setLanguageState] = useState<Language>('en');
+  const [language, setLanguageState] = useState<Language>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('cit-language');
+      if (saved && (saved === 'en' || saved === 'fr' || saved === 'es' || saved === 'ar')) {
+        return saved as Language;
+      }
+    }
+    return 'en';
+  });
 
   useEffect(() => {
-    const saved = localStorage.getItem('cit-language');
-    if (saved && (saved === 'en' || saved === 'fr' || saved === 'es' || saved === 'ar')) {
-      setLanguageState(saved as Language);
-      document.documentElement.lang = saved;
-      if (saved === 'ar') {
+    if (typeof window !== 'undefined') {
+      document.documentElement.lang = language;
+      if (language === 'ar') {
         document.documentElement.dir = 'rtl';
       } else {
         document.documentElement.dir = 'ltr';
       }
     }
-  }, []);
+  }, [language]);
 
   const setLanguage = useCallback((lang: Language) => {
     setLanguageState(lang);
@@ -91,9 +97,7 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const t = useCallback(
-    (key: string): string => {
-      return TRANSLATIONS[language]?.[key] ?? TRANSLATIONS.en[key] ?? key;
-    },
+    (key: string): string => TRANSLATIONS[language]?.[key] ?? TRANSLATIONS.en[key] ?? key,
     [language],
   );
 

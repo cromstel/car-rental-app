@@ -1,6 +1,7 @@
+/* eslint-disable no-restricted-exports */
 import type { MetadataRoute } from 'next';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+const sitemap = (): MetadataRoute.Sitemap => {
   const baseUrl = process.env.BETTER_AUTH_URL || 'https://citcarrentals.com';
 
   return [
@@ -65,4 +66,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.3,
     },
   ];
-}
+};
+
+export default sitemap;

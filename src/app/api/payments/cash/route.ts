@@ -22,7 +22,13 @@ const recordCashSchema = z.object({
 });
 
 export const POST = async (request: NextRequest) => {
-  await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'FINANCE_ADMIN', 'ADMIN');
+  const user = await requireRole(
+    'STAFF',
+    'BRANCH_MANAGER',
+    'FLEET_MANAGER',
+    'FINANCE_ADMIN',
+    'ADMIN',
+  );
 
   const body = await request.json();
   const parsed = recordCashSchema.safeParse(body);
@@ -37,6 +43,18 @@ export const POST = async (request: NextRequest) => {
   });
   if (!booking) {
     return NextResponse.json({ error: 'Booking not found' }, { status: 404 });
+  }
+
+  const branchScopedRoles = new Set(['STAFF', 'BRANCH_MANAGER']);
+  if (
+    branchScopedRoles.has(user.role) &&
+    user.branchId &&
+    booking.pickupBranchId !== user.branchId
+  ) {
+    return NextResponse.json(
+      { error: 'Unauthorized: booking belongs to another branch' },
+      { status: 403 },
+    );
   }
 
   if (booking.payments.some((payment) => payment.status === 'PAID')) {

@@ -71,7 +71,7 @@ export const sendViaSmtp = async (
     };
 
     const sendCommand = (cmd: string) => {
-      socket.write(cmd + '\r\n');
+      socket.write(`${cmd}\r\n`);
     };
 
     const handleResponse = (line: string) => {
@@ -105,15 +105,18 @@ export const sendViaSmtp = async (
           break;
         case 2: // STARTTLS response (250)
           {
-            const tlsSocket = tls.connect({
-              socket: socket as net.Socket,
-              host: config.host,
-              rejectUnauthorized: process.env.NODE_ENV === 'production',
-            }, () => {
-              socket = tlsSocket;
-              step = 1; // Re-issue EHLO over TLS
-              sendCommand('EHLO localhost');
-            });
+            const tlsSocket = tls.connect(
+              {
+                socket: socket as net.Socket,
+                host: config.host,
+                rejectUnauthorized: process.env.NODE_ENV === 'production',
+              },
+              () => {
+                socket = tlsSocket;
+                step = 1; // Re-issue EHLO over TLS
+                sendCommand('EHLO localhost');
+              },
+            );
             tlsSocket.on('error', onError);
           }
           break;

@@ -326,7 +326,8 @@ export const ENV_REGISTRY: readonly EnvVariable[] = [
     group: 'AI support agent',
     requirement: 'optional',
     secret: true,
-    description: 'NVIDIA NIM API key for accessing state-of-the-art open models (https://build.nvidia.com).',
+    description:
+      'NVIDIA NIM API key for accessing state-of-the-art open models (https://build.nvidia.com).',
   },
   {
     name: 'AI_SUPPORT_MODEL',

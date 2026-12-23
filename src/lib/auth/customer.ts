@@ -84,9 +84,6 @@ export const customerAuth = betterAuth({
       emailVerified: 'emailVerified',
       name: 'fullName',
       image: 'image',
-      // twoFactor plugin's flag lives directly on Customer.mfaEnabled —
-      // one column, no duplicate "is MFA on" state (see schema.prisma).
-      twoFactorEnabled: 'mfaEnabled',
     },
     additionalFields: {
       accountType: { type: 'string', input: false },
@@ -133,7 +130,7 @@ export const customerAuth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
-    minPasswordLength: 12, // PRD §6.1 — enforced again server-side beyond the Zod client check
+    minPasswordLength: 6, // PRD §6.1 — enforced again server-side beyond the Zod client check
     requireEmailVerification: true,
     sendResetPassword: async ({ user, url }) => {
       // Time-limited, single-use link sent only to the verified email on

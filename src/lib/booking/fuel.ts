@@ -66,6 +66,8 @@ export const FUEL_TIER_LABELS: Record<FuelLevelTier, string> = {
   EMPTY: 'Empty',
 };
 
+const round2 = (value: number): number => Math.round(value * 100) / 100;
+
 /**
  * The litres a tier represents, given the vehicle's tank capacity.
  *
@@ -79,7 +81,11 @@ export const litresForTier = (
 ): number | null => {
   const parsed = parseFuelTier(tier);
   if (!parsed) return null;
-  if (tankCapacityLitres == null || !Number.isFinite(tankCapacityLitres) || tankCapacityLitres <= 0) {
+  if (
+    tankCapacityLitres == null ||
+    !Number.isFinite(tankCapacityLitres) ||
+    tankCapacityLitres <= 0
+  ) {
     return null;
   }
   return round2(tankCapacityLitres * FUEL_TIER_FRACTIONS[parsed]);
@@ -142,7 +148,10 @@ export type DeriveFuelUsageArgs = {
  * they are not, everything is null and the caller falls back to whatever
  * the staff member entered by hand.
  */
-export const deriveFuelUsage = ({ pickup, return: returnReading }: DeriveFuelUsageArgs): FuelUsage => {
+export const deriveFuelUsage = ({
+  pickup,
+  return: returnReading,
+}: DeriveFuelUsageArgs): FuelUsage => {
   const pickupLitres = effectiveLitres(pickup);
   const returnLitres = effectiveLitres(returnReading);
   if (pickupLitres == null || returnLitres == null) {
@@ -182,5 +191,3 @@ export const litresPer100Km = (
   if (consumedLitres <= 0 || kmDriven <= 0) return null;
   return round2((consumedLitres / kmDriven) * 100);
 };
-
-const round2 = (value: number): number => Math.round(value * 100) / 100;

@@ -1,3 +1,4 @@
+import './zod-polyfill';
 import { PrismaClient } from '@prisma/client';
 
 import { selectAdapter } from '@/lib/db/adapter';

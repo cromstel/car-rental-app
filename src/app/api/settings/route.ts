@@ -46,7 +46,7 @@ export const GET = async () => {
 };
 
 export const PATCH = async (request: NextRequest) => {
-  await requireRole('ADMIN', 'CUSTOMER_SUPPORT', 'FINANCE_ADMIN');
+  await requireRole('ADMIN', 'FINANCE_ADMIN');
 
   const body = await request.json();
   const parsed = siteSettingsSchema.safeParse(body);

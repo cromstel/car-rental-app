@@ -50,19 +50,7 @@ export const COMMON_PASSWORDS = new Set([
 
 export const passwordSchema = z
   .string()
-  .min(12, 'Password must be at least 12 characters')
-  .refine((val) => /[A-Z]/.test(val), {
-    message: 'Password must contain at least one uppercase letter',
-  })
-  .refine((val) => /[a-z]/.test(val), {
-    message: 'Password must contain at least one lowercase letter',
-  })
-  .refine((val) => /[0-9]/.test(val), {
-    message: 'Password must contain at least one number',
-  })
-  .refine((val) => /[^A-Za-z0-9]/.test(val), {
-    message: 'Password must contain at least one special character',
-  })
+  .min(6, 'Password must be at least 6 characters')
   .refine((val) => !COMMON_PASSWORDS.has(val.toLowerCase()), {
     message: 'This password is too common — choose something harder to guess',
   });

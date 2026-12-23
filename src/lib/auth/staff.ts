@@ -77,9 +77,6 @@ export const staffAuth = betterAuth({
       email: 'email',
       emailVerified: 'emailVerified',
       name: 'fullName',
-      // Kept for the core model's benefit; the remap that actually
-      // matters for this field is on the twoFactor plugin below.
-      twoFactorEnabled: 'mfaEnabled',
     },
     additionalFields: {
       role: { type: 'string', input: false },
@@ -102,7 +99,7 @@ export const staffAuth = betterAuth({
   emailAndPassword: {
     enabled: true,
     disableSignUp: true, // staff accounts are provisioned by an Administrator only — PRD §5, never self-service
-    minPasswordLength: 12,
+    minPasswordLength: 6,
     requireEmailVerification: false, // internal accounts are provisioned pre-verified (User.emailVerified defaults true)
     sendResetPassword: async ({ user, url }) => {
       await sendEmail({

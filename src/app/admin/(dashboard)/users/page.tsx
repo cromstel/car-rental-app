@@ -85,7 +85,7 @@ const CreateUserDialog = () => {
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : handleClose())}>
       <DialogTrigger asChild>
-        <Button>Add staff account</Button>
+        <Button>Add staff member</Button>
       </DialogTrigger>
       <DialogContent>
         {createdCredential ? (
@@ -105,7 +105,7 @@ const CreateUserDialog = () => {
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>Add staff account</DialogTitle>
+              <DialogTitle>Add staff member</DialogTitle>
               <DialogDescription>
                 MFA enrollment is mandatory — the new account is redirected to set up TOTP before it
                 can reach anything else.
@@ -144,7 +144,7 @@ const CreateUserDialog = () => {
                   name="role"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Role</FormLabel>
+                      <FormLabel>User Role</FormLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger className="w-full">
@@ -232,7 +232,13 @@ const CreateUserDialog = () => {
  * enrollment on first login.
  */
 const UsersPage = () => {
-  const { data, isLoading, error } = useStaffUsers();
+  const [selectedBranchId, setSelectedBranchId] = useState<string>('all');
+  const [selectedDepartment, setSelectedDepartment] = useState<string>('all');
+  const { data: branchData } = useBranches();
+  const { data, isLoading, error } = useStaffUsers(
+    selectedBranchId === 'all' ? undefined : selectedBranchId,
+    selectedDepartment === 'all' ? undefined : selectedDepartment,
+  );
   const toggleActive = useToggleStaffActive();
 
   const handleToggle = async (userId: string, currentlyActive: boolean) => {
@@ -261,7 +267,39 @@ const UsersPage = () => {
           <h1 className="text-3xl font-bold">Staff Accounts</h1>
           <p className="mt-2 text-muted-foreground">Create and manage internal user accounts</p>
         </div>
-        <CreateUserDialog />
+        <div className="flex items-center gap-4">
+          <div className="w-48">
+            <Select value={selectedBranchId} onValueChange={setSelectedBranchId}>
+              <SelectTrigger>
+                <SelectValue placeholder="Filter by branch" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Branches</SelectItem>
+                {branchData?.branches.map((b) => (
+                  <SelectItem key={b.id} value={b.id}>
+                    {b.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="w-48">
+            <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
+              <SelectTrigger>
+                <SelectValue placeholder="Filter by department" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Departments</SelectItem>
+                {DEPARTMENTS.map((d) => (
+                  <SelectItem key={d} value={d}>
+                    {d.replaceAll('_', ' ')}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <CreateUserDialog />
+        </div>
       </div>
 
       {isLoading && <p className="text-muted-foreground">Loading...</p>}

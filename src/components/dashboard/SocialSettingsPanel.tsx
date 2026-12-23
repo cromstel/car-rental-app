@@ -213,7 +213,8 @@ export const SocialSettingsPanel = () => {
             <Globe className="w-5 h-5 text-accent" /> AI Support Agent Model & Provider Settings
           </CardTitle>
           <CardDescription>
-            Configure active AI support models and providers to alternate when running out of tokens or testing free-tier/open models.
+            Configure active AI support models and providers to alternate when running out of tokens
+            or testing free-tier/open models.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -232,7 +233,8 @@ export const SocialSettingsPanel = () => {
                   else if (provider === 'nvidia') defaultModel = 'meta/llama-3.1-405b-instruct';
                   else if (provider === 'groq') defaultModel = 'llama-3.3-70b-versatile';
                   else if (provider === 'google') defaultModel = 'gemini-1.5-flash';
-                  else if (provider === 'huggingface') defaultModel = 'meta-llama/Llama-3.3-70B-Instruct';
+                  else if (provider === 'huggingface')
+                    defaultModel = 'meta-llama/Llama-3.3-70B-Instruct';
                   setFormData({ ...formData, aiProvider: provider, aiModel: defaultModel });
                 }}
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
@@ -260,8 +262,10 @@ export const SocialSettingsPanel = () => {
               />
               <p className="text-xs text-muted-foreground">
                 Presets:
-                {formData.aiProvider === 'openrouter' && ' deepseek/deepseek-r1:free, google/gemini-flash-1.5, meta-llama/llama-3.3-70b-instruct:free'}
-                {formData.aiProvider === 'nvidia' && ' meta/llama-3.1-405b-instruct, deepseek-ai/deepseek-r1'}
+                {formData.aiProvider === 'openrouter' &&
+                  ' deepseek/deepseek-r1:free, google/gemini-flash-1.5, meta-llama/llama-3.3-70b-instruct:free'}
+                {formData.aiProvider === 'nvidia' &&
+                  ' meta/llama-3.1-405b-instruct, deepseek-ai/deepseek-r1'}
                 {formData.aiProvider === 'groq' && ' llama-3.3-70b-versatile, mixtral-8x7b-32768'}
                 {formData.aiProvider === 'google' && ' gemini-1.5-flash, gemini-1.5-pro'}
                 {formData.aiProvider === 'huggingface' && ' meta-llama/Llama-3.3-70B-Instruct'}
@@ -272,11 +276,25 @@ export const SocialSettingsPanel = () => {
           <div className="rounded-lg bg-muted p-4 text-xs text-muted-foreground space-y-1.5">
             <p className="font-semibold text-foreground">Quick Provider Guide & Free Tiers:</p>
             <ul className="list-disc pl-4 space-y-1">
-              <li><strong>OpenRouter:</strong> Access to DeepSeek R1 Free, Gemini Flash 1.5, Llama 3.3 70B Free, Mistral 7B.</li>
-              <li><strong>NVIDIA NIM:</strong> Enterprise-grade accelerated inference including Llama 3.1 405B and DeepSeek R1.</li>
-              <li><strong>Groq Cloud:</strong> Extremely fast token generation with Llama 3.3 70B and Mixtral.</li>
-              <li><strong>Google AI Studio:</strong> Direct access to Gemini 1.5 Flash and Pro models.</li>
-              <li><strong>HuggingFace:</strong> Serverless inference API for broad open-weights model selection.</li>
+              <li>
+                <strong>OpenRouter:</strong> Access to DeepSeek R1 Free, Gemini Flash 1.5, Llama 3.3
+                70B Free, Mistral 7B.
+              </li>
+              <li>
+                <strong>NVIDIA NIM:</strong> Enterprise-grade accelerated inference including Llama
+                3.1 405B and DeepSeek R1.
+              </li>
+              <li>
+                <strong>Groq Cloud:</strong> Extremely fast token generation with Llama 3.3 70B and
+                Mixtral.
+              </li>
+              <li>
+                <strong>Google AI Studio:</strong> Direct access to Gemini 1.5 Flash and Pro models.
+              </li>
+              <li>
+                <strong>HuggingFace:</strong> Serverless inference API for broad open-weights model
+                selection.
+              </li>
             </ul>
           </div>
         </CardContent>

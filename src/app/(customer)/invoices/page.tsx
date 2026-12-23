@@ -7,7 +7,6 @@ import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { LogoIcon } from '@/components/ui/LogoIcon';
 import {
   Loader2,
   FileText,
@@ -76,7 +75,7 @@ const InvoicesPage = () => {
           <ArrowLeft className="h-4 w-4" />
           Back to bookings
         </Link>
-        <LogoIcon size={32} />
+        <div className="font-display text-lg font-bold">CIT Car Rentals</div>
       </div>
 
       <header className="text-center">

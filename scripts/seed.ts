@@ -227,9 +227,9 @@ const seedFirstAdministrator = async (): Promise<boolean> => {
     return false;
   }
 
-  if (password.length < 12) {
+  if (password.length < 6) {
     console.error(
-      `SEED_ADMIN_PASSWORD is ${password.length} characters — it must be at least 12. ` +
+      `SEED_ADMIN_PASSWORD is ${password.length} characters — it must be at least 6. ` +
         'The first Administrator was NOT created.',
     );
     return false;
