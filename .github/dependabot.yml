@@ -5,8 +5,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-      day: "monday"
-      time: "09:00"
+      day: "tuesday"
+      time: "10:00"
       timezone: "UTC"
     open-pull-requests-limit: 10
     reviewers:
@@ -14,21 +14,28 @@ updates:
     labels:
       - "dependencies"
       - "npm"
+      - "backlog"
     commit-message:
       prefix: "chore"
       include: "scope"
     automerge:
       allow:
         - "security"
-      # Require approval for major/minor updates
       merge-method: "squash"
+    # Group related updates together
+    grouping:
+      security-patches:
+        patterns:
+          - "*"
+        update-types:
+          - "security"
 
   - package-ecosystem: "npm"
     directory: "/mobile"
     schedule:
       interval: "weekly"
-      day: "monday"
-      time: "09:00"
+      day: "wednesday"
+      time: "11:00"
       timezone: "UTC"
     open-pull-requests-limit: 5
     reviewers:
@@ -36,6 +43,7 @@ updates:
     labels:
       - "dependencies"
       - "mobile"
+      - "backlog"
     ignore:
       # Mobile folder has known vulnerabilities requiring manual review
       - dependency-name: "expo"
@@ -67,3 +75,31 @@ updates:
       allow:
         - "security"
       merge-method: "squash"
+
+  - package-ecosystem: "pip"
+    directory: "/scripts"
+    schedule:
+      interval: "monthly"
+      day: "monday"
+      time: "08:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 3
+    labels:
+      - "dependencies"
+      - "scripts"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+
+  - package-ecosystem: "cargo"
+    directory: "/mobile"
+    schedule:
+      interval: "monthly"
+      day: "thursday"
+      time: "10:00"
+      timezone: "UTC"
+    open-pull-pr-limit: 3
+    labels:
+      - "dependencies"
+      - "mobile"
+      - "native"
