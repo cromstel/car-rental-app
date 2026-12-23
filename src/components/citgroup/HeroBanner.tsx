@@ -14,8 +14,8 @@ const TRUST_ITEMS = [
  * CITGROUP Hero Banner — Section 2 of the landing page spec.
  * Uses 01-hero-african-estate.png as the hero background with sharp black wash.
  */
-export const CITGroupHeroBanner = () => (
-  <section className="relative flex min-h-[600px] w-full items-center overflow-hidden bg-black lg:min-h-[680px]">
+export function CITGroupHeroBanner() {
+  return <section className="relative flex min-h-[600px] w-full items-center overflow-hidden bg-black lg:min-h-[680px]">
     <div className="absolute inset-0 z-0" style={{ imageRendering: '-webkit-optimize-contrast' }}>
       <Image
         src="/assets/images/hero-banners/landing-hero-banner.webp"
@@ -72,4 +72,4 @@ export const CITGroupHeroBanner = () => (
       </div>
     </div>
   </section>
-);
+}

@@ -63,7 +63,7 @@ const documentTypeFor = (idType: string) => {
  * JobSubmissionResponse.status field is "submitted", not a verification
  * result — see @smileid/usesmileid's README).
  */
-export const KycScreen = () => {
+export function KycScreen() {
   const [tokenData, setTokenData] = useState<TokenData | null>(null);
   const [customer, setCustomer] = useState<CustomerProfile | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -212,7 +212,7 @@ export const KycScreen = () => {
       }}
     />
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },

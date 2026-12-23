@@ -43,7 +43,7 @@ const FLEET_WIDE = '__fleet_wide__';
  * drawing tool can be swapped in later without touching anything below
  * this form.
  */
-export const GeofenceForm = ({ onSuccess }: { onSuccess?: () => void }) => {
+export function GeofenceForm({ onSuccess }: { onSuccess?: () => void }) {
   const { data: branchData } = useBranches();
   const createGeofence = useCreateGeofence();
   const [verticesText, setVerticesText] = useState('');
@@ -264,4 +264,4 @@ export const GeofenceForm = ({ onSuccess }: { onSuccess?: () => void }) => {
       </form>
     </Form>
   );
-};
+}

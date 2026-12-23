@@ -8,6 +8,7 @@
  */
 export class BookingUnavailableError extends Error {
   readonly reason: string;
+
   /** Present when a blocking booking (not vehicle status) caused this —
    * the earliest the vehicle could be re-let, buffer included. */
   readonly blockedUntil?: Date;

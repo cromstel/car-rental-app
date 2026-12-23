@@ -30,7 +30,7 @@ import { useBranches, useUpdateBranch } from '@/hooks/useBranches';
  * attempt from a non-Admin fails server-side regardless of what the UI
  * shows.
  */
-const BranchesPage = () => {
+function BranchesPage() {
   const { data, isLoading } = useBranches();
   const updateBranch = useUpdateBranch();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -102,6 +102,6 @@ const BranchesPage = () => {
       </Table>
     </div>
   );
-};
+}
 
 export default BranchesPage;

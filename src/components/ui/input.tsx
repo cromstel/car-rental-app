@@ -3,13 +3,13 @@ import type { ComponentProps } from 'react';
 
 import { cn } from '@/lib/utils';
 
-export const Input = ({
+export function Input({
   className,
   type,
   id,
   name,
   ...props
-}: ComponentProps<'input'> & { id?: string; name?: string }) => {
+}: ComponentProps<'input'> & { id?: string; name?: string }) {
   const generatedId = React.useId();
   const inputId = id || (name ? `input-${name}` : generatedId);
   return (
@@ -30,4 +30,4 @@ export const Input = ({
       {...props}
     />
   );
-};
+}

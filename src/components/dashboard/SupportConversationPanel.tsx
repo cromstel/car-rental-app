@@ -29,7 +29,7 @@ import {
  * `assignedStaffId` before generating any reply, so a thread with a human
  * on it never gets a second, competing AI answer.
  */
-export const SupportConversationPanel = ({
+export function SupportConversationPanel({
   conversationId,
   initialConversation,
   currentStaffId,
@@ -39,7 +39,7 @@ export const SupportConversationPanel = ({
   /** The signed-in staff member's id, so the panel can say "assigned to
    * you" rather than making the member read their own name to check. */
   currentStaffId: string;
-}) => {
+}) {
   const router = useRouter();
   const [conversation, setConversation] = useState<SupportConversationSummary>(initialConversation);
   const [reply, setReply] = useState('');
@@ -216,4 +216,4 @@ export const SupportConversationPanel = ({
       )}
     </div>
   );
-};
+}

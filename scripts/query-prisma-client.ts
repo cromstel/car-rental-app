@@ -1,4 +1,5 @@
 import { prisma } from '../src/lib/db/prisma.js';
+
 async function run() {
   const staffCount = await prisma.user.count();
   const customerCount = await prisma.customer.count();

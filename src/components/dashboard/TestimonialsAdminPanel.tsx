@@ -15,7 +15,7 @@ interface ReviewItem {
   createdAt: string;
 }
 
-export const TestimonialsAdminPanel = () => {
+export function TestimonialsAdminPanel() {
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
@@ -186,4 +186,4 @@ export const TestimonialsAdminPanel = () => {
       </div>
     </div>
   );
-};
+}

@@ -52,7 +52,7 @@ const STATUS_BADGE_VARIANT: Record<
 /** Maintenance history + log-entry dialog for one vehicle row. Kept as its
  * own component so `useMaintenanceLogs` only fires for the row whose
  * dialog is actually open, not every row in the table. */
-const MaintenanceDialog = ({ vehicleId, label }: { vehicleId: string; label: string }) => {
+function MaintenanceDialog({ vehicleId, label }: { vehicleId: string; label: string }) {
   const [open, setOpen] = useState(false);
   const { data } = useMaintenanceLogs(open ? vehicleId : '');
 
@@ -89,7 +89,7 @@ const MaintenanceDialog = ({ vehicleId, label }: { vehicleId: string; label: str
       </DialogContent>
     </Dialog>
   );
-};
+}
 
 /**
  * Fleet management — PRD §6.3, GUIDE.md §4. Vehicle CRUD, status changes,
@@ -97,7 +97,7 @@ const MaintenanceDialog = ({ vehicleId, label }: { vehicleId: string; label: str
  * (IMPLEMENT.md §12) — this page renders for any staff viewer with fleet
  * visibility; only Fleet Manager/Admin sessions can actually mutate.
  */
-const FleetPage = () => {
+function FleetPage() {
   const { data, isLoading } = useVehicles();
   const updateVehicle = useUpdateVehicle();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -191,6 +191,6 @@ const FleetPage = () => {
       </Table>
     </div>
   );
-};
+}
 
 export default FleetPage;

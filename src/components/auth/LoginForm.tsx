@@ -23,7 +23,7 @@ import { loginSchema, type LoginInput } from '@/types/customer';
 /** Login — PRD §6.1. Shared between the customer and staff realms; only
  * which mutation/redirect it uses differs, since both are plain
  * email+password against their own Better Auth instance. */
-export const LoginForm = ({ realm }: { realm: 'customer' | 'staff' }) => {
+export function LoginForm({ realm }: { realm: 'customer' | 'staff' }) {
   const router = useRouter();
   const customerLogin = useCustomerLogin();
   const staffLogin = useStaffLogin();
@@ -169,4 +169,4 @@ export const LoginForm = ({ realm }: { realm: 'customer' | 'staff' }) => {
       </motion.form>
     </Form>
   );
-};
+}

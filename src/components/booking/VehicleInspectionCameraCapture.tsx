@@ -40,13 +40,13 @@ type VehicleInspectionCameraCaptureProps = {
  *  - "Take photo"  — `capture="environment"`, single file.
  *  - "Upload"      — file picker, multiple files.
  */
-export const VehicleInspectionCameraCapture = ({
+export function VehicleInspectionCameraCapture({
   label,
   onPhotosCaptured,
   uploadPhoto,
   maxPhotos = 6,
   disabled = false,
-}: VehicleInspectionCameraCaptureProps) => {
+}: VehicleInspectionCameraCaptureProps) {
   const [photos, setPhotos] = useState<InspectionPhoto[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -229,4 +229,4 @@ export const VehicleInspectionCameraCapture = ({
       />
     </div>
   );
-};
+}

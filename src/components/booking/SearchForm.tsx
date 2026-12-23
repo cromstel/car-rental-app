@@ -54,14 +54,14 @@ const ANY_TYPE = 'ANY';
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
-export const SearchForm = ({
+export function SearchForm({
   onSearch,
   initialVehicleTypeId,
 }: {
   onSearch: (search: AvailabilitySearch) => void;
   /** Pre-selects a vehicle type — used when arriving from /fleet. */
   initialVehicleTypeId?: string;
-}) => {
+}) {
   const { data: branchData } = useBranches();
   const { data: vehicleTypeData } = useVehicleTypes();
 
@@ -235,4 +235,4 @@ export const SearchForm = ({
       </form>
     </Form>
   );
-};
+}

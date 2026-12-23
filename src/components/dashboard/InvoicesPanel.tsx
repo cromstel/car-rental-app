@@ -27,7 +27,7 @@ import { ghs, shortDate } from '@/lib/format';
  * panel surfaces it as a toast — a credit-review flag that only ever lands
  * in a database column is a flag nobody acts on.
  */
-export const InvoicesPanel = () => {
+export function InvoicesPanel() {
   const { data, isLoading } = useInvoices();
   const updateInvoice = useUpdateInvoice();
   // Which invoice's breakdown is expanded — Finance/Billing Admin needs to
@@ -195,4 +195,4 @@ export const InvoicesPanel = () => {
       </Table>
     </div>
   );
-};
+}

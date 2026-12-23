@@ -36,7 +36,7 @@ import { HeroSection } from '@/components/ui/HeroSection';
  * Search is public: you can see what's available and what it costs before
  * signing in.
  */
-const SearchPageContent = () => {
+function SearchPageContent() {
   // `useSearchParams` requires a Suspense boundary during SSR — the page
   // component below is the boundary.
   const searchParams = useSearchParams();
@@ -264,10 +264,10 @@ const SearchPageContent = () => {
       </div>
     </main>
   );
-};
+}
 
-const SearchPageSkeleton = () => (
-  <main className="flex flex-col min-h-screen">
+function SearchPageSkeleton() {
+  return <main className="flex flex-col min-h-screen">
     <HeroSection
       backgroundImage="/assets/images/hero-banner.webp"
       backgroundAlt="Premium car rental services in Ghana"
@@ -282,17 +282,17 @@ const SearchPageSkeleton = () => (
       </div>
     </div>
   </main>
-);
+}
 
 /**
  * `useSearchParams` (reading ?vehicleTypeId= from /fleet) forces a
  * client-side de-opt of the whole route unless it sits inside a Suspense
  * boundary — this wrapper is that boundary.
  */
-const SearchPage = () => (
-  <Suspense fallback={<SearchPageSkeleton />}>
+function SearchPage() {
+  return <Suspense fallback={<SearchPageSkeleton />}>
     <SearchPageContent />
   </Suspense>
-);
+}
 
 export default SearchPage;

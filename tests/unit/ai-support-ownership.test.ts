@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import {
+  handleSupportChatMessage,
+  SupportConversationForbiddenError,
+  SupportConversationNotFoundError,
+} from '@/lib/ai-support';
+
 // Mock the prisma singleton BEFORE importing the module under test, so the
 // module's `prisma.supportConversation.findUnique` calls hit this mock
 // instead of a real database.
@@ -38,12 +44,6 @@ vi.mock('@anthropic-ai/sdk', () => ({
     messages = { create: vi.fn() };
   },
 }));
-
-import {
-  handleSupportChatMessage,
-  SupportConversationForbiddenError,
-  SupportConversationNotFoundError,
-} from '@/lib/ai-support';
 
 describe('support chat conversation ownership', () => {
   beforeEach(() => {

@@ -15,13 +15,13 @@ type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
  * `Pressable` + `StyleSheet` + white-label block was being copy-pasted into
  * every screen, with the fill colour hardcoded each time.
  */
-export const Button = ({
+export function Button({
   label,
   loading = false,
   variant = 'primary',
   disabled,
   ...rest
-}: ButtonProps) => {
+}: ButtonProps) {
   const theme = useTheme();
 
   const background =
@@ -51,7 +51,7 @@ export const Button = ({
       )}
     </Pressable>
   );
-};
+}
 
 const styles = StyleSheet.create({
   button: {

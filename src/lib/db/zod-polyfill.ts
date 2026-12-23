@@ -18,12 +18,13 @@ try {
     version: 1,
     vendor: 'zod',
     validate(value: unknown) {
-      if (!this || typeof (this as any).safeParse !== 'function') {
+      const target = this;
+      if (!target || typeof (target as any).safeParse !== 'function') {
         return {
           issues: [{ message: 'Invalid input: not a Zod schema' }],
         };
       }
-      const result = (this as z.ZodTypeAny).safeParse(value);
+      const result = (target as z.ZodTypeAny).safeParse(value);
       if (!result.success) {
         return {
           issues: result.error.issues.map((issue: { message: string; path?: readonly (string | number)[] }) => ({

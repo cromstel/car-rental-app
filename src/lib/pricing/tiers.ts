@@ -79,6 +79,7 @@ export const validateTierFields = (minDays: number, discountPct: number): string
  */
 export class DuplicateTierError extends Error {
   readonly vehicleTypeName: string;
+
   readonly minDays: number;
 
   constructor(vehicleTypeName: string, minDays: number) {

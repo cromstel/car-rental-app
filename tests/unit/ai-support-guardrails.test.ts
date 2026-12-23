@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { detectEscalationTrigger, ESCALATION_RESPONSES } from '@/lib/ai-support/guardrails';
+import { handleSupportChatMessage, TAKEN_OVER_RESPONSE } from '@/lib/ai-support';
+
 // Mock the prisma singleton BEFORE importing the module under test — same
 // hoisted-factory pattern as tests/unit/ai-support-ownership.test.ts, so
 // the module's prisma calls hit these mocks instead of a real database.
@@ -56,9 +59,6 @@ vi.mock('@anthropic-ai/sdk', () => ({
     messages = { create: messagesCreate };
   },
 }));
-
-import { detectEscalationTrigger, ESCALATION_RESPONSES } from '@/lib/ai-support/guardrails';
-import { handleSupportChatMessage, TAKEN_OVER_RESPONSE } from '@/lib/ai-support';
 
 // The client factory reads the API key from the environment; the guardrail
 // tests never reach the model, and the one happy-path test below stubs the

@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { PUSH_ANDROID_CHANNEL_ID, sendPushToCustomer } from '@/lib/notifications/push';
+
 /**
  * The push send path: looking up a customer's devices, and what happens
  * when Expo says a token is dead.
@@ -34,8 +36,6 @@ vi.mock('@/lib/notifications/providers/expo-push', () => ({
   getExpoPushConfig: () => ({ accessToken: null }),
   sendViaExpoPush: (...args: unknown[]) => sendViaExpoPush(...args),
 }));
-
-import { PUSH_ANDROID_CHANNEL_ID, sendPushToCustomer } from '@/lib/notifications/push';
 
 const DEVICE_A = { id: 'dev_a', token: 'ExponentPushToken[aaaa]', platform: 'ANDROID' };
 const DEVICE_B = { id: 'dev_b', token: 'ExponentPushToken[bbbb]', platform: 'IOS' };

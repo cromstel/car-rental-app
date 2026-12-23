@@ -16,10 +16,10 @@ SplashScreen.preventAutoHideAsync();
  * has to be handled the moment the app wakes — which is before any
  * screen (and therefore before the signed-in area) has mounted.
  */
-const PushNotifications = () => {
+function PushNotifications() {
   usePushNotifications();
   return null;
-};
+}
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();

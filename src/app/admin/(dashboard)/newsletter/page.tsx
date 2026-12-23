@@ -5,7 +5,7 @@ import { NewsletterSubscribersPanel } from '@/components/dashboard/NewsletterSub
  * Newsletter Subscribers Management Page — allows administrators and support managers
  * to view, search, and export email newsletter subscribers.
  */
-const NewsletterSubscribersPage = async () => {
+async function NewsletterSubscribersPage() {
   await requireRole('ADMIN', 'CUSTOMER_SUPPORT', 'FINANCE_ADMIN');
 
   return (
@@ -21,6 +21,6 @@ const NewsletterSubscribersPage = async () => {
       <NewsletterSubscribersPanel />
     </div>
   );
-};
+}
 
 export default NewsletterSubscribersPage;

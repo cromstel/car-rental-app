@@ -9,8 +9,8 @@ export const metadata: Metadata = {
     'Learn how CIT Car Rentals collects, uses, and protects your personal data and GPS telemetry.',
 };
 
-const PrivacyPage = () => (
-  <main className="flex flex-col min-h-screen">
+function PrivacyPage() {
+  return <main className="flex flex-col min-h-screen">
     <HeroSection
       backgroundImage="/assets/images/hero-banner.webp"
       backgroundAlt="CIT Car Rentals fleet in Ghana"
@@ -128,6 +128,6 @@ const PrivacyPage = () => (
       </Card>
     </div>
   </main>
-);
+}
 
 export default PrivacyPage;

@@ -46,7 +46,7 @@ const SERVICES_ITEMS = [
 /**
  * Scroll Progress Bar component that tracks page scroll percentage.
  */
-const ScrollProgressBar = () => {
+function ScrollProgressBar() {
   const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
@@ -71,9 +71,9 @@ const ScrollProgressBar = () => {
       />
     </div>
   );
-};
+}
 
-export const Header = () => {
+export function Header() {
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [mountedLang, setMountedLang] = useState(false);
@@ -341,4 +341,4 @@ export const Header = () => {
       )}
     </header>
   );
-};
+}

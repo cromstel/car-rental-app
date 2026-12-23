@@ -27,7 +27,7 @@ const STATUS_BADGE_CLASS: Record<string, string> = {
  * blacklist, loyalty tier." This list links to the per-customer detail
  * page (blacklist toggle lives there, not here, since it needs a reason).
  */
-const CustomersPage = () => {
+function CustomersPage() {
   const [q, setQ] = useState('');
   const [verificationStatus, setVerificationStatus] = useState(ALL_STATUSES);
   const [page, setPage] = useState(1);
@@ -182,6 +182,6 @@ const CustomersPage = () => {
       )}
     </div>
   );
-};
+}
 
 export default CustomersPage;

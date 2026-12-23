@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/button';
  * Final CTA Section - Section 8 of the landing page spec.
  * Visually attractive newsletter section with email input and subscribe button.
  */
-export const FinalCTA = () => (
-  <section id="final-cta" className="py-24 bg-ink text-cloud relative overflow-hidden">
+export function FinalCTA() {
+  return <section id="final-cta" className="py-24 bg-ink text-cloud relative overflow-hidden">
     <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_100%,rgba(232,163,61,0.12),transparent)] pointer-events-none" />
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
       <div className="max-w-3xl mx-auto space-y-6">
@@ -39,4 +39,4 @@ export const FinalCTA = () => (
       </div>
     </div>
   </section>
-);
+}

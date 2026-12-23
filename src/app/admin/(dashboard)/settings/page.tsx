@@ -6,7 +6,7 @@ import { SocialSettingsPanel } from '@/components/dashboard/SocialSettingsPanel'
  * support managers to update Facebook, Instagram, WhatsApp numbers, and
  * contact channels site-wide.
  */
-const SiteSettingsPage = async () => {
+async function SiteSettingsPage() {
   await requireRole('ADMIN', 'CUSTOMER_SUPPORT', 'FINANCE_ADMIN');
 
   return (
@@ -22,6 +22,6 @@ const SiteSettingsPage = async () => {
       <SocialSettingsPanel />
     </div>
   );
-};
+}
 
 export default SiteSettingsPage;

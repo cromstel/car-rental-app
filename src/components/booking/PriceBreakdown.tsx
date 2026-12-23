@@ -21,7 +21,7 @@ const REASON_LABEL: Record<string, string> = {
  * component does no arithmetic of its own, so what is displayed cannot
  * drift from what is charged.
  */
-export const PriceBreakdown = ({ quote }: { quote: RentalQuote }) => {
+export function PriceBreakdown({ quote }: { quote: RentalQuote }) {
   const upliftDays = quote.dayLines.filter((line) => line.reason !== 'standard');
 
   return (
@@ -102,4 +102,4 @@ export const PriceBreakdown = ({ quote }: { quote: RentalQuote }) => {
       </p>
     </div>
   );
-};
+}

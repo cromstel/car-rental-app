@@ -31,7 +31,7 @@ const INVOICE_STATUS_VARIANT: Record<
   DRAFT: 'warning',
 };
 
-const InvoicesPage = () => {
+function InvoicesPage() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const pageSize = 20;
@@ -247,6 +247,6 @@ const InvoicesPage = () => {
       )}
     </main>
   );
-};
+}
 
 export default InvoicesPage;

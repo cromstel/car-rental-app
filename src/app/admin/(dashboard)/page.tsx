@@ -17,7 +17,7 @@ import { CANCELLABLE_BOOKING_STATUSES, NO_SHOW_GRACE_HOURS } from '@/lib/booking
  * Deliberately a small set of counts that answer "what needs me today",
  * not a chart wall: the fuller reporting suite is §15 (PRD §6.14).
  */
-const Stat = ({
+async function Stat({
   label,
   value,
   href,
@@ -29,8 +29,8 @@ const Stat = ({
   href: string;
   hint: string;
   urgent?: boolean;
-}) => (
-  <Link
+}) {
+  return <Link
     href={href}
     className={`flex flex-col gap-1 rounded-xl border p-5 transition-colors hover:bg-accent ${
       urgent && value > 0 ? 'border-destructive/50 bg-destructive/5' : 'border-border bg-card'
@@ -40,9 +40,9 @@ const Stat = ({
     <span className="font-display text-3xl font-semibold">{value}</span>
     <span className="text-xs text-muted-foreground">{hint}</span>
   </Link>
-);
+}
 
-const AdminHomePage = async () => {
+async function AdminHomePage() {
   const staff = await requireStaffSession();
   const now = new Date();
   const graceCutoff = new Date(now.getTime() - NO_SHOW_GRACE_HOURS * 60 * 60 * 1000);
@@ -117,6 +117,6 @@ const AdminHomePage = async () => {
       </div>
     </div>
   );
-};
+}
 
 export default AdminHomePage;

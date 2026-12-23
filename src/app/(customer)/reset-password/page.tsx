@@ -27,7 +27,7 @@ const resetPasswordSchema = z.object({ newPassword: passwordSchema });
  * the `redirectTo` URL configured in useForgotPassword; a missing or
  * already-used token surfaces as a clean error from resetPassword itself
  * rather than this page trying to pre-validate it. */
-const ResetPasswordForm = () => {
+function ResetPasswordForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
@@ -86,10 +86,10 @@ const ResetPasswordForm = () => {
       </form>
     </Form>
   );
-};
+}
 
-const ResetPasswordPage = () => (
-  <main className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-md flex-col items-center px-4 py-16">
+function ResetPasswordPage() {
+  return <main className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-md flex-col items-center px-4 py-16">
     <LogoIcon size={40} className="mb-4" />
     <h1 className="font-display mb-8 text-center text-2xl font-semibold text-foreground">
       Choose a new password
@@ -98,6 +98,6 @@ const ResetPasswordPage = () => (
       <ResetPasswordForm />
     </Suspense>
   </main>
-);
+}
 
 export default ResetPasswordPage;

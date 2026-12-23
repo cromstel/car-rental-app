@@ -20,6 +20,7 @@ interface Metric {
 
 class MetricsCollector {
   private metrics: Map<string, Metric> = new Map();
+
   private readonly MAX_METRICS = 10000; // Prevent unbounded growth
 
   /**

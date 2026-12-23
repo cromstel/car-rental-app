@@ -6,7 +6,7 @@ import { IncidentsPanel } from '@/components/dashboard/IncidentsPanel';
  * one queue. Role re-checked here as well as in the API routes behind it
  * (IMPLEMENT.md §12, CVE-2025-29927).
  */
-const IncidentsPage = async () => {
+async function IncidentsPage() {
   await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'ADMIN');
 
   return (
@@ -24,6 +24,6 @@ const IncidentsPage = async () => {
       <IncidentsPanel />
     </div>
   );
-};
+}
 
 export default IncidentsPage;

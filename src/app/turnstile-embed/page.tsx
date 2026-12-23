@@ -13,6 +13,8 @@ export const metadata = { title: 'Verifying…' };
  * app's own backend — `POST /api/customers/register` verifies it exactly
  * as it already does for the web registration form.
  */
-const TurnstileEmbedPage = () => <TurnstileEmbedClient />;
+function TurnstileEmbedPage() {
+  return <TurnstileEmbedClient />
+}
 
 export default TurnstileEmbedPage;

@@ -37,7 +37,7 @@ const STATUS_BADGE_CLASS: Record<ApprovalStatus, string> = {
  * exercised end to end. Finance/Billing Admin only, enforced again
  * server-side in each route under app/api/corporate-accounts/.
  */
-const CorporateAccountsPage = () => {
+function CorporateAccountsPage() {
   const [page, setPage] = useState(1);
   const [selectedStatus, setSelectedStatus] = useState<ApprovalStatus>('PENDING');
   const [approveDialogId, setApproveDialogId] = useState<string | null>(null);
@@ -301,6 +301,6 @@ const CorporateAccountsPage = () => {
       </Tabs>
     </div>
   );
-};
+}
 
 export default CorporateAccountsPage;

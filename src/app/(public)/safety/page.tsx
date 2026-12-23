@@ -8,8 +8,8 @@ export const metadata: Metadata = { title: 'Emergency help' };
 /**
  * Customer safety screen — PRD §6.9.
  */
-const SafetyPage = () => (
-  <main className="flex flex-col min-h-screen">
+function SafetyPage() {
+  return <main className="flex flex-col min-h-screen">
     <HeroSection
       backgroundImage="/assets/images/hero-banner.webp"
       backgroundAlt="CIT Car Rentals fleet in Ghana"
@@ -37,6 +37,6 @@ const SafetyPage = () => (
       </div>
     </div>
   </main>
-);
+}
 
 export default SafetyPage;

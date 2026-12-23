@@ -12,12 +12,12 @@ export const DropdownMenuGroup = DropdownMenuPrimitive.Group;
 export const DropdownMenuSub = DropdownMenuPrimitive.Sub;
 export const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup;
 
-export const DropdownMenuContent = ({
+export function DropdownMenuContent({
   className,
   sideOffset = 4,
   ...props
-}: ComponentProps<typeof DropdownMenuPrimitive.Content>) => (
-  <DropdownMenuPrimitive.Portal>
+}: ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+  return <DropdownMenuPrimitive.Portal>
     <DropdownMenuPrimitive.Content
       data-slot="dropdown-menu-content"
       sideOffset={sideOffset}
@@ -29,9 +29,9 @@ export const DropdownMenuContent = ({
       {...props}
     />
   </DropdownMenuPrimitive.Portal>
-);
+}
 
-export const DropdownMenuItem = ({
+export function DropdownMenuItem({
   className,
   inset,
   variant = 'default',
@@ -39,8 +39,8 @@ export const DropdownMenuItem = ({
 }: ComponentProps<typeof DropdownMenuPrimitive.Item> & {
   inset?: boolean;
   variant?: 'default' | 'destructive';
-}) => (
-  <DropdownMenuPrimitive.Item
+}) {
+  return <DropdownMenuPrimitive.Item
     data-slot="dropdown-menu-item"
     data-inset={inset}
     data-variant={variant}
@@ -54,15 +54,15 @@ export const DropdownMenuItem = ({
     )}
     {...props}
   />
-);
+}
 
-export const DropdownMenuCheckboxItem = ({
+export function DropdownMenuCheckboxItem({
   className,
   children,
   checked,
   ...props
-}: ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem>) => (
-  <DropdownMenuPrimitive.CheckboxItem
+}: ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem>) {
+  return <DropdownMenuPrimitive.CheckboxItem
     data-slot="dropdown-menu-checkbox-item"
     className={cn(
       'relative flex cursor-default items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-sm outline-none select-none',
@@ -80,14 +80,14 @@ export const DropdownMenuCheckboxItem = ({
     </span>
     {children}
   </DropdownMenuPrimitive.CheckboxItem>
-);
+}
 
-export const DropdownMenuRadioItem = ({
+export function DropdownMenuRadioItem({
   className,
   children,
   ...props
-}: ComponentProps<typeof DropdownMenuPrimitive.RadioItem>) => (
-  <DropdownMenuPrimitive.RadioItem
+}: ComponentProps<typeof DropdownMenuPrimitive.RadioItem>) {
+  return <DropdownMenuPrimitive.RadioItem
     data-slot="dropdown-menu-radio-item"
     className={cn(
       'relative flex cursor-default items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-sm outline-none select-none',
@@ -104,47 +104,47 @@ export const DropdownMenuRadioItem = ({
     </span>
     {children}
   </DropdownMenuPrimitive.RadioItem>
-);
+}
 
-export const DropdownMenuLabel = ({
+export function DropdownMenuLabel({
   className,
   inset,
   ...props
-}: ComponentProps<typeof DropdownMenuPrimitive.Label> & { inset?: boolean }) => (
-  <DropdownMenuPrimitive.Label
+}: ComponentProps<typeof DropdownMenuPrimitive.Label> & { inset?: boolean }) {
+  return <DropdownMenuPrimitive.Label
     data-slot="dropdown-menu-label"
     data-inset={inset}
     className={cn('px-2 py-1.5 text-sm font-medium data-[inset]:pl-8', className)}
     {...props}
   />
-);
+}
 
-export const DropdownMenuSeparator = ({
+export function DropdownMenuSeparator({
   className,
   ...props
-}: ComponentProps<typeof DropdownMenuPrimitive.Separator>) => (
-  <DropdownMenuPrimitive.Separator
+}: ComponentProps<typeof DropdownMenuPrimitive.Separator>) {
+  return <DropdownMenuPrimitive.Separator
     data-slot="dropdown-menu-separator"
     className={cn('-mx-1 my-1 h-px bg-border', className)}
     {...props}
   />
-);
+}
 
-export const DropdownMenuShortcut = ({ className, ...props }: ComponentProps<'span'>) => (
-  <span
+export function DropdownMenuShortcut({ className, ...props }: ComponentProps<'span'>) {
+  return <span
     data-slot="dropdown-menu-shortcut"
     className={cn('ml-auto text-xs tracking-widest text-muted-foreground', className)}
     {...props}
   />
-);
+}
 
-export const DropdownMenuSubTrigger = ({
+export function DropdownMenuSubTrigger({
   className,
   inset,
   children,
   ...props
-}: ComponentProps<typeof DropdownMenuPrimitive.SubTrigger> & { inset?: boolean }) => (
-  <DropdownMenuPrimitive.SubTrigger
+}: ComponentProps<typeof DropdownMenuPrimitive.SubTrigger> & { inset?: boolean }) {
+  return <DropdownMenuPrimitive.SubTrigger
     data-slot="dropdown-menu-sub-trigger"
     data-inset={inset}
     className={cn(
@@ -158,13 +158,13 @@ export const DropdownMenuSubTrigger = ({
     {children}
     <ChevronRightIcon className="ml-auto size-4" />
   </DropdownMenuPrimitive.SubTrigger>
-);
+}
 
-export const DropdownMenuSubContent = ({
+export function DropdownMenuSubContent({
   className,
   ...props
-}: ComponentProps<typeof DropdownMenuPrimitive.SubContent>) => (
-  <DropdownMenuPrimitive.SubContent
+}: ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
+  return <DropdownMenuPrimitive.SubContent
     data-slot="dropdown-menu-sub-content"
     className={cn(
       'z-50 min-w-[8rem] overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-lg',
@@ -173,4 +173,4 @@ export const DropdownMenuSubContent = ({
     )}
     {...props}
   />
-);
+}

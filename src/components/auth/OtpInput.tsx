@@ -18,7 +18,7 @@ interface OtpInputProps {
  * 6-cell OTP input with auto-advance, paste handling, and keyboard navigation.
  * Each cell is a separate input for accessibility and clarity.
  */
-export const OtpInput = ({
+export function OtpInput({
   value,
   onChange,
   disabled = false,
@@ -26,7 +26,7 @@ export const OtpInput = ({
   length = 6,
   'aria-label': ariaLabel = 'One-time passcode',
   error = false,
-}: OtpInputProps) => {
+}: OtpInputProps) {
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const [completed, setCompleted] = useState(false);
@@ -181,7 +181,7 @@ export const OtpInput = ({
       ))}
     </div>
   );
-};
+}
 
 // Add shake animation
 if (typeof window !== 'undefined') {

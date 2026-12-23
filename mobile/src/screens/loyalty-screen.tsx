@@ -1,10 +1,10 @@
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 
+import { shortDate } from '@/lib/format';
 import { ThemedText } from '@/components/themed-text';
 import { ErrorState, LoadingState } from '@/components/ui/screen-state';
 import { useTheme } from '@/hooks/use-theme';
 import { useLoyalty } from '@/hooks/use-api';
-import { shortDate } from '@/lib/format';
 
 /**
  * Loyalty points and tier — PRD §6.11.
@@ -15,7 +15,7 @@ import { shortDate } from '@/lib/format';
  * "nothing here" dead end — so the balance card always renders and only the
  * ledger below it gets an empty state explaining how points are earned.
  */
-export const LoyaltyScreen = () => {
+export function LoyaltyScreen() {
   const theme = useTheme();
   const loyalty = useLoyalty();
 
@@ -79,7 +79,7 @@ export const LoyaltyScreen = () => {
       }
     />
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: { padding: 24, paddingBottom: 140 },

@@ -56,29 +56,29 @@ export type AvailabilitySearch = {
   employeeCount?: string;
 };
 
-const SetActiveBranchItems = ({
+function SetActiveBranchItems({
   activeBranches,
 }: {
   activeBranches: Array<{ id: string; name?: string | null }>;
-}) => (
-  <>
+}) {
+  return <>
     {activeBranches.map((branch) => (
       <SelectItem key={branch.id} value={branch.id}>
         {branch.name ?? branch.id}
       </SelectItem>
     ))}
   </>
-);
+}
 
 /**
  * Creative Booking Widget with Tabs: Rent a car, Airport Transfer, and Corporate Rental.
  * Features modern design, glassmorphic card elements, and fully functional inputs with icons.
  */
-export const CITGroupSearchForm = ({
+export function CITGroupSearchForm({
   onSearch,
 }: {
   onSearch: (search: AvailabilitySearch) => void;
-}) => {
+}) {
   const [activeTab, setActiveTab] = useState<'car' | 'airport' | 'corporate'>('car');
   const { data: branchData } = useBranches();
   const { data: vehicleTypeData } = useVehicleTypes();
@@ -507,4 +507,4 @@ export const CITGroupSearchForm = ({
       </Form>
     </div>
   );
-};
+}

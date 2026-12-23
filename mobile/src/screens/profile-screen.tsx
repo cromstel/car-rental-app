@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
+import { customerAuthClient } from '@/lib/auth/client';
+import { shortDate } from '@/lib/format';
+import { ThemedText } from '@/components/themed-text';
 import { ErrorState, LoadingState } from '@/components/ui/screen-state';
 import { TextField } from '@/components/ui/text-field';
 import { useTheme } from '@/hooks/use-theme';
 import { useMe, useSendPhoneOtp, useVerifyPhoneOtp } from '@/hooks/use-api';
-import { customerAuthClient } from '@/lib/auth/client';
-import { shortDate } from '@/lib/format';
 import { unregisterPushToken } from '@/lib/push/notifications';
 
 /**
@@ -32,7 +32,7 @@ type RowProps = {
   pending?: boolean;
 };
 
-const StatusRow = ({ title, value, ok, pending = false }: RowProps) => {
+function StatusRow({ title, value, ok, pending = false }: RowProps) {
   const theme = useTheme();
   const color = ok ? theme.success : pending ? theme.textSecondary : theme.destructive;
 
@@ -44,9 +44,9 @@ const StatusRow = ({ title, value, ok, pending = false }: RowProps) => {
       </ThemedText>
     </View>
   );
-};
+}
 
-export const ProfileScreen = () => {
+export function ProfileScreen() {
   const theme = useTheme();
   const router = useRouter();
   const me = useMe();
@@ -204,7 +204,7 @@ export const ProfileScreen = () => {
       </View>
     </ScrollView>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 12, paddingBottom: 140 },

@@ -31,7 +31,7 @@ const FleetMapView = dynamic(
  * is the honest state of GPS in this build (TODO-CHECKLIST.md §8: Cartrack
  * and Tramigo remain stubs, no docs/credentials reachable yet).
  */
-const FleetMapPage = () => {
+function FleetMapPage() {
   const { data, isLoading } = useFleetMap();
 
   return (
@@ -84,6 +84,6 @@ const FleetMapPage = () => {
       </Table>
     </div>
   );
-};
+}
 
 export default FleetMapPage;

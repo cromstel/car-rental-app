@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { POST } from '@/app/api/metrics/web-vitals/route';
+import { metrics } from '@/lib/metrics';
+
 /**
  * Web-vitals intake endpoint — TODO-CHECKLIST.md §15.5.
  *
@@ -25,9 +28,6 @@ const { loggerInfo } = vi.hoisted(() => ({ loggerInfo: vi.fn() }));
 vi.mock('@/lib/logger', () => ({
   getLogger: () => ({ info: loggerInfo, error: vi.fn(), warn: vi.fn(), debug: vi.fn() }),
 }));
-
-import { POST } from '@/app/api/metrics/web-vitals/route';
-import { metrics } from '@/lib/metrics';
 
 const validPayload = {
   name: 'LCP',

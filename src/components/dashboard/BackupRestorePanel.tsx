@@ -30,7 +30,7 @@ type BackupItem = {
   };
 };
 
-export const BackupRestorePanel = ({ initialBackups }: { initialBackups: BackupItem[] }) => {
+export function BackupRestorePanel({ initialBackups }: { initialBackups: BackupItem[] }) {
   const [backups, setBackups] = useState<BackupItem[]>(initialBackups);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -439,4 +439,4 @@ export const BackupRestorePanel = ({ initialBackups }: { initialBackups: BackupI
       )}
     </div>
   );
-};
+}

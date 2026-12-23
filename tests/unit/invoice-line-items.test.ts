@@ -1,6 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 
+import { POST } from '@/app/api/invoices/route';
+import {
+  buildInvoiceLines,
+  invoiceLinesTotal,
+  invoiceLinesTotalDifference,
+  legacyInvoiceLines,
+  taxableAmountGhs,
+  type InvoiceLineSource,
+} from '@/lib/payments/invoice-lines';
+import type { ActiveTaxRule } from '@/lib/tax';
+
 // Mock Prisma and the staff-session gate BEFORE importing the route, so
 // the route's writes hit the mock instead of a real database — the same
 // pattern as tests/integration/availability.test.ts. The mock fns live on
@@ -46,17 +57,6 @@ vi.mock('@/lib/notifications/events', () => ({
   notifyBookingConfirmed: vi.fn(async () => undefined),
   notifyInvoiceIssued: vi.fn(async () => undefined),
 }));
-
-import { POST } from '@/app/api/invoices/route';
-import {
-  buildInvoiceLines,
-  invoiceLinesTotal,
-  invoiceLinesTotalDifference,
-  legacyInvoiceLines,
-  taxableAmountGhs,
-  type InvoiceLineSource,
-} from '@/lib/payments/invoice-lines';
-import type { ActiveTaxRule } from '@/lib/tax';
 
 /**
  * Invoice line items — TODO-CHECKLIST.md §4.

@@ -6,8 +6,11 @@ import { ErrorCode, getDefaultStatusCode } from './codes';
  */
 export class AppError extends Error {
   public readonly code: ErrorCode;
+
   public readonly statusCode: number;
+
   public readonly details?: Record<string, unknown>;
+
   public readonly isOperational: boolean;
 
   constructor(

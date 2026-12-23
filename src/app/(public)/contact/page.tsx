@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import { HeroSection } from '@/components/ui/HeroSection';
 import { CloudflareTurnstile } from '@/components/auth/CloudflareTurnstile';
 
-const ContactPage = () => {
+function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState('');
@@ -321,6 +321,6 @@ const ContactPage = () => {
       )}
     </main>
   );
-};
+}
 
 export default ContactPage;

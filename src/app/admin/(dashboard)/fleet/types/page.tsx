@@ -33,7 +33,7 @@ import { useUpdateVehicleType, useVehicleTypes } from '@/hooks/useVehicleTypes';
  * edited on the Pricing screen — the count below is a read-only pointer
  * to where they are managed.
  */
-const VehicleTypesPage = () => {
+function VehicleTypesPage() {
   const { data, isLoading } = useVehicleTypes();
   const updateVehicleType = useUpdateVehicleType();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -123,6 +123,6 @@ const VehicleTypesPage = () => {
       </Table>
     </div>
   );
-};
+}
 
 export default VehicleTypesPage;

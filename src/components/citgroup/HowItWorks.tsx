@@ -39,8 +39,8 @@ const steps = [
   },
 ];
 
-export const HowItWorks = () => (
-  <section className="py-24 bg-background">
+export function HowItWorks() {
+  return <section className="py-24 bg-background">
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
       <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
         <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-foreground">
@@ -79,4 +79,4 @@ export const HowItWorks = () => (
       </div>
     </div>
   </section>
-);
+}

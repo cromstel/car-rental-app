@@ -2,6 +2,8 @@
 
 import { LandingPage } from '@/components/citgroup/LandingPage';
 
-const HomePage = () => <LandingPage />;
+function HomePage() {
+  return <LandingPage />
+}
 
 export default HomePage;

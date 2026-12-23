@@ -7,8 +7,8 @@ import { AuthLayout } from '@/components/auth/AuthLayout';
 export const metadata: Metadata = { title: 'Create your account' };
 export const dynamic = 'force-dynamic';
 
-const AgeRequirementBanner = () => (
-  <div className="flex items-start gap-3 rounded-xl border border-border bg-secondary/80 p-4 text-xs text-foreground shadow-sm mb-4">
+function AgeRequirementBanner() {
+  return <div className="flex items-start gap-3 rounded-xl border border-border bg-secondary/80 p-4 text-xs text-foreground shadow-sm mb-4">
     <Info className="w-5 h-5 text-accent shrink-0 mt-0.5" />
     <div>
       <p className="font-display font-semibold text-sm text-foreground">
@@ -20,10 +20,10 @@ const AgeRequirementBanner = () => (
       </p>
     </div>
   </div>
-);
+}
 
-const AuthRegisterPage = () => (
-  <AuthLayout
+function AuthRegisterPage() {
+  return <AuthLayout
     formCardClassName="max-w-2xl"
     brandPanel={
       <div className="space-y-8">
@@ -106,6 +106,6 @@ const AuthRegisterPage = () => (
     </p>
     <RegistrationForm />
   </AuthLayout>
-);
+}
 
 export default AuthRegisterPage;

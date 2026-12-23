@@ -41,8 +41,8 @@ const benefits = [
  * Section 4 – Trust / Service Benefits (Creative & Modern Redesign).
  * Features glassmorphism cards, glowing gradient badges, hover scale effects, and rich typography.
  */
-export const TrustBenefits = () => (
-  <section className="py-24 bg-gradient-to-b from-muted/30 via-background to-muted/20 transition-colors duration-300 relative overflow-hidden">
+export function TrustBenefits() {
+  return <section className="py-24 bg-gradient-to-b from-muted/30 via-background to-muted/20 transition-colors duration-300 relative overflow-hidden">
     {/* Decorative backdrop glow */}
     <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-80 h-80 bg-primary/10 blur-[130px] rounded-full pointer-events-none" />
     <div className="absolute bottom-10 right-1/4 w-80 h-80 bg-accent/10 blur-[130px] rounded-full pointer-events-none" />
@@ -100,4 +100,4 @@ export const TrustBenefits = () => (
       </div>
     </div>
   </section>
-);
+}

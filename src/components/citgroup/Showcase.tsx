@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 
-export const Showcase = () => (
-  <section className="py-24 bg-muted/20 border-t border-border/60">
+export function Showcase() {
+  return <section className="py-24 bg-muted/20 border-t border-border/60">
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         <div className="space-y-6">
@@ -70,4 +70,4 @@ export const Showcase = () => (
       </div>
     </div>
   </section>
-);
+}

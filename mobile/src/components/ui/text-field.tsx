@@ -9,7 +9,7 @@ type TextFieldProps = TextInputProps & {
 };
 
 /** Labelled text input with inline error text — one definition, themed. */
-export const TextField = ({ label, error, style, ...rest }: TextFieldProps) => {
+export function TextField({ label, error, style, ...rest }: TextFieldProps) {
   const theme = useTheme();
 
   return (
@@ -31,7 +31,7 @@ export const TextField = ({ label, error, style, ...rest }: TextFieldProps) => {
       {error ? <ThemedText themeColor="destructive">{error}</ThemedText> : null}
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
   field: { gap: 4 },

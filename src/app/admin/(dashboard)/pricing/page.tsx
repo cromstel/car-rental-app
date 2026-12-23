@@ -15,7 +15,7 @@ import { PricingFeesPanel } from '@/components/dashboard/PricingFeesPanel';
  * Server-side role check here as well as in every API route behind it —
  * IMPLEMENT.md §12, see the note in ../tax/page.tsx.
  */
-const PricingPage = async () => {
+async function PricingPage() {
   await requireRole('FINANCE_ADMIN', 'ADMIN');
 
   return (
@@ -52,6 +52,6 @@ const PricingPage = async () => {
       </div>
     </div>
   );
-};
+}
 
 export default PricingPage;

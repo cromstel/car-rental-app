@@ -24,7 +24,7 @@ const GHANA_DEFAULT_ZOOM = 7;
  * `dynamic(..., { ssr: false })`) — Leaflet touches `window` at import
  * time and would break server rendering otherwise.
  */
-export const FleetMapView = ({
+export function FleetMapView({
   fleet,
   geofences,
   incidents,
@@ -32,7 +32,7 @@ export const FleetMapView = ({
   fleet: FleetVehicle[];
   geofences: Geofence[];
   incidents: IncidentMarker[];
-}) => {
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
@@ -132,4 +132,4 @@ export const FleetMapView = ({
   }, [fleet, geofences, incidents]);
 
   return <div ref={containerRef} className="h-[600px] w-full rounded-lg border border-border" />;
-};
+}

@@ -99,11 +99,11 @@ const handleWebVitals: (metric: WebVitalsMetric) => void = (metric) => {
   });
 };
 
-export const WebVitals = () => {
+export function WebVitals() {
   // Inline function expression required by react-hooks/use-memo: the callback
   // identity must be stable across renders (the hook re-subscribes on every
   // change), and `handleWebVitals` is a module-level constant so the inline
   // arrow is also stable.
   useReportWebVitals(() => handleWebVitals);
   return null;
-};
+}

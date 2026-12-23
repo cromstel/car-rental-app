@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { LogoFull } from '@/components/ui/LogoFull';
 
-export const Footer = () => (
-  <footer className="w-full border-t border-border/40 bg-card text-foreground">
+export function Footer() {
+  return <footer className="w-full border-t border-border/40 bg-card text-foreground">
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-2">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-4 border-b border-border/40">
         <div className="md:col-span-1 space-y-4">
@@ -137,4 +137,4 @@ export const Footer = () => (
       </div>
     </div>
   </footer>
-);
+}

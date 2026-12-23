@@ -38,7 +38,7 @@ import {
   type BackupMetadata,
 } from '@/hooks/useBackups';
 
-export const BackupManagerPanel = () => {
+export function BackupManagerPanel() {
   const { data, isLoading, error } = useBackups();
   const createBackup = useCreateBackup();
   const restoreBackup = useRestoreBackup();
@@ -270,4 +270,4 @@ export const BackupManagerPanel = () => {
       </Dialog>
     </div>
   );
-};
+}

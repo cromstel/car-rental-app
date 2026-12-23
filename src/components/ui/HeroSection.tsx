@@ -28,7 +28,7 @@ interface HeroSectionProps {
  * Reusable hero section with background image, gradient overlays, and content.
  * Used across all non-auth pages for consistent branding.
  */
-export const HeroSection = ({
+export function HeroSection({
   backgroundImage,
   backgroundAlt,
   badge,
@@ -38,8 +38,8 @@ export const HeroSection = ({
   minHeight = 'py-20 md:h-[600px] md:py-0 flex flex-col justify-center',
   overlayOpacity = 0.25,
   imageFit = 'cover',
-}: HeroSectionProps) => (
-  <section className={`relative w-full bg-ink text-cloud ${minHeight} overflow-hidden`}>
+}: HeroSectionProps) {
+  return <section className={`relative w-full bg-ink text-cloud ${minHeight} overflow-hidden`}>
     {/* Background Image & Overlays */}
     <div className="absolute inset-0 z-0">
       <Image
@@ -84,4 +84,4 @@ export const HeroSection = ({
       </div>
     </div>
   </section>
-);
+}

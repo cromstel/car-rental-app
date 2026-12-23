@@ -28,7 +28,7 @@ const forgotPasswordSchema = z.object({ email: z.string().email() });
  * confirmation regardless of whether the email matched an account
  * (Better Auth itself doesn't reveal that, so this can't either without
  * turning "forgot password" into an account-enumeration oracle). */
-const ForgotPasswordPage = () => {
+function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
   const forgotPassword = useForgotPassword();
 
@@ -126,6 +126,6 @@ const ForgotPasswordPage = () => {
       </AnimatePresence>
     </AuthLayout>
   );
-};
+}
 
 export default ForgotPasswordPage;

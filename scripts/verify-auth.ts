@@ -66,9 +66,9 @@ const { call, jar } = createSharedHttpClient(BASE);
  * truncation step in RFC 6238 §5.3 is defined in those terms, so the
  * Airbnb `no-bitwise` rule is switched off for this function alone.
  */
-/* eslint-disable no-bitwise -- RFC 6238 §5.3 dynamic truncation */
+ 
 // Using totp from ./lib/verify-mfa
-/* eslint-enable no-bitwise */
+ 
 
 const setRole = async (role: string, branchId: string | null) =>
   prisma.user.update({

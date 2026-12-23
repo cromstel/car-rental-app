@@ -3,13 +3,13 @@
 import { useReports } from '@/hooks/useReports';
 import { ghs } from '@/lib/format';
 
-const StatCard = ({ label, value, detail }: { label: string; value: string; detail?: string }) => (
-  <div className="rounded-lg border border-border p-5">
+function StatCard({ label, value, detail }: { label: string; value: string; detail?: string }) {
+  return <div className="rounded-lg border border-border p-5">
     <p className="text-sm text-muted-foreground">{label}</p>
     <p className="mt-1 text-2xl font-bold">{value}</p>
     {detail && <p className="mt-1 text-xs text-muted-foreground">{detail}</p>}
   </div>
-);
+}
 
 /**
  * Reports — PRD §6.14: revenue, utilization, overdue returns,
@@ -18,7 +18,7 @@ const StatCard = ({ label, value, detail }: { label: string; value: string; deta
  * last 30 days); the rest are current-state snapshots — see the API
  * route's header comment for why.
  */
-const ReportsPage = () => {
+function ReportsPage() {
   const { data, isLoading, error } = useReports();
 
   if (error) {
@@ -82,6 +82,6 @@ const ReportsPage = () => {
       </div>
     </div>
   );
-};
+}
 
 export default ReportsPage;

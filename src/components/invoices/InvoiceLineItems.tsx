@@ -32,13 +32,13 @@ export type InvoiceLineItemView = {
 /** Lines that are shown but not charged towards the total. */
 const NON_CHARGING_LINE_TYPES = new Set(['DEPOSIT']);
 
-export const InvoiceLineItems = ({
+export function InvoiceLineItems({
   lineItems,
   amountGhs,
 }: {
   lineItems: InvoiceLineItemView[] | undefined;
   amountGhs: string;
-}) => {
+}) {
   if (!lineItems || lineItems.length === 0) {
     // Every invoice the API serves has at least the aggregate line for
     // invoices issued before line-item storage existed, so this is a
@@ -97,4 +97,4 @@ export const InvoiceLineItems = ({
       </div>
     </div>
   );
-};
+}

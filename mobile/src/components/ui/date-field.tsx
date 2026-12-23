@@ -2,10 +2,10 @@ import { useState } from 'react';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
-import { useTheme } from '@/hooks/use-theme';
 import { shortDate } from '@/lib/format';
+import { ThemedText } from '@/components/themed-text';
+import { useTheme } from '@/hooks/use-theme';
 
 type DateFieldProps = {
   label: string;
@@ -26,14 +26,14 @@ type DateFieldProps = {
  * only. Rendering the picker unconditionally would pop the Android dialog
  * open the moment the screen mounts.
  */
-export const DateField = ({
+export function DateField({
   label,
   value,
   onChange,
   minimumDate,
   maximumDate,
   error,
-}: DateFieldProps) => {
+}: DateFieldProps) {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
 
@@ -81,7 +81,7 @@ export const DateField = ({
       {error ? <ThemedText themeColor="destructive">{error}</ThemedText> : null}
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
   field: { gap: 4 },

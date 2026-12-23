@@ -5,7 +5,7 @@ import { BackupManagerPanel } from '@/components/dashboard/BackupManagerPanel';
  * Backup & Restore administration page.
  * Requires ADMIN or FINANCE_ADMIN role.
  */
-const BackupPage = async () => {
+async function BackupPage() {
   await requireRole('ADMIN', 'FINANCE_ADMIN');
 
   return (
@@ -21,6 +21,6 @@ const BackupPage = async () => {
       <BackupManagerPanel />
     </div>
   );
-};
+}
 
 export default BackupPage;

@@ -101,7 +101,11 @@ export const verifyPaystackWebhookSignature = (
 export const verifyTransaction = async (
   reference: string,
 ): Promise<{ status: string; amountGhs: number }> => {
-  const response = await fetch(`${PAYSTACK_BASE_URL}/transaction/verify/${reference}`, {
+  if (!reference || typeof reference !== 'string' || reference.trim() === '') {
+    throw new Error('Invalid transaction reference');
+  }
+  const encodedReference = encodeURIComponent(reference.trim());
+  const response = await fetch(`${PAYSTACK_BASE_URL}/transaction/verify/${encodedReference}`, {
     headers: { Authorization: `Bearer ${getSecretKey()}` },
   });
   if (!response.ok) {

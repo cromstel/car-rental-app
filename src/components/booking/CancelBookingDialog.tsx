@@ -28,13 +28,13 @@ const whenFree = (iso: string) => dateTime(iso);
  * would be one more copy of the policy to keep in step with
  * lib/booking/cancellation.ts.
  */
-export const CancelBookingDialog = ({
+export function CancelBookingDialog({
   bookingId,
   vehicleLabel,
 }: {
   bookingId: string;
   vehicleLabel: string;
-}) => {
+}) {
   const [open, setOpen] = useState(false);
   const { data: quote, isLoading } = useCancellationQuote(bookingId, open);
   const cancelBooking = useCancelBooking();
@@ -140,4 +140,4 @@ export const CancelBookingDialog = ({
       </DialogContent>
     </Dialog>
   );
-};
+}

@@ -6,7 +6,7 @@ import { PricingAuditPanel } from '@/components/dashboard/PricingAuditPanel';
  * entity change: who changed what and when. Restricted to Finance/Billing
  * Admin and Administrator — the audit trail is historical fact.
  */
-const PricingAuditPage = async () => {
+async function PricingAuditPage() {
   await requireRole('FINANCE_ADMIN', 'ADMIN');
 
   return (
@@ -21,6 +21,6 @@ const PricingAuditPage = async () => {
       <PricingAuditPanel />
     </div>
   );
-};
+}
 
 export default PricingAuditPage;

@@ -91,7 +91,7 @@ const DEFAULT_CATEGORY_IMAGE = {
 
 const ghs = (amount: number) => `GH₵ ${amount.toLocaleString()}`;
 
-const FleetPage = async () => {
+async function FleetPage() {
   // A database failure must not masquerade as an empty fleet — let it throw
   // so the error boundary reports it instead of rendering a blank grid.
   const vehicleTypes = await prisma.vehicleType.findMany({
@@ -321,6 +321,6 @@ const FleetPage = async () => {
       </div>
     </main>
   );
-};
+}
 
 export default FleetPage;

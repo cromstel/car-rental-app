@@ -21,12 +21,12 @@ const TripMapView = dynamic(
   },
 );
 
-const StatTile = ({ label, value }: { label: string; value: string }) => (
-  <div className="rounded-lg border border-border p-4">
+function StatTile({ label, value }: { label: string; value: string }) {
+  return <div className="rounded-lg border border-border p-4">
     <p className="text-xs text-muted-foreground">{label}</p>
     <p className="font-display text-lg font-semibold">{value}</p>
   </div>
-);
+}
 
 /**
  * Trip history per rental — PRD §6.8. `summarizeTrip` (lib/gps/telemetry.ts)
@@ -35,7 +35,7 @@ const StatTile = ({ label, value }: { label: string; value: string }) => (
  * general Bookings admin section built — TODO-CHECKLIST.md §13 is 0/9) —
  * this list is scoped to §8's own need, not a substitute for one.
  */
-const TripsPage = () => {
+function TripsPage() {
   const { data: bookingsData, isLoading: bookingsLoading } = useTripBookings();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { data: trip, isLoading: tripLoading } = useTripDetail(selectedId);
@@ -121,6 +121,6 @@ const TripsPage = () => {
       )}
     </div>
   );
-};
+}
 
 export default TripsPage;

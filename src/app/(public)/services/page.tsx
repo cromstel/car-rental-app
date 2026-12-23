@@ -79,8 +79,8 @@ const SERVICES = [
   },
 ];
 
-const ServicesPage = () => (
-  <main className="flex flex-col min-h-screen">
+function ServicesPage() {
+  return <main className="flex flex-col min-h-screen">
     <HeroSection
       backgroundImage="/assets/images/hero-banners/services-hero-banner.webp"
       backgroundAlt="CIT Car Rentals fleet in Ghana"
@@ -158,6 +158,6 @@ const ServicesPage = () => (
       </div>
     </div>
   </main>
-);
+}
 
 export default ServicesPage;

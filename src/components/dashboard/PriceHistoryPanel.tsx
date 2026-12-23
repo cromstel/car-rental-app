@@ -39,7 +39,7 @@ const displayValue = (field: string, value: string) => {
 /** Price history — PRD §6.4's "Full price history/audit trail". Read-only
  * by construction: there is no write path to this data from the UI or the
  * API, only from lib/pricing/audit.ts inside a change's own transaction. */
-export const PriceHistoryPanel = ({ entity }: { entity?: string }) => {
+export function PriceHistoryPanel({ entity }: { entity?: string }) {
   const { data, isLoading } = usePricingAudit(entity);
 
   return (
@@ -92,4 +92,4 @@ export const PriceHistoryPanel = ({ entity }: { entity?: string }) => {
       </TableBody>
     </Table>
   );
-};
+}

@@ -7,13 +7,13 @@ import type { ComponentProps } from 'react';
 
 import { cn } from '@/lib/utils';
 
-export const Select = (props: ComponentProps<typeof SelectPrimitive.Root>) => (
-  <SelectPrimitive.Root {...props} />
-);
+export function Select(props: ComponentProps<typeof SelectPrimitive.Root>) {
+  return <SelectPrimitive.Root {...props} />
+}
 export const SelectGroup = SelectPrimitive.Group;
 export const SelectValue = SelectPrimitive.Value;
 
-export const SelectTrigger = ({
+export function SelectTrigger({
   className,
   size = 'default',
   id,
@@ -24,7 +24,7 @@ export const SelectTrigger = ({
   size?: 'sm' | 'default';
   id?: string;
   name?: string;
-}) => {
+}) {
   const fallbackId = React.useId();
   const triggerId = id || fallbackId;
   return (
@@ -53,41 +53,41 @@ export const SelectTrigger = ({
       {name && <input type="hidden" name={name} value={props.value || ''} />}
     </>
   );
-};
+}
 
-export const SelectScrollUpButton = ({
+export function SelectScrollUpButton({
   className,
   ...props
-}: ComponentProps<typeof SelectPrimitive.ScrollUpButton>) => (
-  <SelectPrimitive.ScrollUpButton
+}: ComponentProps<typeof SelectPrimitive.ScrollUpButton>) {
+  return <SelectPrimitive.ScrollUpButton
     data-slot="select-scroll-up-button"
     className={cn('flex items-center justify-center py-1 cursor-default', className)}
     {...props}
   >
     <ChevronUpIcon className="size-4" />
   </SelectPrimitive.ScrollUpButton>
-);
+}
 
-export const SelectScrollDownButton = ({
+export function SelectScrollDownButton({
   className,
   ...props
-}: ComponentProps<typeof SelectPrimitive.ScrollDownButton>) => (
-  <SelectPrimitive.ScrollDownButton
+}: ComponentProps<typeof SelectPrimitive.ScrollDownButton>) {
+  return <SelectPrimitive.ScrollDownButton
     data-slot="select-scroll-down-button"
     className={cn('flex items-center justify-center py-1 cursor-default', className)}
     {...props}
   >
     <ChevronDownIcon className="size-4" />
   </SelectPrimitive.ScrollDownButton>
-);
+}
 
-export const SelectContent = ({
+export function SelectContent({
   className,
   children,
   position = 'popper',
   ...props
-}: ComponentProps<typeof SelectPrimitive.Content>) => (
-  <SelectPrimitive.Portal>
+}: ComponentProps<typeof SelectPrimitive.Content>) {
+  return <SelectPrimitive.Portal>
     <SelectPrimitive.Content
       data-slot="select-content"
       className={cn(
@@ -112,25 +112,25 @@ export const SelectContent = ({
       <SelectScrollDownButton />
     </SelectPrimitive.Content>
   </SelectPrimitive.Portal>
-);
+}
 
-export const SelectLabel = ({
+export function SelectLabel({
   className,
   ...props
-}: ComponentProps<typeof SelectPrimitive.Label>) => (
-  <SelectPrimitive.Label
+}: ComponentProps<typeof SelectPrimitive.Label>) {
+  return <SelectPrimitive.Label
     data-slot="select-label"
     className={cn('px-2 py-1.5 text-xs font-semibold text-muted-foreground', className)}
     {...props}
   />
-);
+}
 
-export const SelectItem = ({
+export function SelectItem({
   className,
   children,
   ...props
-}: ComponentProps<typeof SelectPrimitive.Item>) => (
-  <SelectPrimitive.Item
+}: ComponentProps<typeof SelectPrimitive.Item>) {
+  return <SelectPrimitive.Item
     data-slot="select-item"
     className={cn(
       "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -146,15 +146,15 @@ export const SelectItem = ({
     <SelectPrimitive.ItemIndicator />
     <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
   </SelectPrimitive.Item>
-);
+}
 
-export const SelectSeparator = ({
+export function SelectSeparator({
   className,
   ...props
-}: ComponentProps<typeof SelectPrimitive.Separator>) => (
-  <SelectPrimitive.Separator
+}: ComponentProps<typeof SelectPrimitive.Separator>) {
+  return <SelectPrimitive.Separator
     data-slot="select-separator"
     className={cn('-mx-1 my-1 h-px bg-border', className)}
     {...props}
   />
-);
+}

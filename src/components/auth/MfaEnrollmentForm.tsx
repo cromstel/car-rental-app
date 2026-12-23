@@ -20,7 +20,7 @@ import { OtpInput } from '@/components/auth/OtpInput';
  * image — a QR code image is worth adding (a small `qrcode` dependency)
  * once this flow is verified end to end; not blocking for now.
  */
-export const MfaEnrollmentForm = () => {
+export function MfaEnrollmentForm() {
   const router = useRouter();
   const [step, setStep] = useState<'password' | 'verify'>('password');
   const [password, setPassword] = useState('');
@@ -174,4 +174,4 @@ export const MfaEnrollmentForm = () => {
       </Button>
     </div>
   );
-};
+}

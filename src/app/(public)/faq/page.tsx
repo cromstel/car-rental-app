@@ -99,8 +99,8 @@ const FAQS = [
   },
 ];
 
-const FAQPage = () => (
-  <main className="flex flex-col min-h-screen">
+function FAQPage() {
+  return <main className="flex flex-col min-h-screen">
     <HeroSection
       backgroundImage="/assets/images/hero-banners/landing-hero-banner.webp"
       backgroundAlt="CIT Car Rentals fleet in Ghana"
@@ -153,6 +153,6 @@ const FAQPage = () => (
       </div>
     </div>
   </main>
-);
+}
 
 export default FAQPage;

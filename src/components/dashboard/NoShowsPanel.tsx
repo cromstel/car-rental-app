@@ -31,7 +31,7 @@ import { ghs, dateTime } from '@/lib/format';
  * endpoint; this panel is what makes the decision reversible in the
  * meantime.
  */
-export const NoShowsPanel = () => {
+export function NoShowsPanel() {
   const { data, isLoading } = useNoShowCandidates();
   const markNoShows = useMarkNoShows();
   const logContact = useLogCustomerContact();
@@ -168,4 +168,4 @@ export const NoShowsPanel = () => {
       </Table>
     </div>
   );
-};
+}

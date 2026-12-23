@@ -11,7 +11,7 @@ import type { TripPoint } from '@/hooks/useTrips';
  * imperative-Leaflet approach as FleetMapView.tsx — see its header
  * comment for why (no React peer dep, no default-icon asset problem).
  */
-export const TripMapView = ({ points }: { points: TripPoint[] }) => {
+export function TripMapView({ points }: { points: TripPoint[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
 
@@ -66,4 +66,4 @@ export const TripMapView = ({ points }: { points: TripPoint[] }) => {
   }, [points]);
 
   return <div ref={containerRef} className="h-[500px] w-full rounded-lg border border-border" />;
-};
+}

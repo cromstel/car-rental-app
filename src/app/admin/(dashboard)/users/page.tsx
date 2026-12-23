@@ -45,7 +45,7 @@ const DEPARTMENTS = [
 ];
 const BRANCH_SCOPED_ROLES = new Set(['STAFF', 'BRANCH_MANAGER']);
 
-const CreateUserDialog = () => {
+function CreateUserDialog() {
   const [open, setOpen] = useState(false);
   const [createdCredential, setCreatedCredential] = useState<{
     email: string;
@@ -223,7 +223,7 @@ const CreateUserDialog = () => {
       </DialogContent>
     </Dialog>
   );
-};
+}
 
 /**
  * Staff user management — PRD §5, §6.14. Administrator only, enforced
@@ -231,7 +231,7 @@ const CreateUserDialog = () => {
  * here directly (never self-service, PRD §5) with mandatory MFA
  * enrollment on first login.
  */
-const UsersPage = () => {
+function UsersPage() {
   const [selectedBranchId, setSelectedBranchId] = useState<string>('all');
   const [selectedDepartment, setSelectedDepartment] = useState<string>('all');
   const { data: branchData } = useBranches();
@@ -359,6 +359,6 @@ const UsersPage = () => {
       )}
     </div>
   );
-};
+}
 
 export default UsersPage;

@@ -67,7 +67,7 @@ const faqs = [
   },
 ];
 
-export const CITGroupFAQ = () => {
+export function CITGroupFAQ() {
   const [openId, setOpenId] = useState<string | null>(null);
 
   const toggleFaq = (id: string) => {
@@ -166,4 +166,4 @@ export const CITGroupFAQ = () => {
       </div>
     </section>
   );
-};
+}

@@ -11,14 +11,14 @@ type DetailLineProps = {
 /**
  * Reusable detail line component showing a justified label and value.
  */
-export const DetailLine = ({ label, value, bold = false }: DetailLineProps) => (
-  <View style={styles.line}>
+export function DetailLine({ label, value, bold = false }: DetailLineProps) {
+  return <View style={styles.line}>
     <ThemedText type={bold ? 'smallBold' : 'small'} themeColor={bold ? 'text' : 'textSecondary'}>
       {label}
     </ThemedText>
     <ThemedText type={bold ? 'smallBold' : 'small'}>{value}</ThemedText>
   </View>
-);
+}
 
 const styles = StyleSheet.create({
   line: {

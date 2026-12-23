@@ -27,7 +27,7 @@ import { usePaymentMethods } from '@/hooks/usePaymentMethods';
  * page must not claim tokenization or "we only store the last 4 digits":
  * neither would be true.
  */
-const PaymentMethodsPage = () => {
+function PaymentMethodsPage() {
   const { data, isLoading, error, refetch } = usePaymentMethods();
 
   if (isLoading && !data) {
@@ -219,6 +219,6 @@ const PaymentMethodsPage = () => {
       </Card>
     </main>
   );
-};
+}
 
 export default PaymentMethodsPage;

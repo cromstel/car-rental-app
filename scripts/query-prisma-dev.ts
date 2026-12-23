@@ -1,4 +1,5 @@
 import Database from 'better-sqlite3';
+
 const db = new Database('./prisma/dev.db');
 const staffCount = db.prepare('SELECT COUNT(*) as count FROM "User"').get().count;
 const customerCount = db.prepare('SELECT COUNT(*) as count FROM "Customer"').get().count;

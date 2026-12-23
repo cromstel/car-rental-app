@@ -42,13 +42,13 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-export const AuthProvider = ({
+export function AuthProvider({
   children,
   initialUser = null,
 }: {
   children: ReactNode;
   initialUser?: AuthSessionUser | null;
-}) => {
+}) {
   const [user, setUser] = useState<AuthSessionUser | null>(initialUser);
 
   const value = useMemo<AuthContextValue>(
@@ -62,7 +62,7 @@ export const AuthProvider = ({
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-};
+}
 
 export const useAuth = (): AuthContextValue => {
   const ctx = useContext(AuthContext);

@@ -4,7 +4,7 @@ import Image from 'next/image';
 import type { ComponentProps } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 
-export const LogoFull = ({
+export function LogoFull({
   className,
   width = 160,
   variant = 'auto',
@@ -12,7 +12,7 @@ export const LogoFull = ({
 }: Omit<ComponentProps<typeof Image>, 'src' | 'alt' | 'height'> & {
   className?: string;
   variant?: 'light' | 'dark' | 'auto';
-}) => {
+}) {
   const { theme, mounted } = useTheme();
 
   let logoSrc = '/assets/logo/app_logo_light.avif';
@@ -38,4 +38,4 @@ export const LogoFull = ({
       {...props}
     />
   );
-};
+}

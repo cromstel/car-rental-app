@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-export const ScrollProgressBar = () => {
+export function ScrollProgressBar() {
   const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
@@ -29,4 +29,4 @@ export const ScrollProgressBar = () => {
       />
     </div>
   );
-};
+}

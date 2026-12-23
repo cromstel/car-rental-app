@@ -19,7 +19,7 @@ const SessionContext = createContext<SessionState>({
   customerId: null,
 });
 
-export const SessionProvider = ({ children }: { children: ReactNode }) => {
+export function SessionProvider({ children }: { children: ReactNode }) {
   const { data, isPending } = customerAuthClient.useSession();
 
   const value = useMemo<SessionState>(() => {
@@ -29,6 +29,6 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
   }, [data, isPending]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
-};
+}
 
 export const useSession = () => useContext(SessionContext);

@@ -2,8 +2,9 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
+import { ghs, isoDate } from '@/lib/format';
+import { ThemedText } from '@/components/themed-text';
 import { DateField } from '@/components/ui/date-field';
 import { EmptyState, ErrorState } from '@/components/ui/screen-state';
 import { SelectField } from '@/components/ui/select-field';
@@ -14,7 +15,6 @@ import {
   useVehicleTypes,
   type AvailabilityParams,
 } from '@/hooks/use-api';
-import { ghs, isoDate } from '@/lib/format';
 
 /**
  * Vehicle search — PRD §6.5.
@@ -33,7 +33,7 @@ const addDays = (days: number): Date => {
   return date;
 };
 
-export const SearchScreen = () => {
+export function SearchScreen() {
   const theme = useTheme();
   const router = useRouter();
 
@@ -191,7 +191,7 @@ export const SearchScreen = () => {
       }
     />
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 12, paddingBottom: 140 },

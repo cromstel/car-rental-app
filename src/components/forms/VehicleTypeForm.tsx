@@ -28,7 +28,7 @@ import {
  * multipliers live on the same record — see the API route's comment).
  * Fleet Manager/Admin only, enforced again server-side.
  */
-export const VehicleTypeForm = ({ onSuccess }: { onSuccess?: () => void }) => {
+export function VehicleTypeForm({ onSuccess }: { onSuccess?: () => void }) {
   const createVehicleType = useCreateVehicleType();
   // Three generics — see BranchForm.tsx's identical comment: numeric fields
   // use z.coerce, and the multipliers have `.default(1)`, so the input
@@ -158,4 +158,4 @@ export const VehicleTypeForm = ({ onSuccess }: { onSuccess?: () => void }) => {
       </form>
     </Form>
   );
-};
+}

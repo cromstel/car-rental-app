@@ -26,7 +26,7 @@ declare global {
   }
 }
 
-export const CloudflareTurnstile = ({ onVerify }: { onVerify: (token: string) => void }) => {
+export function CloudflareTurnstile({ onVerify }: { onVerify: (token: string) => void }) {
   const containerId = useId();
   const widgetId = useRef<string | null>(null);
 
@@ -51,4 +51,4 @@ export const CloudflareTurnstile = ({ onVerify }: { onVerify: (token: string) =>
       <div id={containerId} data-slot="turnstile-widget" />
     </>
   );
-};
+}

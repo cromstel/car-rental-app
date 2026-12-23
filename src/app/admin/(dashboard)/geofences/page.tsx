@@ -29,7 +29,7 @@ import { useGeofences, useUpdateGeofence } from '@/hooks/useGeofences';
  * see this list, but create/deactivate only succeeds for Fleet
  * Manager/Administrator (app/api/geofences/route.ts).
  */
-const GeofencesPage = () => {
+function GeofencesPage() {
   const { data, isLoading } = useGeofences();
   const { data: branchData } = useBranches();
   const updateGeofence = useUpdateGeofence();
@@ -115,6 +115,6 @@ const GeofencesPage = () => {
       </Table>
     </div>
   );
-};
+}
 
 export default GeofencesPage;

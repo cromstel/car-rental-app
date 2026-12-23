@@ -19,13 +19,13 @@ import {
   useVerificationQueue,
 } from '@/hooks/useVerificationQueue';
 
-const DecideDialog = ({
+function DecideDialog({
   customer,
   status,
 }: {
   customer: PendingVerificationCustomer;
   status: 'VERIFIED' | 'REJECTED';
-}) => {
+}) {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
   const decide = useDecideVerification();
@@ -88,7 +88,7 @@ const DecideDialog = ({
       </DialogContent>
     </Dialog>
   );
-};
+}
 
 /**
  * Staff manual-review queue — PRD §6.1. Every row here has phone verified
@@ -96,7 +96,7 @@ const DecideDialog = ({
  * customer who just registered and hasn't gotten that far isn't
  * "inconclusive," they're simply not ready for a human yet.
  */
-const VerificationsPage = () => {
+function VerificationsPage() {
   const { data, isLoading, error } = useVerificationQueue();
 
   if (error) {
@@ -193,6 +193,6 @@ const VerificationsPage = () => {
         ))}
     </div>
   );
-};
+}
 
 export default VerificationsPage;

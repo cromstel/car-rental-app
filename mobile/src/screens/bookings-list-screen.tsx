@@ -1,11 +1,11 @@
 import { useRouter } from 'expo-router';
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 
+import { ghs, humanizeStatus, shortDate } from '@/lib/format';
 import { ThemedText } from '@/components/themed-text';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/screen-state';
 import { useTheme } from '@/hooks/use-theme';
 import { useMyBookings } from '@/hooks/use-api';
-import { ghs, humanizeStatus, shortDate } from '@/lib/format';
 
 /**
  * My bookings — PRD §6.6.
@@ -32,7 +32,7 @@ const statusColor = (status: string, theme: ReturnType<typeof useTheme>): string
   }
 };
 
-export const BookingsListScreen = () => {
+export function BookingsListScreen() {
   const theme = useTheme();
   const router = useRouter();
   const bookings = useMyBookings();
@@ -85,7 +85,7 @@ export const BookingsListScreen = () => {
       }
     />
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 12, paddingBottom: 140 },

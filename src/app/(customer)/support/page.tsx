@@ -8,7 +8,7 @@ export const metadata = {
   description: 'Get help from our AI support agent or escalate to a human agent',
 };
 
-const SupportPage = async () => {
+async function SupportPage() {
   await requireCustomerSession();
 
   return (
@@ -94,6 +94,6 @@ const SupportPage = async () => {
       </div>
     </main>
   );
-};
+}
 
 export default SupportPage;

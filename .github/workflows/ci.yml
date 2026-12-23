@@ -17,6 +17,8 @@ on:
 jobs:
   lint-test-build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     env:
       DATABASE_URL: 'file:./ci.db'
       BETTER_AUTH_SECRET: 'ci-only-secret-not-for-production-use'

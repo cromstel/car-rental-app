@@ -49,7 +49,7 @@ const dateRange = (start: string, end: string) => `${shortDate(start)} → ${sho
  * rather than hidden, because a customer who thinks "booked" means
  * "confirmed" turns up to a counter with no vehicle held for them.
  */
-const BookingRow = ({ booking }: { booking: MyBooking }) => {
+function BookingRow({ booking }: { booking: MyBooking }) {
   const [method, setMethod] = useState<PaymentMethodName>('CARD');
   const [momoProvider, setMomoProvider] = useState<MomoProviderName>('MTN');
   const initiatePayment = useInitiatePayment();
@@ -181,9 +181,9 @@ const BookingRow = ({ booking }: { booking: MyBooking }) => {
       )}
     </motion.article>
   );
-};
+}
 
-const MyBookingsPage = () => {
+function MyBookingsPage() {
   const { data, isLoading, error } = useMyBookings();
   const { data: verification } = useMyVerification();
 
@@ -230,6 +230,6 @@ const MyBookingsPage = () => {
       ))}
     </main>
   );
-};
+}
 
 export default MyBookingsPage;

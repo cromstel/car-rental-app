@@ -18,7 +18,7 @@ import { useSession } from '@/lib/session/session-context';
  * opacity change, matching the web SosPanel's reasoning: a control someone
  * reaches for in a crisis should be instantly present and completely still.
  */
-const SosFab = () => {
+function SosFab() {
   const theme = useTheme();
   const router = useRouter();
 
@@ -36,7 +36,7 @@ const SosFab = () => {
       <ThemedText style={[styles.fabLabel, { color: '#FFFFFF' }]}>SOS</ThemedText>
     </Pressable>
   );
-};
+}
 
 /** Session-guarded tab area. */
 export default function AppLayout() {

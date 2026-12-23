@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Switch, View } from 'react-native';
 
+import { Button } from '@/components/ui/button';
+import { ghs, shortDate } from '@/lib/format';
+import { calculateRedemptionDiscountGhs, validatePointsRedemption } from '@shared/loyalty';
 import { ThemedText } from '@/components/themed-text';
 import { DetailLine } from '@/components/ui/detail-line';
-import { Button } from '@/components/ui/button';
 import { ErrorState, LoadingState } from '@/components/ui/screen-state';
 import { SelectField } from '@/components/ui/select-field';
 import { TextField } from '@/components/ui/text-field';
@@ -16,8 +18,6 @@ import {
   type AvailabilityParams,
 } from '@/hooks/use-api';
 import { BookingRefusedError } from '@/lib/api/client';
-import { ghs, shortDate } from '@/lib/format';
-import { calculateRedemptionDiscountGhs, validatePointsRedemption } from '@shared/loyalty';
 
 /**
  * Vehicle detail + booking confirmation.
@@ -38,7 +38,7 @@ const PAYMENT_METHODS = [
   { value: 'CASH' as const, label: 'Cash', hint: 'Pay staff at pick-up' },
 ];
 
-export const VehicleDetailScreen = () => {
+export function VehicleDetailScreen() {
   const theme = useTheme();
   const router = useRouter();
   const params = useLocalSearchParams<Params>();
@@ -263,9 +263,9 @@ export const VehicleDetailScreen = () => {
       ) : null}
     </ScrollView>
   );
-};
+}
 
-const Toggle = ({
+function Toggle({
   label,
   value,
   onChange,
@@ -273,12 +273,12 @@ const Toggle = ({
   label: string;
   value: boolean;
   onChange: (v: boolean) => void;
-}) => (
-  <View style={styles.line}>
+}) {
+  return <View style={styles.line}>
     <ThemedText>{label}</ThemedText>
     <Switch value={value} onValueChange={onChange} accessibilityLabel={label} />
   </View>
-);
+}
 
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 12, paddingBottom: 140 },

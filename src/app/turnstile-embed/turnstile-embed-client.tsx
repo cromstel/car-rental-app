@@ -28,7 +28,7 @@ declare global {
  * posts the token back to the RN WebView host instead of an onVerify prop —
  * this page has no React tree above it to lift a callback through.
  */
-export const TurnstileEmbedClient = () => {
+export function TurnstileEmbedClient() {
   const containerId = useId();
   const widgetId = useRef<string | null>(null);
 
@@ -60,4 +60,4 @@ export const TurnstileEmbedClient = () => {
       <div id={containerId} data-slot="turnstile-widget" />
     </div>
   );
-};
+}

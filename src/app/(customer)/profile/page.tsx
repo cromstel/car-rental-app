@@ -21,7 +21,7 @@ const STATUS_VARIANT: Record<string, 'success' | 'warning' | 'destructive' | 'de
   default: 'default',
 };
 
-const ProfilePage = () => {
+function ProfilePage() {
   const [showPassword, setShowPassword] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -387,6 +387,6 @@ const ProfilePage = () => {
       </Card>
     </main>
   );
-};
+}
 
 export default ProfilePage;

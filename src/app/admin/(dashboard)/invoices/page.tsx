@@ -6,7 +6,7 @@ import { InvoicesPanel } from '@/components/dashboard/InvoicesPanel';
  * re-checked here in the Server Component as well as in every API route
  * behind it (IMPLEMENT.md §12, CVE-2025-29927 — see ../tax/page.tsx).
  */
-const InvoicesPage = async () => {
+async function InvoicesPage() {
   await requireRole('FINANCE_ADMIN', 'ADMIN');
 
   return (
@@ -25,6 +25,6 @@ const InvoicesPage = async () => {
       <InvoicesPanel />
     </div>
   );
-};
+}
 
 export default InvoicesPage;

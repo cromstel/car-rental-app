@@ -55,7 +55,7 @@ const currentPosition = (): Promise<{ lat: number; lng: number } | null> =>
     );
   });
 
-export const SosPanel = ({ bookingId }: { bookingId?: string }) => {
+export function SosPanel({ bookingId }: { bookingId?: string }) {
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<SosResult | null>(null);
   const [failed, setFailed] = useState(false);
@@ -151,4 +151,4 @@ export const SosPanel = ({ bookingId }: { bookingId?: string }) => {
       </div>
     </section>
   );
-};
+}

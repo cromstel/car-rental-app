@@ -65,7 +65,7 @@ const defaultTestimonials: Testimonial[] = [
   },
 ];
 
-export const TestimonialsSection = () => {
+export function TestimonialsSection() {
   const [testimonials, setTestimonials] = useState<Testimonial[]>(defaultTestimonials);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -521,4 +521,4 @@ export const TestimonialsSection = () => {
       )}
     </section>
   );
-};
+}

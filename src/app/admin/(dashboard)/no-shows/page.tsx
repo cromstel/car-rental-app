@@ -7,7 +7,7 @@ import { NoShowsPanel } from '@/components/dashboard/NoShowsPanel';
  * it. Role re-checked here as well as in the API routes behind it
  * (IMPLEMENT.md §12, CVE-2025-29927).
  */
-const NoShowsPage = async () => {
+async function NoShowsPage() {
   await requireRole('STAFF', 'BRANCH_MANAGER', 'FLEET_MANAGER', 'ADMIN');
 
   return (
@@ -26,6 +26,6 @@ const NoShowsPage = async () => {
       <NoShowsPanel />
     </div>
   );
-};
+}
 
 export default NoShowsPage;

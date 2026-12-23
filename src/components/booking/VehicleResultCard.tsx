@@ -22,7 +22,7 @@ import { ghs } from '@/lib/format';
  * intentional" — so no tilt, no glitch, on a screen where people are
  * committing money.
  */
-export const VehicleResultCard = ({
+export function VehicleResultCard({
   result,
   index,
   onSelect,
@@ -34,7 +34,7 @@ export const VehicleResultCard = ({
   onSelect: () => void;
   isSelected: boolean;
   isBooking: boolean;
-}) => {
+}) {
   const [showBreakdown, setShowBreakdown] = useState(false);
   const { vehicle, quote } = result;
   const perDay = quote.days > 0 ? quote.subtotalGhs / quote.days : 0;
@@ -100,4 +100,4 @@ export const VehicleResultCard = ({
       )}
     </motion.article>
   );
-};
+}

@@ -8,13 +8,13 @@ import {
   View,
 } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
+import { dateTime } from '@/lib/format';
+import { ThemedText } from '@/components/themed-text';
 import { ErrorState, LoadingState } from '@/components/ui/screen-state';
 import { TextField } from '@/components/ui/text-field';
 import { useTheme } from '@/hooks/use-theme';
 import { useConversation, useConversations, useSendChatMessage } from '@/hooks/use-api';
-import { dateTime } from '@/lib/format';
 
 /**
  * AI support chat — PRD §6.16.
@@ -38,7 +38,7 @@ import { dateTime } from '@/lib/format';
  * id the server hands back.
  */
 
-export const ChatScreen = () => {
+export function ChatScreen() {
   const theme = useTheme();
   const conversations = useConversations();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -230,7 +230,7 @@ export const ChatScreen = () => {
       </View>
     </KeyboardAvoidingView>
   );
-};
+}
 
 const styles = StyleSheet.create({
   root: { flex: 1 },

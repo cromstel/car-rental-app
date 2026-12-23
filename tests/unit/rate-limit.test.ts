@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import crypto from 'node:crypto';
+import { POST as paystackWebhookPost } from '@/app/api/payments/paystack/webhook/route';
+import { GET as marketplaceAvailabilityGet } from '@/app/api/marketplace/availability/route';
+
 /**
  * Webhook and public API endpoint rate-limiting unit tests — TODO-CHECKLIST.md §15.
  *
@@ -25,10 +29,6 @@ vi.mock('@/lib/db/prisma', () => ({
     booking: { findMany: vi.fn() },
   },
 }));
-
-import crypto from 'node:crypto';
-import { POST as paystackWebhookPost } from '@/app/api/payments/paystack/webhook/route';
-import { GET as marketplaceAvailabilityGet } from '@/app/api/marketplace/availability/route';
 
 const SECRET = 'test-secret';
 

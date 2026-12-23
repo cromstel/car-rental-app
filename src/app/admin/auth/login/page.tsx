@@ -6,8 +6,8 @@ import { AuthLayout } from '@/components/auth/AuthLayout';
 export const metadata: Metadata = { title: 'Staff sign in' };
 export const dynamic = 'force-dynamic';
 
-const AdminLoginPage = () => (
-  <AuthLayout noBrandPanel formCardClassName="max-w-md">
+function AdminLoginPage() {
+  return <AuthLayout noBrandPanel formCardClassName="max-w-md">
     <div className="text-center mb-8">
       <h1 className="font-display mb-2 text-2xl font-semibold text-foreground">
         Staff &amp; Admin Portal
@@ -20,6 +20,6 @@ const AdminLoginPage = () => (
 
     <LoginForm realm="staff" />
   </AuthLayout>
-);
+}
 
 export default AdminLoginPage;

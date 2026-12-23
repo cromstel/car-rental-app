@@ -5,7 +5,7 @@ import { TestimonialsAdminPanel } from '@/components/dashboard/TestimonialsAdmin
  * Testimonial & Review Moderation Page — allows admins and support managers
  * to view, approve, unpublish, or delete user-submitted testimonies.
  */
-const TestimonialsAdminPage = async () => {
+async function TestimonialsAdminPage() {
   await requireRole('ADMIN', 'CUSTOMER_SUPPORT', 'FINANCE_ADMIN');
 
   return (
@@ -21,6 +21,6 @@ const TestimonialsAdminPage = async () => {
       <TestimonialsAdminPanel />
     </div>
   );
-};
+}
 
 export default TestimonialsAdminPage;

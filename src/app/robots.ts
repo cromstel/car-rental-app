@@ -1,4 +1,4 @@
-/* eslint-disable no-restricted-exports */
+ 
 import type { MetadataRoute } from 'next';
 
 const robots = (): MetadataRoute.Robots => {

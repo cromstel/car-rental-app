@@ -40,7 +40,7 @@ type BookingContextValue = {
 
 const BookingContext = createContext<BookingContextValue | undefined>(undefined);
 
-export const BookingProvider = ({ children }: { children: ReactNode }) => {
+export function BookingProvider({ children }: { children: ReactNode }) {
   const [booking, setBooking] = useState<InProgressBooking>(emptyBooking);
 
   const value = useMemo<BookingContextValue>(
@@ -53,7 +53,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
   );
 
   return <BookingContext.Provider value={value}>{children}</BookingContext.Provider>;
-};
+}
 
 export const useBooking = (): BookingContextValue => {
   const ctx = useContext(BookingContext);

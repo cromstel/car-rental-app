@@ -5,6 +5,7 @@ globalThis.NextRequest = class MockNextRequest extends Request {
   constructor(input: RequestInfo, init?: RequestInit) {
     super(input, init);
   }
+
   get cookies() {
     return {};
   }

@@ -31,7 +31,7 @@ const STATUS_BADGE_CLASS: Record<string, string> = {
  * dozen vehicles) is better served by a sortable list than a calendar
  * widget that would mostly show empty days.
  */
-const BookingsCalendarPage = () => {
+function BookingsCalendarPage() {
   const [branchId, setBranchId] = useState<string>(ALL_BRANCHES);
   const [status, setStatus] = useState<string>(ALL_STATUSES);
 
@@ -144,6 +144,6 @@ const BookingsCalendarPage = () => {
       )}
     </div>
   );
-};
+}
 
 export default BookingsCalendarPage;

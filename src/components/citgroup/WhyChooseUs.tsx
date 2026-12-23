@@ -46,8 +46,8 @@ const stats = [
  * Section 6 – Why Choose CITGROUP.
  * Fully optimized for both light and dark themes.
  */
-export const WhyChooseUs = () => (
-  <section
+export function WhyChooseUs() {
+  return <section
     id="why-choose-us"
     className="py-20 bg-[#071D42] dark:bg-[#061226] text-white relative overflow-hidden transition-colors duration-300"
   >
@@ -209,4 +209,4 @@ export const WhyChooseUs = () => (
       </div>
     </div>
   </section>
-);
+}

@@ -6,11 +6,11 @@ import type { ComponentProps } from 'react';
 
 import { cn } from '@/lib/utils';
 
-export const Checkbox = ({
+export function Checkbox({
   className,
   ...props
-}: ComponentProps<typeof CheckboxPrimitive.Root>) => (
-  <CheckboxPrimitive.Root
+}: ComponentProps<typeof CheckboxPrimitive.Root>) {
+  return <CheckboxPrimitive.Root
     data-slot="checkbox"
     className={cn(
       'peer size-4 shrink-0 rounded-[4px] border border-input shadow-xs outline-none transition-shadow',
@@ -29,4 +29,4 @@ export const Checkbox = ({
       <CheckIcon className="size-3.5" />
     </CheckboxPrimitive.Indicator>
   </CheckboxPrimitive.Root>
-);
+}

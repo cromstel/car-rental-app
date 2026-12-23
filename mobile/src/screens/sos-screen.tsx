@@ -5,8 +5,8 @@ import * as Location from 'expo-location';
 
 import { GHANA_EMERGENCY_NUMBER } from '@shared/gps/safety';
 
-import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
+import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/hooks/use-theme';
 import { useRaiseSos } from '@/hooks/use-api';
 
@@ -71,7 +71,7 @@ const currentPosition = async (): Promise<{ lat: number; lng: number } | null> =
   }
 };
 
-export const SosScreen = () => {
+export function SosScreen() {
   const theme = useTheme();
   const { bookingId } = useLocalSearchParams<{ bookingId?: string }>();
   const raise = useRaiseSos();
@@ -171,7 +171,7 @@ export const SosScreen = () => {
       </View>
     </ScrollView>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 16 },

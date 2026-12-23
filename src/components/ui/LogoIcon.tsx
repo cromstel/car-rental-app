@@ -4,7 +4,7 @@ import Image from 'next/image';
 import type { ComponentProps } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 
-export const LogoIcon = ({
+export function LogoIcon({
   className,
   size = 32,
   variant = 'auto',
@@ -13,7 +13,7 @@ export const LogoIcon = ({
   className?: string;
   size?: number;
   variant?: 'light' | 'dark' | 'auto';
-}) => {
+}) {
   const { theme } = useTheme();
   let logoSrc =
     theme === 'dark' ? '/assets/logo/app_logo_dark.avif' : '/assets/logo/app_logo_light.avif';
@@ -32,4 +32,4 @@ export const LogoIcon = ({
       {...props}
     />
   );
-};
+}

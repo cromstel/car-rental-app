@@ -3,12 +3,12 @@ import type { ComponentProps } from 'react';
 
 import { cn } from '@/lib/utils';
 
-export const Textarea = ({
+export function Textarea({
   className,
   id,
   name,
   ...props
-}: ComponentProps<'textarea'> & { id?: string; name?: string }) => {
+}: ComponentProps<'textarea'> & { id?: string; name?: string }) {
   const generatedId = React.useId();
   const textareaId = id || (name ? `textarea-${name}` : generatedId);
   return (
@@ -27,4 +27,4 @@ export const Textarea = ({
       {...props}
     />
   );
-};
+}

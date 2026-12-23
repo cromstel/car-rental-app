@@ -27,7 +27,7 @@ const ENTITIES = [
  * and pagination. Restricted to Finance/Billing Admin and Administrator
  * via the parent page's requireRole gate.
  */
-export const PricingAuditPanel = () => {
+export function PricingAuditPanel() {
   const [entity, setEntity] = useState<string>('all');
   const [page, setPage] = useState(1);
   const pageSize = 50;
@@ -143,4 +143,4 @@ export const PricingAuditPanel = () => {
       )}
     </div>
   );
-};
+}

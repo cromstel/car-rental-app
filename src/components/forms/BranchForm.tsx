@@ -20,7 +20,7 @@ import { branchSchema, type BranchFormInput, type BranchInput } from '@/types/br
 /** Add Branch — PRD §6.2, GUIDE.md §3. Administrator only; enforced again
  * server-side in app/api/branches/route.ts regardless of who can reach
  * this form client-side. */
-export const BranchForm = ({ onSuccess }: { onSuccess?: () => void }) => {
+export function BranchForm({ onSuccess }: { onSuccess?: () => void }) {
   const createBranch = useCreateBranch();
   // Three generics: form field values are the schema's *input* shape
   // (`active` optional), submit handler output is its *output* shape
@@ -136,4 +136,4 @@ export const BranchForm = ({ onSuccess }: { onSuccess?: () => void }) => {
       </form>
     </Form>
   );
-};
+}

@@ -48,7 +48,7 @@ const SENDER_META: Record<
   },
 };
 
-const SupportConversationDetailPage = async ({ params }: { params: Promise<{ id: string }> }) => {
+async function SupportConversationDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const staff = await requireRole(
     'STAFF',
     'BRANCH_MANAGER',
@@ -188,6 +188,6 @@ const SupportConversationDetailPage = async ({ params }: { params: Promise<{ id:
       />
     </div>
   );
-};
+}
 
 export default SupportConversationDetailPage;

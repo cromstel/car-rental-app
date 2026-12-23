@@ -29,7 +29,7 @@ import { FEE_UNIT_LABELS } from '@/types/fee';
  * charging nothing. The warning below says so, because from this screen
  * the two look identical.
  */
-export const PricingFeesPanel = () => {
+export function PricingFeesPanel() {
   const { data, isLoading } = useFeeRules();
   const updateFeeRule = useUpdateFeeRule();
 
@@ -123,4 +123,4 @@ export const PricingFeesPanel = () => {
       </Table>
     </div>
   );
-};
+}

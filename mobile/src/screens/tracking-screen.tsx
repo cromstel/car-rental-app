@@ -3,12 +3,12 @@ import { useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 
+import { timeAgo } from '@/lib/format';
 import { ThemedText } from '@/components/themed-text';
 import { CenteredScreen, LoadingState } from '@/components/ui/screen-state';
 import { useTheme } from '@/hooks/use-theme';
 import { useTracking } from '@/hooks/use-api';
 import { ApiError } from '@/lib/api/client';
-import { timeAgo } from '@/lib/format';
 
 /**
  * Live vehicle tracking — PRD §6.8.
@@ -37,7 +37,7 @@ import { timeAgo } from '@/lib/format';
 
 const DELTA = 0.01; // ≈1km across, a sensible default zoom for one vehicle
 
-export const TrackingScreen = () => {
+export function TrackingScreen() {
   const theme = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const tracking = useTracking(id, Boolean(id));
@@ -131,7 +131,7 @@ export const TrackingScreen = () => {
       </View>
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
   root: { flex: 1 },

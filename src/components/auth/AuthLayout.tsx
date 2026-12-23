@@ -16,16 +16,16 @@ interface AuthLayoutProps {
   footer?: ReactNode;
 }
 
-const TrustChip = ({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) => (
-  <span className="trust-chip" role="listitem">
+function TrustChip({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
+  return <span className="trust-chip" role="listitem">
     <span className="flex items-center justify-center w-8 h-8 rounded-full bg-gold/10 text-gold">
       {icon}
     </span>
     <span className="font-medium text-sm text-cloud">{children}</span>
   </span>
-);
+}
 
-const ThemeToggle = () => {
+function ThemeToggle() {
   const { theme, toggleTheme, mounted } = useTheme();
 
   return (
@@ -43,9 +43,9 @@ const ThemeToggle = () => {
       )}
     </button>
   );
-};
+}
 
-const AuthLogo = () => {
+function AuthLogo() {
   const { theme, mounted } = useTheme();
 
   const logoSrc =
@@ -68,7 +68,7 @@ const AuthLogo = () => {
       </span>
     </Link>
   );
-};
+}
 
 /**
  * Asymmetric split layout for customer auth pages.
@@ -76,14 +76,14 @@ const AuthLogo = () => {
  * Mobile: stacked — brand content above form card.
  * Logo and app name on form card responsive across all screen sizes and theme-aware.
  */
-export const AuthLayout = ({
+export function AuthLayout({
   children,
   brandPanel,
   noBrandPanel = false,
   className,
   formCardClassName = 'max-w-md',
   footer,
-}: AuthLayoutProps) => {
+}: AuthLayoutProps) {
   const containerClass = `auth-split ${className ?? ''}`;
   const formPanelClass = `auth-form-panel ${noBrandPanel ? '!w-full flex flex-col justify-between' : ''}`;
   const wrapperClass = `w-full max-w-2xl flex flex-col ${noBrandPanel ? 'items-start sm:ml-12 lg:ml-20' : 'items-center mx-auto'} px-4 ${noBrandPanel ? 'my-auto' : ''}`;
@@ -212,4 +212,4 @@ export const AuthLayout = ({
       </main>
     </div>
   );
-};
+}

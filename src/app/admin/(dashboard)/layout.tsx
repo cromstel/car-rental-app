@@ -49,7 +49,7 @@ const NAV_LINKS = [
  * siblings of this route group, not children of it, so they stay reachable
  * without already having what this layout requires.
  */
-const AdminDashboardLayout = async ({ children }: { children: ReactNode }) => {
+async function AdminDashboardLayout({ children }: { children: ReactNode }) {
   const staff = await requireStaffSession();
 
   return (
@@ -79,6 +79,6 @@ const AdminDashboardLayout = async ({ children }: { children: ReactNode }) => {
       </div>
     </Providers>
   );
-};
+}
 
 export default AdminDashboardLayout;

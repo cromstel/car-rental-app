@@ -33,20 +33,20 @@ type FormFieldContextValue<
 
 const FormFieldContext = createContext<FormFieldContextValue>({} as FormFieldContextValue);
 
-export const FormField = <
+export function FormField<
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
 >({
   name,
   ...props
-}: ControllerProps<TFieldValues, TName>) => {
+}: ControllerProps<TFieldValues, TName>) {
   const contextValue = useMemo(() => ({ name }), [name]);
   return (
     <FormFieldContext.Provider value={contextValue}>
       <Controller name={name} {...props} />
     </FormFieldContext.Provider>
   );
-};
+}
 
 type FormItemContextValue = { id: string };
 const FormItemContext = createContext<FormItemContextValue>({} as FormItemContextValue);
@@ -73,7 +73,7 @@ const useFormField = () => {
   };
 };
 
-export const FormItem = ({ className, ...props }: HTMLAttributes<HTMLDivElement>) => {
+export function FormItem({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   const id = useId();
   const contextValue = useMemo(() => ({ id }), [id]);
   return (
@@ -81,11 +81,13 @@ export const FormItem = ({ className, ...props }: HTMLAttributes<HTMLDivElement>
       <div data-slot="form-item" className={cn('grid gap-2', className)} {...props} />
     </FormItemContext.Provider>
   );
-};
+}
 
-export const FormLabel = ({ className, children, ...props }: ComponentProps<typeof Label>) => null;
+export function FormLabel({ className, children, ...props }: ComponentProps<typeof Label>) {
+  return null
+}
 
-export const FormControl = ({ ...props }: ComponentProps<typeof Slot>) => {
+export function FormControl({ ...props }: ComponentProps<typeof Slot>) {
   const { error, formItemId, formDescriptionId, formMessageId } = useFormField();
   return (
     <Slot
@@ -96,9 +98,9 @@ export const FormControl = ({ ...props }: ComponentProps<typeof Slot>) => {
       {...props}
     />
   );
-};
+}
 
-export const FormDescription = ({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) => {
+export function FormDescription({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {
   const { formDescriptionId } = useFormField();
   return (
     <p
@@ -108,13 +110,13 @@ export const FormDescription = ({ className, ...props }: HTMLAttributes<HTMLPara
       {...props}
     />
   );
-};
+}
 
-export const FormMessage = ({
+export function FormMessage({
   className,
   children,
   ...props
-}: HTMLAttributes<HTMLParagraphElement>) => {
+}: HTMLAttributes<HTMLParagraphElement>) {
   const { error, formMessageId } = useFormField();
   const body = error ? String(error.message ?? '') : children;
   if (!body) return null;
@@ -129,6 +131,6 @@ export const FormMessage = ({
       {body}
     </p>
   );
-};
+}
 
 export { useFormField };

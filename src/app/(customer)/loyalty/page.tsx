@@ -49,7 +49,7 @@ const REASON_LABELS: Record<string, string> = {
   PROMOTION: 'Promotion',
 };
 
-const LoyaltyPage = () => {
+function LoyaltyPage() {
   const [activeTab, setActiveTab] = useState<'overview' | 'history'>('overview');
   const { data, isLoading, error, refetch } = useMyLoyalty();
 
@@ -371,6 +371,6 @@ const LoyaltyPage = () => {
       )}
     </main>
   );
-};
+}
 
 export default LoyaltyPage;

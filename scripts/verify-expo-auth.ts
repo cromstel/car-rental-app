@@ -76,9 +76,9 @@ const makeClient = () => {
  * scripts/verify-authorization.ts (copied rather than shared, matching this
  * project's per-script self-containment convention).
  */
-/* eslint-disable no-bitwise -- RFC 6238 §5.3 dynamic truncation */
+ 
 // Using totp from ./lib/verify-mfa
-/* eslint-enable no-bitwise */
+ 
 
 const main = async () => {
   try {

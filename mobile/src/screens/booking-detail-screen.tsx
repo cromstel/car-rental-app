@@ -1,13 +1,13 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
+import { Button } from '@/components/ui/button';
+import { dateTime, ghs, humanizeStatus, shortDate } from '@/lib/format';
 import { DetailLine } from '@/components/ui/detail-line';
 import { ThemedText } from '@/components/themed-text';
-import { Button } from '@/components/ui/button';
 import { ErrorState, LoadingState } from '@/components/ui/screen-state';
 import { useTheme } from '@/hooks/use-theme';
 import { parseAddOns, useBooking } from '@/hooks/use-api';
-import { dateTime, ghs, humanizeStatus, shortDate } from '@/lib/format';
 
 /**
  * One booking in full — PRD §6.6.
@@ -19,7 +19,7 @@ import { dateTime, ghs, humanizeStatus, shortDate } from '@/lib/format';
  * the same figures the availability quote gave as plain numbers. Everything
  * goes through `ghs()` so the two representations render identically.
  */
-export const BookingDetailScreen = () => {
+export function BookingDetailScreen() {
   const theme = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -134,7 +134,7 @@ export const BookingDetailScreen = () => {
       ) : null}
     </ScrollView>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 12, paddingBottom: 140 },

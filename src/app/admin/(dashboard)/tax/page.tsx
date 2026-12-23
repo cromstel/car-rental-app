@@ -17,7 +17,7 @@ import { TaxRulesPanel } from '@/components/dashboard/TaxRulesPanel';
  * layout-only group). Same screen, same restriction — noted in PROGRESS.md
  * so the difference from the doc is deliberate rather than drift.
  */
-const TaxPage = async () => {
+async function TaxPage() {
   await requireRole('FINANCE_ADMIN', 'ADMIN');
 
   return (
@@ -41,6 +41,6 @@ const TaxPage = async () => {
       </div>
     </div>
   );
-};
+}
 
 export default TaxPage;

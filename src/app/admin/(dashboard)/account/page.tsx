@@ -35,7 +35,7 @@ const changePasswordSchema = z
  * shared demo password after signing in for the first time, and so any
  * other staff member can do the same going forward.
  */
-const AccountPage = () => {
+function AccountPage() {
   const changePassword = useChangeStaffPassword();
 
   const form = useForm({
@@ -108,6 +108,6 @@ const AccountPage = () => {
       </Form>
     </div>
   );
-};
+}
 
 export default AccountPage;

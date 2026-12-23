@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Link } from 'expo-router';
 
+import { customerAuthClient } from '@/lib/auth/client';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/hooks/use-theme';
-import { customerAuthClient } from '@/lib/auth/client';
 
 /**
  * Password sign-in + the MFA challenge step. Uses customerAuthClient
@@ -13,7 +13,7 @@ import { customerAuthClient } from '@/lib/auth/client';
  * the resulting session into SecureStore automatically for calls made
  * through it (documented behavior; a raw fetch would not get this).
  */
-export const LoginScreen = () => {
+export function LoginScreen() {
   const theme = useTheme();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -47,7 +47,7 @@ export const LoginScreen = () => {
       // below is verified.
       if (data && 'twoFactorRedirect' in data && data.twoFactorRedirect) {
         setStep('mfa');
-        return;
+        
       }
       // Otherwise the session is already live — index.tsx's gate redirects.
     } catch (err) {
@@ -67,7 +67,7 @@ export const LoginScreen = () => {
 
       if (mfaError) {
         setError(mfaError.message ?? 'Invalid code');
-        return;
+        
       }
       // Success — session-context.tsx picks up the new session automatically.
     } catch (err) {
@@ -156,7 +156,7 @@ export const LoginScreen = () => {
       </Link>
     </View>
   );
-};
+}
 
 // Colours are applied inline from `useTheme()` at each call site rather than
 // baked in here: the hardcoded '#ccc' border and '#208AEF' fill this file

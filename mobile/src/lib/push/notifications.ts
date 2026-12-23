@@ -74,7 +74,7 @@ export const getPushToken = async (): Promise<string | null> => {
   }
 
   const current = await Notifications.getPermissionsAsync();
-  let status = current.status;
+  let {status} = current;
   if (status !== 'granted') {
     const requested = await Notifications.requestPermissionsAsync();
     status = requested.status;

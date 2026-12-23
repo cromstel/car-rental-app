@@ -114,8 +114,8 @@ const sampleFleet = [
 /**
  * Section displaying 10 sample fleet vehicles with cards, pricing, and details.
  */
-export const FleetSection = () => (
-  <section id="fleet" className="py-24 bg-card border-t border-border/60">
+export function FleetSection() {
+  return <section id="fleet" className="py-24 bg-card border-t border-border/60">
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
       <div className="text-center mb-16 space-y-3">
         <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-gold/15 text-gold font-semibold text-xs uppercase tracking-wider">
@@ -146,4 +146,4 @@ export const FleetSection = () => (
       </div>
     </div>
   </section>
-);
+}

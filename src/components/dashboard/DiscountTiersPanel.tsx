@@ -65,7 +65,7 @@ const formFromTier = (tier: DiscountTier): TierFormState => ({
   discountPct: tier.discountPct,
 });
 
-export const DiscountTiersPanel = () => {
+export function DiscountTiersPanel() {
   const { data, isLoading } = useDiscountTiers();
   const { data: vehicleTypeData } = useVehicleTypes();
   const createTier = useCreateDiscountTier();
@@ -342,4 +342,4 @@ export const DiscountTiersPanel = () => {
       </Dialog>
     </div>
   );
-};
+}

@@ -78,7 +78,7 @@ const sharedFieldDefaults = {
 
 const TOTAL_STEPS = 5;
 
-export const RegistrationForm = () => {
+export function RegistrationForm() {
   const router = useRouter();
   const [accountType, setAccountType] = useState<'INDIVIDUAL' | 'CORPORATE'>('INDIVIDUAL');
   const [currentStep, setCurrentStep] = useState(1);
@@ -846,4 +846,4 @@ export const RegistrationForm = () => {
       </Form>
     </div>
   );
-};
+}

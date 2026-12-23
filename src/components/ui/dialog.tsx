@@ -11,11 +11,11 @@ export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogPortal = DialogPrimitive.Portal;
 export const DialogClose = DialogPrimitive.Close;
 
-export const DialogOverlay = ({
+export function DialogOverlay({
   className,
   ...props
-}: ComponentProps<typeof DialogPrimitive.Overlay>) => (
-  <DialogPrimitive.Overlay
+}: ComponentProps<typeof DialogPrimitive.Overlay>) {
+  return <DialogPrimitive.Overlay
     data-slot="dialog-overlay"
     className={cn(
       'fixed inset-0 z-50 bg-black/50',
@@ -24,15 +24,15 @@ export const DialogOverlay = ({
     )}
     {...props}
   />
-);
+}
 
-export const DialogContent = ({
+export function DialogContent({
   className,
   children,
   showCloseButton = true,
   ...props
-}: ComponentProps<typeof DialogPrimitive.Content> & { showCloseButton?: boolean }) => (
-  <DialogPortal>
+}: ComponentProps<typeof DialogPrimitive.Content> & { showCloseButton?: boolean }) {
+  return <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content
       data-slot="dialog-content"
@@ -52,42 +52,42 @@ export const DialogContent = ({
       )}
     </DialogPrimitive.Content>
   </DialogPortal>
-);
+}
 
-export const DialogHeader = ({ className, ...props }: ComponentProps<'div'>) => (
-  <div
+export function DialogHeader({ className, ...props }: ComponentProps<'div'>) {
+  return <div
     data-slot="dialog-header"
     className={cn('flex flex-col gap-2 text-center sm:text-left', className)}
     {...props}
   />
-);
+}
 
-export const DialogFooter = ({ className, ...props }: ComponentProps<'div'>) => (
-  <div
+export function DialogFooter({ className, ...props }: ComponentProps<'div'>) {
+  return <div
     data-slot="dialog-footer"
     className={cn('flex flex-col-reverse gap-2 sm:flex-row sm:justify-end', className)}
     {...props}
   />
-);
+}
 
-export const DialogTitle = ({
+export function DialogTitle({
   className,
   ...props
-}: ComponentProps<typeof DialogPrimitive.Title>) => (
-  <DialogPrimitive.Title
+}: ComponentProps<typeof DialogPrimitive.Title>) {
+  return <DialogPrimitive.Title
     data-slot="dialog-title"
     className={cn('font-display text-lg leading-none font-semibold', className)}
     {...props}
   />
-);
+}
 
-export const DialogDescription = ({
+export function DialogDescription({
   className,
   ...props
-}: ComponentProps<typeof DialogPrimitive.Description>) => (
-  <DialogPrimitive.Description
+}: ComponentProps<typeof DialogPrimitive.Description>) {
+  return <DialogPrimitive.Description
     data-slot="dialog-description"
     className={cn('text-sm text-muted-foreground', className)}
     {...props}
   />
-);
+}

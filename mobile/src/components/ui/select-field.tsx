@@ -39,7 +39,7 @@ type SelectFieldProps<T extends string> = {
  * one-tap reachable, which suits short lists (branches, vehicle types,
  * payment methods) far better than a wheel behind a tap.
  */
-export const SelectField = <T extends string>({
+export function SelectField<T extends string>({
   label,
   value,
   options,
@@ -47,7 +47,7 @@ export const SelectField = <T extends string>({
   error,
   emptyHint,
   maxHeight,
-}: SelectFieldProps<T>) => {
+}: SelectFieldProps<T>) {
   const theme = useTheme();
 
   const chips = (
@@ -109,7 +109,7 @@ export const SelectField = <T extends string>({
       {error ? <ThemedText themeColor="destructive">{error}</ThemedText> : null}
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
   field: { gap: 6 },

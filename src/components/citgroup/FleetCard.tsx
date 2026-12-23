@@ -18,7 +18,7 @@ interface FleetCardProps {
  * Individual vehicle fleet card (Section 5 – Popular Cars / Our Fleet).
  * Shows vehicle image, category, price, description, feature highlights, and a View details button.
  */
-export const FleetCard = ({
+export function FleetCard({
   image,
   alt,
   category,
@@ -26,8 +26,8 @@ export const FleetCard = ({
   href,
   description,
   features = ['Live GPS Tracking', 'Comprehensive Insurance', 'AC & Premium Audio'],
-}: FleetCardProps) => (
-  <Link
+}: FleetCardProps) {
+  return <Link
     href={href}
     className="group relative flex flex-col rounded-2xl overflow-hidden border border-border bg-card shadow-sm hover:shadow-xl transition-all duration-300"
   >
@@ -76,4 +76,4 @@ export const FleetCard = ({
       </div>
     </div>
   </Link>
-);
+}

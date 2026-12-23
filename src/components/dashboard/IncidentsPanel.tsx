@@ -32,7 +32,7 @@ const age = (minutes: number) => {
  * went. Deliberately no motion anywhere — an alert list that animates is
  * an alert list people stop reading.
  */
-const IncidentCard = ({ incident }: { incident: Incident }) => {
+function IncidentCard({ incident }: { incident: Incident }) {
   const update = useUpdateIncident();
 
   const act = (action: Parameters<typeof update.mutate>[0], success: string) =>
@@ -163,9 +163,9 @@ const IncidentCard = ({ incident }: { incident: Incident }) => {
       </div>
     </article>
   );
-};
+}
 
-export const IncidentsPanel = () => {
+export function IncidentsPanel() {
   const { data, isLoading } = useIncidents();
 
   if (isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
@@ -188,4 +188,4 @@ export const IncidentsPanel = () => {
       ))}
     </div>
   );
-};
+}

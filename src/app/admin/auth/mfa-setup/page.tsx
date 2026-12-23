@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: 'Set up multi-factor authentication' 
  * requireStaffSession in lib/auth/require-staff-session.ts, which is what
  * actually enforces this for every other admin route).
  */
-const MfaSetupPage = async () => {
+async function MfaSetupPage() {
   const staff = await getStaffSession();
   if (!staff) redirect('/admin/auth/login');
   if (staff.twoFactorEnabled) redirect('/admin');
@@ -37,6 +37,6 @@ const MfaSetupPage = async () => {
       <MfaEnrollmentForm />
     </AuthLayout>
   );
-};
+}
 
 export default MfaSetupPage;

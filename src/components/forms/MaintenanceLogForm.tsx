@@ -27,13 +27,13 @@ type FormValues = Omit<MaintenanceLogInput, 'vehicleId'>;
 const formSchema = maintenanceLogSchema.omit({ vehicleId: true });
 
 /** Log a service entry for a vehicle — PRD §6.3 maintenance/service history. */
-export const MaintenanceLogForm = ({
+export function MaintenanceLogForm({
   vehicleId,
   onSuccess,
 }: {
   vehicleId: string;
   onSuccess?: () => void;
-}) => {
+}) {
   const createLog = useCreateMaintenanceLog(vehicleId);
   const form = useForm<z.input<typeof formSchema>, unknown, FormValues>({
     resolver: zodResolver(formSchema),
@@ -105,4 +105,4 @@ export const MaintenanceLogForm = ({
       </form>
     </Form>
   );
-};
+}

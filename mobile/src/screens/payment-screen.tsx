@@ -6,15 +6,15 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { ghanaPhoneSchema } from '@shared/types/common';
 
-import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
+import { ghs } from '@/lib/format';
+import { ThemedText } from '@/components/themed-text';
 import { ErrorState, LoadingState } from '@/components/ui/screen-state';
 import { SelectField } from '@/components/ui/select-field';
 import { TextField } from '@/components/ui/text-field';
 import { useTheme } from '@/hooks/use-theme';
 import { queryKeys, useBooking, useStartPayment, type StartPaymentInput } from '@/hooks/use-api';
 import { apiJson } from '@/lib/api/client';
-import { ghs } from '@/lib/format';
 
 /**
  * Paystack payment — PRD §6.7, IMPLEMENT.md §6.
@@ -47,7 +47,7 @@ const MOMO_PROVIDERS = [
 
 type Phase = 'idle' | 'confirming' | 'confirmed' | 'unconfirmed';
 
-export const PaymentScreen = () => {
+export function PaymentScreen() {
   const theme = useTheme();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -251,7 +251,7 @@ export const PaymentScreen = () => {
       {failure ? <ThemedText themeColor="destructive">{failure}</ThemedText> : null}
     </ScrollView>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 12, paddingBottom: 140 },

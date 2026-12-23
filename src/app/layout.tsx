@@ -48,8 +48,8 @@ export const metadata: Metadata = {
   },
 };
 
-const RootLayout = ({ children }: { children: ReactNode }) => (
-  <html
+function RootLayout({ children }: { children: ReactNode }) {
+  return <html
     lang="en"
     className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     suppressHydrationWarning
@@ -59,6 +59,6 @@ const RootLayout = ({ children }: { children: ReactNode }) => (
       {children}
     </body>
   </html>
-);
+}
 
 export default RootLayout;

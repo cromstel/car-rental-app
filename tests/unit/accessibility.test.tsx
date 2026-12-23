@@ -29,6 +29,11 @@ import type { AxeResults, Result } from 'axe-core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { LoginForm } from '@/components/auth/LoginForm';
+import { SearchForm } from '@/components/booking/SearchForm';
+import { Header } from '@/components/layout/Header';
+import { ChatWidget } from '@/components/support/chat-widget';
+
 // next/navigation is used by LoginForm (useRouter) and Header (usePathname);
 // in jsdom there is no Next.js router, so stub the hooks the components call.
 vi.mock('next/navigation', () => ({
@@ -41,10 +46,10 @@ vi.mock('next/navigation', () => ({
 // next/image renders a plain <img> outside Next.js; keep the alt text intact.
 vi.mock('next/image', () => ({
   __esModule: true,
-  default: (props: Record<string, unknown>) => {
+  default: (props: Record<string, unknown>) => 
     // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- test stub
-    return <img {...props} />;
-  },
+     <img {...props} />
+  ,
 }));
 
 // next/link renders a plain anchor outside Next.js.
@@ -63,11 +68,6 @@ vi.mock('@/lib/auth/client', () => ({
   customerAuthClient: { signIn: { email: vi.fn() } },
   staffAuthClient: { signIn: { email: vi.fn() } },
 }));
-
-import { LoginForm } from '@/components/auth/LoginForm';
-import { SearchForm } from '@/components/booking/SearchForm';
-import { Header } from '@/components/layout/Header';
-import { ChatWidget } from '@/components/support/chat-widget';
 
 // axe-core's .d.ts uses `export = axe`, so the default import is the whole
 // axe namespace (with `run`, `configure`, ...).
@@ -117,10 +117,10 @@ const expectNoSeriousViolations = async (container: HTMLElement, label: string) 
   const detail = blocking
     .map(
       (v) =>
-        `[${v.impact}] ${v.id} (${v.help}) — ${v.nodes.length} node(s):\n` +
+        `[${v.impact}] ${v.id} (${v.help}) — ${v.nodes.length} node(s):\n${ 
         v.nodes
           .map((n) => `    - ${n.target.join(' ')} | ${n.failureSummary ? n.failureSummary.split('\n').join(' ') : ''}`)
-          .join('\n'),
+          .join('\n')}`,
     )
     .join('\n');
   expect(

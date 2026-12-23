@@ -33,7 +33,7 @@ import { numericFieldValue } from '@/lib/utils';
  * `AVAILABLE` (GUIDE.md §4) — status isn't collected here, it's changed
  * afterward from the fleet table (see FleetPage).
  */
-export const VehicleForm = ({ onSuccess }: { onSuccess?: () => void }) => {
+export function VehicleForm({ onSuccess }: { onSuccess?: () => void }) {
   const { data: branchData } = useBranches();
   const { data: vehicleTypeData } = useVehicleTypes();
   const createVehicle = useCreateVehicle();
@@ -338,4 +338,4 @@ export const VehicleForm = ({ onSuccess }: { onSuccess?: () => void }) => {
       </form>
     </Form>
   );
-};
+}

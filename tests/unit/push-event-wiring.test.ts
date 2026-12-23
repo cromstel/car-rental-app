@@ -1,5 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import {
+  notifyBookingConfirmed,
+  notifyBookingCancelled,
+  notifyLoyaltyTierUp,
+  notifyNoShow,
+  notifyPickupReminder,
+  notifyReturnReminder,
+} from '@/lib/notifications/events';
+
 /**
  * The best-effort guarantee for push, and the events that push.
  *
@@ -68,15 +77,6 @@ vi.mock('@/lib/notifications/sms', () => ({
 vi.mock('@/lib/notifications/push', () => ({
   sendPushToCustomer: (...args: unknown[]) => sendPushToCustomer(...args),
 }));
-
-import {
-  notifyBookingConfirmed,
-  notifyBookingCancelled,
-  notifyLoyaltyTierUp,
-  notifyNoShow,
-  notifyPickupReminder,
-  notifyReturnReminder,
-} from '@/lib/notifications/events';
 
 const CUSTOMER = {
   id: 'cust_1',

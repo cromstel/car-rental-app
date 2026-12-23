@@ -1,12 +1,12 @@
 import { useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { timeAgo } from '@/lib/format';
 import { ThemedText } from '@/components/themed-text';
 import { CenteredScreen, LoadingState } from '@/components/ui/screen-state';
 import { useTheme } from '@/hooks/use-theme';
 import { useTracking } from '@/hooks/use-api';
 import { ApiError } from '@/lib/api/client';
-import { timeAgo } from '@/lib/format';
 
 /**
  * Web platform fallback for the tracking screen.
@@ -21,7 +21,7 @@ import { timeAgo } from '@/lib/format';
  * card: everything except the map itself works fine here, and the position,
  * age and degraded-provider warning are the parts that actually matter.
  */
-export const TrackingScreen = () => {
+export function TrackingScreen() {
   const theme = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const tracking = useTracking(id, Boolean(id));
@@ -79,7 +79,7 @@ export const TrackingScreen = () => {
       </ThemedText>
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 24, gap: 12 },

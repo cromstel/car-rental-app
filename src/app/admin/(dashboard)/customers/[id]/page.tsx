@@ -21,7 +21,7 @@ import { useCustomerDetail, useToggleBlacklist } from '@/hooks/useCustomers';
  * Customer detail — PRD §6.14: profile, verification history, booking
  * history, loyalty tier, and the blacklist toggle in one place.
  */
-const CustomerDetailPage = () => {
+function CustomerDetailPage() {
   const params = useParams<{ id: string }>();
   const { data: customer, isLoading, error } = useCustomerDetail(params.id);
   const toggleBlacklist = useToggleBlacklist();
@@ -253,6 +253,6 @@ const CustomerDetailPage = () => {
       </section>
     </div>
   );
-};
+}
 
 export default CustomerDetailPage;

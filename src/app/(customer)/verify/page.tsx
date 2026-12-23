@@ -23,13 +23,13 @@ const STATUS_VARIANT: Record<string, 'success' | 'warning' | 'destructive'> = {
   REJECTED: 'destructive',
 };
 
-const PhoneVerificationCard = ({
+function PhoneVerificationCard({
   phone,
   phoneVerified,
 }: {
   phone: string;
   phoneVerified: boolean;
-}) => {
+}) {
   const [code, setCode] = useState('');
   const [codeSent, setCodeSent] = useState(false);
   const sendOtp = useSendPhoneOtp();
@@ -109,9 +109,9 @@ const PhoneVerificationCard = ({
       )}
     </div>
   );
-};
+}
 
-const DocumentUploadCard = ({
+function DocumentUploadCard({
   documentType,
   label,
   currentUrl,
@@ -119,7 +119,7 @@ const DocumentUploadCard = ({
   documentType: 'ID' | 'LICENSE';
   label: string;
   currentUrl: string | null;
-}) => {
+}) {
   const upload = useUploadDocument();
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -158,7 +158,7 @@ const DocumentUploadCard = ({
       </div>
     </div>
   );
-};
+}
 
 /**
  * Customer verification centre — PRD §6.1: phone OTP verification and ID/
@@ -167,7 +167,7 @@ const DocumentUploadCard = ({
  * flow handles that (lib/auth/customer.ts's emailVerification hook) —
  * this just reflects its current state.
  */
-const VerifyPage = () => {
+function VerifyPage() {
   const { data, isLoading, error } = useMyVerification();
 
   if (isLoading) {
@@ -240,6 +240,6 @@ const VerifyPage = () => {
       </p>
     </main>
   );
-};
+}
 
 export default VerifyPage;

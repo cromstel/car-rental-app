@@ -8,7 +8,7 @@ import { Mail, Send, CheckCircle2, AlertCircle } from 'lucide-react';
  * Email capture with client-side validation and success/error feedback.
  * Fully optimized for both light and dark themes.
  */
-export const NewsletterSection = () => {
+export function NewsletterSection() {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [message, setMessage] = useState('');
@@ -107,4 +107,4 @@ export const NewsletterSection = () => {
       </div>
     </section>
   );
-};
+}

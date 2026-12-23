@@ -10,7 +10,7 @@ interface Subscriber {
   createdAt: string;
 }
 
-export const NewsletterSubscribersPanel = () => {
+export function NewsletterSubscribersPanel() {
   const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
@@ -143,4 +143,4 @@ export const NewsletterSubscribersPanel = () => {
       </div>
     </div>
   );
-};
+}

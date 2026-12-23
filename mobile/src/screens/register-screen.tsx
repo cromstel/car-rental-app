@@ -5,16 +5,16 @@ import { Link } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { ThemedText } from '@/components/themed-text';
-import { SelectField } from '@/components/ui/select-field';
-import { TextField } from '@/components/ui/text-field';
-import { useTheme } from '@/hooks/use-theme';
-import { apiFetch } from '@/lib/api/client';
 import {
   individualRegistrationFields,
   type IndividualRegistrationFormInput,
   type IndividualRegistrationInput,
 } from '@shared/types/customer';
+import { ThemedText } from '@/components/themed-text';
+import { SelectField } from '@/components/ui/select-field';
+import { TextField } from '@/components/ui/text-field';
+import { useTheme } from '@/hooks/use-theme';
+import { apiFetch } from '@/lib/api/client';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL;
 
@@ -50,7 +50,7 @@ const defaultValues = {
  * string (origin about:blank) can never pass — this opens a real page on
  * this app's own domain (src/app/turnstile-embed) instead.
  */
-export const RegisterScreen = () => {
+export function RegisterScreen() {
   const [showTurnstile, setShowTurnstile] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -274,7 +274,7 @@ export const RegisterScreen = () => {
       </Modal>
     </>
   );
-};
+}
 
 type FormFieldProps = {
   control: ReturnType<
@@ -294,7 +294,7 @@ type FormFieldProps = {
  * `placeholderTextColor` and a hardcoded '#ccc' border, so its inputs were
  * near-unreadable in dark mode — the exact bug TextField exists to fix.
  */
-const FormField = ({
+function FormField({
   control,
   name,
   label,
@@ -302,8 +302,8 @@ const FormField = ({
   secureTextEntry,
   keyboardType,
   autoCapitalize,
-}: FormFieldProps) => (
-  <Controller
+}: FormFieldProps) {
+  return <Controller
     control={control}
     name={name}
     render={({ field: { onChange, onBlur, value } }) => (
@@ -319,7 +319,7 @@ const FormField = ({
       />
     )}
   />
-);
+}
 
 // Input and chip styles are gone: those blocks now live once, in
 // components/ui/text-field.tsx and components/ui/select-field.tsx. What is

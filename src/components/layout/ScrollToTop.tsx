@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 
-export const ScrollToTop = () => {
+export function ScrollToTop() {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -38,4 +38,4 @@ export const ScrollToTop = () => {
       <ArrowUp className="h-6 w-6" />
     </button>
   );
-};
+}

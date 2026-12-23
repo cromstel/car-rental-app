@@ -14,7 +14,7 @@ import { OtpInput } from '@/components/auth/OtpInput';
 /** Passwordless sign-in — PRD §6.1, customers only. A sibling to
  * LoginForm's password path rather than a mode of it, since the two
  * share almost nothing beyond "collect an email." */
-export const OtpLoginForm = () => {
+export function OtpLoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
@@ -138,4 +138,4 @@ export const OtpLoginForm = () => {
       </AnimatePresence>
     </div>
   );
-};
+}

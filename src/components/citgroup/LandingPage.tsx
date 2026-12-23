@@ -17,7 +17,7 @@ import { NewsletterSection } from './Newsletter';
  * Sections are ordered: Hero → Booking Widget → Trust → Fleet → How It
  * Works → Why Choose → Showcase → Testimonials → FAQ → Newsletter.
  */
-export const LandingPage = () => {
+export function LandingPage() {
   const router = useRouter();
 
   return (
@@ -72,4 +72,4 @@ export const LandingPage = () => {
       <NewsletterSection />
     </main>
   );
-};
+}

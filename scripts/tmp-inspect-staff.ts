@@ -16,15 +16,15 @@ const main = async () => {
       emailVerified: true,
     },
   });
-  console.log('USERS: ' + JSON.stringify(users, null, 2));
+  console.log(`USERS: ${  JSON.stringify(users, null, 2)}`);
 
   const accounts = await prisma.staffAccount.findMany();
-  console.log('STAFF_ACCOUNTS: ' + JSON.stringify(accounts, null, 2));
+  console.log(`STAFF_ACCOUNTS: ${  JSON.stringify(accounts, null, 2)}`);
 
   const customerAccounts = await prisma.customerAccount.findMany({
     select: { id: true, issuer: true, providerId: true, accountId: true },
   });
-  console.log('CUSTOMER_ACCOUNTS: ' + JSON.stringify(customerAccounts, null, 2));
+  console.log(`CUSTOMER_ACCOUNTS: ${  JSON.stringify(customerAccounts, null, 2)}`);
 
   await prisma.$disconnect();
 };

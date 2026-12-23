@@ -14,8 +14,8 @@ interface StepIndicatorProps {
  * Shows step number, label, and connecting line.
  * Accessible: uses aria-current for current step.
  */
-export const StepIndicator = ({ steps, currentStep, className }: StepIndicatorProps) => (
-  <nav className={cn('step-indicator', className)} aria-label="Progress steps">
+export function StepIndicator({ steps, currentStep, className }: StepIndicatorProps) {
+  return <nav className={cn('step-indicator', className)} aria-label="Progress steps">
     <ol className="flex items-center w-full">
       {steps.map((step, index) => (
         <motion.li
@@ -64,4 +64,4 @@ export const StepIndicator = ({ steps, currentStep, className }: StepIndicatorPr
       ))}
     </ol>
   </nav>
-);
+}

@@ -27,7 +27,7 @@ const CUSTOMER_NAV_ITEMS = [
   { href: '/support', label: 'Support', icon: MessageSquare },
 ];
 
-export const CustomerSidebar = () => {
+export function CustomerSidebar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -133,4 +133,4 @@ export const CustomerSidebar = () => {
       </aside>
     </>
   );
-};
+}

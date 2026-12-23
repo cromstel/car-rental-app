@@ -5,28 +5,28 @@ import type { ComponentProps } from 'react';
 
 import { cn } from '@/lib/utils';
 
-export const Tabs = ({ className, ...props }: ComponentProps<typeof TabsPrimitive.Root>) => (
-  <TabsPrimitive.Root
+export function Tabs({ className, ...props }: ComponentProps<typeof TabsPrimitive.Root>) {
+  return <TabsPrimitive.Root
     data-slot="tabs"
     className={cn('flex flex-col gap-2', className)}
     {...props}
   />
-);
+}
 
-export const TabsList = ({ className, ...props }: ComponentProps<typeof TabsPrimitive.List>) => (
-  <TabsPrimitive.List
+export function TabsList({ className, ...props }: ComponentProps<typeof TabsPrimitive.List>) {
+  return <TabsPrimitive.List
     data-slot="tabs-list"
     className={cn('inline-flex h-9 w-fit items-center justify-center bg-muted p-1', className)}
     data-slot-rounded="none"
     {...props}
   />
-);
+}
 
-export const TabsTrigger = ({
+export function TabsTrigger({
   className,
   ...props
-}: ComponentProps<typeof TabsPrimitive.Trigger>) => (
-  <TabsPrimitive.Trigger
+}: ComponentProps<typeof TabsPrimitive.Trigger>) {
+  return <TabsPrimitive.Trigger
     data-slot="tabs-trigger"
     className={cn(
       'inline-flex flex-1 items-center justify-center gap-1.5 px-2 py-1 text-sm font-medium whitespace-nowrap transition-[color,box-shadow] outline-none',
@@ -38,15 +38,15 @@ export const TabsTrigger = ({
     data-slot-rounded="none"
     {...props}
   />
-);
+}
 
-export const TabsContent = ({
+export function TabsContent({
   className,
   ...props
-}: ComponentProps<typeof TabsPrimitive.Content>) => (
-  <TabsPrimitive.Content
+}: ComponentProps<typeof TabsPrimitive.Content>) {
+  return <TabsPrimitive.Content
     data-slot="tabs-content"
     className={cn('flex-1 outline-none', className)}
     {...props}
   />
-);
+}

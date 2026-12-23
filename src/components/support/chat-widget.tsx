@@ -30,11 +30,11 @@ type ConversationDetail = {
   assignedStaffId?: string | null;
 };
 
-export const ChatWidget = ({
+export function ChatWidget({
   conversationId: initialConversationId,
 }: {
   conversationId?: string;
-}) => {
+}) {
   const queryClient = useQueryClient();
   const [conversationId, setConversationId] = useState(initialConversationId ?? '');
   const [input, setInput] = useState('');
@@ -203,4 +203,4 @@ export const ChatWidget = ({
       </div>
     </div>
   );
-};
+}

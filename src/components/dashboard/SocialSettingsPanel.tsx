@@ -19,7 +19,7 @@ type SiteSettings = {
   aiProvider: string;
 };
 
-export const SocialSettingsPanel = () => {
+export function SocialSettingsPanel() {
   const queryClient = useQueryClient();
   const [formData, setFormData] = useState<SiteSettings>({
     facebookUrl: '',
@@ -301,4 +301,4 @@ export const SocialSettingsPanel = () => {
       </Card>
     </form>
   );
-};
+}

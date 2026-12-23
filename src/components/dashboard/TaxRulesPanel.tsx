@@ -28,7 +28,7 @@ import { useTaxRules, useUpdateTaxRule, type TaxRule } from '@/hooks/useTaxRules
  * doesn't match how consequential that is; deactivating is one click,
  * because stopping an incorrect charge should never be slowed down.
  */
-export const TaxRulesPanel = () => {
+export function TaxRulesPanel() {
   const { data, isLoading } = useTaxRules();
   const updateTaxRule = useUpdateTaxRule();
   const [pendingActivation, setPendingActivation] = useState<TaxRule | null>(null);
@@ -171,4 +171,4 @@ export const TaxRulesPanel = () => {
       </Dialog>
     </div>
   );
-};
+}

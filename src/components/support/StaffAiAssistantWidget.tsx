@@ -26,7 +26,7 @@ type StaffAiMessage = {
   createdAt: string;
 };
 
-export const StaffAiAssistantWidget = () => {
+export function StaffAiAssistantWidget() {
   const [isMounted, setIsMounted] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
@@ -324,4 +324,4 @@ export const StaffAiAssistantWidget = () => {
       )}
     </div>
   );
-};
+}

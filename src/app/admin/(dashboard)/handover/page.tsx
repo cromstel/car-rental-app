@@ -47,7 +47,7 @@ const tankCapacity = (booking: HandoverBooking): number | null =>
 
 /** A short note under the fuel fields explaining what will be measured,
  * so staff know why the litres matter and not just the tier. */
-const FuelMeasurementHint = ({
+function FuelMeasurementHint({
   booking,
   pickupTier,
   pickupLitres,
@@ -55,7 +55,7 @@ const FuelMeasurementHint = ({
   booking: HandoverBooking;
   pickupTier?: string | null;
   pickupLitres?: number | null;
-}) => {
+}) {
   const capacity = tankCapacity(booking);
   const baseline = pickupLitres ?? litresForTier(pickupTier ?? null, capacity);
 
@@ -88,9 +88,9 @@ const FuelMeasurementHint = ({
       )}
     </p>
   );
-};
+}
 
-const PickupDialog = ({ booking }: { booking: HandoverBooking }) => {
+function PickupDialog({ booking }: { booking: HandoverBooking }) {
   const [open, setOpen] = useState(false);
   const [mileage, setMileage] = useState(String(booking.vehicle.mileage));
   const [fuelLevel, setFuelLevel] = useState<FuelLevelTier>('FULL');
@@ -236,9 +236,9 @@ const PickupDialog = ({ booking }: { booking: HandoverBooking }) => {
       </DialogContent>
     </Dialog>
   );
-};
+}
 
-const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
+function ReturnDialog({ booking }: { booking: HandoverBooking }) {
   const [open, setOpen] = useState(false);
   const [mileage, setMileage] = useState(String(booking.vehicle.mileage));
   const [fuelLevel, setFuelLevel] = useState<FuelLevelTier>('FULL');
@@ -438,7 +438,7 @@ const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
       </DialogContent>
     </Dialog>
   );
-};
+}
 
 /**
  * Handover worklist — PRD §6.10. Two queues: bookings ready for pickup
@@ -447,7 +447,7 @@ const ReturnDialog = ({ booking }: { booking: HandoverBooking }) => {
  * executeReturnInspection, so this is also where the deposit refund/
  * forfeiture workflow lives — see lib/booking/execute-inspection.ts.
  */
-const HandoverPage = () => {
+function HandoverPage() {
   const { data, isLoading, error } = useHandoverList();
 
   if (error) {
@@ -559,6 +559,6 @@ const HandoverPage = () => {
       )}
     </div>
   );
-};
+}
 
 export default HandoverPage;
