@@ -44,7 +44,7 @@ function AuthLoginPage() {
             <LoginForm realm="customer" />
           </TabsContent>
           <TabsContent value="otp" className="mt-0">
-            <OtpLoginForm realm="customer" />
+            <OtpLoginForm />
           </TabsContent>
         </Tabs>
 
