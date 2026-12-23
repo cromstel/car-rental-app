@@ -1,0 +1,157 @@
+name: Validate Environment Configuration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/lib/env/registry.ts'
+      - '.env.example'
+  push:
+    branches: [main, staging]
+    paths:
+      - 'src/lib/env/registry.ts'
+      - '.env.example'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-env:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate environment registry
+        run: |
+          npm run check:env
+
+      - name: Check for missing required env vars in .env.example
+        run: |
+          echo "Checking .env.example completeness..."
+          # Compare registry.ts exports with .env.example entries
+          missing_vars=$(node -e "
+            const fs = require('fs');
+            const registry = require('./src/lib/env/registry');
+            const envExample = fs.readFileSync('.env.example', 'utf8');
+
+            // Get all required env vars from registry
+            const required = Object.keys(registry).filter(key => registry[key]?.required !== false);
+            const missing = required.filter(key => !envExample.includes(key));
+
+            if (missing.length > 0) {
+              console.error('Missing required environment variables in .env.example:');
+              missing.forEach(v => console.error('  - ' + v));
+              process.exit(1);
+            }
+            console.log('All required environment variables are present in .env.example');
+          ")
+
+      - name: Validate env var format
+        run: |
+          echo "Validating environment variable formats..."
+          node -e "
+            const fs = require('fs');
+
+            // Check for invalid patterns in .env.example
+            const content = fs.readFileSync('.env.example', 'utf8');
+            const lines = content.split('\n');
+
+            lines.forEach((line, index) => {
+              const trimmed = line.trim();
+              if (trimmed && !trimmed.startsWith('#')) {
+                // Check for unquoted values with spaces
+                if (line.includes('=') && !line.includes('\"') && !line.includes(\"'\") && line.includes(' ')) {
+                  console.error(\`Line $((index + 1)): Value contains space but is not quoted: \${line.split('=')[1]}\`);
+                  process.exit(1);
+                }
+              }
+            });
+
+            console.log('Environment variable formats are valid');
+          "
+
+  detect-secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # Scan all history to find secrets committed
+          fetch-depth: 0
+
+      - name: Scan for accidentally committed secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          config-path: '.github/secrets-scan-config.json'
+          report_format: json
+          fail: false
+
+  validate-docker-secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check Dockerfile for secrets
+        run: |
+          if [ -f "Dockerfile" ]; then
+            echo "Checking Dockerfile for secrets..."
+            # Look for common secret patterns
+            if grep -iE "(password|secret|key|token|api_key|apikey).*\=" Dockerfile; then
+              echo "::warning::Potential secrets found in Dockerfile - please review"
+            fi
+          fi
+
+  validate-production-readiness:
+    runs-on: ubuntu-latest
+    needs: [validate-env, detect-secrets]
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging'
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check for production-ready env vars
+        run: |
+          echo "Checking production-ready configuration..."
+
+          # These should be set in production but don't need local values
+          production_vars=(
+            "DATABASE_URL"
+            "BETTER_AUTH_SECRET"
+            "PAYSTACK_SECRET_KEY"
+            "PAYSTACK_WEBHOOK_SECRET"
+            "SMILE_ID_PARTNER_ID"
+            "SMILE_ID_API_KEY"
+            "CARTRACK_API_KEY"
+            "CARTRACK_ACCOUNT_ID"
+            "TRAMIGO_API_KEY"
+            "TRAMIGO_ACCOUNT_ID"
+          )
+
+          # Check that they're documented in .env.example
+          for var in "${production_vars[@]}"; do
+            if grep -q "^${var}=" .env.example; then
+              echo "✓ $var is documented"
+            else
+              echo "⚠ $var is not documented in .env.example"
+            fi
+          done
+
+          echo ""
+          echo "Production readiness checklist:"
+          echo "1. Set DATABASE_URL to production MySQL connection string"
+          echo "2. Generate secure BETTER_AUTH_SECRET (32-byte base64)"
+          echo "3. Configure Paystack with live keys"
+          echo "4. Set up Smile ID production credentials"
+          echo "5. Configure GPS provider credentials"
+          echo "6. Set BETTER_AUTH_URL to production domain"
+          echo "7. Enable Redis for production (recommended)"

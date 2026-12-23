@@ -1,0 +1,255 @@
+name: Mobile Build
+
+on:
+  push:
+    branches: [main, staging]
+    paths:
+      - 'mobile/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/mobile-build.yml'
+  pull_request:
+    branches: [main, staging]
+    paths:
+      - 'mobile/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: 'Target platform'
+        required: true
+        type: choice
+        options:
+          - all
+          - android
+          - ios
+          - web
+      build_type:
+        description: 'Build type'
+        required: true
+        type: choice
+        options:
+          - preview
+          - production
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  NODE_VERSION: '22'
+  EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+  ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+  ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+  ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+  ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+  IOS_CERTIFICATE: ${{ secrets.IOS_CERTIFICATE }}
+  IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+  IOS_PROVISIONING_PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      expo_version: ${{ steps.expo_version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install dependencies
+        working-directory: mobile
+        run: npm ci
+
+      - name: Get Expo version
+        id: expo_version
+        working-directory: mobile
+        run: |
+          VERSION=$(node -p "require('./package.json').expo.version || require('./package.json').version")
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+  lint-and-test:
+    needs: setup
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install dependencies
+        working-directory: mobile
+        run: npm ci
+
+      - name: Run lint
+        working-directory: mobile
+        run: npm run lint
+
+      - name: Run type-check
+        working-directory: mobile
+        run: npm run type-check
+
+      - name: Run tests
+        working-directory: mobile
+        run: npm run test
+
+  build-android:
+    needs: [setup, lint-and-test]
+    if: github.event.inputs.platform == 'all' || github.event.inputs.platform == 'android' || github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies
+        working-directory: mobile
+        run: npm ci
+
+      - name: Setup Android Keystore
+        if: github.event.inputs.build_type == 'production' && env.ANDROID_KEYSTORE != ''
+        run: |
+          echo "${{ env.ANDROID_KEYSTORE }}" | base64 -d > android/keystore.jks
+          echo "keystore.jks created"
+
+      - name: Build Android (Preview)
+        if: github.event.inputs.build_type == 'preview' || github.event_name != 'workflow_dispatch'
+        working-directory: mobile
+        run: |
+          npx expo prebuild --platform android --clean
+          npx eas build --platform android --profile preview --non-interactive --no-wait
+
+      - name: Build Android (Production)
+        if: github.event.inputs.build_type == 'production'
+        working-directory: mobile
+        run: |
+          npx expo prebuild --platform android --clean
+          npx eas build --platform android --profile production --non-interactive --no-wait
+
+      - name: Upload Android artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-${{ github.sha }}
+          path: mobile/android/app/build/outputs/
+          retention-days: 30
+
+  build-ios:
+    needs: [setup, lint-and-test]
+    if: github.event.inputs.platform == 'all' || github.event.inputs.platform == 'ios'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install dependencies
+        working-directory: mobile
+        run: npm ci
+
+      - name: Setup iOS Certificates
+        if: github.event.inputs.build_type == 'production' && env.IOS_CERTIFICATE != ''
+        run: |
+          echo "${{ env.IOS_CERTIFICATE }}" | base64 -d > ios/certificate.p12
+          security create-keychain -p "" build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p "" build.keychain
+          security import ios/certificate.p12 -k build.keychain -P "${{ env.IOS_CERTIFICATE_PASSWORD }}" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "" build.keychain
+          echo "${{ env.IOS_PROVISIONING_PROFILE }}" | base64 -d > ios/profile.mobileprovision
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          cp ios/profile.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/
+
+      - name: Build iOS (Preview)
+        if: github.event.inputs.build_type == 'preview' || github.event_name != 'workflow_dispatch'
+        working-directory: mobile
+        run: |
+          npx expo prebuild --platform ios --clean
+          npx eas build --platform ios --profile preview --non-interactive --no-wait
+
+      - name: Build iOS (Production)
+        if: github.event.inputs.build_type == 'production'
+        working-directory: mobile
+        run: |
+          npx expo prebuild --platform ios --clean
+          npx eas build --platform ios --profile production --non-interactive --no-wait
+
+      - name: Upload iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build-${{ github.sha }}
+          path: mobile/ios/build/
+          retention-days: 30
+
+  build-web:
+    needs: setup
+    if: github.event.inputs.platform == 'all' || github.event.inputs.platform == 'web'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install dependencies
+        working-directory: mobile
+        run: npm ci
+
+      - name: Build Web
+        working-directory: mobile
+        run: |
+          npx expo export --platform web
+          # Output will be in mobile/dist
+
+      - name: Upload Web artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-build-${{ github.sha }}
+          path: mobile/dist/
+          retention-days: 30
+
+  submit-stores:
+    needs: [build-android, build-ios]
+    if: github.event.inputs.build_type == 'production' && (github.event.inputs.platform == 'all' || github.event.inputs.platform == 'android' || github.event.inputs.platform == 'ios')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Submit to Play Store
+        if: github.event.inputs.platform == 'all' || github.event.inputs.platform == 'android'
+        run: |
+          echo "Submitting Android build to Play Store"
+          # npx eas submit --platform android --latest --non-interactive
+
+      - name: Submit to App Store
+        if: github.event.inputs.platform == 'all' || github.event.inputs.platform == 'ios'
+        run: |
+          echo "Submitting iOS build to App Store"
+          # npx eas submit --platform ios --latest --non-interactive

@@ -1,0 +1,176 @@
+name: Security Audit
+
+on:
+  schedule:
+    # Weekly security audit on Wednesdays at 03:00 UTC
+    - cron: '0 3 * * 3'
+  push:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/security-audit.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+    inputs:
+      full_scan:
+        description: 'Run full vulnerability scan including dev dependencies'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  security-events: write
+  packages: write
+
+jobs:
+  npm-audit:
+    name: npm Vulnerability Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run npm audit
+        id: audit
+        continue-on-error: true
+        run: |
+          if [[ "${{ github.event.inputs.full_scan }}" == "true" ]]; then
+            npm audit --json > npm-audit-results.json || true
+          else
+            npm audit --omit=dev --json > npm-audit-results.json || true
+          fi
+          # Calculate severity levels
+          CRITICAL=$(jq '.vulnerabilities | .[] | select(.severity == "critical") | .id' npm-audit-results.json 2>/dev/null | wc -l || echo 0)
+          HIGH=$(jq '.vulnerabilities | .[] | select(.severity == "high") | .id' npm-audit-results.json 2>/dev/null | wc -l || echo 0)
+          echo "critical=$CRITICAL" >> $GITHUB_OUTPUT
+          echo "high=$HIGH" >> $GITHUB_OUTPUT
+
+      - name: Upload npm audit results
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: npm-audit-results.json
+          category: npm-audit
+
+      - name: Fail on critical vulnerabilities
+        if: steps.audit.outputs.critical > 0
+        run: |
+          echo "::error::Found ${{ steps.audit.outputs.critical }} critical vulnerabilities"
+          exit 1
+
+  snyk-scan:
+    name: Snyk Vulnerability Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Run Snyk scan
+        uses: snyk/actions/node@master
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          args: --severity-threshold=critical --fail-on=all
+          command: auth
+        continue-on-error: true
+
+  dependency-graph:
+    name: Dependency Graph Analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate dependency graph
+        run: |
+          npx dep-graph --format json > dependencies.json || echo "Dependency graph generation completed"
+
+      - name: Upload dependency graph
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: dependencies.json
+          category: dependency-graph
+
+  outdated-dependencies:
+    name: Outdated Dependencies Report
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Check outdated dependencies
+        run: |
+          npm outdated --json > outdated.json || true
+          cat outdated.json
+
+      - name: Notify on major updates available
+        if: always()
+        run: |
+          echo "## Outdated Dependencies Report"
+          echo ""
+          cat outdated.json
+          echo ""
+          echo "_Note: Check for breaking changes before updating_"
+
+  security-policy:
+    name: Security Policy Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check for security files
+        run: |
+          echo "Checking for security policy files..."
+
+          if [ -f "SECURITY.md" ]; then
+            echo "✓ SECURITY.md found"
+          else
+            echo "⚠ SECURITY.md not found"
+          fi
+
+          if [ -f ".github/SECURITY.md" ]; then
+            echo "✓ .github/SECURITY.md found"
+          else
+            echo "⚠ .github/SECURITY.md not found"
+          fi
+
+      - name: Validate CODEOWNERS for security
+        run: |
+          # Check if CODEOWNERS has security-related patterns
+          if [ -f ".github/CODEOWNERS" ]; then
+            echo "CODEOWNERS contents:"
+            cat .github/CODEOWNERS
+          else
+            echo "⚠ CODEOWNERS not found"
+          fi

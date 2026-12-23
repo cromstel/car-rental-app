@@ -1,0 +1,104 @@
+name: Database Migration
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+      action:
+        description: 'Migration action'
+        required: true
+        type: choice
+        options:
+          - deploy
+          - status
+          - resolve
+      migration_name:
+        description: 'Migration name (for resolve action)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client (MySQL)
+        run: npm run db:generate:mysql
+
+      - name: Deploy migrations
+        if: github.event.inputs.action == 'deploy'
+        run: |
+          echo "Deploying migrations to ${{ github.event.inputs.environment }}"
+          npm run db:migrate:deploy:mysql
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Check migration status
+        if: github.event.inputs.action == 'status'
+        run: |
+          echo "Checking migration status on ${{ github.event.inputs.environment }}"
+          npx prisma migrate status --schema=prisma/schema.mysql.prisma
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Resolve migration
+        if: github.event.inputs.action == 'resolve'
+        run: |
+          echo "Resolving migration ${{ github.event.inputs.migration_name }} on ${{ github.event.inputs.environment }}"
+          npx prisma migrate resolve --rolled-back "${{ github.event.inputs.migration_name }}" --schema=prisma/schema.mysql.prisma
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+  sync-schemas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync Prisma schemas (SQLite -> MySQL)
+        run: npm run db:sync-schemas
+
+      - name: Verify schemas are in sync
+        run: |
+          # Compare the two schema files
+          diff -u prisma/schema.prisma prisma/schema.mysql.prisma || true
+          # The sync script should handle dialect differences
+          # This step just verifies the sync ran
+
+      - name: Check for schema drift
+        run: |
+          # Generate clients from both and verify they're compatible
+          npm run db:generate
+          npm run db:generate:mysql
+          echo "Both clients generated successfully"

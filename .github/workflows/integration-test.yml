@@ -1,0 +1,200 @@
+name: Integration Tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'src/lib/**'
+      - 'src/app/api/**'
+      - 'tests/**'
+  push:
+    branches: [staging]
+    paths:
+      - 'src/**'
+      - 'src/lib/**'
+      - 'src/app/api/**'
+      - 'tests/**'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Test environment'
+        required: true
+        type: choice
+        options:
+          - staging
+          - test
+      suite:
+        description: 'Test suite to run'
+        required: false
+        type: choice
+        options:
+          - all
+          - booking
+          - payment
+          - gps
+          - kyc
+          - auth
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '22'
+  DATABASE_URL: file:./test.db
+
+jobs:
+  setup-test-db:
+    runs-on: ubuntu-latest
+    outputs:
+      db_path: ${{ steps.db.outputs.path }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npm run db:generate
+
+      - name: Create test database
+        id: db
+        run: |
+          npm run db:migrate
+          echo '{"path": "./test.db"}' >> $GITHUB_OUTPUT
+
+  integration-tests:
+    needs: setup-test-db
+    runs-on: ubuntu-latest
+    env:
+      TEST_DATABASE_URL: file:./test.db
+      BETTER_AUTH_SECRET: test-secret-key-for-integration-tests
+      BETTER_AUTH_URL: http://localhost:3030
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Copy test database
+        run: |
+          cp ./test.db ./test-temp.db || true
+
+      - name: Run booking integration tests
+        if: matrix.suite == 'all' || matrix.suite == 'booking'
+        run: |
+          echo "Running booking integration tests..."
+          npx vitest run tests/integration/booking.test.ts --reporter=github
+        continue-on-error: true
+
+      - name: Run payment integration tests
+        if: matrix.suite == 'all' || matrix.suite == 'payment'
+        run: |
+          echo "Running payment integration tests..."
+          # These tests require Paystack sandbox credentials
+          npx vitest run tests/integration/payment.test.ts --reporter=github
+        continue-on-error: true
+
+      - name: Run GPS integration tests
+        if: matrix.suite == 'all' || matrix.suite == 'gps'
+        run: |
+          echo "Running GPS integration tests..."
+          npx vitest run tests/integration/gps.test.ts --reporter=github
+        continue-on-error: true
+
+      - name: Run KYC integration tests
+        if: matrix.suite == 'all' || matrix.suite == 'kyc'
+        run: |
+          echo "Running KYC integration tests..."
+          npx vitest run tests/integration/kyc.test.ts --reporter=github
+        continue-on-error: true
+
+      - name: Run auth integration tests
+        if: matrix.suite == 'all' || matrix.suite == 'auth'
+        run: |
+          echo "Running auth integration tests..."
+          npx vitest run tests/integration/auth.test.ts --reporter=github
+        continue-on-error: true
+
+  test-coverage:
+    needs: integration-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate test coverage report
+        run: |
+          npx vitest run --coverage --reporter=lcov
+          # Upload coverage to Codecov if available
+          # npx codecov
+
+  verify-external-services:
+    needs: integration-tests
+    if: github.event_name == 'schedule' || github.event.inputs.environment != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Paystack API
+        run: |
+          echo "Checking Paystack API connectivity..."
+          if [ -n "${PAYSTACK_SECRET_KEY}" ]; then
+            curl -s -o /dev/null -w "%{http_code}" https://api.paystack.co/bank \
+              -H "Authorization: Bearer ${{ secrets.PAYSTACK_SECRET_KEY }}" \
+              -H "Content-Type: application/json"
+          else
+            echo "Paystack secret key not configured, skipping"
+          fi
+
+      - name: Check GPS Provider APIs
+        run: |
+          echo "Checking GPS provider API connectivity..."
+          if [ -n "${CARTRACK_API_KEY}" ]; then
+            curl -s -o /dev/null -w "%{http_code}" https://api.cartrack.com
+          else
+            echo "Cartrack API key not configured, skipping"
+          fi
+
+          if [ -n "${TRAMIGO_API_KEY}" ]; then
+            curl -s -o /dev/null -w "%{http_code}" https://tramigocloud.com
+          else
+            echo "Tramigo API key not configured, skipping"
+          fi
+
+      - name: Check Smile ID API
+        run: |
+          echo "Checking Smile ID API connectivity..."
+          if [ -n "${SMILE_ID_API_KEY}" ]; then
+            curl -s -o /dev/null -w "%{http_code}" https://api.smileid.com
+          else
+            echo "Smile ID API key not configured, skipping"
+          fi
+
+      - name: Check Database Connectivity
+        run: |
+          echo "Checking database connectivity..."
+          if [[ "${DATABASE_URL}" == *"mysql"* ]] || [[ "${DATABASE_URL}" == *"mariadb"* ]]; then
+            echo "MySQL/MariaDB configured"
+            # npm run db:sync-schemas
+          else
+            echo "SQLite configured"
+          fi

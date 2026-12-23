@@ -1,0 +1,44 @@
+# Dependency Review Configuration
+# See: https://github.com/actions/dependency-review-action
+
+# Patterns for allowed updates
+allow:
+  # Patch updates are always allowed
+  - dependency-type: 'direct'
+    update-type: 'patch'
+  - dependency-type: 'indirect'
+    update-type: 'patch'
+
+  # Allow minor updates for non-breaking changes
+  - dependency-type: 'direct'
+    update-type: 'minor'
+
+# Patterns for denied updates
+deny:
+  # Deny major version updates for security reasons
+  - dependency-type: 'direct'
+    update-type: 'major'
+    reason: 'Major version updates require manual review'
+
+  # Deny known vulnerable versions
+  - dependency-name: 'lodash'
+    reason: 'Known vulnerability in lodash'
+
+  # Deny specific insecure packages
+  - dependency-name: 'xml2js'
+    reason: 'Known prototype pollution vulnerabilities'
+  - dependency-name: 'serialize-javascript'
+    reason: 'Known security vulnerabilities'
+
+# Ignore patterns for specific dependencies
+ignore:
+  # Ignore version ranges for dependencies that require manual review
+  - dependency-name: 'expo'
+    versions: ['40.x', '41.x', '42.x', '43.x', '44.x']
+    reason: 'Major version changes require manual testing'
+  - dependency-name: 'react-native'
+    versions: ['<0.74']
+    reason: 'Older versions have known issues'
+  - dependency-name: 'axios'
+    versions: ['<1.6.0']
+    reason: 'Prototype pollution vulnerability in older versions'
